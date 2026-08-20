@@ -69,6 +69,33 @@ resource "iosxe_interface_port_channels" "example" {
           direction = "input"
         }
       ]
+      access_session_monitor                                    = false
+      storm_control_broadcast_level_rising_threshold            = 10.5
+      storm_control_broadcast_level_falling_threshold           = 8.5
+      storm_control_broadcast_level_bps_rising_threshold        = "10k"
+      storm_control_broadcast_level_bps_falling_threshold       = "8k"
+      storm_control_broadcast_level_pps_rising_threshold        = "10k"
+      storm_control_broadcast_level_pps_falling_threshold       = "8k"
+      storm_control_multicast_level_rising_threshold            = 10.5
+      storm_control_multicast_level_falling_threshold           = 8.5
+      storm_control_multicast_level_bps_rising_threshold        = "10k"
+      storm_control_multicast_level_bps_falling_threshold       = "8k"
+      storm_control_multicast_level_pps_rising_threshold        = "10k"
+      storm_control_multicast_level_pps_falling_threshold       = "8k"
+      storm_control_unicast_level_rising_threshold              = 10.5
+      storm_control_unicast_level_falling_threshold             = 8.5
+      storm_control_unicast_level_bps_rising_threshold          = "10k"
+      storm_control_unicast_level_bps_falling_threshold         = "8k"
+      storm_control_unicast_level_pps_rising_threshold          = "10k"
+      storm_control_unicast_level_pps_falling_threshold         = "8k"
+      storm_control_unknown_unicast_level_rising_threshold      = 10.5
+      storm_control_unknown_unicast_level_falling_threshold     = 8.5
+      storm_control_unknown_unicast_level_bps_rising_threshold  = "10k"
+      storm_control_unknown_unicast_level_bps_falling_threshold = "8k"
+      storm_control_unknown_unicast_level_pps_rising_threshold  = "10k"
+      storm_control_unknown_unicast_level_pps_falling_threshold = "8k"
+      storm_control_action_shutdown                             = true
+      storm_control_action_trap                                 = true
     }
   }
 }
@@ -94,6 +121,7 @@ resource "iosxe_interface_port_channels" "example" {
 
 Optional:
 
+- `access_session_monitor` (Boolean) Apply interface defined access-session monitor
 - `arp_timeout` (Number) Set ARP cache timeout
   - Range: `0`-`2147483`
 - `auto_qos_classify` (Boolean) Configure classification for untrusted devices
@@ -181,6 +209,40 @@ Optional:
 - `spanning_tree_portfast_disable` (Boolean) (DEPRECATED) Disable portfast for this interface
 - `spanning_tree_portfast_edge` (Boolean) (DEPRECATED) Enable portfast edge on the interface
 - `spanning_tree_portfast_trunk` (Boolean) (DEPRECATED) Enable portfast on the interface even in trunk mode
+- `storm_control_action_shutdown` (Boolean) Shutdown this interface if a storm occurs
+- `storm_control_action_trap` (Boolean) Send SNMP trap if a storm occurs
+- `storm_control_broadcast_level_bps_falling_threshold` (String) Enter falling threshold - <0.0 - 10000000000.0>[k|m|g]>
+- `storm_control_broadcast_level_bps_rising_threshold` (String) Enter rising threshold - <0.0 - 10000000000.0>[k|m|g]>
+- `storm_control_broadcast_level_falling_threshold` (Number) Enter falling threshold
+  - Range: `0`-`100`
+- `storm_control_broadcast_level_pps_falling_threshold` (String) Enter falling threshold - <0.0 - 10000000000.0>[k|m|g]
+- `storm_control_broadcast_level_pps_rising_threshold` (String) Enter rising threshold - <0.0 - 10000000000.0>[k|m|g]
+- `storm_control_broadcast_level_rising_threshold` (Number) Enter rising threshold
+  - Range: `0`-`100`
+- `storm_control_multicast_level_bps_falling_threshold` (String) Enter falling threshold - <0.0 - 10000000000.0>[k|m|g]>
+- `storm_control_multicast_level_bps_rising_threshold` (String) Enter rising threshold - <0.0 - 10000000000.0>[k|m|g]>
+- `storm_control_multicast_level_falling_threshold` (Number) Enter falling threshold
+  - Range: `0`-`100`
+- `storm_control_multicast_level_pps_falling_threshold` (String) Enter falling threshold - <0.0 - 10000000000.0>[k|m|g]
+- `storm_control_multicast_level_pps_rising_threshold` (String) Enter rising threshold - <0.0 - 10000000000.0>[k|m|g]
+- `storm_control_multicast_level_rising_threshold` (Number) Enter rising threshold
+  - Range: `0`-`100`
+- `storm_control_unicast_level_bps_falling_threshold` (String) Enter falling threshold - <0.0 - 10000000000.0>[k|m|g]>
+- `storm_control_unicast_level_bps_rising_threshold` (String) Enter rising threshold - <0.0 - 10000000000.0>[k|m|g]>
+- `storm_control_unicast_level_falling_threshold` (Number) Enter falling threshold
+  - Range: `0`-`100`
+- `storm_control_unicast_level_pps_falling_threshold` (String) Enter falling threshold - <0.0 - 10000000000.0>[k|m|g]
+- `storm_control_unicast_level_pps_rising_threshold` (String) Enter rising threshold - <0.0 - 10000000000.0>[k|m|g]
+- `storm_control_unicast_level_rising_threshold` (Number) Enter rising threshold
+  - Range: `0`-`100`
+- `storm_control_unknown_unicast_level_bps_falling_threshold` (String) Enter falling threshold - <0.0 - 10000000000.0>[k|m|g]>
+- `storm_control_unknown_unicast_level_bps_rising_threshold` (String) Enter rising threshold - <0.0 - 10000000000.0>[k|m|g]>
+- `storm_control_unknown_unicast_level_falling_threshold` (Number) Enter falling threshold
+  - Range: `0`-`100`
+- `storm_control_unknown_unicast_level_pps_falling_threshold` (String) Enter falling threshold - <0.0 - 10000000000.0>[k|m|g]
+- `storm_control_unknown_unicast_level_pps_rising_threshold` (String) Enter rising threshold - <0.0 - 10000000000.0>[k|m|g]
+- `storm_control_unknown_unicast_level_rising_threshold` (Number) Enter rising threshold
+  - Range: `0`-`100`
 - `switchport` (Boolean)
 - `trust_device` (String) trusted device class
   - Choices: `cisco-phone`, `cts`, `ip-camera`, `media-player`
