@@ -54,11 +54,9 @@ func TestAccDataSourceIosxeWirelessExclusionList(t *testing.T) {
 // Section below is generated&owned by "gen/generator.go". //template:begin testPrerequisites
 // End of section. //template:end testPrerequisites
 
-// Section below is generated&owned by "gen/generator.go". //template:begin testAccDataSourceConfig
-
 func testAccDataSourceIosxeWirelessExclusionListConfig() string {
 	config := `resource "iosxe_wireless_exclusion_list" "test" {` + "\n"
-	config += `	delete_mode = "attributes"` + "\n"
+	config += `	delete_mode = "all"` + "\n"
 	config += `	mac_address = "02:00:00:00:00:01"` + "\n"
 	config += `	description = "Managed by Terraform"` + "\n"
 	config += `}` + "\n"
@@ -71,5 +69,3 @@ func testAccDataSourceIosxeWirelessExclusionListConfig() string {
 	`
 	return config
 }
-
-// End of section. //template:end testAccDataSourceConfig
