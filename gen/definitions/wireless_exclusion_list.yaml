@@ -1,0 +1,16 @@
+name: Wireless Exclusion List
+path: /Cisco-IOS-XE-wireless-general-cfg:general-cfg-data/exclusion-list-file-records/exclusion-list-file-record[mac-addr=%s]
+test_tags: [C9800]
+doc_category: Wireless
+res_description: "This resource manages one client MAC address exclusion record on the wireless controller. Destroying the resource removes only that client's record."
+attributes:
+  - yang_name: mac-addr
+    tf_name: mac_address
+    id: true
+    description: Client MAC address to exclude, in colon-separated hexadecimal format
+    string_patterns:
+      - '^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$'
+    example: 02:00:00:00:00:01
+  - yang_name: description
+    description: Reason for excluding the client
+    example: Managed by Terraform
