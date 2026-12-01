@@ -44,5 +44,5 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-terraform import iosxe_wireless_exclusion_list.example "02:00:00:00:00:01"
+terraform import iosxe_wireless_exclusion_list.example "<mac_address>"
 ```

@@ -8,7 +8,7 @@ description: |-
 
 # iosxe_wireless_exclusion_list (Data Source)
 
-This data source can read an individual client MAC address exclusion record.
+This data source can read the Wireless Exclusion List configuration.
 
 ## Example Usage
 
