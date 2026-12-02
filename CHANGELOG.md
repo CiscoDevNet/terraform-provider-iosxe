@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add `cisco_dna_grpc`, `sensor_environments`, `preferred_mode` and `packet_capture` attributes to `iosxe_wireless_ap_join_profile` resource and data source
+- Add `iosxe_wireless_ap_packet_capture_profile` resource and data source for C9800 AP packet capture profiles (`wireless profile ap packet-capture`)
 - Add `high_density_rx_sop_threshold`, `high_density_rx_sop_threshold_custom`, `dca_removed_channels`, `channel_foreign`, `channel_chan_width`, `channel_zero_wait_dfs`, `channel_chan_width_minimum`, `channel_chan_width_maximum`, `channel_psc`, `dot11ax_multi_bssid_profile`, `dot11ax_6ghz_feature` and `dot11ax_bcast_probe_response_interval` attributes to `iosxe_wireless_rf_profile` resource and data source
 - Update `rd` of `iosxe_vrf` in place instead of replacing the VRF, as IOS-XE changes, adds and removes a route distinguisher on an existing VRF over NETCONF
 - Fix `iosxe_yang` resource and data source reading nothing back when `path` has no leading `/` (for example `Cisco-IOS-XE-native:native/banner/login`). The write succeeded, but every plan showed a diff
