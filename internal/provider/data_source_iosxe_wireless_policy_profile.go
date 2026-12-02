@@ -189,7 +189,7 @@ func (d *WirelessPolicyProfileDataSource) Schema(ctx context.Context, req dataso
 				},
 			},
 			"autoqos_mode": schema.StringAttribute{
-				MarkdownDescription: "AutoQoS mode of the policy profile (`autoqos mode { enterprise-avc | voice | guest | fastlane }`). Setting a mode does not write the per-SSID or per-client service policies. The default `autoqos-disabled` is not returned on read, so leave the attribute unset to disable AutoQoS; setting `autoqos-disabled` shows a change on every plan.",
+				MarkdownDescription: "AutoQoS mode of the policy profile (`autoqos mode`). `autoqos-enterprise` is `enterprise-avc`, `autoqos-voice` is `voice`, `autoqos-guest` is `guest` and `autoqos-fastlane` is `fastlane`. Setting a mode does not write the per-SSID or per-client service policies. The default `autoqos-disabled` is not returned on read, so leave the attribute unset to disable AutoQoS; setting `autoqos-disabled` shows a change on every plan.",
 				Computed:            true,
 			},
 			"ipv4_dhcp_required": schema.BoolAttribute{

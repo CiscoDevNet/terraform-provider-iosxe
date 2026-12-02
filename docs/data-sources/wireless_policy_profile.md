@@ -34,7 +34,7 @@ data "iosxe_wireless_policy_profile" "example" {
 - `aaa_override` (Boolean) This flag is set when aaa override is enabled
 - `accounting_interim` (Boolean) Enables interim accounting messages
 - `accounting_list` (String) Specifies the accounting list configured on the policy profile.
-- `autoqos_mode` (String) AutoQoS mode of the policy profile (`autoqos mode { enterprise-avc | voice | guest | fastlane }`). Setting a mode does not write the per-SSID or per-client service policies. The default `autoqos-disabled` is not returned on read, so leave the attribute unset to disable AutoQoS; setting `autoqos-disabled` shows a change on every plan.
+- `autoqos_mode` (String) AutoQoS mode of the policy profile (`autoqos mode`). `autoqos-enterprise` is `enterprise-avc`, `autoqos-voice` is `voice`, `autoqos-guest` is `guest` and `autoqos-fastlane` is `fastlane`. Setting a mode does not write the per-SSID or per-client service policies. The default `autoqos-disabled` is not returned on read, so leave the attribute unset to disable AutoQoS; setting `autoqos-disabled` shows a change on every plan.
 - `description` (String) This object specifies the description associated to this WLAN policy.This can be any user defined string
 - `dhcp_tlv_caching` (Boolean) DHCP TLV caching
 - `exclusionlist` (Boolean) This is the flag that can enable or disable the client blacklisting feature for a WLAN.
