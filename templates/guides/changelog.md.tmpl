@@ -9,6 +9,7 @@ description: |-
 
 ## Unreleased
 
+- Add `high_density_rx_sop_threshold`, `high_density_rx_sop_threshold_custom`, `dca_removed_channels`, `channel_foreign`, `channel_chan_width`, `channel_zero_wait_dfs`, `channel_chan_width_minimum`, `channel_chan_width_maximum`, `channel_psc`, `dot11ax_multi_bssid_profile`, `dot11ax_6ghz_feature` and `dot11ax_bcast_probe_response_interval` attributes to `iosxe_wireless_rf_profile` resource and data source
 - Update `rd` of `iosxe_vrf` in place instead of replacing the VRF, as IOS-XE changes, adds and removes a route distinguisher on an existing VRF over NETCONF
 - Fix `iosxe_yang` resource and data source reading nothing back when `path` has no leading `/` (for example `Cisco-IOS-XE-native:native/banner/login`). The write succeeded, but every plan showed a diff
 - Fix `iosxe_yang` rejecting lists with a composite key (`key = "prefix,mask"`) with "Key 'prefix,mask' is missing in list item". Each comma-separated key is now checked on its own

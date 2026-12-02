@@ -24,17 +24,27 @@ resource "iosxe_wireless_rf_profile" "example" {
       channel = 36
     }
   ]
-  coverage_data_rssi_threshold  = -75
-  coverage_voice_rssi_threshold = -75
-  coverage_level_global         = 5
-  load_balancing_window         = 7
-  load_balancing_denial         = 5
-  max_clients                   = 100
-  tx_power_v1_threshold         = -65
-  tx_power_max                  = 20
-  tx_power_min                  = 7
-  trap_threshold_clients        = 20
-  trap_threshold_interference   = 15
-  trap_threshold_noise          = -60
-  trap_threshold_utilization    = 70
+  coverage_data_rssi_threshold         = -75
+  coverage_voice_rssi_threshold        = -75
+  coverage_level_global                = 5
+  load_balancing_window                = 7
+  load_balancing_denial                = 5
+  max_clients                          = 100
+  tx_power_v1_threshold                = -65
+  tx_power_max                         = 20
+  tx_power_min                         = 7
+  trap_threshold_clients               = 20
+  trap_threshold_interference          = 15
+  trap_threshold_noise                 = -60
+  trap_threshold_utilization           = 70
+  high_density_rx_sop_threshold        = "rrm-ewlc-rxsensop-threshold-custom"
+  high_density_rx_sop_threshold_custom = -79
+  dca_removed_channels = [
+    {
+      channel = 100
+    }
+  ]
+  channel_foreign       = false
+  channel_chan_width    = "rf-dca-chan-width-20-mhz"
+  channel_zero_wait_dfs = true
 }
