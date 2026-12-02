@@ -237,7 +237,7 @@ attributes:
   - yang_name: mbssid-prof-name
     tf_name: dot11ax_multi_bssid_profile
     type: String
-    example: S1-MBSSID1
+    example: MBSSID-6GHZ
     exclude_test: true
   - yang_name: dot11ax-6ghz-feature
     tf_name: dot11ax_6ghz_feature
