@@ -208,6 +208,86 @@ func (r *WirelessPolicyProfileResource) Schema(ctx context.Context, req resource
 					},
 				},
 			},
+			"ipv6_flow_monitors_input": schema.ListNestedAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("IPv6 ingress flow monitor associated to policy profile").String,
+				Optional:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"name": schema.StringAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Flow monitor name").String,
+							Required:            true,
+							Validators: []validator.String{
+								stringvalidator.LengthBetween(0, 32),
+								stringvalidator.RegexMatches(regexp.MustCompile(`[0-9a-zA-Z_-]+`), ""),
+							},
+						},
+					},
+				},
+			},
+			"ipv6_flow_monitors_output": schema.ListNestedAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("IPv6 egress flow monitor associated to policy profile").String,
+				Optional:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"name": schema.StringAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Flow monitor name").String,
+							Required:            true,
+							Validators: []validator.String{
+								stringvalidator.LengthBetween(0, 32),
+								stringvalidator.RegexMatches(regexp.MustCompile(`[0-9a-zA-Z_-]+`), ""),
+							},
+						},
+					},
+				},
+			},
+			"autoqos_mode": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("AutoQoS mode of the policy profile (`autoqos mode { enterprise-avc | voice | guest | fastlane }`). Setting a mode does not write the per-SSID or per-client service policies. The default `autoqos-disabled` is not returned on read, so leave the attribute unset to disable AutoQoS; setting `autoqos-disabled` shows a change on every plan.").AddStringEnumDescription("autoqos-disabled", "autoqos-enterprise", "autoqos-fastlane", "autoqos-guest", "autoqos-voice").String,
+				Optional:            true,
+				Validators: []validator.String{
+					stringvalidator.OneOf("autoqos-disabled", "autoqos-enterprise", "autoqos-fastlane", "autoqos-guest", "autoqos-voice"),
+				},
+			},
+			"ipv4_dhcp_required": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("DHCP required for all clients on this WLAN").String,
+				Optional:            true,
+			},
+			"ipv4_arp_proxy": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable or disable Address Resolution Protocol (ARP) proxy feature.").String,
+				Optional:            true,
+			},
+			"radius_profiling": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Radius profiling").String,
+				Optional:            true,
+			},
+			"accounting_interim": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enables interim accounting messages").String,
+				Optional:            true,
+			},
+			"exclusionlist": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("This is the flag that can enable or disable the client blacklisting feature for a WLAN.").String,
+				Optional:            true,
+			},
+			"multicast_vlan": schema.Int64Attribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Multicast Vlan Id attached to the wireless lan.").AddIntegerRangeDescription(1, 4094).String,
+				Optional:            true,
+				Validators: []validator.Int64{
+					int64validator.Between(1, 4094),
+				},
+			},
+			"service_policy_client_input": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("This object specifies the ingress service-policy name. It can be system generated policy name or user-defined policy name.").String,
+				Optional:            true,
+				Validators: []validator.String{
+					stringvalidator.LengthBetween(0, 80),
+				},
+			},
+			"service_policy_client_output": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("This object specifies the egress service-policy name. It can be system generated policy name or user-defined policy name.").String,
+				Optional:            true,
+				Validators: []validator.String{
+					stringvalidator.LengthBetween(0, 80),
+				},
+			},
 			"mobility_anchors": schema.ListNestedAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Guest mm DB associated to policy profile. The controller rejects it together with `static_ip_mobility`.").String,
 				Optional:            true,

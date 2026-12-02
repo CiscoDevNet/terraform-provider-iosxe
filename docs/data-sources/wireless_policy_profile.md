@@ -32,20 +32,31 @@ data "iosxe_wireless_policy_profile" "example" {
 ### Read-Only
 
 - `aaa_override` (Boolean) This flag is set when aaa override is enabled
+- `accounting_interim` (Boolean) Enables interim accounting messages
 - `accounting_list` (String) Specifies the accounting list configured on the policy profile.
+- `autoqos_mode` (String) AutoQoS mode of the policy profile (`autoqos mode { enterprise-avc | voice | guest | fastlane }`). Setting a mode does not write the per-SSID or per-client service policies. The default `autoqos-disabled` is not returned on read, so leave the attribute unset to disable AutoQoS; setting `autoqos-disabled` shows a change on every plan.
 - `description` (String) This object specifies the description associated to this WLAN policy.This can be any user defined string
 - `dhcp_tlv_caching` (Boolean) DHCP TLV caching
+- `exclusionlist` (Boolean) This is the flag that can enable or disable the client blacklisting feature for a WLAN.
 - `exclusionlist_timeout` (Number) Set time the client will be excluded
 - `http_tlv_caching` (Boolean) HTTP TLV caching
 - `id` (String) The path of the retrieved object.
 - `idle_timeout` (Number) The duration of idle timeout in seconds
 - `ipv4_acl` (String) Name of IPV4 ACL
+- `ipv4_arp_proxy` (Boolean) Enable or disable Address Resolution Protocol (ARP) proxy feature.
+- `ipv4_dhcp_required` (Boolean) DHCP required for all clients on this WLAN
 - `ipv4_flow_monitors_input` (Attributes List) IPv4 ingress flow monitor associated to policy profile (see [below for nested schema](#nestedatt--ipv4_flow_monitors_input))
 - `ipv4_flow_monitors_output` (Attributes List) IPv4 egress flow monitor associated to policy profile (see [below for nested schema](#nestedatt--ipv4_flow_monitors_output))
 - `ipv6_acl` (String) Configure the name of IPV6 ACL
+- `ipv6_flow_monitors_input` (Attributes List) IPv6 ingress flow monitor associated to policy profile (see [below for nested schema](#nestedatt--ipv6_flow_monitors_input))
+- `ipv6_flow_monitors_output` (Attributes List) IPv6 egress flow monitor associated to policy profile (see [below for nested schema](#nestedatt--ipv6_flow_monitors_output))
 - `mobility_anchors` (Attributes List) Guest mm DB associated to policy profile. The controller rejects it together with `static_ip_mobility`. (see [below for nested schema](#nestedatt--mobility_anchors))
+- `multicast_vlan` (Number) Multicast Vlan Id attached to the wireless lan.
 - `nac` (Boolean) This flag is set when NAC is enabled
 - `nac_type` (String) Type of Network Authentication Control (NAC) supported
+- `radius_profiling` (Boolean) Radius profiling
+- `service_policy_client_input` (String) This object specifies the ingress service-policy name. It can be system generated policy name or user-defined policy name.
+- `service_policy_client_output` (String) This object specifies the egress service-policy name. It can be system generated policy name or user-defined policy name.
 - `service_policy_input` (String) This object specifies the ingress service-policy name. It can be system generated policy name or user-defined policy name.
 - `service_policy_output` (String) This object specifies the egress service-policy name. It can be system generated policy name or user-defined policy name.
 - `session_timeout` (Number) Configures client Session timeout
@@ -63,6 +74,22 @@ Read-Only:
 
 <a id="nestedatt--ipv4_flow_monitors_output"></a>
 ### Nested Schema for `ipv4_flow_monitors_output`
+
+Read-Only:
+
+- `name` (String) Flow monitor name
+
+
+<a id="nestedatt--ipv6_flow_monitors_input"></a>
+### Nested Schema for `ipv6_flow_monitors_input`
+
+Read-Only:
+
+- `name` (String) Flow monitor name
+
+
+<a id="nestedatt--ipv6_flow_monitors_output"></a>
+### Nested Schema for `ipv6_flow_monitors_output`
 
 Read-Only:
 
