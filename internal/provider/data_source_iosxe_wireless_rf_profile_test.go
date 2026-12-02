@@ -69,6 +69,12 @@ func TestAccDataSourceIosxeWirelessRFProfile(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "trap_threshold_interference", "15"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "trap_threshold_noise", "-60"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "trap_threshold_utilization", "70"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "high_density_rx_sop_threshold", "rrm-ewlc-rxsensop-threshold-custom"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "high_density_rx_sop_threshold_custom", "-79"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "dca_removed_channels.0.channel", "100"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "channel_foreign", "false"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "channel_chan_width", "rf-dca-chan-width-20-mhz"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "channel_zero_wait_dfs", "true"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -126,6 +132,14 @@ func testAccDataSourceIosxeWirelessRFProfileConfig() string {
 	config += `	trap_threshold_interference = 15` + "\n"
 	config += `	trap_threshold_noise = -60` + "\n"
 	config += `	trap_threshold_utilization = 70` + "\n"
+	config += `	high_density_rx_sop_threshold = "rrm-ewlc-rxsensop-threshold-custom"` + "\n"
+	config += `	high_density_rx_sop_threshold_custom = -79` + "\n"
+	config += `	dca_removed_channels = [{` + "\n"
+	config += `		channel = 100` + "\n"
+	config += `	}]` + "\n"
+	config += `	channel_foreign = false` + "\n"
+	config += `	channel_chan_width = "rf-dca-chan-width-20-mhz"` + "\n"
+	config += `	channel_zero_wait_dfs = true` + "\n"
 	config += `}` + "\n"
 
 	config += `

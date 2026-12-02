@@ -37,6 +37,12 @@ data "iosxe_wireless_rf_profile" "example" {
 - `band_select_cycle_threshold` (Number) Configure cycle threshold for band select in milliseconds.
 - `band_select_expire_dual_band` (Number) Configure expire of dual band in secs.
 - `band_select_expire_suppression` (Number) Configure expire of suppression in secs.
+- `channel_chan_width` (String) Specify the system Dynamic Channel Assignment (DCA) channel width selection for the Radio-Frequency(RF)-Profile Possible values: rf-dca-chan-width-20-mhz  =  Channel width will be set to 20 Mhz rf-dca-chan-width-40-mhz  =  Channel width will be set to 40 Mhz rf-dca-chan-width-80-mhz  =  Channel width will be set to 80 Mhz rf-dca-chan-width-best    =  Best channel width will be selected by Dynamic Channel Assignment (DCA) algorithm rf-dca-chan-width-160-mhz =  Channel width will be set to 160 Mhz
+- `channel_chan_width_maximum` (String) Maximum Channel Width Allowed for Dynamic Bandwidth Selection. Possible values are 20,40,80 and Maximum allowed
+- `channel_chan_width_minimum` (String) Minimum Channel Width Allowed for Dynamic Bandwidth Selection. Possible values are 20,40,80 and Maximum allowed
+- `channel_foreign` (Boolean) Configure Dynamic Channel Assignment (DCA) for Radio-Frequency(RF)-Profiles.
+- `channel_psc` (Boolean) Enable or disable preferred scanning channel bias for 6 GHz DCA
+- `channel_zero_wait_dfs` (Boolean) Enable/Disable 802.11a Zero wait DFS feature
 - `coverage_data_rssi_threshold` (Number) Configure Received Signal Strength Indicator(RSSI) threshold value for data packets in dBm.
 - `coverage_level_global` (Number) Configure client minimum exception level.
 - `coverage_voice_rssi_threshold` (Number) Configure Received Signal Strength Indicator(RSSI) threshold value for voice packets in dBm.
@@ -53,7 +59,13 @@ data "iosxe_wireless_rf_profile" "example" {
 - `data_rate_6m` (String) Configuration for 6 Mbps data rate. Possible values: apf-tx-rate-unsupported    ->  Mark this rate as unsupported apf-tx-rate-supported      ->  Mark this rate as supported apf-tx-rate-basic          ->  Mark this rate as basic apf-tx-rate-not-applicable ->  Mark this rate as not applicable
 - `data_rate_9m` (String) Configuration for 9 Mbps data rate. Possible values: apf-tx-rate-unsupported    ->  Mark this rate as unsupported apf-tx-rate-supported      ->  Mark this rate as supported apf-tx-rate-basic          ->  Mark this rate as basic apf-tx-rate-not-applicable ->  Mark this rate as not applicable
 - `dca_allowed_channels` (Attributes List) List of configurations related to allowed Dynamic Channel Assignment (DCA) channels in a named Radio-Frequency(rf)-profile (see [below for nested schema](#nestedatt--dca_allowed_channels))
+- `dca_removed_channels` (Attributes List) A list of configurations related to removed Dynamic Channel Assignment (DCA) channels in a named Radio-Frequency(rf)-profile (see [below for nested schema](#nestedatt--dca_removed_channels))
 - `description` (String) Configure the brief description of each Radio-Frequency(rf)-profile
+- `dot11ax_6ghz_feature` (String) 802.11ax 6GHz specific feature
+- `dot11ax_bcast_probe_response_interval` (Number) 802.11ax broadcast probe response interval
+- `dot11ax_multi_bssid_profile` (String) 802.11ax Multi BSSID profile name
+- `high_density_rx_sop_threshold` (String) Configure the Receiver Start of Packet(RX-SOP) sensitivity threshold
+- `high_density_rx_sop_threshold_custom` (Number) Rx SOP custom values configured between -85 dBm (default) and -60 dBm. This configured value takes effect only when rx sop threshold is set to custom
 - `id` (String) The path of the retrieved object.
 - `load_balancing_denial` (Number) Configure number of clients denial with respect to Access-Point(AP).
 - `load_balancing_window` (Number) Configure number of clients associated between Access-Point(AP)'s.
@@ -73,3 +85,11 @@ data "iosxe_wireless_rf_profile" "example" {
 Read-Only:
 
 - `channel` (Number) Configure the channel number in allowed channel list
+
+
+<a id="nestedatt--dca_removed_channels"></a>
+### Nested Schema for `dca_removed_channels`
+
+Read-Only:
+
+- `channel` (Number) Configure the channel number in removed channel list

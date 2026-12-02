@@ -38,88 +38,118 @@ import (
 
 // Section below is generated&owned by "gen/generator.go". //template:begin types
 type WirelessRFProfile struct {
-	Device                      types.String                          `tfsdk:"device"`
-	Id                          types.String                          `tfsdk:"id"`
-	Name                        types.String                          `tfsdk:"name"`
-	Band                        types.String                          `tfsdk:"band"`
-	Status                      types.Bool                            `tfsdk:"status"`
-	Description                 types.String                          `tfsdk:"description"`
-	DataRate1m                  types.String                          `tfsdk:"data_rate_1m"`
-	DataRate2m                  types.String                          `tfsdk:"data_rate_2m"`
-	DataRate55m                 types.String                          `tfsdk:"data_rate_5_5m"`
-	DataRate11m                 types.String                          `tfsdk:"data_rate_11m"`
-	DataRate6m                  types.String                          `tfsdk:"data_rate_6m"`
-	DataRate9m                  types.String                          `tfsdk:"data_rate_9m"`
-	DataRate12m                 types.String                          `tfsdk:"data_rate_12m"`
-	DataRate18m                 types.String                          `tfsdk:"data_rate_18m"`
-	DataRate24m                 types.String                          `tfsdk:"data_rate_24m"`
-	DataRate36m                 types.String                          `tfsdk:"data_rate_36m"`
-	DataRate48m                 types.String                          `tfsdk:"data_rate_48m"`
-	DataRate54m                 types.String                          `tfsdk:"data_rate_54m"`
-	BandSelectClientRssi        types.Int64                           `tfsdk:"band_select_client_rssi"`
-	BandSelectCycleCount        types.Int64                           `tfsdk:"band_select_cycle_count"`
-	BandSelectCycleThreshold    types.Int64                           `tfsdk:"band_select_cycle_threshold"`
-	BandSelectExpireDualBand    types.Int64                           `tfsdk:"band_select_expire_dual_band"`
-	BandSelectExpireSuppression types.Int64                           `tfsdk:"band_select_expire_suppression"`
-	DcaAllowedChannels          []WirelessRFProfileDcaAllowedChannels `tfsdk:"dca_allowed_channels"`
-	CoverageDataRssiThreshold   types.Int64                           `tfsdk:"coverage_data_rssi_threshold"`
-	CoverageVoiceRssiThreshold  types.Int64                           `tfsdk:"coverage_voice_rssi_threshold"`
-	CoverageLevelGlobal         types.Int64                           `tfsdk:"coverage_level_global"`
-	LoadBalancingWindow         types.Int64                           `tfsdk:"load_balancing_window"`
-	LoadBalancingDenial         types.Int64                           `tfsdk:"load_balancing_denial"`
-	MaxClients                  types.Int64                           `tfsdk:"max_clients"`
-	TxPowerV1Threshold          types.Int64                           `tfsdk:"tx_power_v1_threshold"`
-	TxPowerMax                  types.Int64                           `tfsdk:"tx_power_max"`
-	TxPowerMin                  types.Int64                           `tfsdk:"tx_power_min"`
-	TrapThresholdClients        types.Int64                           `tfsdk:"trap_threshold_clients"`
-	TrapThresholdInterference   types.Int64                           `tfsdk:"trap_threshold_interference"`
-	TrapThresholdNoise          types.Int64                           `tfsdk:"trap_threshold_noise"`
-	TrapThresholdUtilization    types.Int64                           `tfsdk:"trap_threshold_utilization"`
+	Device                            types.String                          `tfsdk:"device"`
+	Id                                types.String                          `tfsdk:"id"`
+	Name                              types.String                          `tfsdk:"name"`
+	Band                              types.String                          `tfsdk:"band"`
+	Status                            types.Bool                            `tfsdk:"status"`
+	Description                       types.String                          `tfsdk:"description"`
+	DataRate1m                        types.String                          `tfsdk:"data_rate_1m"`
+	DataRate2m                        types.String                          `tfsdk:"data_rate_2m"`
+	DataRate55m                       types.String                          `tfsdk:"data_rate_5_5m"`
+	DataRate11m                       types.String                          `tfsdk:"data_rate_11m"`
+	DataRate6m                        types.String                          `tfsdk:"data_rate_6m"`
+	DataRate9m                        types.String                          `tfsdk:"data_rate_9m"`
+	DataRate12m                       types.String                          `tfsdk:"data_rate_12m"`
+	DataRate18m                       types.String                          `tfsdk:"data_rate_18m"`
+	DataRate24m                       types.String                          `tfsdk:"data_rate_24m"`
+	DataRate36m                       types.String                          `tfsdk:"data_rate_36m"`
+	DataRate48m                       types.String                          `tfsdk:"data_rate_48m"`
+	DataRate54m                       types.String                          `tfsdk:"data_rate_54m"`
+	BandSelectClientRssi              types.Int64                           `tfsdk:"band_select_client_rssi"`
+	BandSelectCycleCount              types.Int64                           `tfsdk:"band_select_cycle_count"`
+	BandSelectCycleThreshold          types.Int64                           `tfsdk:"band_select_cycle_threshold"`
+	BandSelectExpireDualBand          types.Int64                           `tfsdk:"band_select_expire_dual_band"`
+	BandSelectExpireSuppression       types.Int64                           `tfsdk:"band_select_expire_suppression"`
+	DcaAllowedChannels                []WirelessRFProfileDcaAllowedChannels `tfsdk:"dca_allowed_channels"`
+	CoverageDataRssiThreshold         types.Int64                           `tfsdk:"coverage_data_rssi_threshold"`
+	CoverageVoiceRssiThreshold        types.Int64                           `tfsdk:"coverage_voice_rssi_threshold"`
+	CoverageLevelGlobal               types.Int64                           `tfsdk:"coverage_level_global"`
+	LoadBalancingWindow               types.Int64                           `tfsdk:"load_balancing_window"`
+	LoadBalancingDenial               types.Int64                           `tfsdk:"load_balancing_denial"`
+	MaxClients                        types.Int64                           `tfsdk:"max_clients"`
+	TxPowerV1Threshold                types.Int64                           `tfsdk:"tx_power_v1_threshold"`
+	TxPowerMax                        types.Int64                           `tfsdk:"tx_power_max"`
+	TxPowerMin                        types.Int64                           `tfsdk:"tx_power_min"`
+	TrapThresholdClients              types.Int64                           `tfsdk:"trap_threshold_clients"`
+	TrapThresholdInterference         types.Int64                           `tfsdk:"trap_threshold_interference"`
+	TrapThresholdNoise                types.Int64                           `tfsdk:"trap_threshold_noise"`
+	TrapThresholdUtilization          types.Int64                           `tfsdk:"trap_threshold_utilization"`
+	HighDensityRxSopThreshold         types.String                          `tfsdk:"high_density_rx_sop_threshold"`
+	HighDensityRxSopThresholdCustom   types.Int64                           `tfsdk:"high_density_rx_sop_threshold_custom"`
+	DcaRemovedChannels                []WirelessRFProfileDcaRemovedChannels `tfsdk:"dca_removed_channels"`
+	ChannelForeign                    types.Bool                            `tfsdk:"channel_foreign"`
+	ChannelChanWidth                  types.String                          `tfsdk:"channel_chan_width"`
+	ChannelZeroWaitDfs                types.Bool                            `tfsdk:"channel_zero_wait_dfs"`
+	ChannelChanWidthMinimum           types.String                          `tfsdk:"channel_chan_width_minimum"`
+	ChannelChanWidthMaximum           types.String                          `tfsdk:"channel_chan_width_maximum"`
+	ChannelPsc                        types.Bool                            `tfsdk:"channel_psc"`
+	Dot11axMultiBssidProfile          types.String                          `tfsdk:"dot11ax_multi_bssid_profile"`
+	Dot11ax6ghzFeature                types.String                          `tfsdk:"dot11ax_6ghz_feature"`
+	Dot11axBcastProbeResponseInterval types.Int64                           `tfsdk:"dot11ax_bcast_probe_response_interval"`
 }
 type WirelessRFProfileDcaAllowedChannels struct {
 	Channel types.Int64 `tfsdk:"channel"`
 }
+type WirelessRFProfileDcaRemovedChannels struct {
+	Channel types.Int64 `tfsdk:"channel"`
+}
 
 type WirelessRFProfileData struct {
-	Device                      types.String                              `tfsdk:"device"`
-	Id                          types.String                              `tfsdk:"id"`
-	Name                        types.String                              `tfsdk:"name"`
-	Band                        types.String                              `tfsdk:"band"`
-	Status                      types.Bool                                `tfsdk:"status"`
-	Description                 types.String                              `tfsdk:"description"`
-	DataRate1m                  types.String                              `tfsdk:"data_rate_1m"`
-	DataRate2m                  types.String                              `tfsdk:"data_rate_2m"`
-	DataRate55m                 types.String                              `tfsdk:"data_rate_5_5m"`
-	DataRate11m                 types.String                              `tfsdk:"data_rate_11m"`
-	DataRate6m                  types.String                              `tfsdk:"data_rate_6m"`
-	DataRate9m                  types.String                              `tfsdk:"data_rate_9m"`
-	DataRate12m                 types.String                              `tfsdk:"data_rate_12m"`
-	DataRate18m                 types.String                              `tfsdk:"data_rate_18m"`
-	DataRate24m                 types.String                              `tfsdk:"data_rate_24m"`
-	DataRate36m                 types.String                              `tfsdk:"data_rate_36m"`
-	DataRate48m                 types.String                              `tfsdk:"data_rate_48m"`
-	DataRate54m                 types.String                              `tfsdk:"data_rate_54m"`
-	BandSelectClientRssi        types.Int64                               `tfsdk:"band_select_client_rssi"`
-	BandSelectCycleCount        types.Int64                               `tfsdk:"band_select_cycle_count"`
-	BandSelectCycleThreshold    types.Int64                               `tfsdk:"band_select_cycle_threshold"`
-	BandSelectExpireDualBand    types.Int64                               `tfsdk:"band_select_expire_dual_band"`
-	BandSelectExpireSuppression types.Int64                               `tfsdk:"band_select_expire_suppression"`
-	DcaAllowedChannels          []WirelessRFProfileDcaAllowedChannelsData `tfsdk:"dca_allowed_channels"`
-	CoverageDataRssiThreshold   types.Int64                               `tfsdk:"coverage_data_rssi_threshold"`
-	CoverageVoiceRssiThreshold  types.Int64                               `tfsdk:"coverage_voice_rssi_threshold"`
-	CoverageLevelGlobal         types.Int64                               `tfsdk:"coverage_level_global"`
-	LoadBalancingWindow         types.Int64                               `tfsdk:"load_balancing_window"`
-	LoadBalancingDenial         types.Int64                               `tfsdk:"load_balancing_denial"`
-	MaxClients                  types.Int64                               `tfsdk:"max_clients"`
-	TxPowerV1Threshold          types.Int64                               `tfsdk:"tx_power_v1_threshold"`
-	TxPowerMax                  types.Int64                               `tfsdk:"tx_power_max"`
-	TxPowerMin                  types.Int64                               `tfsdk:"tx_power_min"`
-	TrapThresholdClients        types.Int64                               `tfsdk:"trap_threshold_clients"`
-	TrapThresholdInterference   types.Int64                               `tfsdk:"trap_threshold_interference"`
-	TrapThresholdNoise          types.Int64                               `tfsdk:"trap_threshold_noise"`
-	TrapThresholdUtilization    types.Int64                               `tfsdk:"trap_threshold_utilization"`
+	Device                            types.String                              `tfsdk:"device"`
+	Id                                types.String                              `tfsdk:"id"`
+	Name                              types.String                              `tfsdk:"name"`
+	Band                              types.String                              `tfsdk:"band"`
+	Status                            types.Bool                                `tfsdk:"status"`
+	Description                       types.String                              `tfsdk:"description"`
+	DataRate1m                        types.String                              `tfsdk:"data_rate_1m"`
+	DataRate2m                        types.String                              `tfsdk:"data_rate_2m"`
+	DataRate55m                       types.String                              `tfsdk:"data_rate_5_5m"`
+	DataRate11m                       types.String                              `tfsdk:"data_rate_11m"`
+	DataRate6m                        types.String                              `tfsdk:"data_rate_6m"`
+	DataRate9m                        types.String                              `tfsdk:"data_rate_9m"`
+	DataRate12m                       types.String                              `tfsdk:"data_rate_12m"`
+	DataRate18m                       types.String                              `tfsdk:"data_rate_18m"`
+	DataRate24m                       types.String                              `tfsdk:"data_rate_24m"`
+	DataRate36m                       types.String                              `tfsdk:"data_rate_36m"`
+	DataRate48m                       types.String                              `tfsdk:"data_rate_48m"`
+	DataRate54m                       types.String                              `tfsdk:"data_rate_54m"`
+	BandSelectClientRssi              types.Int64                               `tfsdk:"band_select_client_rssi"`
+	BandSelectCycleCount              types.Int64                               `tfsdk:"band_select_cycle_count"`
+	BandSelectCycleThreshold          types.Int64                               `tfsdk:"band_select_cycle_threshold"`
+	BandSelectExpireDualBand          types.Int64                               `tfsdk:"band_select_expire_dual_band"`
+	BandSelectExpireSuppression       types.Int64                               `tfsdk:"band_select_expire_suppression"`
+	DcaAllowedChannels                []WirelessRFProfileDcaAllowedChannelsData `tfsdk:"dca_allowed_channels"`
+	CoverageDataRssiThreshold         types.Int64                               `tfsdk:"coverage_data_rssi_threshold"`
+	CoverageVoiceRssiThreshold        types.Int64                               `tfsdk:"coverage_voice_rssi_threshold"`
+	CoverageLevelGlobal               types.Int64                               `tfsdk:"coverage_level_global"`
+	LoadBalancingWindow               types.Int64                               `tfsdk:"load_balancing_window"`
+	LoadBalancingDenial               types.Int64                               `tfsdk:"load_balancing_denial"`
+	MaxClients                        types.Int64                               `tfsdk:"max_clients"`
+	TxPowerV1Threshold                types.Int64                               `tfsdk:"tx_power_v1_threshold"`
+	TxPowerMax                        types.Int64                               `tfsdk:"tx_power_max"`
+	TxPowerMin                        types.Int64                               `tfsdk:"tx_power_min"`
+	TrapThresholdClients              types.Int64                               `tfsdk:"trap_threshold_clients"`
+	TrapThresholdInterference         types.Int64                               `tfsdk:"trap_threshold_interference"`
+	TrapThresholdNoise                types.Int64                               `tfsdk:"trap_threshold_noise"`
+	TrapThresholdUtilization          types.Int64                               `tfsdk:"trap_threshold_utilization"`
+	HighDensityRxSopThreshold         types.String                              `tfsdk:"high_density_rx_sop_threshold"`
+	HighDensityRxSopThresholdCustom   types.Int64                               `tfsdk:"high_density_rx_sop_threshold_custom"`
+	DcaRemovedChannels                []WirelessRFProfileDcaRemovedChannelsData `tfsdk:"dca_removed_channels"`
+	ChannelForeign                    types.Bool                                `tfsdk:"channel_foreign"`
+	ChannelChanWidth                  types.String                              `tfsdk:"channel_chan_width"`
+	ChannelZeroWaitDfs                types.Bool                                `tfsdk:"channel_zero_wait_dfs"`
+	ChannelChanWidthMinimum           types.String                              `tfsdk:"channel_chan_width_minimum"`
+	ChannelChanWidthMaximum           types.String                              `tfsdk:"channel_chan_width_maximum"`
+	ChannelPsc                        types.Bool                                `tfsdk:"channel_psc"`
+	Dot11axMultiBssidProfile          types.String                              `tfsdk:"dot11ax_multi_bssid_profile"`
+	Dot11ax6ghzFeature                types.String                              `tfsdk:"dot11ax_6ghz_feature"`
+	Dot11axBcastProbeResponseInterval types.Int64                               `tfsdk:"dot11ax_bcast_probe_response_interval"`
 }
 type WirelessRFProfileDcaAllowedChannelsData struct {
+	Channel types.Int64 `tfsdk:"channel"`
+}
+type WirelessRFProfileDcaRemovedChannelsData struct {
 	Channel types.Int64 `tfsdk:"channel"`
 }
 
@@ -274,6 +304,48 @@ func (data WirelessRFProfile) addToBodyXML(ctx context.Context, config WirelessR
 	}
 	if !data.TrapThresholdUtilization.IsNull() && !data.TrapThresholdUtilization.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/trap-threshold-utilization", strconv.FormatInt(data.TrapThresholdUtilization.ValueInt64(), 10))
+	}
+	if !data.HighDensityRxSopThreshold.IsNull() && !data.HighDensityRxSopThreshold.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/rx-sen-sop-threshold", data.HighDensityRxSopThreshold.ValueString())
+	}
+	if !data.HighDensityRxSopThresholdCustom.IsNull() && !data.HighDensityRxSopThresholdCustom.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/rx-sen-sop-custom", strconv.FormatInt(data.HighDensityRxSopThresholdCustom.ValueInt64(), 10))
+	}
+	if len(data.DcaRemovedChannels) > 0 {
+		for _, item := range data.DcaRemovedChannels {
+			cBody := netconf.Body{}
+			if !item.Channel.IsNull() && !item.Channel.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "channel", strconv.FormatInt(item.Channel.ValueInt64(), 10))
+			}
+			body = helpers.SetRawFromXPath(body, data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel", cBody.Res())
+		}
+	}
+	if !data.ChannelForeign.IsNull() && !data.ChannelForeign.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/dca-contribution-interference", data.ChannelForeign.ValueBool())
+	}
+	if !data.ChannelChanWidth.IsNull() && !data.ChannelChanWidth.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/rf-dca-chan-width", data.ChannelChanWidth.ValueString())
+	}
+	if !data.ChannelZeroWaitDfs.IsNull() && !data.ChannelZeroWaitDfs.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/zerowt-dfs", data.ChannelZeroWaitDfs.ValueBool())
+	}
+	if !data.ChannelChanWidthMinimum.IsNull() && !data.ChannelChanWidthMinimum.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/channel-width-min", data.ChannelChanWidthMinimum.ValueString())
+	}
+	if !data.ChannelChanWidthMaximum.IsNull() && !data.ChannelChanWidthMaximum.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/channel-width-max", data.ChannelChanWidthMaximum.ValueString())
+	}
+	if !data.ChannelPsc.IsNull() && !data.ChannelPsc.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/psc-bias", data.ChannelPsc.ValueBool())
+	}
+	if !data.Dot11axMultiBssidProfile.IsNull() && !data.Dot11axMultiBssidProfile.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/mbssid-prof-name", data.Dot11axMultiBssidProfile.ValueString())
+	}
+	if !data.Dot11ax6ghzFeature.IsNull() && !data.Dot11ax6ghzFeature.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/dot11ax-6ghz-feature", data.Dot11ax6ghzFeature.ValueString())
+	}
+	if !data.Dot11axBcastProbeResponseInterval.IsNull() && !data.Dot11axBcastProbeResponseInterval.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/he-bcast-probe-resp-intvl", strconv.FormatInt(data.Dot11axBcastProbeResponseInterval.ValueInt64(), 10))
 	}
 	return body
 }
@@ -484,6 +556,96 @@ func (data *WirelessRFProfile) updateFromBodyXML(ctx context.Context, res xmldot
 	} else {
 		data.TrapThresholdUtilization = types.Int64Null()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rx-sen-sop-threshold"); value.Exists() && !data.HighDensityRxSopThreshold.IsNull() {
+		data.HighDensityRxSopThreshold = types.StringValue(value.String())
+	} else {
+		data.HighDensityRxSopThreshold = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rx-sen-sop-custom"); value.Exists() && !data.HighDensityRxSopThresholdCustom.IsNull() {
+		data.HighDensityRxSopThresholdCustom = types.Int64Value(value.Int())
+	} else {
+		data.HighDensityRxSopThresholdCustom = types.Int64Null()
+	}
+	for i := range data.DcaRemovedChannels {
+		keys := [...]string{"channel"}
+		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
+
+		var r xmldot.Result
+		helpers.GetFromXPath(res, "data"+data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel").ForEach(
+			func(_ int, v xmldot.Result) bool {
+				found := false
+				for ik := range keys {
+					if v.Get(keys[ik]).String() == keyValues[ik] {
+						found = true
+						continue
+					}
+					found = false
+					break
+				}
+				if found {
+					r = v
+					return false
+				}
+				return true
+			},
+		)
+		if value := helpers.GetFromXPath(r, "channel"); value.Exists() && !data.DcaRemovedChannels[i].Channel.IsNull() {
+			data.DcaRemovedChannels[i].Channel = types.Int64Value(value.Int())
+		} else {
+			data.DcaRemovedChannels[i].Channel = types.Int64Null()
+		}
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dca-contribution-interference"); !data.ChannelForeign.IsNull() {
+		if value.Exists() {
+			data.ChannelForeign = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelForeign = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-chan-width"); value.Exists() && !data.ChannelChanWidth.IsNull() {
+		data.ChannelChanWidth = types.StringValue(value.String())
+	} else {
+		data.ChannelChanWidth = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/zerowt-dfs"); !data.ChannelZeroWaitDfs.IsNull() {
+		if value.Exists() {
+			data.ChannelZeroWaitDfs = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelZeroWaitDfs = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-width-min"); value.Exists() && !data.ChannelChanWidthMinimum.IsNull() {
+		data.ChannelChanWidthMinimum = types.StringValue(value.String())
+	} else {
+		data.ChannelChanWidthMinimum = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-width-max"); value.Exists() && !data.ChannelChanWidthMaximum.IsNull() {
+		data.ChannelChanWidthMaximum = types.StringValue(value.String())
+	} else {
+		data.ChannelChanWidthMaximum = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/psc-bias"); !data.ChannelPsc.IsNull() {
+		if value.Exists() {
+			data.ChannelPsc = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelPsc = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mbssid-prof-name"); value.Exists() && !data.Dot11axMultiBssidProfile.IsNull() {
+		data.Dot11axMultiBssidProfile = types.StringValue(value.String())
+	} else {
+		data.Dot11axMultiBssidProfile = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dot11ax-6ghz-feature"); value.Exists() && !data.Dot11ax6ghzFeature.IsNull() {
+		data.Dot11ax6ghzFeature = types.StringValue(value.String())
+	} else {
+		data.Dot11ax6ghzFeature = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/he-bcast-probe-resp-intvl"); value.Exists() && !data.Dot11axBcastProbeResponseInterval.IsNull() {
+		data.Dot11axBcastProbeResponseInterval = types.Int64Value(value.Int())
+	} else {
+		data.Dot11axBcastProbeResponseInterval = types.Int64Null()
+	}
 }
 
 // End of section. //template:end updateFromBodyXML
@@ -602,6 +764,56 @@ func (data *WirelessRFProfile) fromBodyXML(ctx context.Context, res xmldot.Resul
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/trap-threshold-utilization"); value.Exists() {
 		data.TrapThresholdUtilization = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rx-sen-sop-threshold"); value.Exists() {
+		data.HighDensityRxSopThreshold = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rx-sen-sop-custom"); value.Exists() {
+		data.HighDensityRxSopThresholdCustom = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel"); value.Exists() {
+		data.DcaRemovedChannels = make([]WirelessRFProfileDcaRemovedChannels, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessRFProfileDcaRemovedChannels{}
+			if cValue := helpers.GetFromXPath(v, "channel"); cValue.Exists() {
+				item.Channel = types.Int64Value(cValue.Int())
+			}
+			data.DcaRemovedChannels = append(data.DcaRemovedChannels, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dca-contribution-interference"); value.Exists() {
+		data.ChannelForeign = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelForeign = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-chan-width"); value.Exists() {
+		data.ChannelChanWidth = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/zerowt-dfs"); value.Exists() {
+		data.ChannelZeroWaitDfs = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelZeroWaitDfs = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-width-min"); value.Exists() {
+		data.ChannelChanWidthMinimum = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-width-max"); value.Exists() {
+		data.ChannelChanWidthMaximum = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/psc-bias"); value.Exists() {
+		data.ChannelPsc = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelPsc = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mbssid-prof-name"); value.Exists() {
+		data.Dot11axMultiBssidProfile = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dot11ax-6ghz-feature"); value.Exists() {
+		data.Dot11ax6ghzFeature = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/he-bcast-probe-resp-intvl"); value.Exists() {
+		data.Dot11axBcastProbeResponseInterval = types.Int64Value(value.Int())
 	}
 }
 
@@ -722,6 +934,56 @@ func (data *WirelessRFProfileData) fromBodyXML(ctx context.Context, res xmldot.R
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/trap-threshold-utilization"); value.Exists() {
 		data.TrapThresholdUtilization = types.Int64Value(value.Int())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rx-sen-sop-threshold"); value.Exists() {
+		data.HighDensityRxSopThreshold = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rx-sen-sop-custom"); value.Exists() {
+		data.HighDensityRxSopThresholdCustom = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel"); value.Exists() {
+		data.DcaRemovedChannels = make([]WirelessRFProfileDcaRemovedChannelsData, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessRFProfileDcaRemovedChannelsData{}
+			if cValue := helpers.GetFromXPath(v, "channel"); cValue.Exists() {
+				item.Channel = types.Int64Value(cValue.Int())
+			}
+			data.DcaRemovedChannels = append(data.DcaRemovedChannels, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dca-contribution-interference"); value.Exists() {
+		data.ChannelForeign = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelForeign = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-chan-width"); value.Exists() {
+		data.ChannelChanWidth = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/zerowt-dfs"); value.Exists() {
+		data.ChannelZeroWaitDfs = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelZeroWaitDfs = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-width-min"); value.Exists() {
+		data.ChannelChanWidthMinimum = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-width-max"); value.Exists() {
+		data.ChannelChanWidthMaximum = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/psc-bias"); value.Exists() {
+		data.ChannelPsc = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelPsc = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mbssid-prof-name"); value.Exists() {
+		data.Dot11axMultiBssidProfile = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dot11ax-6ghz-feature"); value.Exists() {
+		data.Dot11ax6ghzFeature = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/he-bcast-probe-resp-intvl"); value.Exists() {
+		data.Dot11axBcastProbeResponseInterval = types.Int64Value(value.Int())
+	}
 }
 
 // End of section. //template:end fromBodyDataXML
@@ -730,6 +992,69 @@ func (data *WirelessRFProfileData) fromBodyXML(ctx context.Context, res xmldot.R
 
 func (data *WirelessRFProfile) addDeletedItemsXML(ctx context.Context, state WirelessRFProfile, body string) string {
 	b := netconf.NewBody(body)
+	if !state.Dot11axBcastProbeResponseInterval.IsNull() && data.Dot11axBcastProbeResponseInterval.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/he-bcast-probe-resp-intvl")
+	}
+	if !state.Dot11ax6ghzFeature.IsNull() && data.Dot11ax6ghzFeature.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/dot11ax-6ghz-feature")
+	}
+	if !state.Dot11axMultiBssidProfile.IsNull() && data.Dot11axMultiBssidProfile.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/mbssid-prof-name")
+	}
+	if !state.ChannelPsc.IsNull() && data.ChannelPsc.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/psc-bias")
+	}
+	if !state.ChannelChanWidthMaximum.IsNull() && data.ChannelChanWidthMaximum.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/channel-width-max")
+	}
+	if !state.ChannelChanWidthMinimum.IsNull() && data.ChannelChanWidthMinimum.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/channel-width-min")
+	}
+	if !state.ChannelZeroWaitDfs.IsNull() && data.ChannelZeroWaitDfs.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/zerowt-dfs")
+	}
+	if !state.ChannelChanWidth.IsNull() && data.ChannelChanWidth.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/rf-dca-chan-width")
+	}
+	if !state.ChannelForeign.IsNull() && data.ChannelForeign.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/dca-contribution-interference")
+	}
+	for i := range state.DcaRemovedChannels {
+		stateKeys := [...]string{"channel"}
+		stateKeyValues := [...]string{strconv.FormatInt(state.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
+		predicates := ""
+		for i := range stateKeys {
+			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
+		}
+
+		emptyKeys := true
+		if !reflect.ValueOf(state.DcaRemovedChannels[i].Channel.ValueInt64()).IsZero() {
+			emptyKeys = false
+		}
+		if emptyKeys {
+			continue
+		}
+
+		found := false
+		for j := range data.DcaRemovedChannels {
+			found = true
+			if state.DcaRemovedChannels[i].Channel.ValueInt64() != data.DcaRemovedChannels[j].Channel.ValueInt64() {
+				found = false
+			}
+			if found {
+				break
+			}
+		}
+		if !found {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel%v", predicates))
+		}
+	}
+	if !state.HighDensityRxSopThresholdCustom.IsNull() && data.HighDensityRxSopThresholdCustom.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/rx-sen-sop-custom")
+	}
+	if !state.HighDensityRxSopThreshold.IsNull() && data.HighDensityRxSopThreshold.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/rx-sen-sop-threshold")
+	}
 	if !state.TrapThresholdUtilization.IsNull() && data.TrapThresholdUtilization.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/trap-threshold-utilization")
 	}
@@ -870,6 +1195,49 @@ func (data *WirelessRFProfile) addDeletedItemsXML(ctx context.Context, state Wir
 
 func (data *WirelessRFProfile) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.Dot11axBcastProbeResponseInterval.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/he-bcast-probe-resp-intvl")
+	}
+	if !data.Dot11ax6ghzFeature.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dot11ax-6ghz-feature")
+	}
+	if !data.Dot11axMultiBssidProfile.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/mbssid-prof-name")
+	}
+	if !data.ChannelPsc.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/psc-bias")
+	}
+	if !data.ChannelChanWidthMaximum.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/channel-width-max")
+	}
+	if !data.ChannelChanWidthMinimum.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/channel-width-min")
+	}
+	if !data.ChannelZeroWaitDfs.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/zerowt-dfs")
+	}
+	if !data.ChannelChanWidth.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rf-dca-chan-width")
+	}
+	if !data.ChannelForeign.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dca-contribution-interference")
+	}
+	for i := range data.DcaRemovedChannels {
+		keys := [...]string{"channel"}
+		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel%v", predicates))
+	}
+	if !data.HighDensityRxSopThresholdCustom.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-custom")
+	}
+	if !data.HighDensityRxSopThreshold.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-threshold")
+	}
 	if !data.TrapThresholdUtilization.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/trap-threshold-utilization")
 	}
@@ -988,6 +1356,49 @@ func (data *WirelessRFProfile) addDeletePathsXML(ctx context.Context, body strin
 // deleted: it skips attributes marked builtin_keep so destroying one never disables it.
 func (data *WirelessRFProfile) addBuiltinDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.Dot11axBcastProbeResponseInterval.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/he-bcast-probe-resp-intvl")
+	}
+	if !data.Dot11ax6ghzFeature.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dot11ax-6ghz-feature")
+	}
+	if !data.Dot11axMultiBssidProfile.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/mbssid-prof-name")
+	}
+	if !data.ChannelPsc.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/psc-bias")
+	}
+	if !data.ChannelChanWidthMaximum.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/channel-width-max")
+	}
+	if !data.ChannelChanWidthMinimum.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/channel-width-min")
+	}
+	if !data.ChannelZeroWaitDfs.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/zerowt-dfs")
+	}
+	if !data.ChannelChanWidth.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rf-dca-chan-width")
+	}
+	if !data.ChannelForeign.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dca-contribution-interference")
+	}
+	for i := range data.DcaRemovedChannels {
+		keys := [...]string{"channel"}
+		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel%v", predicates))
+	}
+	if !data.HighDensityRxSopThresholdCustom.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-custom")
+	}
+	if !data.HighDensityRxSopThreshold.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-threshold")
+	}
 	if !data.TrapThresholdUtilization.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/trap-threshold-utilization")
 	}
