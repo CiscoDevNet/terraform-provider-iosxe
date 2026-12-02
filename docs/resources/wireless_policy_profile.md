@@ -36,6 +36,23 @@ resource "iosxe_wireless_policy_profile" "example" {
       name = "S2-AVC-MON-OUT"
     }
   ]
+  ipv6_flow_monitors_input = [
+    {
+      name = "S2-AVC6-MON-IN"
+    }
+  ]
+  ipv6_flow_monitors_output = [
+    {
+      name = "S2-AVC6-MON-OUT"
+    }
+  ]
+  autoqos_mode       = "autoqos-voice"
+  ipv4_dhcp_required = true
+  ipv4_arp_proxy     = true
+  radius_profiling   = true
+  accounting_interim = false
+  exclusionlist      = false
+  multicast_vlan     = 200
   mobility_anchors = [
     {
       ip       = "192.0.2.10"
@@ -55,23 +72,36 @@ resource "iosxe_wireless_policy_profile" "example" {
 ### Optional
 
 - `aaa_override` (Boolean) This flag is set when aaa override is enabled
+- `accounting_interim` (Boolean) Enables interim accounting messages
 - `accounting_list` (String) Specifies the accounting list configured on the policy profile.
+- `autoqos_mode` (String) AutoQoS mode of the policy profile (`autoqos mode`). `autoqos-enterprise` is `enterprise-avc`, `autoqos-voice` is `voice`, `autoqos-guest` is `guest` and `autoqos-fastlane` is `fastlane`. Setting a mode does not write the per-SSID or per-client service policies. The default `autoqos-disabled` is not returned on read, so leave the attribute unset to disable AutoQoS; setting `autoqos-disabled` shows a change on every plan.
+  - Choices: `autoqos-disabled`, `autoqos-enterprise`, `autoqos-fastlane`, `autoqos-guest`, `autoqos-voice`
 - `description` (String) This object specifies the description associated to this WLAN policy.This can be any user defined string
 - `device` (String) A device name from the provider configuration.
 - `dhcp_tlv_caching` (Boolean) DHCP TLV caching
+- `exclusionlist` (Boolean) This is the flag that can enable or disable the client blacklisting feature for a WLAN.
 - `exclusionlist_timeout` (Number) Set time the client will be excluded
   - Range: `0`-`2147483647`
 - `http_tlv_caching` (Boolean) HTTP TLV caching
 - `idle_timeout` (Number) The duration of idle timeout in seconds
   - Range: `15`-`100000`
 - `ipv4_acl` (String) Name of IPV4 ACL
+- `ipv4_arp_proxy` (Boolean) Enable or disable Address Resolution Protocol (ARP) proxy feature.
+- `ipv4_dhcp_required` (Boolean) DHCP required for all clients on this WLAN
 - `ipv4_flow_monitors_input` (Attributes List) IPv4 ingress flow monitor associated to policy profile (see [below for nested schema](#nestedatt--ipv4_flow_monitors_input))
 - `ipv4_flow_monitors_output` (Attributes List) IPv4 egress flow monitor associated to policy profile (see [below for nested schema](#nestedatt--ipv4_flow_monitors_output))
 - `ipv6_acl` (String) Configure the name of IPV6 ACL
+- `ipv6_flow_monitors_input` (Attributes List) IPv6 ingress flow monitor associated to policy profile (see [below for nested schema](#nestedatt--ipv6_flow_monitors_input))
+- `ipv6_flow_monitors_output` (Attributes List) IPv6 egress flow monitor associated to policy profile (see [below for nested schema](#nestedatt--ipv6_flow_monitors_output))
 - `mobility_anchors` (Attributes List) Guest mm DB associated to policy profile. The controller rejects it together with `static_ip_mobility`. (see [below for nested schema](#nestedatt--mobility_anchors))
+- `multicast_vlan` (Number) Multicast Vlan Id attached to the wireless lan.
+  - Range: `1`-`4094`
 - `nac` (Boolean) This flag is set when NAC is enabled
 - `nac_type` (String) Type of Network Authentication Control (NAC) supported
   - Choices: `nac-support-radius`
+- `radius_profiling` (Boolean) Radius profiling
+- `service_policy_client_input` (String) This object specifies the ingress service-policy name. It can be system generated policy name or user-defined policy name.
+- `service_policy_client_output` (String) This object specifies the egress service-policy name. It can be system generated policy name or user-defined policy name.
 - `service_policy_input` (String) This object specifies the ingress service-policy name. It can be system generated policy name or user-defined policy name.
 - `service_policy_output` (String) This object specifies the egress service-policy name. It can be system generated policy name or user-defined policy name.
 - `session_timeout` (Number) Configures client Session timeout
@@ -94,6 +124,22 @@ Required:
 
 <a id="nestedatt--ipv4_flow_monitors_output"></a>
 ### Nested Schema for `ipv4_flow_monitors_output`
+
+Required:
+
+- `name` (String) Flow monitor name
+
+
+<a id="nestedatt--ipv6_flow_monitors_input"></a>
+### Nested Schema for `ipv6_flow_monitors_input`
+
+Required:
+
+- `name` (String) Flow monitor name
+
+
+<a id="nestedatt--ipv6_flow_monitors_output"></a>
+### Nested Schema for `ipv6_flow_monitors_output`
 
 Required:
 
