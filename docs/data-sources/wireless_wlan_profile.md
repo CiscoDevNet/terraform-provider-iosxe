@@ -36,10 +36,24 @@ data "iosxe_wireless_wlan_profile" "example" {
 - `bss_max_idle` (Boolean) Configure BSS max idle processing per WLAN
 - `bss_transition` (Boolean) Configure BSS transition per WLAN
 - `ccx_aironet_ie` (Boolean) This object indicates the support for the Cisco Compatible Extensions Aironet information element on this WLAN.
+- `channel_scan_defer_priority_0` (Boolean) Defer off-channel scanning for user priority 0 (`channel-scan defer-priority 0`). Disabled by default
+- `channel_scan_defer_priority_1` (Boolean) Defer off-channel scanning for user priority 1 (`channel-scan defer-priority 1`). Disabled by default
+- `channel_scan_defer_priority_2` (Boolean) Defer off-channel scanning for user priority 2 (`channel-scan defer-priority 2`). Disabled by default
+- `channel_scan_defer_priority_3` (Boolean) Defer off-channel scanning for user priority 3 (`channel-scan defer-priority 3`). Disabled by default
+- `channel_scan_defer_priority_4` (Boolean) Defer off-channel scanning for user priority 4 (`channel-scan defer-priority 4`). Disabled by default
+- `channel_scan_defer_priority_5` (Boolean) Defer off-channel scanning for user priority 5 (`channel-scan defer-priority 5`). Enabled by default
+- `channel_scan_defer_priority_6` (Boolean) Defer off-channel scanning for user priority 6 (`channel-scan defer-priority 6`). Enabled by default
+- `channel_scan_defer_priority_7` (Boolean) Defer off-channel scanning for user priority 7 (`channel-scan defer-priority 7`). Disabled by default
+- `chd` (Boolean) Enable Coverage Hole Detection (`chd`). Enabled by default
 - `dms` (Boolean) Configure DMS processing per WLAN
+- `dot11ax_target_waketime` (Boolean) Enable 802.11ax Target Wake Time (`dot11ax target-waketime`)
+- `dot11ax_twt_broadcast_support` (Boolean) Enable 802.11ax broadcast Target Wake Time (`dot11ax twt-broadcast-support`)
 - `id` (String) The path of the retrieved object.
 - `load_balance` (Boolean) Allow/Disallow Load Balance on a WLAN
 - `mac_filtering` (String) Set MAC filtering support on WLAN
+- `media_stream_multicast_direct` (Boolean) Enable media-stream multicast-direct (`media-stream multicast-direct`)
+- `multicast_buffer_enable` (Boolean) Enable the AP multicast buffer (`multicast buffer`). Required by `multicast_buffer_value`
+- `multicast_buffer_value` (Number) AP multicast buffer size in packets (`multicast buffer <30-60>`). Requires `multicast_buffer_enable`
 - `okc` (Boolean) Enable/disable opportunistic key caching
 - `peer_blocking` (String) Represents the name of the ACL applied to this WLAN. If it is required to remove the ACL
 - `radio_policies` (Attributes List) Bands the WLAN is broadcast on (`radio policy dot11 24ghz|5ghz|6ghz`). With no entries the controller uses all bands, and 6 GHz comes up only when WPA3 and 802.11ax are enabled. A WLAN broadcast only on 6 GHz requires `security_wpa_wpa2` false, `security_wpa_wpa3` true and `security_pmf` `apf-vap-pmf-required` (see [below for nested schema](#nestedatt--radio_policies))
