@@ -24,6 +24,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"reflect"
 	"strconv"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
@@ -37,143 +38,159 @@ import (
 
 // Section below is generated&owned by "gen/generator.go". //template:begin types
 type WirelessAPJoinProfile struct {
-	Device                                          types.String `tfsdk:"device"`
-	Id                                              types.String `tfsdk:"id"`
-	Name                                            types.String `tfsdk:"name"`
-	Description                                     types.String `tfsdk:"description"`
-	CapwapWindowSize                                types.Int64  `tfsdk:"capwap_window_size"`
-	Country                                         types.String `tfsdk:"country"`
-	Ssh                                             types.Bool   `tfsdk:"ssh"`
-	MgmtuserUsername                                types.String `tfsdk:"mgmtuser_username"`
-	MgmtuserPassword                                types.String `tfsdk:"mgmtuser_password"`
-	MgmtuserPasswordWO                              types.String `tfsdk:"mgmtuser_password_wo"`
-	MgmtuserPasswordWOVersion                       types.Int64  `tfsdk:"mgmtuser_password_wo_version"`
-	MgmtuserPasswordType                            types.String `tfsdk:"mgmtuser_password_type"`
-	MgmtuserSecret                                  types.String `tfsdk:"mgmtuser_secret"`
-	MgmtuserSecretWO                                types.String `tfsdk:"mgmtuser_secret_wo"`
-	MgmtuserSecretWOVersion                         types.Int64  `tfsdk:"mgmtuser_secret_wo_version"`
-	MgmtuserSecretType                              types.String `tfsdk:"mgmtuser_secret_type"`
-	NtpIp                                           types.String `tfsdk:"ntp_ip"`
-	SyslogHost                                      types.String `tfsdk:"syslog_host"`
-	SyslogFacility                                  types.String `tfsdk:"syslog_facility"`
-	SyslogLevel                                     types.String `tfsdk:"syslog_level"`
-	Apphost                                         types.Bool   `tfsdk:"apphost"`
-	AssociationLimit                                types.Int64  `tfsdk:"association_limit"`
-	Awips                                           types.Bool   `tfsdk:"awips"`
-	AwipsForensic                                   types.Bool   `tfsdk:"awips_forensic"`
-	CapwapRetransmitCount                           types.Int64  `tfsdk:"capwap_retransmit_count"`
-	CapwapRetransmitInterval                        types.Int64  `tfsdk:"capwap_retransmit_interval"`
-	CapwapTimersDiscoveryTimeout                    types.Int64  `tfsdk:"capwap_timers_discovery_timeout"`
-	CapwapTimersFastHeartbeatTimeout                types.Int64  `tfsdk:"capwap_timers_fast_heartbeat_timeout"`
-	CapwapTimersHeartbeatTimeout                    types.Int64  `tfsdk:"capwap_timers_heartbeat_timeout"`
-	CapwapTimersPrimaryDiscoveryTimeout             types.Int64  `tfsdk:"capwap_timers_primary_discovery_timeout"`
-	CapwapTimersPrimedJoinTimeout                   types.Int64  `tfsdk:"capwap_timers_primed_join_timeout"`
-	CapwapBackupPrimaryName                         types.String `tfsdk:"capwap_backup_primary_name"`
-	CapwapBackupPrimaryIp                           types.String `tfsdk:"capwap_backup_primary_ip"`
-	CapwapBackupSecondaryName                       types.String `tfsdk:"capwap_backup_secondary_name"`
-	CapwapBackupSecondaryIp                         types.String `tfsdk:"capwap_backup_secondary_ip"`
-	CapwapFallback                                  types.Bool   `tfsdk:"capwap_fallback"`
-	CapwapDiscoveryPrivate                          types.Bool   `tfsdk:"capwap_discovery_private"`
-	CapwapDiscoveryPublic                           types.Bool   `tfsdk:"capwap_discovery_public"`
-	Cdp                                             types.Bool   `tfsdk:"cdp"`
-	Dot1xEapType                                    types.String `tfsdk:"dot1x_eap_type"`
-	Dot1xUsername                                   types.String `tfsdk:"dot1x_username"`
-	Dot1xPassword                                   types.String `tfsdk:"dot1x_password"`
-	Dot1xPasswordWO                                 types.String `tfsdk:"dot1x_password_wo"`
-	Dot1xPasswordWOVersion                          types.Int64  `tfsdk:"dot1x_password_wo_version"`
-	Dot1xPasswordType                               types.String `tfsdk:"dot1x_password_type"`
-	Hyperlocation                                   types.Bool   `tfsdk:"hyperlocation"`
-	IpDhcpFallback                                  types.Bool   `tfsdk:"ip_dhcp_fallback"`
-	Lag                                             types.Bool   `tfsdk:"lag"`
-	Led                                             types.Bool   `tfsdk:"led"`
-	MeshProfile                                     types.String `tfsdk:"mesh_profile"`
-	RogueDetectionEnable                            types.Bool   `tfsdk:"rogue_detection_enable"`
-	RogueDetectionMinRssi                           types.Int64  `tfsdk:"rogue_detection_min_rssi"`
-	RogueDetectionMinTransientTime                  types.Int64  `tfsdk:"rogue_detection_min_transient_time"`
-	RogueDetectionReportInterval                    types.Int64  `tfsdk:"rogue_detection_report_interval"`
-	StatisticsApSystemMonitoringEnable              types.Bool   `tfsdk:"statistics_ap_system_monitoring_enable"`
-	StatisticsApSystemMonitoringAlarmEnable         types.Bool   `tfsdk:"statistics_ap_system_monitoring_alarm_enable"`
-	StatisticsApSystemMonitoringAlarmHoldTime       types.Int64  `tfsdk:"statistics_ap_system_monitoring_alarm_hold_time"`
-	StatisticsApSystemMonitoringAlarmRetransmitTime types.Int64  `tfsdk:"statistics_ap_system_monitoring_alarm_retransmit_time"`
-	StatisticsApSystemMonitoringCpuThreshold        types.Int64  `tfsdk:"statistics_ap_system_monitoring_cpu_threshold"`
-	StatisticsApSystemMonitoringMemThreshold        types.Int64  `tfsdk:"statistics_ap_system_monitoring_mem_threshold"`
-	StatisticsApSystemMonitoringSamplingInterval    types.Int64  `tfsdk:"statistics_ap_system_monitoring_sampling_interval"`
-	StatisticsApSystemMonitoringStatsInterval       types.Int64  `tfsdk:"statistics_ap_system_monitoring_stats_interval"`
-	StatisticsTrafficDistribution                   types.Bool   `tfsdk:"statistics_traffic_distribution"`
-	StatisticsTrafficDistributionInterval           types.Int64  `tfsdk:"statistics_traffic_distribution_interval"`
-	StatisticsApRadioMonitoringEnable               types.Bool   `tfsdk:"statistics_ap_radio_monitoring_enable"`
-	StatisticsApRadioMonitoringSamplingInterval     types.Int64  `tfsdk:"statistics_ap_radio_monitoring_sampling_interval"`
-	StatsTimer                                      types.Int64  `tfsdk:"stats_timer"`
-	TcpAdjustMssEnable                              types.Bool   `tfsdk:"tcp_adjust_mss_enable"`
-	TcpAdjustMssSize                                types.Int64  `tfsdk:"tcp_adjust_mss_size"`
-	BleScan                                         types.Bool   `tfsdk:"ble_scan"`
+	Device                                          types.String                              `tfsdk:"device"`
+	Id                                              types.String                              `tfsdk:"id"`
+	Name                                            types.String                              `tfsdk:"name"`
+	Description                                     types.String                              `tfsdk:"description"`
+	CapwapWindowSize                                types.Int64                               `tfsdk:"capwap_window_size"`
+	Country                                         types.String                              `tfsdk:"country"`
+	Ssh                                             types.Bool                                `tfsdk:"ssh"`
+	MgmtuserUsername                                types.String                              `tfsdk:"mgmtuser_username"`
+	MgmtuserPassword                                types.String                              `tfsdk:"mgmtuser_password"`
+	MgmtuserPasswordWO                              types.String                              `tfsdk:"mgmtuser_password_wo"`
+	MgmtuserPasswordWOVersion                       types.Int64                               `tfsdk:"mgmtuser_password_wo_version"`
+	MgmtuserPasswordType                            types.String                              `tfsdk:"mgmtuser_password_type"`
+	MgmtuserSecret                                  types.String                              `tfsdk:"mgmtuser_secret"`
+	MgmtuserSecretWO                                types.String                              `tfsdk:"mgmtuser_secret_wo"`
+	MgmtuserSecretWOVersion                         types.Int64                               `tfsdk:"mgmtuser_secret_wo_version"`
+	MgmtuserSecretType                              types.String                              `tfsdk:"mgmtuser_secret_type"`
+	NtpIp                                           types.String                              `tfsdk:"ntp_ip"`
+	SyslogHost                                      types.String                              `tfsdk:"syslog_host"`
+	SyslogFacility                                  types.String                              `tfsdk:"syslog_facility"`
+	SyslogLevel                                     types.String                              `tfsdk:"syslog_level"`
+	Apphost                                         types.Bool                                `tfsdk:"apphost"`
+	AssociationLimit                                types.Int64                               `tfsdk:"association_limit"`
+	Awips                                           types.Bool                                `tfsdk:"awips"`
+	AwipsForensic                                   types.Bool                                `tfsdk:"awips_forensic"`
+	CapwapRetransmitCount                           types.Int64                               `tfsdk:"capwap_retransmit_count"`
+	CapwapRetransmitInterval                        types.Int64                               `tfsdk:"capwap_retransmit_interval"`
+	CapwapTimersDiscoveryTimeout                    types.Int64                               `tfsdk:"capwap_timers_discovery_timeout"`
+	CapwapTimersFastHeartbeatTimeout                types.Int64                               `tfsdk:"capwap_timers_fast_heartbeat_timeout"`
+	CapwapTimersHeartbeatTimeout                    types.Int64                               `tfsdk:"capwap_timers_heartbeat_timeout"`
+	CapwapTimersPrimaryDiscoveryTimeout             types.Int64                               `tfsdk:"capwap_timers_primary_discovery_timeout"`
+	CapwapTimersPrimedJoinTimeout                   types.Int64                               `tfsdk:"capwap_timers_primed_join_timeout"`
+	CapwapBackupPrimaryName                         types.String                              `tfsdk:"capwap_backup_primary_name"`
+	CapwapBackupPrimaryIp                           types.String                              `tfsdk:"capwap_backup_primary_ip"`
+	CapwapBackupSecondaryName                       types.String                              `tfsdk:"capwap_backup_secondary_name"`
+	CapwapBackupSecondaryIp                         types.String                              `tfsdk:"capwap_backup_secondary_ip"`
+	CapwapFallback                                  types.Bool                                `tfsdk:"capwap_fallback"`
+	CapwapDiscoveryPrivate                          types.Bool                                `tfsdk:"capwap_discovery_private"`
+	CapwapDiscoveryPublic                           types.Bool                                `tfsdk:"capwap_discovery_public"`
+	Cdp                                             types.Bool                                `tfsdk:"cdp"`
+	Dot1xEapType                                    types.String                              `tfsdk:"dot1x_eap_type"`
+	Dot1xUsername                                   types.String                              `tfsdk:"dot1x_username"`
+	Dot1xPassword                                   types.String                              `tfsdk:"dot1x_password"`
+	Dot1xPasswordWO                                 types.String                              `tfsdk:"dot1x_password_wo"`
+	Dot1xPasswordWOVersion                          types.Int64                               `tfsdk:"dot1x_password_wo_version"`
+	Dot1xPasswordType                               types.String                              `tfsdk:"dot1x_password_type"`
+	Hyperlocation                                   types.Bool                                `tfsdk:"hyperlocation"`
+	IpDhcpFallback                                  types.Bool                                `tfsdk:"ip_dhcp_fallback"`
+	Lag                                             types.Bool                                `tfsdk:"lag"`
+	Led                                             types.Bool                                `tfsdk:"led"`
+	MeshProfile                                     types.String                              `tfsdk:"mesh_profile"`
+	RogueDetectionEnable                            types.Bool                                `tfsdk:"rogue_detection_enable"`
+	RogueDetectionMinRssi                           types.Int64                               `tfsdk:"rogue_detection_min_rssi"`
+	RogueDetectionMinTransientTime                  types.Int64                               `tfsdk:"rogue_detection_min_transient_time"`
+	RogueDetectionReportInterval                    types.Int64                               `tfsdk:"rogue_detection_report_interval"`
+	StatisticsApSystemMonitoringEnable              types.Bool                                `tfsdk:"statistics_ap_system_monitoring_enable"`
+	StatisticsApSystemMonitoringAlarmEnable         types.Bool                                `tfsdk:"statistics_ap_system_monitoring_alarm_enable"`
+	StatisticsApSystemMonitoringAlarmHoldTime       types.Int64                               `tfsdk:"statistics_ap_system_monitoring_alarm_hold_time"`
+	StatisticsApSystemMonitoringAlarmRetransmitTime types.Int64                               `tfsdk:"statistics_ap_system_monitoring_alarm_retransmit_time"`
+	StatisticsApSystemMonitoringCpuThreshold        types.Int64                               `tfsdk:"statistics_ap_system_monitoring_cpu_threshold"`
+	StatisticsApSystemMonitoringMemThreshold        types.Int64                               `tfsdk:"statistics_ap_system_monitoring_mem_threshold"`
+	StatisticsApSystemMonitoringSamplingInterval    types.Int64                               `tfsdk:"statistics_ap_system_monitoring_sampling_interval"`
+	StatisticsApSystemMonitoringStatsInterval       types.Int64                               `tfsdk:"statistics_ap_system_monitoring_stats_interval"`
+	StatisticsTrafficDistribution                   types.Bool                                `tfsdk:"statistics_traffic_distribution"`
+	StatisticsTrafficDistributionInterval           types.Int64                               `tfsdk:"statistics_traffic_distribution_interval"`
+	StatisticsApRadioMonitoringEnable               types.Bool                                `tfsdk:"statistics_ap_radio_monitoring_enable"`
+	StatisticsApRadioMonitoringSamplingInterval     types.Int64                               `tfsdk:"statistics_ap_radio_monitoring_sampling_interval"`
+	StatsTimer                                      types.Int64                               `tfsdk:"stats_timer"`
+	TcpAdjustMssEnable                              types.Bool                                `tfsdk:"tcp_adjust_mss_enable"`
+	TcpAdjustMssSize                                types.Int64                               `tfsdk:"tcp_adjust_mss_size"`
+	BleScan                                         types.Bool                                `tfsdk:"ble_scan"`
+	CiscoDnaGrpc                                    types.Bool                                `tfsdk:"cisco_dna_grpc"`
+	SensorEnvironments                              []WirelessAPJoinProfileSensorEnvironments `tfsdk:"sensor_environments"`
+	PreferredMode                                   types.String                              `tfsdk:"preferred_mode"`
+	PacketCapture                                   types.String                              `tfsdk:"packet_capture"`
+}
+type WirelessAPJoinProfileSensorEnvironments struct {
+	SensorType  types.String `tfsdk:"sensor_type"`
+	ConfigState types.String `tfsdk:"config_state"`
 }
 
 type WirelessAPJoinProfileData struct {
-	Device                                          types.String `tfsdk:"device"`
-	Id                                              types.String `tfsdk:"id"`
-	Name                                            types.String `tfsdk:"name"`
-	Description                                     types.String `tfsdk:"description"`
-	CapwapWindowSize                                types.Int64  `tfsdk:"capwap_window_size"`
-	Country                                         types.String `tfsdk:"country"`
-	Ssh                                             types.Bool   `tfsdk:"ssh"`
-	MgmtuserUsername                                types.String `tfsdk:"mgmtuser_username"`
-	MgmtuserPassword                                types.String `tfsdk:"mgmtuser_password"`
-	MgmtuserPasswordType                            types.String `tfsdk:"mgmtuser_password_type"`
-	MgmtuserSecret                                  types.String `tfsdk:"mgmtuser_secret"`
-	MgmtuserSecretType                              types.String `tfsdk:"mgmtuser_secret_type"`
-	NtpIp                                           types.String `tfsdk:"ntp_ip"`
-	SyslogHost                                      types.String `tfsdk:"syslog_host"`
-	SyslogFacility                                  types.String `tfsdk:"syslog_facility"`
-	SyslogLevel                                     types.String `tfsdk:"syslog_level"`
-	Apphost                                         types.Bool   `tfsdk:"apphost"`
-	AssociationLimit                                types.Int64  `tfsdk:"association_limit"`
-	Awips                                           types.Bool   `tfsdk:"awips"`
-	AwipsForensic                                   types.Bool   `tfsdk:"awips_forensic"`
-	CapwapRetransmitCount                           types.Int64  `tfsdk:"capwap_retransmit_count"`
-	CapwapRetransmitInterval                        types.Int64  `tfsdk:"capwap_retransmit_interval"`
-	CapwapTimersDiscoveryTimeout                    types.Int64  `tfsdk:"capwap_timers_discovery_timeout"`
-	CapwapTimersFastHeartbeatTimeout                types.Int64  `tfsdk:"capwap_timers_fast_heartbeat_timeout"`
-	CapwapTimersHeartbeatTimeout                    types.Int64  `tfsdk:"capwap_timers_heartbeat_timeout"`
-	CapwapTimersPrimaryDiscoveryTimeout             types.Int64  `tfsdk:"capwap_timers_primary_discovery_timeout"`
-	CapwapTimersPrimedJoinTimeout                   types.Int64  `tfsdk:"capwap_timers_primed_join_timeout"`
-	CapwapBackupPrimaryName                         types.String `tfsdk:"capwap_backup_primary_name"`
-	CapwapBackupPrimaryIp                           types.String `tfsdk:"capwap_backup_primary_ip"`
-	CapwapBackupSecondaryName                       types.String `tfsdk:"capwap_backup_secondary_name"`
-	CapwapBackupSecondaryIp                         types.String `tfsdk:"capwap_backup_secondary_ip"`
-	CapwapFallback                                  types.Bool   `tfsdk:"capwap_fallback"`
-	CapwapDiscoveryPrivate                          types.Bool   `tfsdk:"capwap_discovery_private"`
-	CapwapDiscoveryPublic                           types.Bool   `tfsdk:"capwap_discovery_public"`
-	Cdp                                             types.Bool   `tfsdk:"cdp"`
-	Dot1xEapType                                    types.String `tfsdk:"dot1x_eap_type"`
-	Dot1xUsername                                   types.String `tfsdk:"dot1x_username"`
-	Dot1xPassword                                   types.String `tfsdk:"dot1x_password"`
-	Dot1xPasswordType                               types.String `tfsdk:"dot1x_password_type"`
-	Hyperlocation                                   types.Bool   `tfsdk:"hyperlocation"`
-	IpDhcpFallback                                  types.Bool   `tfsdk:"ip_dhcp_fallback"`
-	Lag                                             types.Bool   `tfsdk:"lag"`
-	Led                                             types.Bool   `tfsdk:"led"`
-	MeshProfile                                     types.String `tfsdk:"mesh_profile"`
-	RogueDetectionEnable                            types.Bool   `tfsdk:"rogue_detection_enable"`
-	RogueDetectionMinRssi                           types.Int64  `tfsdk:"rogue_detection_min_rssi"`
-	RogueDetectionMinTransientTime                  types.Int64  `tfsdk:"rogue_detection_min_transient_time"`
-	RogueDetectionReportInterval                    types.Int64  `tfsdk:"rogue_detection_report_interval"`
-	StatisticsApSystemMonitoringEnable              types.Bool   `tfsdk:"statistics_ap_system_monitoring_enable"`
-	StatisticsApSystemMonitoringAlarmEnable         types.Bool   `tfsdk:"statistics_ap_system_monitoring_alarm_enable"`
-	StatisticsApSystemMonitoringAlarmHoldTime       types.Int64  `tfsdk:"statistics_ap_system_monitoring_alarm_hold_time"`
-	StatisticsApSystemMonitoringAlarmRetransmitTime types.Int64  `tfsdk:"statistics_ap_system_monitoring_alarm_retransmit_time"`
-	StatisticsApSystemMonitoringCpuThreshold        types.Int64  `tfsdk:"statistics_ap_system_monitoring_cpu_threshold"`
-	StatisticsApSystemMonitoringMemThreshold        types.Int64  `tfsdk:"statistics_ap_system_monitoring_mem_threshold"`
-	StatisticsApSystemMonitoringSamplingInterval    types.Int64  `tfsdk:"statistics_ap_system_monitoring_sampling_interval"`
-	StatisticsApSystemMonitoringStatsInterval       types.Int64  `tfsdk:"statistics_ap_system_monitoring_stats_interval"`
-	StatisticsTrafficDistribution                   types.Bool   `tfsdk:"statistics_traffic_distribution"`
-	StatisticsTrafficDistributionInterval           types.Int64  `tfsdk:"statistics_traffic_distribution_interval"`
-	StatisticsApRadioMonitoringEnable               types.Bool   `tfsdk:"statistics_ap_radio_monitoring_enable"`
-	StatisticsApRadioMonitoringSamplingInterval     types.Int64  `tfsdk:"statistics_ap_radio_monitoring_sampling_interval"`
-	StatsTimer                                      types.Int64  `tfsdk:"stats_timer"`
-	TcpAdjustMssEnable                              types.Bool   `tfsdk:"tcp_adjust_mss_enable"`
-	TcpAdjustMssSize                                types.Int64  `tfsdk:"tcp_adjust_mss_size"`
-	BleScan                                         types.Bool   `tfsdk:"ble_scan"`
+	Device                                          types.String                                  `tfsdk:"device"`
+	Id                                              types.String                                  `tfsdk:"id"`
+	Name                                            types.String                                  `tfsdk:"name"`
+	Description                                     types.String                                  `tfsdk:"description"`
+	CapwapWindowSize                                types.Int64                                   `tfsdk:"capwap_window_size"`
+	Country                                         types.String                                  `tfsdk:"country"`
+	Ssh                                             types.Bool                                    `tfsdk:"ssh"`
+	MgmtuserUsername                                types.String                                  `tfsdk:"mgmtuser_username"`
+	MgmtuserPassword                                types.String                                  `tfsdk:"mgmtuser_password"`
+	MgmtuserPasswordType                            types.String                                  `tfsdk:"mgmtuser_password_type"`
+	MgmtuserSecret                                  types.String                                  `tfsdk:"mgmtuser_secret"`
+	MgmtuserSecretType                              types.String                                  `tfsdk:"mgmtuser_secret_type"`
+	NtpIp                                           types.String                                  `tfsdk:"ntp_ip"`
+	SyslogHost                                      types.String                                  `tfsdk:"syslog_host"`
+	SyslogFacility                                  types.String                                  `tfsdk:"syslog_facility"`
+	SyslogLevel                                     types.String                                  `tfsdk:"syslog_level"`
+	Apphost                                         types.Bool                                    `tfsdk:"apphost"`
+	AssociationLimit                                types.Int64                                   `tfsdk:"association_limit"`
+	Awips                                           types.Bool                                    `tfsdk:"awips"`
+	AwipsForensic                                   types.Bool                                    `tfsdk:"awips_forensic"`
+	CapwapRetransmitCount                           types.Int64                                   `tfsdk:"capwap_retransmit_count"`
+	CapwapRetransmitInterval                        types.Int64                                   `tfsdk:"capwap_retransmit_interval"`
+	CapwapTimersDiscoveryTimeout                    types.Int64                                   `tfsdk:"capwap_timers_discovery_timeout"`
+	CapwapTimersFastHeartbeatTimeout                types.Int64                                   `tfsdk:"capwap_timers_fast_heartbeat_timeout"`
+	CapwapTimersHeartbeatTimeout                    types.Int64                                   `tfsdk:"capwap_timers_heartbeat_timeout"`
+	CapwapTimersPrimaryDiscoveryTimeout             types.Int64                                   `tfsdk:"capwap_timers_primary_discovery_timeout"`
+	CapwapTimersPrimedJoinTimeout                   types.Int64                                   `tfsdk:"capwap_timers_primed_join_timeout"`
+	CapwapBackupPrimaryName                         types.String                                  `tfsdk:"capwap_backup_primary_name"`
+	CapwapBackupPrimaryIp                           types.String                                  `tfsdk:"capwap_backup_primary_ip"`
+	CapwapBackupSecondaryName                       types.String                                  `tfsdk:"capwap_backup_secondary_name"`
+	CapwapBackupSecondaryIp                         types.String                                  `tfsdk:"capwap_backup_secondary_ip"`
+	CapwapFallback                                  types.Bool                                    `tfsdk:"capwap_fallback"`
+	CapwapDiscoveryPrivate                          types.Bool                                    `tfsdk:"capwap_discovery_private"`
+	CapwapDiscoveryPublic                           types.Bool                                    `tfsdk:"capwap_discovery_public"`
+	Cdp                                             types.Bool                                    `tfsdk:"cdp"`
+	Dot1xEapType                                    types.String                                  `tfsdk:"dot1x_eap_type"`
+	Dot1xUsername                                   types.String                                  `tfsdk:"dot1x_username"`
+	Dot1xPassword                                   types.String                                  `tfsdk:"dot1x_password"`
+	Dot1xPasswordType                               types.String                                  `tfsdk:"dot1x_password_type"`
+	Hyperlocation                                   types.Bool                                    `tfsdk:"hyperlocation"`
+	IpDhcpFallback                                  types.Bool                                    `tfsdk:"ip_dhcp_fallback"`
+	Lag                                             types.Bool                                    `tfsdk:"lag"`
+	Led                                             types.Bool                                    `tfsdk:"led"`
+	MeshProfile                                     types.String                                  `tfsdk:"mesh_profile"`
+	RogueDetectionEnable                            types.Bool                                    `tfsdk:"rogue_detection_enable"`
+	RogueDetectionMinRssi                           types.Int64                                   `tfsdk:"rogue_detection_min_rssi"`
+	RogueDetectionMinTransientTime                  types.Int64                                   `tfsdk:"rogue_detection_min_transient_time"`
+	RogueDetectionReportInterval                    types.Int64                                   `tfsdk:"rogue_detection_report_interval"`
+	StatisticsApSystemMonitoringEnable              types.Bool                                    `tfsdk:"statistics_ap_system_monitoring_enable"`
+	StatisticsApSystemMonitoringAlarmEnable         types.Bool                                    `tfsdk:"statistics_ap_system_monitoring_alarm_enable"`
+	StatisticsApSystemMonitoringAlarmHoldTime       types.Int64                                   `tfsdk:"statistics_ap_system_monitoring_alarm_hold_time"`
+	StatisticsApSystemMonitoringAlarmRetransmitTime types.Int64                                   `tfsdk:"statistics_ap_system_monitoring_alarm_retransmit_time"`
+	StatisticsApSystemMonitoringCpuThreshold        types.Int64                                   `tfsdk:"statistics_ap_system_monitoring_cpu_threshold"`
+	StatisticsApSystemMonitoringMemThreshold        types.Int64                                   `tfsdk:"statistics_ap_system_monitoring_mem_threshold"`
+	StatisticsApSystemMonitoringSamplingInterval    types.Int64                                   `tfsdk:"statistics_ap_system_monitoring_sampling_interval"`
+	StatisticsApSystemMonitoringStatsInterval       types.Int64                                   `tfsdk:"statistics_ap_system_monitoring_stats_interval"`
+	StatisticsTrafficDistribution                   types.Bool                                    `tfsdk:"statistics_traffic_distribution"`
+	StatisticsTrafficDistributionInterval           types.Int64                                   `tfsdk:"statistics_traffic_distribution_interval"`
+	StatisticsApRadioMonitoringEnable               types.Bool                                    `tfsdk:"statistics_ap_radio_monitoring_enable"`
+	StatisticsApRadioMonitoringSamplingInterval     types.Int64                                   `tfsdk:"statistics_ap_radio_monitoring_sampling_interval"`
+	StatsTimer                                      types.Int64                                   `tfsdk:"stats_timer"`
+	TcpAdjustMssEnable                              types.Bool                                    `tfsdk:"tcp_adjust_mss_enable"`
+	TcpAdjustMssSize                                types.Int64                                   `tfsdk:"tcp_adjust_mss_size"`
+	BleScan                                         types.Bool                                    `tfsdk:"ble_scan"`
+	CiscoDnaGrpc                                    types.Bool                                    `tfsdk:"cisco_dna_grpc"`
+	SensorEnvironments                              []WirelessAPJoinProfileSensorEnvironmentsData `tfsdk:"sensor_environments"`
+	PreferredMode                                   types.String                                  `tfsdk:"preferred_mode"`
+	PacketCapture                                   types.String                                  `tfsdk:"packet_capture"`
+}
+type WirelessAPJoinProfileSensorEnvironmentsData struct {
+	SensorType  types.String `tfsdk:"sensor_type"`
+	ConfigState types.String `tfsdk:"config_state"`
 }
 
 // End of section. //template:end types
@@ -418,6 +435,27 @@ func (data WirelessAPJoinProfile) addToBodyXML(ctx context.Context, config Wirel
 	}
 	if !data.BleScan.IsNull() && !data.BleScan.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ble/scan-state", data.BleScan.ValueBool())
+	}
+	if !data.CiscoDnaGrpc.IsNull() && !data.CiscoDnaGrpc.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/grpc-enable", data.CiscoDnaGrpc.ValueBool())
+	}
+	if len(data.SensorEnvironments) > 0 {
+		for _, item := range data.SensorEnvironments {
+			cBody := netconf.Body{}
+			if !item.SensorType.IsNull() && !item.SensorType.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "sensor-type", item.SensorType.ValueString())
+			}
+			if !item.ConfigState.IsNull() && !item.ConfigState.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "config-state", item.ConfigState.ValueString())
+			}
+			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg", cBody.Res())
+		}
+	}
+	if !data.PreferredMode.IsNull() && !data.PreferredMode.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/tunnel/preferred-mode", data.PreferredMode.ValueString())
+	}
+	if !data.PacketCapture.IsNull() && !data.PacketCapture.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/ap-packet-capture-profile", data.PacketCapture.ValueString())
 	}
 	return body
 }
@@ -747,6 +785,57 @@ func (data *WirelessAPJoinProfile) updateFromBodyXML(ctx context.Context, res xm
 	} else {
 		data.BleScan = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/grpc-enable"); !data.CiscoDnaGrpc.IsNull() {
+		if value.Exists() {
+			data.CiscoDnaGrpc = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.CiscoDnaGrpc = types.BoolNull()
+	}
+	for i := range data.SensorEnvironments {
+		keys := [...]string{"sensor-type"}
+		keyValues := [...]string{data.SensorEnvironments[i].SensorType.ValueString()}
+
+		var r xmldot.Result
+		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg").ForEach(
+			func(_ int, v xmldot.Result) bool {
+				found := false
+				for ik := range keys {
+					if v.Get(keys[ik]).String() == keyValues[ik] {
+						found = true
+						continue
+					}
+					found = false
+					break
+				}
+				if found {
+					r = v
+					return false
+				}
+				return true
+			},
+		)
+		if value := helpers.GetFromXPath(r, "sensor-type"); value.Exists() && !data.SensorEnvironments[i].SensorType.IsNull() {
+			data.SensorEnvironments[i].SensorType = types.StringValue(value.String())
+		} else {
+			data.SensorEnvironments[i].SensorType = types.StringNull()
+		}
+		if value := helpers.GetFromXPath(r, "config-state"); value.Exists() && !data.SensorEnvironments[i].ConfigState.IsNull() {
+			data.SensorEnvironments[i].ConfigState = types.StringValue(value.String())
+		} else {
+			data.SensorEnvironments[i].ConfigState = types.StringNull()
+		}
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tunnel/preferred-mode"); value.Exists() && !data.PreferredMode.IsNull() {
+		data.PreferredMode = types.StringValue(value.String())
+	} else {
+		data.PreferredMode = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-packet-capture-profile"); value.Exists() && !data.PacketCapture.IsNull() {
+		data.PacketCapture = types.StringValue(value.String())
+	} else {
+		data.PacketCapture = types.StringNull()
+	}
 }
 
 // End of section. //template:end updateFromBodyXML
@@ -974,6 +1063,31 @@ func (data *WirelessAPJoinProfile) fromBodyXML(ctx context.Context, res xmldot.R
 		data.BleScan = types.BoolValue(value.Bool())
 	} else {
 		data.BleScan = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/grpc-enable"); value.Exists() {
+		data.CiscoDnaGrpc = types.BoolValue(value.Bool())
+	} else {
+		data.CiscoDnaGrpc = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg"); value.Exists() {
+		data.SensorEnvironments = make([]WirelessAPJoinProfileSensorEnvironments, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessAPJoinProfileSensorEnvironments{}
+			if cValue := helpers.GetFromXPath(v, "sensor-type"); cValue.Exists() {
+				item.SensorType = types.StringValue(cValue.String())
+			}
+			if cValue := helpers.GetFromXPath(v, "config-state"); cValue.Exists() {
+				item.ConfigState = types.StringValue(cValue.String())
+			}
+			data.SensorEnvironments = append(data.SensorEnvironments, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tunnel/preferred-mode"); value.Exists() {
+		data.PreferredMode = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-packet-capture-profile"); value.Exists() {
+		data.PacketCapture = types.StringValue(value.String())
 	}
 }
 
@@ -1203,6 +1317,31 @@ func (data *WirelessAPJoinProfileData) fromBodyXML(ctx context.Context, res xmld
 	} else {
 		data.BleScan = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/grpc-enable"); value.Exists() {
+		data.CiscoDnaGrpc = types.BoolValue(value.Bool())
+	} else {
+		data.CiscoDnaGrpc = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg"); value.Exists() {
+		data.SensorEnvironments = make([]WirelessAPJoinProfileSensorEnvironmentsData, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessAPJoinProfileSensorEnvironmentsData{}
+			if cValue := helpers.GetFromXPath(v, "sensor-type"); cValue.Exists() {
+				item.SensorType = types.StringValue(cValue.String())
+			}
+			if cValue := helpers.GetFromXPath(v, "config-state"); cValue.Exists() {
+				item.ConfigState = types.StringValue(cValue.String())
+			}
+			data.SensorEnvironments = append(data.SensorEnvironments, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tunnel/preferred-mode"); value.Exists() {
+		data.PreferredMode = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-packet-capture-profile"); value.Exists() {
+		data.PacketCapture = types.StringValue(value.String())
+	}
 }
 
 // End of section. //template:end fromBodyDataXML
@@ -1211,6 +1350,48 @@ func (data *WirelessAPJoinProfileData) fromBodyXML(ctx context.Context, res xmld
 
 func (data *WirelessAPJoinProfile) addDeletedItemsXML(ctx context.Context, state WirelessAPJoinProfile, body string) string {
 	b := netconf.NewBody(body)
+	if !state.PacketCapture.IsNull() && data.PacketCapture.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ap-packet-capture-profile")
+	}
+	if !state.PreferredMode.IsNull() && data.PreferredMode.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/tunnel/preferred-mode")
+	}
+	for i := range state.SensorEnvironments {
+		stateKeys := [...]string{"sensor-type"}
+		stateKeyValues := [...]string{state.SensorEnvironments[i].SensorType.ValueString()}
+		predicates := ""
+		for i := range stateKeys {
+			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
+		}
+
+		emptyKeys := true
+		if !reflect.ValueOf(state.SensorEnvironments[i].SensorType.ValueString()).IsZero() {
+			emptyKeys = false
+		}
+		if emptyKeys {
+			continue
+		}
+
+		found := false
+		for j := range data.SensorEnvironments {
+			found = true
+			if state.SensorEnvironments[i].SensorType.ValueString() != data.SensorEnvironments[j].SensorType.ValueString() {
+				found = false
+			}
+			if found {
+				if !state.SensorEnvironments[i].ConfigState.IsNull() && data.SensorEnvironments[j].ConfigState.IsNull() {
+					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v/config-state", predicates))
+				}
+				break
+			}
+		}
+		if !found {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v", predicates))
+		}
+	}
+	if !state.CiscoDnaGrpc.IsNull() && data.CiscoDnaGrpc.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/grpc-enable")
+	}
 	if !state.BleScan.IsNull() && data.BleScan.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ble/scan-state")
 	}
@@ -1405,6 +1586,25 @@ func (data *WirelessAPJoinProfile) addDeletedItemsXML(ctx context.Context, state
 
 func (data *WirelessAPJoinProfile) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.PacketCapture.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ap-packet-capture-profile")
+	}
+	if !data.PreferredMode.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tunnel/preferred-mode")
+	}
+	for i := range data.SensorEnvironments {
+		keys := [...]string{"sensor-type"}
+		keyValues := [...]string{data.SensorEnvironments[i].SensorType.ValueString()}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v", predicates))
+	}
+	if !data.CiscoDnaGrpc.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/grpc-enable")
+	}
 	if !data.BleScan.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ble/scan-state")
 	}
@@ -1597,6 +1797,25 @@ func (data *WirelessAPJoinProfile) addDeletePathsXML(ctx context.Context, body s
 // deleted: it skips attributes marked builtin_keep so destroying one never disables it.
 func (data *WirelessAPJoinProfile) addBuiltinDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.PacketCapture.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ap-packet-capture-profile")
+	}
+	if !data.PreferredMode.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tunnel/preferred-mode")
+	}
+	for i := range data.SensorEnvironments {
+		keys := [...]string{"sensor-type"}
+		keyValues := [...]string{data.SensorEnvironments[i].SensorType.ValueString()}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v", predicates))
+	}
+	if !data.CiscoDnaGrpc.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/grpc-enable")
+	}
 	if !data.BleScan.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ble/scan-state")
 	}
