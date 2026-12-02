@@ -14,12 +14,14 @@ This resource can manage the Wireless Mesh Profile configuration. The device's b
 
 ```terraform
 resource "iosxe_wireless_mesh_profile" "example" {
-  profile_name       = "S1-MESH-OUTDOOR"
-  description        = "Outdoor mesh profile"
-  convergence_method = "mesh-convergence-fast"
-  multicast_mode     = "mesh-multicast-mode-in"
-  range              = 20000
-  security_mode      = "mesh-security-mode-psk"
+  profile_name          = "S1-MESH-OUTDOOR"
+  description           = "Outdoor mesh profile"
+  convergence_method    = "mesh-convergence-fast"
+  multicast_mode        = "mesh-multicast-mode-in"
+  range                 = 20000
+  security_mode         = "mesh-security-mode-psk"
+  method_authentication = "S1-MESH-AUTHC"
+  method_authorization  = "S1-MESH-AUTHZ"
 }
 ```
 
@@ -36,6 +38,8 @@ resource "iosxe_wireless_mesh_profile" "example" {
   - Choices: `mesh-convergence-standard`, `mesh-convergence-fast`, `mesh-convergence-veryfast`, `mesh-convergence-noise-tolerant-fast`
 - `description` (String) This value indicates the name of the Mesh profile description
 - `device` (String) A device name from the provider configuration.
+- `method_authentication` (String) AAA authentication method list for mesh APs (`method authentication <list>`).
+- `method_authorization` (String) AAA authorization method list for mesh APs (`method authorization <list>`).
 - `multicast_mode` (String) This value indicates the multicast mode over mesh network for Ethernet bridged multicast traffic
   - Choices: `mesh-multicast-mode-regular`, `mesh-multicast-mode-in`, `mesh-multicast-mode-inout`
 - `range` (Number) This value indicates the maximum range between outdoor root and mesh Access Points
