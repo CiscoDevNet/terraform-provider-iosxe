@@ -44,3 +44,13 @@ attributes:
       - mesh-security-mode-eap
       - mesh-security-mode-psk
     example: mesh-security-mode-psk
+  - yang_name: authentication-method
+    tf_name: method_authentication
+    type: String
+    description: AAA authentication method list for mesh APs (`method authentication <list>`).
+    example: S1-MESH-AUTHC
+  - yang_name: authorization-method
+    tf_name: method_authorization
+    type: String
+    description: AAA authorization method list for mesh APs (`method authorization <list>`).
+    example: S1-MESH-AUTHZ

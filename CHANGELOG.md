@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Add `method_authentication` and `method_authorization` attributes to `iosxe_wireless_mesh_profile` resource and data source
 - Add `ipv6_flow_monitors_input`, `ipv6_flow_monitors_output`, `autoqos_mode`, `ipv4_dhcp_required`, `ipv4_arp_proxy`, `radius_profiling`, `accounting_interim`, `exclusionlist`, `multicast_vlan`, `service_policy_client_input` and `service_policy_client_output` attributes to `iosxe_wireless_policy_profile` resource and data source
 - Add `cisco_dna_grpc`, `sensor_environments`, `preferred_mode` and `packet_capture` attributes to `iosxe_wireless_ap_join_profile` resource and data source
 - Add `iosxe_wireless_ap_packet_capture_profile` resource and data source for C9800 AP packet capture profiles (`wireless profile ap packet-capture`)
