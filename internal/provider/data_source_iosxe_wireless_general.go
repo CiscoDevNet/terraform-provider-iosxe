@@ -77,7 +77,7 @@ func (d *WirelessGeneralDataSource) Schema(ctx context.Context, req datasource.S
 				Computed:            true,
 			},
 			"ap_upgrade_staggered": schema.StringAttribute{
-				MarkdownDescription: "Staggered AP upgrade batch (`ap upgrade staggered`). `ap-staggered-upgrade-percent-5`, `-15` and `-25` upgrade 5, 15 or 25 percent of the APs at a time, `ap-staggered-upgrade-one-shot` upgrades all at once. `ap-stgd-upg-percent-1` (1 percent) and `ap-stgd-upg-serial` (one at a time) require IOS-XE 17.18 or later.",
+				MarkdownDescription: "Staggered AP upgrade batch (`ap upgrade staggered`). `ap-staggered-upgrade-percent-5`, `-15` and `-25` upgrade 5, 15 or 25 percent of the APs at a time, `ap-staggered-upgrade-one-shot` upgrades all at once. `ap-stgd-upg-percent-1` (1 percent) and `ap-stgd-upg-serial` (one at a time) require IOS-XE 17.18 or later. Default `ap-staggered-upgrade-percent-15`.",
 				Computed:            true,
 			},
 			"ap_upgrade_staggered_client_deauth": schema.BoolAttribute{

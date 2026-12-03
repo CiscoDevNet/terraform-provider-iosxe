@@ -26,7 +26,7 @@ data "iosxe_wireless_general" "example" {
 
 ### Read-Only
 
-- `ap_upgrade_staggered` (String) Staggered AP upgrade batch (`ap upgrade staggered`). `ap-staggered-upgrade-percent-5`, `-15` and `-25` upgrade 5, 15 or 25 percent of the APs at a time, `ap-staggered-upgrade-one-shot` upgrades all at once. `ap-stgd-upg-percent-1` (1 percent) and `ap-stgd-upg-serial` (one at a time) require IOS-XE 17.18 or later.
+- `ap_upgrade_staggered` (String) Staggered AP upgrade batch (`ap upgrade staggered`). `ap-staggered-upgrade-percent-5`, `-15` and `-25` upgrade 5, 15 or 25 percent of the APs at a time, `ap-staggered-upgrade-one-shot` upgrades all at once. `ap-stgd-upg-percent-1` (1 percent) and `ap-stgd-upg-serial` (one at a time) require IOS-XE 17.18 or later. Default `ap-staggered-upgrade-percent-15`.
 - `ap_upgrade_staggered_client_deauth` (Boolean) Deauthenticate clients before an AP reboots during a staggered upgrade (`ap upgrade staggered client-deauth`). Default `true`.
 - `ap_upgrade_staggered_client_steering` (Boolean) Steer clients to other APs during a staggered upgrade (`ap upgrade staggered client-steering`). Default `true`.
 - `disable_client_ipv6` (Boolean) Disable IPv6 for wireless clients (`no wireless ipv6 client`). Default `false`.
