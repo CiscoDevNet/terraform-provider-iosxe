@@ -41,6 +41,11 @@ func TestAccDataSourceIosxeWirelessDot11Band(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "cac_voice_acm", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "cac_voice_max_bandwidth", "50"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "cac_voice_sip", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "cac_media_stream_acm", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "cac_media_stream_max_bandwidth", "10"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "media_stream_multicast_direct", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "media_stream_multicast_direct_admission_besteffort", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "media_stream_video_redirect", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "tsm", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "dtpc", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_dot11_band.test", "cleanair_device", "false"))
@@ -79,6 +84,11 @@ func testAccDataSourceIosxeWirelessDot11BandConfig() string {
 	config += `	cac_voice_acm = true` + "\n"
 	config += `	cac_voice_max_bandwidth = 50` + "\n"
 	config += `	cac_voice_sip = true` + "\n"
+	config += `	cac_media_stream_acm = true` + "\n"
+	config += `	cac_media_stream_max_bandwidth = 10` + "\n"
+	config += `	media_stream_multicast_direct = true` + "\n"
+	config += `	media_stream_multicast_direct_admission_besteffort = true` + "\n"
+	config += `	media_stream_video_redirect = true` + "\n"
 	config += `	tsm = true` + "\n"
 	config += `	dtpc = false` + "\n"
 	config += `	cleanair_device = false` + "\n"

@@ -3,12 +3,12 @@
 page_title: "iosxe_wireless_general (Resource)"
 subcategory: "Wireless"
 description: |-
-  This resource can manage the controller-wide wireless settings of a C9800 in general-cfg-data, apart from the wireless management interface (iosxe_wireless_system), including management frame protection (wireless wps mfp), staggered AP upgrade (ap upgrade staggered), client IPv6 (wireless ipv6 client), feature usage reporting, network assurance and the static client exclusion list (wireless exclusionlist). Destroying the resource only removes the attributes it configured, which returns them to their defaults.
+  This resource can manage the controller-wide wireless settings of a C9800 in general-cfg-data, apart from the wireless management interface (iosxe_wireless_system), including management frame protection (wireless wps mfp), staggered AP upgrade (ap upgrade staggered), client IPv6 (wireless ipv6 client), feature usage reporting, network assurance, multicast and broadcast forwarding (wireless multicast, wireless broadcast) and the static client exclusion list (wireless exclusionlist). Destroying the resource only removes the attributes it configured, which returns them to their defaults.
 ---
 
 # iosxe_wireless_general (Resource)
 
-This resource can manage the controller-wide wireless settings of a C9800 in `general-cfg-data`, apart from the wireless management interface (`iosxe_wireless_system`), including management frame protection (`wireless wps mfp`), staggered AP upgrade (`ap upgrade staggered`), client IPv6 (`wireless ipv6 client`), feature usage reporting, network assurance and the static client exclusion list (`wireless exclusionlist`). Destroying the resource only removes the attributes it configured, which returns them to their defaults.
+This resource can manage the controller-wide wireless settings of a C9800 in `general-cfg-data`, apart from the wireless management interface (`iosxe_wireless_system`), including management frame protection (`wireless wps mfp`), staggered AP upgrade (`ap upgrade staggered`), client IPv6 (`wireless ipv6 client`), feature usage reporting, network assurance, multicast and broadcast forwarding (`wireless multicast`, `wireless broadcast`) and the static client exclusion list (`wireless exclusionlist`). Destroying the resource only removes the attributes it configured, which returns them to their defaults.
 
 ## Example Usage
 
@@ -24,6 +24,11 @@ resource "iosxe_wireless_general" "example" {
   network_assurance                    = true
   network_assurance_url                = "https://assurance.example.com"
   network_assurance_icap_server_port   = 2000
+  multicast                            = true
+  multicast_mode                       = true
+  multicast_group_ipv4_address         = "239.1.1.1"
+  multicast_non_ip                     = true
+  broadcast                            = true
   exclusionlist = [
     {
       mac         = "00:00:00:00:00:01"
@@ -42,12 +47,17 @@ resource "iosxe_wireless_general" "example" {
   - Choices: `ap-staggered-upgrade-percent-5`, `ap-staggered-upgrade-percent-15`, `ap-staggered-upgrade-percent-25`, `ap-staggered-upgrade-one-shot`, `ap-stgd-upg-percent-1`, `ap-stgd-upg-serial`
 - `ap_upgrade_staggered_client_deauth` (Boolean) Deauthenticate clients before an AP reboots during a staggered upgrade (`ap upgrade staggered client-deauth`). Default `true`.
 - `ap_upgrade_staggered_client_steering` (Boolean) Steer clients to other APs during a staggered upgrade (`ap upgrade staggered client-steering`). Default `true`.
+- `broadcast` (Boolean) Enable broadcast forwarding (`wireless broadcast`). Default `false`.
 - `device` (String) A device name from the provider configuration.
 - `disable_client_ipv6` (Boolean) Disable IPv6 for wireless clients (`no wireless ipv6 client`). Default `false`.
 - `exclusionlist` (Attributes List) Static client exclusion list (`wireless exclusionlist <mac>`). (see [below for nested schema](#nestedatt--exclusionlist))
 - `feature_usage` (Boolean) Enable feature usage reporting (`wireless feature-usage enable`). Not supported on the Embedded Wireless Controller. Default `false`.
 - `mfp` (Boolean) Enable infrastructure management frame protection (`wireless wps mfp`). Default `false`.
 - `mfp_ap_impersonation` (Boolean) Enable AP impersonation detection (`wireless wps mfp ap-impersonation`). Default `false`.
+- `multicast` (Boolean) Enable wireless multicast forwarding (`wireless multicast`). Default `false`.
+- `multicast_group_ipv4_address` (String) CAPWAP multicast group address the APs join in multicast-multicast mode (`wireless multicast <ip>`). Default `0.0.0.0`.
+- `multicast_mode` (Boolean) Use multicast-multicast mode, in which the controller sends multicast to the APs over the CAPWAP multicast group in `multicast_group_ipv4_address` (`wireless multicast <ip>`). Default `false` (multicast-unicast mode).
+- `multicast_non_ip` (Boolean) Enable non-IP multicast forwarding (`wireless multicast non-ip`). Default `false`.
 - `network_assurance` (Boolean) Enable network assurance (`network-assurance enable`). Default `false`.
 - `network_assurance_icap_server_port` (Number) Network assurance ICAP server port (`network-assurance icap server port`). Default `0`.
   - Range: `0`-`65535`

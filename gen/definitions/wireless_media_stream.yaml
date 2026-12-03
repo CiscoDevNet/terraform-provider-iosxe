@@ -1,0 +1,41 @@
+---
+name: Wireless Media Stream
+path: /Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data
+no_delete: true
+# C9800_GLOBAL: controller-wide settings, so the test only runs against a dedicated controller.
+test_tags: [C9800_GLOBAL]
+doc_category: Wireless
+res_description: This resource can manage the Media Stream (reliable multicast) settings of a C9800 (`wireless media-stream`), the global multicast-direct state and the media stream groups. The controller does not allow the global Media Stream record to be deleted, so destroying the resource only removes the attributes and groups it configured, which returns them to their defaults.
+attributes:
+  - yang_name: mstream-glob/multicast-direct-state
+    tf_name: multicast_direct
+    description: Enable multicast-direct globally (`wireless media-stream multicast-direct`). Default `false`.
+    example: true
+  - yang_name: mstream-groups/mstream-group
+    tf_name: groups
+    description: Media stream groups (`wireless media-stream group`).
+    type: List
+    attributes:
+      - yang_name: group-name
+        tf_name: name
+        description: Media stream group name.
+        id: true
+        example: NAC-MS-TEST
+      - yang_name: start-ip-addr
+        tf_name: start_ip_address
+        description: First multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).
+        example: 239.10.10.1
+      - yang_name: end-ip-addr
+        tf_name: end_ip_address
+        description: Last multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).
+        example: 239.10.10.20
+      - yang_name: bandwidth
+        tf_name: max_bandwidth
+        description: Expected bandwidth of the stream in Kbps (`max-bandwidth`). Default `1000`.
+        example: 2000
+      - yang_name: rrc-violation
+        tf_name: violation
+        description: Action on a resource reservation control (RRC) violation (`violation`). `1` is `fallback` (to best effort), `2` is `drop`. Default `2`.
+        min_int: 1
+        max_int: 2
+        example: 1
