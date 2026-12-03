@@ -9,6 +9,8 @@ description: |-
 
 ## Unreleased
 
+- Add `iosxe_wireless_dot11_band` resource and data source for the controller-wide 802.11 settings of a C9800 band (`ap dot11 { 24ghz | 5ghz | 6ghz }`): EDCA profile, voice admission control, Traffic Stream Metrics, DTPC and CleanAir reporting and alarms
+- Add `iosxe_wireless_rf_profile_default` resource and data source for the global 802.11 data rates and RX-SOP threshold of a C9800 band, stored in the controller's default RF profile
 - Add `chd`, `channel_scan_defer_priority_0` to `channel_scan_defer_priority_7`, `dot11ax_target_waketime`, `dot11ax_twt_broadcast_support`, `media_stream_multicast_direct`, `multicast_buffer_enable` and `multicast_buffer_value` attributes to `iosxe_wireless_wlan_profile` resource and data source
 - Add `method_authentication` and `method_authorization` attributes to `iosxe_wireless_mesh_profile` resource and data source
 - Add `ipv6_flow_monitors_input`, `ipv6_flow_monitors_output`, `autoqos_mode`, `ipv4_dhcp_required`, `ipv4_arp_proxy`, `radius_profiling`, `accounting_interim`, `exclusionlist`, `multicast_vlan`, `service_policy_client_input` and `service_policy_client_output` attributes to `iosxe_wireless_policy_profile` resource and data source

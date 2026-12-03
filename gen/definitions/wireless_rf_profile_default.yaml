@@ -1,0 +1,81 @@
+---
+name: Wireless RF Profile Default
+path: /Cisco-IOS-XE-wireless-rf-cfg:rf-cfg-data/rf-profile-default-entries/rf-profile-default-entry[band=%s]
+no_delete_attributes: true
+# C9800_GLOBAL: the test changes the controller's global (default) RF profile, so it only runs against a dedicated
+# controller (never the shared lab controllers).
+test_tags: [C9800_GLOBAL]
+builtin_objects:
+  - dot11-2-dot-4-ghz-band
+  - dot11-5-ghz-band
+  - dot11-6-ghz-band
+doc_category: Wireless
+res_description: This resource can manage the global 802.11 data rates and RX-SOP threshold of one band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept.
+attributes:
+  - yang_name: band
+    tf_name: band
+    id: true
+    example: dot11-2-dot-4-ghz-band
+  - yang_name: name
+    tf_name: name
+    description: Name of the default RF profile of the band, as stored by the controller.
+    builtin_keep: true
+    example: default_rf_24gh
+  - yang_name: data-rate-1m
+    tf_name: data_rate_1m
+    description: Global 1 Mbps rate state (`rate RATE_1M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-2m
+    tf_name: data_rate_2m
+    description: Global 2 Mbps rate state (`rate RATE_2M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-5-5m
+    tf_name: data_rate_5_5m
+    description: Global 5.5 Mbps rate state (`rate RATE_5_5M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-11m
+    tf_name: data_rate_11m
+    description: Global 11 Mbps rate state (`rate RATE_11M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-6m
+    tf_name: data_rate_6m
+    description: Global 6 Mbps rate state (`rate RATE_6M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-supported
+  - yang_name: data-rate-9m
+    tf_name: data_rate_9m
+    description: Global 9 Mbps rate state (`rate RATE_9M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-supported
+  - yang_name: data-rate-12m
+    tf_name: data_rate_12m
+    description: Global 12 Mbps rate state (`rate RATE_12M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-basic
+  - yang_name: data-rate-18m
+    tf_name: data_rate_18m
+    description: Global 18 Mbps rate state (`rate RATE_18M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-supported
+  - yang_name: data-rate-24m
+    tf_name: data_rate_24m
+    description: Global 24 Mbps rate state (`rate RATE_24M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-basic
+  - yang_name: data-rate-36m
+    tf_name: data_rate_36m
+    description: Global 36 Mbps rate state (`rate RATE_36M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-supported
+  - yang_name: data-rate-48m
+    tf_name: data_rate_48m
+    description: Global 48 Mbps rate state (`rate RATE_48M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-supported
+  - yang_name: data-rate-54m
+    tf_name: data_rate_54m
+    description: Global 54 Mbps rate state (`rate RATE_54M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+    example: apf-tx-rate-supported
+  - yang_name: rx-sen-sop-threshold
+    tf_name: rx_sop_threshold
+    description: Global RX Start-of-Packet threshold (`rx-sop threshold`). `rrm-ewlc-rxsensop-threshold-auto` is `auto` (default).
+    example: rrm-ewlc-rxsensop-threshold-custom
+  - yang_name: rx-sen-sop-custom
+    tf_name: rx_sop_threshold_custom
+    description: Custom RX-SOP threshold in dBm (`rx-sop threshold custom`), used when `rx_sop_threshold` is `rrm-ewlc-rxsensop-threshold-custom`. Default `-85`.
+    min_int: -85
+    max_int: -60
+    example: -79
