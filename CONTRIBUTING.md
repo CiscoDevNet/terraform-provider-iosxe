@@ -164,6 +164,7 @@ environment; the `make test-*` targets set the version and platform tags for eac
 | `C9500` | Device is a Catalyst 9500 switch (StackWise Virtual and switch features) |
 | `C9800` | Device is a Catalyst 9800 wireless controller |
 | `C9800_IBNS2` | Opt in to tests that irreversibly convert a Catalyst 9800 to IBNS 2.0; use only a disposable controller and reload or rebuild it afterwards |
+| `C9800_GLOBAL` | Opt in to tests that change controller-wide Catalyst 9800 settings (802.11 band settings, the default RF profiles); use only a dedicated controller, never one shared with other tests |
 | `ISR` | Device is an ISR router |
 | `IOSXE1712` | Device runs IOS-XE 17.12.x |
 | `IOSXE1715` | Device runs IOS-XE 17.15.x |

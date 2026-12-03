@@ -1,0 +1,1 @@
+terraform import iosxe_interface_port_channel_subinterfaces.example ""
