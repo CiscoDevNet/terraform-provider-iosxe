@@ -1,6 +1,7 @@
 ---
 name: Interface Port Channel
 path: /Cisco-IOS-XE-native:native/interface/Port-channel[name=%v]
+bulk_resource: true
 doc_category: Interface
 default_delete_attributes: true
 test_tags: [C9000V]

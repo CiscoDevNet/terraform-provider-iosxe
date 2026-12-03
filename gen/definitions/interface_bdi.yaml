@@ -1,6 +1,7 @@
 ---
 name: Interface BDI
 path: /Cisco-IOS-XE-native:native/interface/BDI[name=%s]
+bulk_resource: true
 doc_category: Interface
 no_delete:
 attributes:
