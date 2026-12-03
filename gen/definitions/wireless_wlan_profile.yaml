@@ -237,3 +237,59 @@ attributes:
   - yang_name: okc
     tf_name: okc
     example: false
+  - yang_name: apf-vap-id-data/chd
+    tf_name: chd
+    description: Enable Coverage Hole Detection (`chd`). Enabled by default
+    example: false
+  - yang_name: defer-priority0
+    tf_name: channel_scan_defer_priority_0
+    description: Defer off-channel scanning for user priority 0 (`channel-scan defer-priority 0`). Disabled by default
+    example: true
+  - yang_name: defer-priority1
+    tf_name: channel_scan_defer_priority_1
+    description: Defer off-channel scanning for user priority 1 (`channel-scan defer-priority 1`). Disabled by default
+    example: true
+  - yang_name: defer-priority2
+    tf_name: channel_scan_defer_priority_2
+    description: Defer off-channel scanning for user priority 2 (`channel-scan defer-priority 2`). Disabled by default
+    example: true
+  - yang_name: defer-priority3
+    tf_name: channel_scan_defer_priority_3
+    description: Defer off-channel scanning for user priority 3 (`channel-scan defer-priority 3`). Disabled by default
+    example: true
+  - yang_name: defer-priority4
+    tf_name: channel_scan_defer_priority_4
+    description: Defer off-channel scanning for user priority 4 (`channel-scan defer-priority 4`). Disabled by default
+    example: true
+  - yang_name: defer-priority5
+    tf_name: channel_scan_defer_priority_5
+    description: Defer off-channel scanning for user priority 5 (`channel-scan defer-priority 5`). Enabled by default
+    example: false
+  - yang_name: defer-priority6
+    tf_name: channel_scan_defer_priority_6
+    description: Defer off-channel scanning for user priority 6 (`channel-scan defer-priority 6`). Enabled by default
+    example: false
+  - yang_name: defer-priority7
+    tf_name: channel_scan_defer_priority_7
+    description: Defer off-channel scanning for user priority 7 (`channel-scan defer-priority 7`). Disabled by default
+    example: true
+  - yang_name: vap-dot11ax-cfg/he-twt-enable
+    tf_name: dot11ax_target_waketime
+    description: Enable 802.11ax Target Wake Time (`dot11ax target-waketime`)
+    example: true
+  - yang_name: vap-dot11ax-cfg/he-twt-broadcast-support
+    tf_name: dot11ax_twt_broadcast_support
+    description: Enable 802.11ax broadcast Target Wake Time (`dot11ax twt-broadcast-support`)
+    example: true
+  - yang_name: multicast-mc-direct
+    tf_name: media_stream_multicast_direct
+    description: Enable media-stream multicast-direct (`media-stream multicast-direct`)
+    example: true
+  - yang_name: multicast-buffer-enable
+    tf_name: multicast_buffer_enable
+    description: Enable the AP multicast buffer (`multicast buffer`). Required by `multicast_buffer_value`
+    example: true
+  - yang_name: multicast-buffer-value
+    tf_name: multicast_buffer_value
+    description: AP multicast buffer size in packets (`multicast buffer <30-60>`). Requires `multicast_buffer_enable`
+    example: 45

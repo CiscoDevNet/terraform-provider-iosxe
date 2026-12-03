@@ -43,6 +43,20 @@ resource "iosxe_wireless_wlan_profile" "example" {
   dms                            = false
   assisted_roaming_neighbor_list = false
   okc                            = false
+  chd                            = false
+  channel_scan_defer_priority_0  = true
+  channel_scan_defer_priority_1  = true
+  channel_scan_defer_priority_2  = true
+  channel_scan_defer_priority_3  = true
+  channel_scan_defer_priority_4  = true
+  channel_scan_defer_priority_5  = false
+  channel_scan_defer_priority_6  = false
+  channel_scan_defer_priority_7  = true
+  dot11ax_target_waketime        = true
+  dot11ax_twt_broadcast_support  = true
+  media_stream_multicast_direct  = true
+  multicast_buffer_enable        = true
+  multicast_buffer_value         = 45
 }
 ```
 
@@ -65,10 +79,25 @@ resource "iosxe_wireless_wlan_profile" "example" {
 - `bss_max_idle` (Boolean) Configure BSS max idle processing per WLAN
 - `bss_transition` (Boolean) Configure BSS transition per WLAN
 - `ccx_aironet_ie` (Boolean) This object indicates the support for the Cisco Compatible Extensions Aironet information element on this WLAN.
+- `channel_scan_defer_priority_0` (Boolean) Defer off-channel scanning for user priority 0 (`channel-scan defer-priority 0`). Disabled by default
+- `channel_scan_defer_priority_1` (Boolean) Defer off-channel scanning for user priority 1 (`channel-scan defer-priority 1`). Disabled by default
+- `channel_scan_defer_priority_2` (Boolean) Defer off-channel scanning for user priority 2 (`channel-scan defer-priority 2`). Disabled by default
+- `channel_scan_defer_priority_3` (Boolean) Defer off-channel scanning for user priority 3 (`channel-scan defer-priority 3`). Disabled by default
+- `channel_scan_defer_priority_4` (Boolean) Defer off-channel scanning for user priority 4 (`channel-scan defer-priority 4`). Disabled by default
+- `channel_scan_defer_priority_5` (Boolean) Defer off-channel scanning for user priority 5 (`channel-scan defer-priority 5`). Enabled by default
+- `channel_scan_defer_priority_6` (Boolean) Defer off-channel scanning for user priority 6 (`channel-scan defer-priority 6`). Enabled by default
+- `channel_scan_defer_priority_7` (Boolean) Defer off-channel scanning for user priority 7 (`channel-scan defer-priority 7`). Disabled by default
+- `chd` (Boolean) Enable Coverage Hole Detection (`chd`). Enabled by default
 - `device` (String) A device name from the provider configuration.
 - `dms` (Boolean) Configure DMS processing per WLAN
+- `dot11ax_target_waketime` (Boolean) Enable 802.11ax Target Wake Time (`dot11ax target-waketime`)
+- `dot11ax_twt_broadcast_support` (Boolean) Enable 802.11ax broadcast Target Wake Time (`dot11ax twt-broadcast-support`)
 - `load_balance` (Boolean) Allow/Disallow Load Balance on a WLAN
 - `mac_filtering` (String) Set MAC filtering support on WLAN
+- `media_stream_multicast_direct` (Boolean) Enable media-stream multicast-direct (`media-stream multicast-direct`)
+- `multicast_buffer_enable` (Boolean) Enable the AP multicast buffer (`multicast buffer`). Required by `multicast_buffer_value`
+- `multicast_buffer_value` (Number) AP multicast buffer size in packets (`multicast buffer <30-60>`). Requires `multicast_buffer_enable`
+  - Range: `30`-`60`
 - `okc` (Boolean) Enable/disable opportunistic key caching
 - `peer_blocking` (String) Represents the name of the ACL applied to this WLAN. If it is required to remove the ACL
   - Choices: `p2p-blocking-action-none`, `p2p-blocking-action-drop`, `p2p-blocking-action-fwdup`

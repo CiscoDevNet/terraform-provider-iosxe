@@ -61,6 +61,20 @@ func TestAccIosxeWirelessWLANProfile(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "dms", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "assisted_roaming_neighbor_list", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "okc", "false"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "chd", "false"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "channel_scan_defer_priority_0", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "channel_scan_defer_priority_1", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "channel_scan_defer_priority_2", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "channel_scan_defer_priority_3", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "channel_scan_defer_priority_4", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "channel_scan_defer_priority_5", "false"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "channel_scan_defer_priority_6", "false"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "channel_scan_defer_priority_7", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "dot11ax_target_waketime", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "dot11ax_twt_broadcast_support", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "media_stream_multicast_direct", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "multicast_buffer_enable", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_wlan_profile.test", "multicast_buffer_value", "45"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -146,6 +160,20 @@ func testAccIosxeWirelessWLANProfileConfig_all() string {
 	config += `	dms = false` + "\n"
 	config += `	assisted_roaming_neighbor_list = false` + "\n"
 	config += `	okc = false` + "\n"
+	config += `	chd = false` + "\n"
+	config += `	channel_scan_defer_priority_0 = true` + "\n"
+	config += `	channel_scan_defer_priority_1 = true` + "\n"
+	config += `	channel_scan_defer_priority_2 = true` + "\n"
+	config += `	channel_scan_defer_priority_3 = true` + "\n"
+	config += `	channel_scan_defer_priority_4 = true` + "\n"
+	config += `	channel_scan_defer_priority_5 = false` + "\n"
+	config += `	channel_scan_defer_priority_6 = false` + "\n"
+	config += `	channel_scan_defer_priority_7 = true` + "\n"
+	config += `	dot11ax_target_waketime = true` + "\n"
+	config += `	dot11ax_twt_broadcast_support = true` + "\n"
+	config += `	media_stream_multicast_direct = true` + "\n"
+	config += `	multicast_buffer_enable = true` + "\n"
+	config += `	multicast_buffer_value = 45` + "\n"
 	config += `}` + "\n"
 	return config
 }
