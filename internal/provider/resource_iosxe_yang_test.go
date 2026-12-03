@@ -106,3 +106,55 @@ func testAccIosxeYangConfig_nested() string {
 	}
 	`
 }
+
+// A path without a leading "/" and a list with a composite key must both read back
+// what they wrote, so a second plan shows no changes.
+func TestAccIosxeYangRelativePathCompositeKey(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccIosxeYangConfig_relativeCompositeKey(),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("iosxe_yang.vrf_route", "lists.0.items.0.prefix", "198.51.100.0"),
+					resource.TestCheckResourceAttr("iosxe_yang.vrf_route", "lists.0.items.0.mask", "255.255.255.0"),
+					resource.TestCheckResourceAttr("iosxe_yang.vrf_route", "lists.0.items.0.fwd-list/fwd", "Null0"),
+					resource.TestCheckResourceAttr("data.iosxe_yang.vrf", "attributes.name", "YANG-TEST"),
+				),
+			},
+		},
+	})
+}
+
+func testAccIosxeYangConfig_relativeCompositeKey() string {
+	return `
+	resource "iosxe_vrf" "yang" {
+		name                = "YANG-TEST"
+		address_family_ipv4 = true
+	}
+
+	resource "iosxe_yang" "vrf_route" {
+		path = "Cisco-IOS-XE-native:native/ip/route/vrf[name='YANG-TEST']"
+		lists = [
+			{
+				name = "ip-route-interface-forwarding-list"
+				key  = "prefix,mask"
+				items = [
+					{
+						prefix        = "198.51.100.0"
+						mask          = "255.255.255.0"
+						"fwd-list/fwd" = "Null0"
+					}
+				]
+			}
+		]
+		depends_on = [iosxe_vrf.yang]
+	}
+
+	data "iosxe_yang" "vrf" {
+		path       = "Cisco-IOS-XE-native:native/vrf/definition[name='YANG-TEST']"
+		depends_on = [iosxe_vrf.yang]
+	}
+	`
+}

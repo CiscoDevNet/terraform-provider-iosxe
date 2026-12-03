@@ -52,6 +52,15 @@ func TestAccIosxeWirelessPolicyProfile(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "http_tlv_caching", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "ipv4_flow_monitors_input.0.name", "S2-AVC-MON-IN"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "ipv4_flow_monitors_output.0.name", "S2-AVC-MON-OUT"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "ipv6_flow_monitors_input.0.name", "S2-AVC6-MON-IN"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "ipv6_flow_monitors_output.0.name", "S2-AVC6-MON-OUT"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "autoqos_mode", "autoqos-voice"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "ipv4_dhcp_required", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "ipv4_arp_proxy", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "radius_profiling", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "accounting_interim", "false"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "exclusionlist", "false"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "multicast_vlan", "200"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "mobility_anchors.0.ip", "192.0.2.10"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_policy_profile.test", "mobility_anchors.0.priority", "export-anchor-primary"))
 	resource.Test(t, resource.TestCase{
@@ -111,6 +120,22 @@ resource "iosxe_yang" "PreReq1" {
 }
 
 resource "iosxe_yang" "PreReq2" {
+	path = "/Cisco-IOS-XE-native:native/flow/Cisco-IOS-XE-flow:monitor[name=S2-AVC6-MON-IN]"
+	attributes = {
+		"name" = "S2-AVC6-MON-IN"
+		"record/wireless/avc/ipv6/basic" = ""
+	}
+}
+
+resource "iosxe_yang" "PreReq3" {
+	path = "/Cisco-IOS-XE-native:native/flow/Cisco-IOS-XE-flow:monitor[name=S2-AVC6-MON-OUT]"
+	attributes = {
+		"name" = "S2-AVC6-MON-OUT"
+		"record/wireless/avc/ipv6/basic" = ""
+	}
+}
+
+resource "iosxe_yang" "PreReq4" {
 	path = "/Cisco-IOS-XE-wireless-mobility-cfg:mobility-cfg-data/mobility-config/mobility-peers/mobility-peer[mac-addr=00:00:00:00:0a:10]"
 	attributes = {
 		"mac-addr" = "00:00:00:00:0a:10"
@@ -128,7 +153,7 @@ resource "iosxe_yang" "PreReq2" {
 func testAccIosxeWirelessPolicyProfileConfig_minimum() string {
 	config := `resource "iosxe_wireless_policy_profile" "test" {` + "\n"
 	config += `	policy_profile_name = "S2-PP-CORP"` + "\n"
-	config += `	depends_on = [iosxe_yang.PreReq0, iosxe_yang.PreReq1, iosxe_yang.PreReq2, ]` + "\n"
+	config += `	depends_on = [iosxe_yang.PreReq0, iosxe_yang.PreReq1, iosxe_yang.PreReq2, iosxe_yang.PreReq3, iosxe_yang.PreReq4, ]` + "\n"
 	config += `}` + "\n"
 	return config
 }
@@ -157,11 +182,24 @@ func testAccIosxeWirelessPolicyProfileConfig_all() string {
 	config += `	ipv4_flow_monitors_output = [{` + "\n"
 	config += `		name = "S2-AVC-MON-OUT"` + "\n"
 	config += `	}]` + "\n"
+	config += `	ipv6_flow_monitors_input = [{` + "\n"
+	config += `		name = "S2-AVC6-MON-IN"` + "\n"
+	config += `	}]` + "\n"
+	config += `	ipv6_flow_monitors_output = [{` + "\n"
+	config += `		name = "S2-AVC6-MON-OUT"` + "\n"
+	config += `	}]` + "\n"
+	config += `	autoqos_mode = "autoqos-voice"` + "\n"
+	config += `	ipv4_dhcp_required = true` + "\n"
+	config += `	ipv4_arp_proxy = true` + "\n"
+	config += `	radius_profiling = true` + "\n"
+	config += `	accounting_interim = false` + "\n"
+	config += `	exclusionlist = false` + "\n"
+	config += `	multicast_vlan = 200` + "\n"
 	config += `	mobility_anchors = [{` + "\n"
 	config += `		ip = "192.0.2.10"` + "\n"
 	config += `		priority = "export-anchor-primary"` + "\n"
 	config += `	}]` + "\n"
-	config += `	depends_on = [iosxe_yang.PreReq0, iosxe_yang.PreReq1, iosxe_yang.PreReq2, ]` + "\n"
+	config += `	depends_on = [iosxe_yang.PreReq0, iosxe_yang.PreReq1, iosxe_yang.PreReq2, iosxe_yang.PreReq3, iosxe_yang.PreReq4, ]` + "\n"
 	config += `}` + "\n"
 	return config
 }

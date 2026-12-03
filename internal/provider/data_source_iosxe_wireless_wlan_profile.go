@@ -253,6 +253,62 @@ func (d *WirelessWLANProfileDataSource) Schema(ctx context.Context, req datasour
 				MarkdownDescription: "Enable/disable opportunistic key caching",
 				Computed:            true,
 			},
+			"chd": schema.BoolAttribute{
+				MarkdownDescription: "Enable Coverage Hole Detection (`chd`). Enabled by default",
+				Computed:            true,
+			},
+			"channel_scan_defer_priority_0": schema.BoolAttribute{
+				MarkdownDescription: "Defer off-channel scanning for user priority 0 (`channel-scan defer-priority 0`). Disabled by default",
+				Computed:            true,
+			},
+			"channel_scan_defer_priority_1": schema.BoolAttribute{
+				MarkdownDescription: "Defer off-channel scanning for user priority 1 (`channel-scan defer-priority 1`). Disabled by default",
+				Computed:            true,
+			},
+			"channel_scan_defer_priority_2": schema.BoolAttribute{
+				MarkdownDescription: "Defer off-channel scanning for user priority 2 (`channel-scan defer-priority 2`). Disabled by default",
+				Computed:            true,
+			},
+			"channel_scan_defer_priority_3": schema.BoolAttribute{
+				MarkdownDescription: "Defer off-channel scanning for user priority 3 (`channel-scan defer-priority 3`). Disabled by default",
+				Computed:            true,
+			},
+			"channel_scan_defer_priority_4": schema.BoolAttribute{
+				MarkdownDescription: "Defer off-channel scanning for user priority 4 (`channel-scan defer-priority 4`). Disabled by default",
+				Computed:            true,
+			},
+			"channel_scan_defer_priority_5": schema.BoolAttribute{
+				MarkdownDescription: "Defer off-channel scanning for user priority 5 (`channel-scan defer-priority 5`). Enabled by default",
+				Computed:            true,
+			},
+			"channel_scan_defer_priority_6": schema.BoolAttribute{
+				MarkdownDescription: "Defer off-channel scanning for user priority 6 (`channel-scan defer-priority 6`). Enabled by default",
+				Computed:            true,
+			},
+			"channel_scan_defer_priority_7": schema.BoolAttribute{
+				MarkdownDescription: "Defer off-channel scanning for user priority 7 (`channel-scan defer-priority 7`). Disabled by default",
+				Computed:            true,
+			},
+			"dot11ax_target_waketime": schema.BoolAttribute{
+				MarkdownDescription: "Enable 802.11ax Target Wake Time (`dot11ax target-waketime`)",
+				Computed:            true,
+			},
+			"dot11ax_twt_broadcast_support": schema.BoolAttribute{
+				MarkdownDescription: "Enable 802.11ax broadcast Target Wake Time (`dot11ax twt-broadcast-support`)",
+				Computed:            true,
+			},
+			"media_stream_multicast_direct": schema.BoolAttribute{
+				MarkdownDescription: "Enable media-stream multicast-direct (`media-stream multicast-direct`)",
+				Computed:            true,
+			},
+			"multicast_buffer_enable": schema.BoolAttribute{
+				MarkdownDescription: "Enable the AP multicast buffer (`multicast buffer`). Required by `multicast_buffer_value`",
+				Computed:            true,
+			},
+			"multicast_buffer_value": schema.Int64Attribute{
+				MarkdownDescription: "AP multicast buffer size in packets (`multicast buffer <30-60>`). Requires `multicast_buffer_enable`",
+				Computed:            true,
+			},
 		},
 	}
 }

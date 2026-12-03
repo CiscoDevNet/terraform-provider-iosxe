@@ -39,19 +39,29 @@ resource "iosxe_wireless_rf_profile" "example" {
       channel = 36
     }
   ]
-  coverage_data_rssi_threshold  = -75
-  coverage_voice_rssi_threshold = -75
-  coverage_level_global         = 5
-  load_balancing_window         = 7
-  load_balancing_denial         = 5
-  max_clients                   = 100
-  tx_power_v1_threshold         = -65
-  tx_power_max                  = 20
-  tx_power_min                  = 7
-  trap_threshold_clients        = 20
-  trap_threshold_interference   = 15
-  trap_threshold_noise          = -60
-  trap_threshold_utilization    = 70
+  coverage_data_rssi_threshold         = -75
+  coverage_voice_rssi_threshold        = -75
+  coverage_level_global                = 5
+  load_balancing_window                = 7
+  load_balancing_denial                = 5
+  max_clients                          = 100
+  tx_power_v1_threshold                = -65
+  tx_power_max                         = 20
+  tx_power_min                         = 7
+  trap_threshold_clients               = 20
+  trap_threshold_interference          = 15
+  trap_threshold_noise                 = -60
+  trap_threshold_utilization           = 70
+  high_density_rx_sop_threshold        = "rrm-ewlc-rxsensop-threshold-custom"
+  high_density_rx_sop_threshold_custom = -79
+  dca_removed_channels = [
+    {
+      channel = 100
+    }
+  ]
+  channel_foreign       = false
+  channel_chan_width    = "rf-dca-chan-width-20-mhz"
+  channel_zero_wait_dfs = true
 }
 ```
 
@@ -76,6 +86,15 @@ resource "iosxe_wireless_rf_profile" "example" {
   - Range: `10`-`300`
 - `band_select_expire_suppression` (Number) Configure expire of suppression in secs.
   - Range: `10`-`200`
+- `channel_chan_width` (String) Specify the system Dynamic Channel Assignment (DCA) channel width selection for the Radio-Frequency(RF)-Profile Possible values: rf-dca-chan-width-20-mhz  =  Channel width will be set to 20 Mhz rf-dca-chan-width-40-mhz  =  Channel width will be set to 40 Mhz rf-dca-chan-width-80-mhz  =  Channel width will be set to 80 Mhz rf-dca-chan-width-best    =  Best channel width will be selected by Dynamic Channel Assignment (DCA) algorithm rf-dca-chan-width-160-mhz =  Channel width will be set to 160 Mhz
+  - Choices: `rf-dca-chan-width-20-mhz`, `rf-dca-chan-width-40-mhz`, `rf-dca-chan-width-80-mhz`, `rf-dca-chan-width-best`, `rf-dca-chan-width-160-mhz`, `rf-dca-chan-width-8080-mhz`
+- `channel_chan_width_maximum` (String) Maximum Channel Width Allowed for Dynamic Bandwidth Selection. Possible values are 20,40,80 and Maximum allowed
+  - Choices: `dca-ewlc-chan-width-cap-max`, `dca-ewlc-chan-width-cap-20-mhz`, `dca-ewlc-chan-width-cap-40-mhz`, `dca-ewlc-chan-width-cap-80-mhz`, `dca-ewlc-chan-width-cap-160-mhz`, `dca-ewlc-chan-width-cap-320-mhz`
+- `channel_chan_width_minimum` (String) Minimum Channel Width Allowed for Dynamic Bandwidth Selection. Possible values are 20,40,80 and Maximum allowed
+  - Choices: `dca-ewlc-chan-width-cap-max`, `dca-ewlc-chan-width-cap-20-mhz`, `dca-ewlc-chan-width-cap-40-mhz`, `dca-ewlc-chan-width-cap-80-mhz`, `dca-ewlc-chan-width-cap-160-mhz`, `dca-ewlc-chan-width-cap-320-mhz`
+- `channel_foreign` (Boolean) Configure Dynamic Channel Assignment (DCA) for Radio-Frequency(RF)-Profiles.
+- `channel_psc` (Boolean) Enable or disable preferred scanning channel bias for 6 GHz DCA
+- `channel_zero_wait_dfs` (Boolean) Enable/Disable 802.11a Zero wait DFS feature
 - `coverage_data_rssi_threshold` (Number) Configure Received Signal Strength Indicator(RSSI) threshold value for data packets in dBm.
   - Range: `-90`-`60`
 - `coverage_level_global` (Number) Configure client minimum exception level.
@@ -107,8 +126,18 @@ resource "iosxe_wireless_rf_profile" "example" {
 - `data_rate_9m` (String) Configuration for 9 Mbps data rate. Possible values: apf-tx-rate-unsupported    ->  Mark this rate as unsupported apf-tx-rate-supported      ->  Mark this rate as supported apf-tx-rate-basic          ->  Mark this rate as basic apf-tx-rate-not-applicable ->  Mark this rate as not applicable
   - Choices: `apf-tx-rate-unsupported`, `apf-tx-rate-supported`, `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`
 - `dca_allowed_channels` (Attributes List) List of configurations related to allowed Dynamic Channel Assignment (DCA) channels in a named Radio-Frequency(rf)-profile (see [below for nested schema](#nestedatt--dca_allowed_channels))
+- `dca_removed_channels` (Attributes List) A list of configurations related to removed Dynamic Channel Assignment (DCA) channels in a named Radio-Frequency(rf)-profile (see [below for nested schema](#nestedatt--dca_removed_channels))
 - `description` (String) Configure the brief description of each Radio-Frequency(rf)-profile
 - `device` (String) A device name from the provider configuration.
+- `dot11ax_6ghz_feature` (String) 802.11ax 6GHz specific feature
+  - Choices: `he-6ghz-none`, `he-6ghz-ubpr`, `he-6ghz-fils-discovery`
+- `dot11ax_bcast_probe_response_interval` (Number) 802.11ax broadcast probe response interval
+  - Range: `5`-`25`
+- `dot11ax_multi_bssid_profile` (String) 802.11ax Multi BSSID profile name
+- `high_density_rx_sop_threshold` (String) Configure the Receiver Start of Packet(RX-SOP) sensitivity threshold
+  - Choices: `rrm-ewlc-rxsensop-threshold-auto`, `rrm-ewlc-rxsensop-threshold-low`, `rrm-ewlc-rxsensop-threshold-medium`, `rrm-ewlc-rxsensop-threshold-high`, `rrm-ewlc-rxsensop-threshold-custom`
+- `high_density_rx_sop_threshold_custom` (Number) Rx SOP custom values configured between -85 dBm (default) and -60 dBm. This configured value takes effect only when rx sop threshold is set to custom
+  - Range: `-85`-`-60`
 - `load_balancing_denial` (Number) Configure number of clients denial with respect to Access-Point(AP).
   - Range: `1`-`10`
 - `load_balancing_window` (Number) Configure number of clients associated between Access-Point(AP)'s.
@@ -141,6 +170,15 @@ resource "iosxe_wireless_rf_profile" "example" {
 Required:
 
 - `channel` (Number) Configure the channel number in allowed channel list
+  - Range: `0`-`4294967295`
+
+
+<a id="nestedatt--dca_removed_channels"></a>
+### Nested Schema for `dca_removed_channels`
+
+Required:
+
+- `channel` (Number) Configure the channel number in removed channel list
   - Range: `0`-`4294967295`
 
 ## Import

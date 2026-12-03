@@ -10,6 +10,15 @@ description: |-
 ## Unreleased
 
 - Add `iosxe_wireless_exclusion_list` resource and data source for managing individual C9800 client MAC exclusion records
+- Add `chd`, `channel_scan_defer_priority_0` to `channel_scan_defer_priority_7`, `dot11ax_target_waketime`, `dot11ax_twt_broadcast_support`, `media_stream_multicast_direct`, `multicast_buffer_enable` and `multicast_buffer_value` attributes to `iosxe_wireless_wlan_profile` resource and data source
+- Add `method_authentication` and `method_authorization` attributes to `iosxe_wireless_mesh_profile` resource and data source
+- Add `ipv6_flow_monitors_input`, `ipv6_flow_monitors_output`, `autoqos_mode`, `ipv4_dhcp_required`, `ipv4_arp_proxy`, `radius_profiling`, `accounting_interim`, `exclusionlist`, `multicast_vlan`, `service_policy_client_input` and `service_policy_client_output` attributes to `iosxe_wireless_policy_profile` resource and data source
+- Add `cisco_dna_grpc`, `sensor_environments`, `preferred_mode` and `packet_capture` attributes to `iosxe_wireless_ap_join_profile` resource and data source
+- Add `iosxe_wireless_ap_packet_capture_profile` resource and data source for C9800 AP packet capture profiles (`wireless profile ap packet-capture`)
+- Add `high_density_rx_sop_threshold`, `high_density_rx_sop_threshold_custom`, `dca_removed_channels`, `channel_foreign`, `channel_chan_width`, `channel_zero_wait_dfs`, `channel_chan_width_minimum`, `channel_chan_width_maximum`, `channel_psc`, `dot11ax_multi_bssid_profile`, `dot11ax_6ghz_feature` and `dot11ax_bcast_probe_response_interval` attributes to `iosxe_wireless_rf_profile` resource and data source
+- Update `rd` of `iosxe_vrf` in place instead of replacing the VRF, as IOS-XE changes, adds and removes a route distinguisher on an existing VRF over NETCONF
+- Fix `iosxe_yang` resource and data source reading nothing back when `path` has no leading `/` (for example `Cisco-IOS-XE-native:native/banner/login`). The write succeeded, but every plan showed a diff
+- Fix `iosxe_yang` rejecting lists with a composite key (`key = "prefix,mask"`) with "Key 'prefix,mask' is missing in list item". Each comma-separated key is now checked on its own
 - Add `crypto_map` attribute (`crypto map <tag>`) to `iosxe_interface_ethernet`, `iosxe_interface_ethernets`, `iosxe_interface_tunnel`, `iosxe_interface_port_channel` and `iosxe_interface_vlan` resources and data sources. Tunnel and Port-channel interfaces accept only GDOI crypto maps
 - Add `iosxe_privilege` resource and data source for `privilege <mode> level <level> <command>`, one resource per mode. IOS-XE refuses a NETCONF delete of a single command or level, so destroying the resource deletes the whole mode and any change to `levels` recreates it. Each command then returns to its default level, and the device keeps an explicit default-level line (for example `privilege exec level 1 ping`). After `terraform import`, the first plan replaces the mode unless `levels` lists every entry on the device, including the parent commands IOS-XE adds (for example `show` for `show interfaces`)
 - Fix documentation links to work on both the Terraform and OpenTofu registries

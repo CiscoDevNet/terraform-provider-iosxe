@@ -93,15 +93,20 @@ func TestAccIosxeWirelessAPJoinProfile(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_join_profile.test", "tcp_adjust_mss_enable", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_join_profile.test", "tcp_adjust_mss_size", "1200"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_join_profile.test", "ble_scan", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_join_profile.test", "cisco_dna_grpc", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_join_profile.test", "sensor_environments.0.sensor_type", "ap-sensor-air-quality"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_join_profile.test", "sensor_environments.0.config_state", "sensor-enabled"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_join_profile.test", "preferred_mode", "preferred-mode-ipv4"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_join_profile.test", "packet_capture", "S3-PCAP-1"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccIosxeWirelessAPJoinProfileConfig_minimum(),
+				Config: testAccIosxeWirelessAPJoinProfilePrerequisitesConfig + testAccIosxeWirelessAPJoinProfileConfig_minimum(),
 			},
 			{
-				Config: testAccIosxeWirelessAPJoinProfileConfig_all(),
+				Config: testAccIosxeWirelessAPJoinProfilePrerequisitesConfig + testAccIosxeWirelessAPJoinProfileConfig_all(),
 				Check:  resource.ComposeTestCheckFunc(checks...),
 			},
 			{
@@ -132,6 +137,16 @@ func iosxeWirelessAPJoinProfileImportStateIdFunc(resourceName string) resource.I
 // End of section. //template:end importStateIdFunc
 
 // Section below is generated&owned by "gen/generator.go". //template:begin testPrerequisites
+const testAccIosxeWirelessAPJoinProfilePrerequisitesConfig = `
+resource "iosxe_yang" "PreReq0" {
+	path = "/Cisco-IOS-XE-wireless-site-cfg:site-cfg-data/ap-packet-capture-profiles/ap-packet-capture-profile[profile-name=S3-PCAP-1]"
+	attributes = {
+		"profile-name" = "S3-PCAP-1"
+	}
+}
+
+`
+
 // End of section. //template:end testPrerequisites
 
 // Section below is generated&owned by "gen/generator.go". //template:begin testAccConfigMinimal
@@ -139,6 +154,7 @@ func iosxeWirelessAPJoinProfileImportStateIdFunc(resourceName string) resource.I
 func testAccIosxeWirelessAPJoinProfileConfig_minimum() string {
 	config := `resource "iosxe_wireless_ap_join_profile" "test" {` + "\n"
 	config += `	name = "S3-AP-JOIN-1"` + "\n"
+	config += `	depends_on = [iosxe_yang.PreReq0, ]` + "\n"
 	config += `}` + "\n"
 	return config
 }
@@ -210,6 +226,14 @@ func testAccIosxeWirelessAPJoinProfileConfig_all() string {
 	config += `	tcp_adjust_mss_enable = false` + "\n"
 	config += `	tcp_adjust_mss_size = 1200` + "\n"
 	config += `	ble_scan = true` + "\n"
+	config += `	cisco_dna_grpc = true` + "\n"
+	config += `	sensor_environments = [{` + "\n"
+	config += `		sensor_type = "ap-sensor-air-quality"` + "\n"
+	config += `		config_state = "sensor-enabled"` + "\n"
+	config += `	}]` + "\n"
+	config += `	preferred_mode = "preferred-mode-ipv4"` + "\n"
+	config += `	packet_capture = "S3-PCAP-1"` + "\n"
+	config += `	depends_on = [iosxe_yang.PreReq0, ]` + "\n"
 	config += `}` + "\n"
 	return config
 }

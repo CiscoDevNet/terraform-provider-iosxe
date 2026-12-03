@@ -28,4 +28,18 @@ resource "iosxe_wireless_wlan_profile" "example" {
   dms                            = false
   assisted_roaming_neighbor_list = false
   okc                            = false
+  chd                            = false
+  channel_scan_defer_priority_0  = true
+  channel_scan_defer_priority_1  = true
+  channel_scan_defer_priority_2  = true
+  channel_scan_defer_priority_3  = true
+  channel_scan_defer_priority_4  = true
+  channel_scan_defer_priority_5  = false
+  channel_scan_defer_priority_6  = false
+  channel_scan_defer_priority_7  = true
+  dot11ax_target_waketime        = true
+  dot11ax_twt_broadcast_support  = true
+  media_stream_multicast_direct  = true
+  multicast_buffer_enable        = true
+  multicast_buffer_value         = 45
 }

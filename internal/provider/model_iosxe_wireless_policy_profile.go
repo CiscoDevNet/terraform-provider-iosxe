@@ -38,34 +38,51 @@ import (
 
 // Section below is generated&owned by "gen/generator.go". //template:begin types
 type WirelessPolicyProfile struct {
-	Device                 types.String                                  `tfsdk:"device"`
-	Id                     types.String                                  `tfsdk:"id"`
-	PolicyProfileName      types.String                                  `tfsdk:"policy_profile_name"`
-	Description            types.String                                  `tfsdk:"description"`
-	Status                 types.Bool                                    `tfsdk:"status"`
-	Vlan                   types.String                                  `tfsdk:"vlan"`
-	AccountingList         types.String                                  `tfsdk:"accounting_list"`
-	AaaOverride            types.Bool                                    `tfsdk:"aaa_override"`
-	Nac                    types.Bool                                    `tfsdk:"nac"`
-	NacType                types.String                                  `tfsdk:"nac_type"`
-	SessionTimeout         types.Int64                                   `tfsdk:"session_timeout"`
-	IdleTimeout            types.Int64                                   `tfsdk:"idle_timeout"`
-	ExclusionlistTimeout   types.Int64                                   `tfsdk:"exclusionlist_timeout"`
-	Ipv4Acl                types.String                                  `tfsdk:"ipv4_acl"`
-	Ipv6Acl                types.String                                  `tfsdk:"ipv6_acl"`
-	ServicePolicyInput     types.String                                  `tfsdk:"service_policy_input"`
-	ServicePolicyOutput    types.String                                  `tfsdk:"service_policy_output"`
-	StaticIpMobility       types.Bool                                    `tfsdk:"static_ip_mobility"`
-	DhcpTlvCaching         types.Bool                                    `tfsdk:"dhcp_tlv_caching"`
-	HttpTlvCaching         types.Bool                                    `tfsdk:"http_tlv_caching"`
-	Ipv4FlowMonitorsInput  []WirelessPolicyProfileIpv4FlowMonitorsInput  `tfsdk:"ipv4_flow_monitors_input"`
-	Ipv4FlowMonitorsOutput []WirelessPolicyProfileIpv4FlowMonitorsOutput `tfsdk:"ipv4_flow_monitors_output"`
-	MobilityAnchors        []WirelessPolicyProfileMobilityAnchors        `tfsdk:"mobility_anchors"`
+	Device                    types.String                                  `tfsdk:"device"`
+	Id                        types.String                                  `tfsdk:"id"`
+	PolicyProfileName         types.String                                  `tfsdk:"policy_profile_name"`
+	Description               types.String                                  `tfsdk:"description"`
+	Status                    types.Bool                                    `tfsdk:"status"`
+	Vlan                      types.String                                  `tfsdk:"vlan"`
+	AccountingList            types.String                                  `tfsdk:"accounting_list"`
+	AaaOverride               types.Bool                                    `tfsdk:"aaa_override"`
+	Nac                       types.Bool                                    `tfsdk:"nac"`
+	NacType                   types.String                                  `tfsdk:"nac_type"`
+	SessionTimeout            types.Int64                                   `tfsdk:"session_timeout"`
+	IdleTimeout               types.Int64                                   `tfsdk:"idle_timeout"`
+	ExclusionlistTimeout      types.Int64                                   `tfsdk:"exclusionlist_timeout"`
+	Ipv4Acl                   types.String                                  `tfsdk:"ipv4_acl"`
+	Ipv6Acl                   types.String                                  `tfsdk:"ipv6_acl"`
+	ServicePolicyInput        types.String                                  `tfsdk:"service_policy_input"`
+	ServicePolicyOutput       types.String                                  `tfsdk:"service_policy_output"`
+	StaticIpMobility          types.Bool                                    `tfsdk:"static_ip_mobility"`
+	DhcpTlvCaching            types.Bool                                    `tfsdk:"dhcp_tlv_caching"`
+	HttpTlvCaching            types.Bool                                    `tfsdk:"http_tlv_caching"`
+	Ipv4FlowMonitorsInput     []WirelessPolicyProfileIpv4FlowMonitorsInput  `tfsdk:"ipv4_flow_monitors_input"`
+	Ipv4FlowMonitorsOutput    []WirelessPolicyProfileIpv4FlowMonitorsOutput `tfsdk:"ipv4_flow_monitors_output"`
+	Ipv6FlowMonitorsInput     []WirelessPolicyProfileIpv6FlowMonitorsInput  `tfsdk:"ipv6_flow_monitors_input"`
+	Ipv6FlowMonitorsOutput    []WirelessPolicyProfileIpv6FlowMonitorsOutput `tfsdk:"ipv6_flow_monitors_output"`
+	AutoqosMode               types.String                                  `tfsdk:"autoqos_mode"`
+	Ipv4DhcpRequired          types.Bool                                    `tfsdk:"ipv4_dhcp_required"`
+	Ipv4ArpProxy              types.Bool                                    `tfsdk:"ipv4_arp_proxy"`
+	RadiusProfiling           types.Bool                                    `tfsdk:"radius_profiling"`
+	AccountingInterim         types.Bool                                    `tfsdk:"accounting_interim"`
+	Exclusionlist             types.Bool                                    `tfsdk:"exclusionlist"`
+	MulticastVlan             types.Int64                                   `tfsdk:"multicast_vlan"`
+	ServicePolicyClientInput  types.String                                  `tfsdk:"service_policy_client_input"`
+	ServicePolicyClientOutput types.String                                  `tfsdk:"service_policy_client_output"`
+	MobilityAnchors           []WirelessPolicyProfileMobilityAnchors        `tfsdk:"mobility_anchors"`
 }
 type WirelessPolicyProfileIpv4FlowMonitorsInput struct {
 	Name types.String `tfsdk:"name"`
 }
 type WirelessPolicyProfileIpv4FlowMonitorsOutput struct {
+	Name types.String `tfsdk:"name"`
+}
+type WirelessPolicyProfileIpv6FlowMonitorsInput struct {
+	Name types.String `tfsdk:"name"`
+}
+type WirelessPolicyProfileIpv6FlowMonitorsOutput struct {
 	Name types.String `tfsdk:"name"`
 }
 type WirelessPolicyProfileMobilityAnchors struct {
@@ -74,34 +91,51 @@ type WirelessPolicyProfileMobilityAnchors struct {
 }
 
 type WirelessPolicyProfileData struct {
-	Device                 types.String                                      `tfsdk:"device"`
-	Id                     types.String                                      `tfsdk:"id"`
-	PolicyProfileName      types.String                                      `tfsdk:"policy_profile_name"`
-	Description            types.String                                      `tfsdk:"description"`
-	Status                 types.Bool                                        `tfsdk:"status"`
-	Vlan                   types.String                                      `tfsdk:"vlan"`
-	AccountingList         types.String                                      `tfsdk:"accounting_list"`
-	AaaOverride            types.Bool                                        `tfsdk:"aaa_override"`
-	Nac                    types.Bool                                        `tfsdk:"nac"`
-	NacType                types.String                                      `tfsdk:"nac_type"`
-	SessionTimeout         types.Int64                                       `tfsdk:"session_timeout"`
-	IdleTimeout            types.Int64                                       `tfsdk:"idle_timeout"`
-	ExclusionlistTimeout   types.Int64                                       `tfsdk:"exclusionlist_timeout"`
-	Ipv4Acl                types.String                                      `tfsdk:"ipv4_acl"`
-	Ipv6Acl                types.String                                      `tfsdk:"ipv6_acl"`
-	ServicePolicyInput     types.String                                      `tfsdk:"service_policy_input"`
-	ServicePolicyOutput    types.String                                      `tfsdk:"service_policy_output"`
-	StaticIpMobility       types.Bool                                        `tfsdk:"static_ip_mobility"`
-	DhcpTlvCaching         types.Bool                                        `tfsdk:"dhcp_tlv_caching"`
-	HttpTlvCaching         types.Bool                                        `tfsdk:"http_tlv_caching"`
-	Ipv4FlowMonitorsInput  []WirelessPolicyProfileIpv4FlowMonitorsInputData  `tfsdk:"ipv4_flow_monitors_input"`
-	Ipv4FlowMonitorsOutput []WirelessPolicyProfileIpv4FlowMonitorsOutputData `tfsdk:"ipv4_flow_monitors_output"`
-	MobilityAnchors        []WirelessPolicyProfileMobilityAnchorsData        `tfsdk:"mobility_anchors"`
+	Device                    types.String                                      `tfsdk:"device"`
+	Id                        types.String                                      `tfsdk:"id"`
+	PolicyProfileName         types.String                                      `tfsdk:"policy_profile_name"`
+	Description               types.String                                      `tfsdk:"description"`
+	Status                    types.Bool                                        `tfsdk:"status"`
+	Vlan                      types.String                                      `tfsdk:"vlan"`
+	AccountingList            types.String                                      `tfsdk:"accounting_list"`
+	AaaOverride               types.Bool                                        `tfsdk:"aaa_override"`
+	Nac                       types.Bool                                        `tfsdk:"nac"`
+	NacType                   types.String                                      `tfsdk:"nac_type"`
+	SessionTimeout            types.Int64                                       `tfsdk:"session_timeout"`
+	IdleTimeout               types.Int64                                       `tfsdk:"idle_timeout"`
+	ExclusionlistTimeout      types.Int64                                       `tfsdk:"exclusionlist_timeout"`
+	Ipv4Acl                   types.String                                      `tfsdk:"ipv4_acl"`
+	Ipv6Acl                   types.String                                      `tfsdk:"ipv6_acl"`
+	ServicePolicyInput        types.String                                      `tfsdk:"service_policy_input"`
+	ServicePolicyOutput       types.String                                      `tfsdk:"service_policy_output"`
+	StaticIpMobility          types.Bool                                        `tfsdk:"static_ip_mobility"`
+	DhcpTlvCaching            types.Bool                                        `tfsdk:"dhcp_tlv_caching"`
+	HttpTlvCaching            types.Bool                                        `tfsdk:"http_tlv_caching"`
+	Ipv4FlowMonitorsInput     []WirelessPolicyProfileIpv4FlowMonitorsInputData  `tfsdk:"ipv4_flow_monitors_input"`
+	Ipv4FlowMonitorsOutput    []WirelessPolicyProfileIpv4FlowMonitorsOutputData `tfsdk:"ipv4_flow_monitors_output"`
+	Ipv6FlowMonitorsInput     []WirelessPolicyProfileIpv6FlowMonitorsInputData  `tfsdk:"ipv6_flow_monitors_input"`
+	Ipv6FlowMonitorsOutput    []WirelessPolicyProfileIpv6FlowMonitorsOutputData `tfsdk:"ipv6_flow_monitors_output"`
+	AutoqosMode               types.String                                      `tfsdk:"autoqos_mode"`
+	Ipv4DhcpRequired          types.Bool                                        `tfsdk:"ipv4_dhcp_required"`
+	Ipv4ArpProxy              types.Bool                                        `tfsdk:"ipv4_arp_proxy"`
+	RadiusProfiling           types.Bool                                        `tfsdk:"radius_profiling"`
+	AccountingInterim         types.Bool                                        `tfsdk:"accounting_interim"`
+	Exclusionlist             types.Bool                                        `tfsdk:"exclusionlist"`
+	MulticastVlan             types.Int64                                       `tfsdk:"multicast_vlan"`
+	ServicePolicyClientInput  types.String                                      `tfsdk:"service_policy_client_input"`
+	ServicePolicyClientOutput types.String                                      `tfsdk:"service_policy_client_output"`
+	MobilityAnchors           []WirelessPolicyProfileMobilityAnchorsData        `tfsdk:"mobility_anchors"`
 }
 type WirelessPolicyProfileIpv4FlowMonitorsInputData struct {
 	Name types.String `tfsdk:"name"`
 }
 type WirelessPolicyProfileIpv4FlowMonitorsOutputData struct {
+	Name types.String `tfsdk:"name"`
+}
+type WirelessPolicyProfileIpv6FlowMonitorsInputData struct {
+	Name types.String `tfsdk:"name"`
+}
+type WirelessPolicyProfileIpv6FlowMonitorsOutputData struct {
 	Name types.String `tfsdk:"name"`
 }
 type WirelessPolicyProfileMobilityAnchorsData struct {
@@ -221,6 +255,51 @@ func (data WirelessPolicyProfile) addToBodyXML(ctx context.Context, config Wirel
 			}
 			body = helpers.SetRawFromXPath(body, data.getXPath()+"/avc-ipv4-fm-egress-entries/avc-ipv4-fm-egress-entry", cBody.Res())
 		}
+	}
+	if len(data.Ipv6FlowMonitorsInput) > 0 {
+		for _, item := range data.Ipv6FlowMonitorsInput {
+			cBody := netconf.Body{}
+			if !item.Name.IsNull() && !item.Name.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "name", item.Name.ValueString())
+			}
+			body = helpers.SetRawFromXPath(body, data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry", cBody.Res())
+		}
+	}
+	if len(data.Ipv6FlowMonitorsOutput) > 0 {
+		for _, item := range data.Ipv6FlowMonitorsOutput {
+			cBody := netconf.Body{}
+			if !item.Name.IsNull() && !item.Name.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "name", item.Name.ValueString())
+			}
+			body = helpers.SetRawFromXPath(body, data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry", cBody.Res())
+		}
+	}
+	if !data.AutoqosMode.IsNull() && !data.AutoqosMode.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/autoqos-mode/mode", data.AutoqosMode.ValueString())
+	}
+	if !data.Ipv4DhcpRequired.IsNull() && !data.Ipv4DhcpRequired.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/dhcp-params/is-dhcp-enabled", data.Ipv4DhcpRequired.ValueBool())
+	}
+	if !data.Ipv4ArpProxy.IsNull() && !data.Ipv4ArpProxy.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/proxy/arp-proxy", data.Ipv4ArpProxy.ValueBool())
+	}
+	if !data.RadiusProfiling.IsNull() && !data.RadiusProfiling.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/wlan-local-profiling/radius-profiling", data.RadiusProfiling.ValueBool())
+	}
+	if !data.AccountingInterim.IsNull() && !data.AccountingInterim.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/accounting-interim", data.AccountingInterim.ValueBool())
+	}
+	if !data.Exclusionlist.IsNull() && !data.Exclusionlist.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/blacklist-params/is-blacklist-enabled", data.Exclusionlist.ValueBool())
+	}
+	if !data.MulticastVlan.IsNull() && !data.MulticastVlan.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/mcast-vlan-id", strconv.FormatInt(data.MulticastVlan.ValueInt64(), 10))
+	}
+	if !data.ServicePolicyClientInput.IsNull() && !data.ServicePolicyClientInput.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/per-client-qos/ingress-service-name", data.ServicePolicyClientInput.ValueString())
+	}
+	if !data.ServicePolicyClientOutput.IsNull() && !data.ServicePolicyClientOutput.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/per-client-qos/egress-service-name", data.ServicePolicyClientOutput.ValueString())
 	}
 	if len(data.MobilityAnchors) > 0 {
 		for _, item := range data.MobilityAnchors {
@@ -402,6 +481,119 @@ func (data *WirelessPolicyProfile) updateFromBodyXML(ctx context.Context, res xm
 			data.Ipv4FlowMonitorsOutput[i].Name = types.StringNull()
 		}
 	}
+	for i := range data.Ipv6FlowMonitorsInput {
+		keys := [...]string{"name"}
+		keyValues := [...]string{data.Ipv6FlowMonitorsInput[i].Name.ValueString()}
+
+		var r xmldot.Result
+		helpers.GetFromXPath(res, "data"+data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry").ForEach(
+			func(_ int, v xmldot.Result) bool {
+				found := false
+				for ik := range keys {
+					if v.Get(keys[ik]).String() == keyValues[ik] {
+						found = true
+						continue
+					}
+					found = false
+					break
+				}
+				if found {
+					r = v
+					return false
+				}
+				return true
+			},
+		)
+		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Ipv6FlowMonitorsInput[i].Name.IsNull() {
+			data.Ipv6FlowMonitorsInput[i].Name = types.StringValue(value.String())
+		} else {
+			data.Ipv6FlowMonitorsInput[i].Name = types.StringNull()
+		}
+	}
+	for i := range data.Ipv6FlowMonitorsOutput {
+		keys := [...]string{"name"}
+		keyValues := [...]string{data.Ipv6FlowMonitorsOutput[i].Name.ValueString()}
+
+		var r xmldot.Result
+		helpers.GetFromXPath(res, "data"+data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry").ForEach(
+			func(_ int, v xmldot.Result) bool {
+				found := false
+				for ik := range keys {
+					if v.Get(keys[ik]).String() == keyValues[ik] {
+						found = true
+						continue
+					}
+					found = false
+					break
+				}
+				if found {
+					r = v
+					return false
+				}
+				return true
+			},
+		)
+		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Ipv6FlowMonitorsOutput[i].Name.IsNull() {
+			data.Ipv6FlowMonitorsOutput[i].Name = types.StringValue(value.String())
+		} else {
+			data.Ipv6FlowMonitorsOutput[i].Name = types.StringNull()
+		}
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/autoqos-mode/mode"); value.Exists() && !data.AutoqosMode.IsNull() {
+		data.AutoqosMode = types.StringValue(value.String())
+	} else {
+		data.AutoqosMode = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dhcp-params/is-dhcp-enabled"); !data.Ipv4DhcpRequired.IsNull() {
+		if value.Exists() {
+			data.Ipv4DhcpRequired = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Ipv4DhcpRequired = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/proxy/arp-proxy"); !data.Ipv4ArpProxy.IsNull() {
+		if value.Exists() {
+			data.Ipv4ArpProxy = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Ipv4ArpProxy = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-local-profiling/radius-profiling"); !data.RadiusProfiling.IsNull() {
+		if value.Exists() {
+			data.RadiusProfiling = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.RadiusProfiling = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/accounting-interim"); !data.AccountingInterim.IsNull() {
+		if value.Exists() {
+			data.AccountingInterim = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.AccountingInterim = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/blacklist-params/is-blacklist-enabled"); !data.Exclusionlist.IsNull() {
+		if value.Exists() {
+			data.Exclusionlist = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Exclusionlist = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mcast-vlan-id"); value.Exists() && !data.MulticastVlan.IsNull() {
+		data.MulticastVlan = types.Int64Value(value.Int())
+	} else {
+		data.MulticastVlan = types.Int64Null()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/per-client-qos/ingress-service-name"); value.Exists() && !data.ServicePolicyClientInput.IsNull() {
+		data.ServicePolicyClientInput = types.StringValue(value.String())
+	} else {
+		data.ServicePolicyClientInput = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/per-client-qos/egress-service-name"); value.Exists() && !data.ServicePolicyClientOutput.IsNull() {
+		data.ServicePolicyClientOutput = types.StringValue(value.String())
+	} else {
+		data.ServicePolicyClientOutput = types.StringNull()
+	}
 	for i := range data.MobilityAnchors {
 		keys := [...]string{"ip"}
 		keyValues := [...]string{data.MobilityAnchors[i].Ip.ValueString()}
@@ -528,6 +720,65 @@ func (data *WirelessPolicyProfile) fromBodyXML(ctx context.Context, res xmldot.R
 			return true
 		})
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry"); value.Exists() {
+		data.Ipv6FlowMonitorsInput = make([]WirelessPolicyProfileIpv6FlowMonitorsInput, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessPolicyProfileIpv6FlowMonitorsInput{}
+			if cValue := helpers.GetFromXPath(v, "name"); cValue.Exists() {
+				item.Name = types.StringValue(cValue.String())
+			}
+			data.Ipv6FlowMonitorsInput = append(data.Ipv6FlowMonitorsInput, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry"); value.Exists() {
+		data.Ipv6FlowMonitorsOutput = make([]WirelessPolicyProfileIpv6FlowMonitorsOutput, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessPolicyProfileIpv6FlowMonitorsOutput{}
+			if cValue := helpers.GetFromXPath(v, "name"); cValue.Exists() {
+				item.Name = types.StringValue(cValue.String())
+			}
+			data.Ipv6FlowMonitorsOutput = append(data.Ipv6FlowMonitorsOutput, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/autoqos-mode/mode"); value.Exists() {
+		data.AutoqosMode = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dhcp-params/is-dhcp-enabled"); value.Exists() {
+		data.Ipv4DhcpRequired = types.BoolValue(value.Bool())
+	} else {
+		data.Ipv4DhcpRequired = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/proxy/arp-proxy"); value.Exists() {
+		data.Ipv4ArpProxy = types.BoolValue(value.Bool())
+	} else {
+		data.Ipv4ArpProxy = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-local-profiling/radius-profiling"); value.Exists() {
+		data.RadiusProfiling = types.BoolValue(value.Bool())
+	} else {
+		data.RadiusProfiling = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/accounting-interim"); value.Exists() {
+		data.AccountingInterim = types.BoolValue(value.Bool())
+	} else {
+		data.AccountingInterim = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/blacklist-params/is-blacklist-enabled"); value.Exists() {
+		data.Exclusionlist = types.BoolValue(value.Bool())
+	} else {
+		data.Exclusionlist = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mcast-vlan-id"); value.Exists() {
+		data.MulticastVlan = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/per-client-qos/ingress-service-name"); value.Exists() {
+		data.ServicePolicyClientInput = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/per-client-qos/egress-service-name"); value.Exists() {
+		data.ServicePolicyClientOutput = types.StringValue(value.String())
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry"); value.Exists() {
 		data.MobilityAnchors = make([]WirelessPolicyProfileMobilityAnchors, 0)
 		value.ForEach(func(_ int, v xmldot.Result) bool {
@@ -634,6 +885,65 @@ func (data *WirelessPolicyProfileData) fromBodyXML(ctx context.Context, res xmld
 			return true
 		})
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry"); value.Exists() {
+		data.Ipv6FlowMonitorsInput = make([]WirelessPolicyProfileIpv6FlowMonitorsInputData, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessPolicyProfileIpv6FlowMonitorsInputData{}
+			if cValue := helpers.GetFromXPath(v, "name"); cValue.Exists() {
+				item.Name = types.StringValue(cValue.String())
+			}
+			data.Ipv6FlowMonitorsInput = append(data.Ipv6FlowMonitorsInput, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry"); value.Exists() {
+		data.Ipv6FlowMonitorsOutput = make([]WirelessPolicyProfileIpv6FlowMonitorsOutputData, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessPolicyProfileIpv6FlowMonitorsOutputData{}
+			if cValue := helpers.GetFromXPath(v, "name"); cValue.Exists() {
+				item.Name = types.StringValue(cValue.String())
+			}
+			data.Ipv6FlowMonitorsOutput = append(data.Ipv6FlowMonitorsOutput, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/autoqos-mode/mode"); value.Exists() {
+		data.AutoqosMode = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dhcp-params/is-dhcp-enabled"); value.Exists() {
+		data.Ipv4DhcpRequired = types.BoolValue(value.Bool())
+	} else {
+		data.Ipv4DhcpRequired = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/proxy/arp-proxy"); value.Exists() {
+		data.Ipv4ArpProxy = types.BoolValue(value.Bool())
+	} else {
+		data.Ipv4ArpProxy = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-local-profiling/radius-profiling"); value.Exists() {
+		data.RadiusProfiling = types.BoolValue(value.Bool())
+	} else {
+		data.RadiusProfiling = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/accounting-interim"); value.Exists() {
+		data.AccountingInterim = types.BoolValue(value.Bool())
+	} else {
+		data.AccountingInterim = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/blacklist-params/is-blacklist-enabled"); value.Exists() {
+		data.Exclusionlist = types.BoolValue(value.Bool())
+	} else {
+		data.Exclusionlist = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mcast-vlan-id"); value.Exists() {
+		data.MulticastVlan = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/per-client-qos/ingress-service-name"); value.Exists() {
+		data.ServicePolicyClientInput = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/per-client-qos/egress-service-name"); value.Exists() {
+		data.ServicePolicyClientOutput = types.StringValue(value.String())
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry"); value.Exists() {
 		data.MobilityAnchors = make([]WirelessPolicyProfileMobilityAnchorsData, 0)
 		value.ForEach(func(_ int, v xmldot.Result) bool {
@@ -687,6 +997,93 @@ func (data *WirelessPolicyProfile) addDeletedItemsXML(ctx context.Context, state
 		}
 		if !found {
 			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v", predicates))
+		}
+	}
+	if !state.ServicePolicyClientOutput.IsNull() && data.ServicePolicyClientOutput.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/per-client-qos/egress-service-name")
+	}
+	if !state.ServicePolicyClientInput.IsNull() && data.ServicePolicyClientInput.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/per-client-qos/ingress-service-name")
+	}
+	if !state.MulticastVlan.IsNull() && data.MulticastVlan.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/mcast-vlan-id")
+	}
+	if !state.Exclusionlist.IsNull() && data.Exclusionlist.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/blacklist-params/is-blacklist-enabled")
+	}
+	if !state.AccountingInterim.IsNull() && data.AccountingInterim.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/accounting-interim")
+	}
+	if !state.RadiusProfiling.IsNull() && data.RadiusProfiling.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/wlan-local-profiling/radius-profiling")
+	}
+	if !state.Ipv4ArpProxy.IsNull() && data.Ipv4ArpProxy.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/proxy/arp-proxy")
+	}
+	if !state.Ipv4DhcpRequired.IsNull() && data.Ipv4DhcpRequired.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/dhcp-params/is-dhcp-enabled")
+	}
+	if !state.AutoqosMode.IsNull() && data.AutoqosMode.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/autoqos-mode/mode")
+	}
+	for i := range state.Ipv6FlowMonitorsOutput {
+		stateKeys := [...]string{"name"}
+		stateKeyValues := [...]string{state.Ipv6FlowMonitorsOutput[i].Name.ValueString()}
+		predicates := ""
+		for i := range stateKeys {
+			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
+		}
+
+		emptyKeys := true
+		if !reflect.ValueOf(state.Ipv6FlowMonitorsOutput[i].Name.ValueString()).IsZero() {
+			emptyKeys = false
+		}
+		if emptyKeys {
+			continue
+		}
+
+		found := false
+		for j := range data.Ipv6FlowMonitorsOutput {
+			found = true
+			if state.Ipv6FlowMonitorsOutput[i].Name.ValueString() != data.Ipv6FlowMonitorsOutput[j].Name.ValueString() {
+				found = false
+			}
+			if found {
+				break
+			}
+		}
+		if !found {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry%v", predicates))
+		}
+	}
+	for i := range state.Ipv6FlowMonitorsInput {
+		stateKeys := [...]string{"name"}
+		stateKeyValues := [...]string{state.Ipv6FlowMonitorsInput[i].Name.ValueString()}
+		predicates := ""
+		for i := range stateKeys {
+			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
+		}
+
+		emptyKeys := true
+		if !reflect.ValueOf(state.Ipv6FlowMonitorsInput[i].Name.ValueString()).IsZero() {
+			emptyKeys = false
+		}
+		if emptyKeys {
+			continue
+		}
+
+		found := false
+		for j := range data.Ipv6FlowMonitorsInput {
+			found = true
+			if state.Ipv6FlowMonitorsInput[i].Name.ValueString() != data.Ipv6FlowMonitorsInput[j].Name.ValueString() {
+				found = false
+			}
+			if found {
+				break
+			}
+		}
+		if !found {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry%v", predicates))
 		}
 	}
 	for i := range state.Ipv4FlowMonitorsOutput {
@@ -821,6 +1218,53 @@ func (data *WirelessPolicyProfile) addDeletePathsXML(ctx context.Context, body s
 
 		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v", predicates))
 	}
+	if !data.ServicePolicyClientOutput.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/per-client-qos/egress-service-name")
+	}
+	if !data.ServicePolicyClientInput.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/per-client-qos/ingress-service-name")
+	}
+	if !data.MulticastVlan.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/mcast-vlan-id")
+	}
+	if !data.Exclusionlist.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/blacklist-params/is-blacklist-enabled")
+	}
+	if !data.AccountingInterim.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/accounting-interim")
+	}
+	if !data.RadiusProfiling.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/wlan-local-profiling/radius-profiling")
+	}
+	if !data.Ipv4ArpProxy.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/proxy/arp-proxy")
+	}
+	if !data.Ipv4DhcpRequired.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dhcp-params/is-dhcp-enabled")
+	}
+	if !data.AutoqosMode.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/autoqos-mode/mode")
+	}
+	for i := range data.Ipv6FlowMonitorsOutput {
+		keys := [...]string{"name"}
+		keyValues := [...]string{data.Ipv6FlowMonitorsOutput[i].Name.ValueString()}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry%v", predicates))
+	}
+	for i := range data.Ipv6FlowMonitorsInput {
+		keys := [...]string{"name"}
+		keyValues := [...]string{data.Ipv6FlowMonitorsInput[i].Name.ValueString()}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry%v", predicates))
+	}
 	for i := range data.Ipv4FlowMonitorsOutput {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv4FlowMonitorsOutput[i].Name.ValueString()}
@@ -910,6 +1354,53 @@ func (data *WirelessPolicyProfile) addBuiltinDeletePathsXML(ctx context.Context,
 		}
 
 		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v", predicates))
+	}
+	if !data.ServicePolicyClientOutput.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/per-client-qos/egress-service-name")
+	}
+	if !data.ServicePolicyClientInput.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/per-client-qos/ingress-service-name")
+	}
+	if !data.MulticastVlan.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/mcast-vlan-id")
+	}
+	if !data.Exclusionlist.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/blacklist-params/is-blacklist-enabled")
+	}
+	if !data.AccountingInterim.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/accounting-interim")
+	}
+	if !data.RadiusProfiling.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/wlan-local-profiling/radius-profiling")
+	}
+	if !data.Ipv4ArpProxy.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/proxy/arp-proxy")
+	}
+	if !data.Ipv4DhcpRequired.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dhcp-params/is-dhcp-enabled")
+	}
+	if !data.AutoqosMode.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/autoqos-mode/mode")
+	}
+	for i := range data.Ipv6FlowMonitorsOutput {
+		keys := [...]string{"name"}
+		keyValues := [...]string{data.Ipv6FlowMonitorsOutput[i].Name.ValueString()}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry%v", predicates))
+	}
+	for i := range data.Ipv6FlowMonitorsInput {
+		keys := [...]string{"name"}
+		keyValues := [...]string{data.Ipv6FlowMonitorsInput[i].Name.ValueString()}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry%v", predicates))
 	}
 	for i := range data.Ipv4FlowMonitorsOutput {
 		keys := [...]string{"name"}

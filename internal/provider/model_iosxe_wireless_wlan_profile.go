@@ -86,6 +86,20 @@ type WirelessWLANProfile struct {
 	Dms                               types.Bool                         `tfsdk:"dms"`
 	AssistedRoamingNeighborList       types.Bool                         `tfsdk:"assisted_roaming_neighbor_list"`
 	Okc                               types.Bool                         `tfsdk:"okc"`
+	Chd                               types.Bool                         `tfsdk:"chd"`
+	ChannelScanDeferPriority0         types.Bool                         `tfsdk:"channel_scan_defer_priority_0"`
+	ChannelScanDeferPriority1         types.Bool                         `tfsdk:"channel_scan_defer_priority_1"`
+	ChannelScanDeferPriority2         types.Bool                         `tfsdk:"channel_scan_defer_priority_2"`
+	ChannelScanDeferPriority3         types.Bool                         `tfsdk:"channel_scan_defer_priority_3"`
+	ChannelScanDeferPriority4         types.Bool                         `tfsdk:"channel_scan_defer_priority_4"`
+	ChannelScanDeferPriority5         types.Bool                         `tfsdk:"channel_scan_defer_priority_5"`
+	ChannelScanDeferPriority6         types.Bool                         `tfsdk:"channel_scan_defer_priority_6"`
+	ChannelScanDeferPriority7         types.Bool                         `tfsdk:"channel_scan_defer_priority_7"`
+	Dot11axTargetWaketime             types.Bool                         `tfsdk:"dot11ax_target_waketime"`
+	Dot11axTwtBroadcastSupport        types.Bool                         `tfsdk:"dot11ax_twt_broadcast_support"`
+	MediaStreamMulticastDirect        types.Bool                         `tfsdk:"media_stream_multicast_direct"`
+	MulticastBufferEnable             types.Bool                         `tfsdk:"multicast_buffer_enable"`
+	MulticastBufferValue              types.Int64                        `tfsdk:"multicast_buffer_value"`
 }
 type WirelessWLANProfileRadioPolicies struct {
 	Band types.String `tfsdk:"band"`
@@ -138,6 +152,20 @@ type WirelessWLANProfileData struct {
 	Dms                               types.Bool                             `tfsdk:"dms"`
 	AssistedRoamingNeighborList       types.Bool                             `tfsdk:"assisted_roaming_neighbor_list"`
 	Okc                               types.Bool                             `tfsdk:"okc"`
+	Chd                               types.Bool                             `tfsdk:"chd"`
+	ChannelScanDeferPriority0         types.Bool                             `tfsdk:"channel_scan_defer_priority_0"`
+	ChannelScanDeferPriority1         types.Bool                             `tfsdk:"channel_scan_defer_priority_1"`
+	ChannelScanDeferPriority2         types.Bool                             `tfsdk:"channel_scan_defer_priority_2"`
+	ChannelScanDeferPriority3         types.Bool                             `tfsdk:"channel_scan_defer_priority_3"`
+	ChannelScanDeferPriority4         types.Bool                             `tfsdk:"channel_scan_defer_priority_4"`
+	ChannelScanDeferPriority5         types.Bool                             `tfsdk:"channel_scan_defer_priority_5"`
+	ChannelScanDeferPriority6         types.Bool                             `tfsdk:"channel_scan_defer_priority_6"`
+	ChannelScanDeferPriority7         types.Bool                             `tfsdk:"channel_scan_defer_priority_7"`
+	Dot11axTargetWaketime             types.Bool                             `tfsdk:"dot11ax_target_waketime"`
+	Dot11axTwtBroadcastSupport        types.Bool                             `tfsdk:"dot11ax_twt_broadcast_support"`
+	MediaStreamMulticastDirect        types.Bool                             `tfsdk:"media_stream_multicast_direct"`
+	MulticastBufferEnable             types.Bool                             `tfsdk:"multicast_buffer_enable"`
+	MulticastBufferValue              types.Int64                            `tfsdk:"multicast_buffer_value"`
 }
 type WirelessWLANProfileRadioPoliciesData struct {
 	Band types.String `tfsdk:"band"`
@@ -325,6 +353,48 @@ func (data WirelessWLANProfile) addToBodyXML(ctx context.Context, config Wireles
 	}
 	if !data.Okc.IsNull() && !data.Okc.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/okc", data.Okc.ValueBool())
+	}
+	if !data.Chd.IsNull() && !data.Chd.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/apf-vap-id-data/chd", data.Chd.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority0.IsNull() && !data.ChannelScanDeferPriority0.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority0", data.ChannelScanDeferPriority0.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority1.IsNull() && !data.ChannelScanDeferPriority1.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority1", data.ChannelScanDeferPriority1.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority2.IsNull() && !data.ChannelScanDeferPriority2.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority2", data.ChannelScanDeferPriority2.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority3.IsNull() && !data.ChannelScanDeferPriority3.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority3", data.ChannelScanDeferPriority3.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority4.IsNull() && !data.ChannelScanDeferPriority4.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority4", data.ChannelScanDeferPriority4.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority5.IsNull() && !data.ChannelScanDeferPriority5.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority5", data.ChannelScanDeferPriority5.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority6.IsNull() && !data.ChannelScanDeferPriority6.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority6", data.ChannelScanDeferPriority6.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority7.IsNull() && !data.ChannelScanDeferPriority7.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority7", data.ChannelScanDeferPriority7.ValueBool())
+	}
+	if !data.Dot11axTargetWaketime.IsNull() && !data.Dot11axTargetWaketime.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/vap-dot11ax-cfg/he-twt-enable", data.Dot11axTargetWaketime.ValueBool())
+	}
+	if !data.Dot11axTwtBroadcastSupport.IsNull() && !data.Dot11axTwtBroadcastSupport.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support", data.Dot11axTwtBroadcastSupport.ValueBool())
+	}
+	if !data.MediaStreamMulticastDirect.IsNull() && !data.MediaStreamMulticastDirect.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-mc-direct", data.MediaStreamMulticastDirect.ValueBool())
+	}
+	if !data.MulticastBufferEnable.IsNull() && !data.MulticastBufferEnable.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-buffer-enable", data.MulticastBufferEnable.ValueBool())
+	}
+	if !data.MulticastBufferValue.IsNull() && !data.MulticastBufferValue.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-buffer-value", strconv.FormatInt(data.MulticastBufferValue.ValueInt64(), 10))
 	}
 	return body
 }
@@ -626,6 +696,102 @@ func (data *WirelessWLANProfile) updateFromBodyXML(ctx context.Context, res xmld
 	} else {
 		data.Okc = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-id-data/chd"); !data.Chd.IsNull() {
+		if value.Exists() {
+			data.Chd = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Chd = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority0"); !data.ChannelScanDeferPriority0.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority0 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority0 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority1"); !data.ChannelScanDeferPriority1.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority1 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority1 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority2"); !data.ChannelScanDeferPriority2.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority2 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority2 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority3"); !data.ChannelScanDeferPriority3.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority3 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority3 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority4"); !data.ChannelScanDeferPriority4.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority4 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority4 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority5"); !data.ChannelScanDeferPriority5.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority5 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority5 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority6"); !data.ChannelScanDeferPriority6.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority6 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority6 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority7"); !data.ChannelScanDeferPriority7.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority7 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority7 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-enable"); !data.Dot11axTargetWaketime.IsNull() {
+		if value.Exists() {
+			data.Dot11axTargetWaketime = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Dot11axTargetWaketime = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support"); !data.Dot11axTwtBroadcastSupport.IsNull() {
+		if value.Exists() {
+			data.Dot11axTwtBroadcastSupport = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Dot11axTwtBroadcastSupport = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-mc-direct"); !data.MediaStreamMulticastDirect.IsNull() {
+		if value.Exists() {
+			data.MediaStreamMulticastDirect = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.MediaStreamMulticastDirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-enable"); !data.MulticastBufferEnable.IsNull() {
+		if value.Exists() {
+			data.MulticastBufferEnable = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.MulticastBufferEnable = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-value"); value.Exists() && !data.MulticastBufferValue.IsNull() {
+		data.MulticastBufferValue = types.Int64Value(value.Int())
+	} else {
+		data.MulticastBufferValue = types.Int64Null()
+	}
 }
 
 // End of section. //template:end updateFromBodyXML
@@ -827,6 +993,74 @@ func (data *WirelessWLANProfile) fromBodyXML(ctx context.Context, res xmldot.Res
 		data.Okc = types.BoolValue(value.Bool())
 	} else {
 		data.Okc = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-id-data/chd"); value.Exists() {
+		data.Chd = types.BoolValue(value.Bool())
+	} else {
+		data.Chd = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority0"); value.Exists() {
+		data.ChannelScanDeferPriority0 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority0 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority1"); value.Exists() {
+		data.ChannelScanDeferPriority1 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority1 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority2"); value.Exists() {
+		data.ChannelScanDeferPriority2 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority2 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority3"); value.Exists() {
+		data.ChannelScanDeferPriority3 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority3 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority4"); value.Exists() {
+		data.ChannelScanDeferPriority4 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority4 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority5"); value.Exists() {
+		data.ChannelScanDeferPriority5 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority5 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority6"); value.Exists() {
+		data.ChannelScanDeferPriority6 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority6 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority7"); value.Exists() {
+		data.ChannelScanDeferPriority7 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority7 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-enable"); value.Exists() {
+		data.Dot11axTargetWaketime = types.BoolValue(value.Bool())
+	} else {
+		data.Dot11axTargetWaketime = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support"); value.Exists() {
+		data.Dot11axTwtBroadcastSupport = types.BoolValue(value.Bool())
+	} else {
+		data.Dot11axTwtBroadcastSupport = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-mc-direct"); value.Exists() {
+		data.MediaStreamMulticastDirect = types.BoolValue(value.Bool())
+	} else {
+		data.MediaStreamMulticastDirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-enable"); value.Exists() {
+		data.MulticastBufferEnable = types.BoolValue(value.Bool())
+	} else {
+		data.MulticastBufferEnable = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-value"); value.Exists() {
+		data.MulticastBufferValue = types.Int64Value(value.Int())
 	}
 }
 
@@ -1030,6 +1264,74 @@ func (data *WirelessWLANProfileData) fromBodyXML(ctx context.Context, res xmldot
 	} else {
 		data.Okc = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-id-data/chd"); value.Exists() {
+		data.Chd = types.BoolValue(value.Bool())
+	} else {
+		data.Chd = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority0"); value.Exists() {
+		data.ChannelScanDeferPriority0 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority0 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority1"); value.Exists() {
+		data.ChannelScanDeferPriority1 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority1 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority2"); value.Exists() {
+		data.ChannelScanDeferPriority2 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority2 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority3"); value.Exists() {
+		data.ChannelScanDeferPriority3 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority3 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority4"); value.Exists() {
+		data.ChannelScanDeferPriority4 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority4 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority5"); value.Exists() {
+		data.ChannelScanDeferPriority5 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority5 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority6"); value.Exists() {
+		data.ChannelScanDeferPriority6 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority6 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority7"); value.Exists() {
+		data.ChannelScanDeferPriority7 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority7 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-enable"); value.Exists() {
+		data.Dot11axTargetWaketime = types.BoolValue(value.Bool())
+	} else {
+		data.Dot11axTargetWaketime = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support"); value.Exists() {
+		data.Dot11axTwtBroadcastSupport = types.BoolValue(value.Bool())
+	} else {
+		data.Dot11axTwtBroadcastSupport = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-mc-direct"); value.Exists() {
+		data.MediaStreamMulticastDirect = types.BoolValue(value.Bool())
+	} else {
+		data.MediaStreamMulticastDirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-enable"); value.Exists() {
+		data.MulticastBufferEnable = types.BoolValue(value.Bool())
+	} else {
+		data.MulticastBufferEnable = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-value"); value.Exists() {
+		data.MulticastBufferValue = types.Int64Value(value.Int())
+	}
 }
 
 // End of section. //template:end fromBodyDataXML
@@ -1038,6 +1340,48 @@ func (data *WirelessWLANProfileData) fromBodyXML(ctx context.Context, res xmldot
 
 func (data *WirelessWLANProfile) addDeletedItemsXML(ctx context.Context, state WirelessWLANProfile, body string) string {
 	b := netconf.NewBody(body)
+	if !state.MulticastBufferValue.IsNull() && data.MulticastBufferValue.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-buffer-value")
+	}
+	if !state.MulticastBufferEnable.IsNull() && data.MulticastBufferEnable.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-buffer-enable")
+	}
+	if !state.MediaStreamMulticastDirect.IsNull() && data.MediaStreamMulticastDirect.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-mc-direct")
+	}
+	if !state.Dot11axTwtBroadcastSupport.IsNull() && data.Dot11axTwtBroadcastSupport.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support")
+	}
+	if !state.Dot11axTargetWaketime.IsNull() && data.Dot11axTargetWaketime.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/vap-dot11ax-cfg/he-twt-enable")
+	}
+	if !state.ChannelScanDeferPriority7.IsNull() && data.ChannelScanDeferPriority7.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority7")
+	}
+	if !state.ChannelScanDeferPriority6.IsNull() && data.ChannelScanDeferPriority6.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority6")
+	}
+	if !state.ChannelScanDeferPriority5.IsNull() && data.ChannelScanDeferPriority5.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority5")
+	}
+	if !state.ChannelScanDeferPriority4.IsNull() && data.ChannelScanDeferPriority4.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority4")
+	}
+	if !state.ChannelScanDeferPriority3.IsNull() && data.ChannelScanDeferPriority3.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority3")
+	}
+	if !state.ChannelScanDeferPriority2.IsNull() && data.ChannelScanDeferPriority2.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority2")
+	}
+	if !state.ChannelScanDeferPriority1.IsNull() && data.ChannelScanDeferPriority1.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority1")
+	}
+	if !state.ChannelScanDeferPriority0.IsNull() && data.ChannelScanDeferPriority0.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority0")
+	}
+	if !state.Chd.IsNull() && data.Chd.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/apf-vap-id-data/chd")
+	}
 	if !state.Okc.IsNull() && data.Okc.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/okc")
 	}
@@ -1205,6 +1549,48 @@ func (data *WirelessWLANProfile) addDeletedItemsXML(ctx context.Context, state W
 
 func (data *WirelessWLANProfile) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.MulticastBufferValue.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-buffer-value")
+	}
+	if !data.MulticastBufferEnable.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-buffer-enable")
+	}
+	if !data.MediaStreamMulticastDirect.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-mc-direct")
+	}
+	if !data.Dot11axTwtBroadcastSupport.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support")
+	}
+	if !data.Dot11axTargetWaketime.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/vap-dot11ax-cfg/he-twt-enable")
+	}
+	if !data.ChannelScanDeferPriority7.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority7")
+	}
+	if !data.ChannelScanDeferPriority6.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority6")
+	}
+	if !data.ChannelScanDeferPriority5.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority5")
+	}
+	if !data.ChannelScanDeferPriority4.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority4")
+	}
+	if !data.ChannelScanDeferPriority3.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority3")
+	}
+	if !data.ChannelScanDeferPriority2.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority2")
+	}
+	if !data.ChannelScanDeferPriority1.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority1")
+	}
+	if !data.ChannelScanDeferPriority0.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority0")
+	}
+	if !data.Chd.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/apf-vap-id-data/chd")
+	}
 	if !data.Okc.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/okc")
 	}

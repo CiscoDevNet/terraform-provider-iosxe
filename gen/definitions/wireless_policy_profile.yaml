@@ -86,6 +86,50 @@ attributes:
       - yang_name: name
         id: true
         example: S2-AVC-MON-OUT
+  - yang_name: avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry
+    tf_name: ipv6_flow_monitors_input
+    type: List
+    attributes:
+      - yang_name: name
+        id: true
+        example: S2-AVC6-MON-IN
+  - yang_name: avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry
+    tf_name: ipv6_flow_monitors_output
+    type: List
+    attributes:
+      - yang_name: name
+        id: true
+        example: S2-AVC6-MON-OUT
+  - yang_name: autoqos-mode/mode
+    tf_name: autoqos_mode
+    description: AutoQoS mode of the policy profile (`autoqos mode`). `autoqos-enterprise` is `enterprise-avc`, `autoqos-voice` is `voice`, `autoqos-guest` is `guest` and `autoqos-fastlane` is `fastlane`. Setting a mode does not write the per-SSID or per-client service policies. The default `autoqos-disabled` is not returned on read, so leave the attribute unset to disable AutoQoS; setting `autoqos-disabled` shows a change on every plan.
+    example: autoqos-voice
+  - yang_name: dhcp-params/is-dhcp-enabled
+    tf_name: ipv4_dhcp_required
+    example: true
+  - yang_name: proxy/arp-proxy
+    tf_name: ipv4_arp_proxy
+    example: true
+  - yang_name: wlan-local-profiling/radius-profiling
+    tf_name: radius_profiling
+    example: true
+  - yang_name: accounting-interim
+    tf_name: accounting_interim
+    example: false
+  - yang_name: blacklist-params/is-blacklist-enabled
+    tf_name: exclusionlist
+    example: false
+  - yang_name: mcast-vlan-id
+    tf_name: multicast_vlan
+    example: 200
+  - yang_name: per-client-qos/ingress-service-name
+    tf_name: service_policy_client_input
+    example: ""
+    exclude_test: true
+  - yang_name: per-client-qos/egress-service-name
+    tf_name: service_policy_client_output
+    example: ""
+    exclude_test: true
   - yang_name: guest-mm-db-export-entries/guest-mm-db-export-entry
     tf_name: mobility_anchors
     description: Guest mm DB associated to policy profile. The controller rejects it together with `static_ip_mobility`.
@@ -118,6 +162,18 @@ test_prerequisites:
       - name: name
         value: S2-AVC-MON-OUT
       - name: record/wireless/avc/basic
+        value: ""
+  - path: /Cisco-IOS-XE-native:native/flow/Cisco-IOS-XE-flow:monitor[name=S2-AVC6-MON-IN]
+    attributes:
+      - name: name
+        value: S2-AVC6-MON-IN
+      - name: record/wireless/avc/ipv6/basic
+        value: ""
+  - path: /Cisco-IOS-XE-native:native/flow/Cisco-IOS-XE-flow:monitor[name=S2-AVC6-MON-OUT]
+    attributes:
+      - name: name
+        value: S2-AVC6-MON-OUT
+      - name: record/wireless/avc/ipv6/basic
         value: ""
   - path: /Cisco-IOS-XE-wireless-mobility-cfg:mobility-cfg-data/mobility-config/mobility-peers/mobility-peer[mac-addr=00:00:00:00:0a:10]
     attributes:
