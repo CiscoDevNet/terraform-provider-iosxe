@@ -9,7 +9,7 @@ description: |-
 
 ## Unreleased
 
-- Add `iosxe_interface_bdis`, `iosxe_interface_loopbacks`, `iosxe_interface_port_channels`, `iosxe_interface_port_channel_subinterfaces`, `iosxe_interface_tunnels` and `iosxe_interface_vlans` bulk resources
+- Add `iosxe_interface_bdis`, `iosxe_interface_loopbacks`, `iosxe_interface_port_channels`, `iosxe_interface_port_channel_subinterfaces`, `iosxe_interface_tunnels`, `iosxe_interface_vlans`, `iosxe_static_routes`, `iosxe_static_routes_vrfs`, `iosxe_vlans`, `iosxe_vlan_configurations` and `iosxe_vrfs` bulk resources
 - Add `iosxe_wireless_dot11_band` resource and data source for the controller-wide 802.11 settings of a C9800 band (`ap dot11 { 24ghz | 5ghz | 6ghz }`): EDCA profile, voice admission control, Traffic Stream Metrics, DTPC and CleanAir reporting and alarms
 - Add `iosxe_wireless_rf_profile_default` resource and data source for the global 802.11 data rates and RX-SOP threshold of a C9800 band, stored in the controller's default RF profile; destroying it keeps the data rates as configured
 - Add `chd`, `channel_scan_defer_priority_0` to `channel_scan_defer_priority_7`, `dot11ax_target_waketime`, `dot11ax_twt_broadcast_support`, `media_stream_multicast_direct`, `multicast_buffer_enable` and `multicast_buffer_value` attributes to `iosxe_wireless_wlan_profile` resource and data source
