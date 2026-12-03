@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Add `iosxe_wireless_general` resource and data source for the controller-wide C9800 settings in `general-cfg-data`: management frame protection, staggered AP upgrade, client IPv6, feature usage, network assurance and the static client exclusion list
+- Add `iosxe_wireless_apf` resource and data source for the controller-wide C9800 client and AP settings: RF network name, probe limit, AP load balancing, client onboarding events, management via wireless, 802.1X EAPOL timers, FRA interval and priming controller
+- Add `iosxe_wireless_country` resource and data source for the countries a C9800 is configured for (`wireless country`)
+- Add `iosxe_wireless_location` resource and data source for the C9800 NMSP settings (`nmsp enable`, `nmsp notification interval rssi rfid`)
+- Add `iosxe_wireless_rogue` resource and data source for the C9800 network assurance rogue events (`wireless wps rogue network-assurance enable`)
+- Add `iosxe_wireless_rfid` resource and data source for the C9800 RFID tag RSSI expiry (`location expiry tags`)
 - Add `iosxe_wireless_dot11_band` resource and data source for the controller-wide 802.11 settings of a C9800 band (`ap dot11 { 24ghz | 5ghz | 6ghz }`): EDCA profile, voice admission control, Traffic Stream Metrics, DTPC and CleanAir reporting and alarms
 - Add `iosxe_wireless_rf_profile_default` resource and data source for the global 802.11 data rates and RX-SOP threshold of a C9800 band, stored in the controller's default RF profile; destroying it keeps the data rates as configured
 - Add `chd`, `channel_scan_defer_priority_0` to `channel_scan_defer_priority_7`, `dot11ax_target_waketime`, `dot11ax_twt_broadcast_support`, `media_stream_multicast_direct`, `multicast_buffer_enable` and `multicast_buffer_value` attributes to `iosxe_wireless_wlan_profile` resource and data source
