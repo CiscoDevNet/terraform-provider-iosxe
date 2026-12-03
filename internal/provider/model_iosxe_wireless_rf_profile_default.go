@@ -483,42 +483,6 @@ func (data *WirelessRFProfileDefault) addBuiltinDeletePathsXML(ctx context.Conte
 	if !data.RxSopThreshold.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-threshold")
 	}
-	if !data.DataRate54m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-54m")
-	}
-	if !data.DataRate48m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-48m")
-	}
-	if !data.DataRate36m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-36m")
-	}
-	if !data.DataRate24m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-24m")
-	}
-	if !data.DataRate18m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-18m")
-	}
-	if !data.DataRate12m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-12m")
-	}
-	if !data.DataRate9m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-9m")
-	}
-	if !data.DataRate6m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-6m")
-	}
-	if !data.DataRate11m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-11m")
-	}
-	if !data.DataRate55m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-5-5m")
-	}
-	if !data.DataRate2m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-2m")
-	}
-	if !data.DataRate1m.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/data-rate-1m")
-	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
