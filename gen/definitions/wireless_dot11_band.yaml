@@ -38,7 +38,7 @@ attributes:
     example: true
   - yang_name: tsm-enable
     tf_name: tsm
-    description: Traffic Stream Metrics (`tsm`). 2.4 GHz and 5 GHz only.
+    description: Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.
     example: true
   - yang_name: apf-dtpc
     tf_name: dtpc

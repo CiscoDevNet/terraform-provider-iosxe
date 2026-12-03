@@ -93,7 +93,7 @@ func (d *WirelessDot11BandDataSource) Schema(ctx context.Context, req datasource
 				Computed:            true,
 			},
 			"tsm": schema.BoolAttribute{
-				MarkdownDescription: "Traffic Stream Metrics (`tsm`). 2.4 GHz and 5 GHz only.",
+				MarkdownDescription: "Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.",
 				Computed:            true,
 			},
 			"dtpc": schema.BoolAttribute{

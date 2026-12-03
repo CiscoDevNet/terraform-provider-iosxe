@@ -116,7 +116,7 @@ func (r *WirelessDot11BandResource) Schema(ctx context.Context, req resource.Sch
 				Optional:            true,
 			},
 			"tsm": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Traffic Stream Metrics (`tsm`). 2.4 GHz and 5 GHz only.").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.").String,
 				Optional:            true,
 			},
 			"dtpc": schema.BoolAttribute{

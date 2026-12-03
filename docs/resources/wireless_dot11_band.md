@@ -94,7 +94,7 @@ resource "iosxe_wireless_dot11_band" "example" {
 - `edca_parameters` (String) EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`.
   - Choices: `edca-custom`, `edca-custom-voice`, `edca-fastlane`, `edca-invalid`, `edca-iot-low-latency`, `edca-spectralink-voice-priority`, `edca-video-voice-optimized`, `edca-voice-optimized`, `edca-wmm`
 - `edca_parameters_client_load_based` (Boolean) Client-load-based EDCA (`edca-parameters client-load-based`). Enabled by default.
-- `tsm` (Boolean) Traffic Stream Metrics (`tsm`). 2.4 GHz and 5 GHz only.
+- `tsm` (Boolean) Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.
 
 ### Read-Only
 

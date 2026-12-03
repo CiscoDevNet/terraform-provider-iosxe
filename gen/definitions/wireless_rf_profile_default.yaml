@@ -5,12 +5,12 @@ no_delete_attributes: true
 # C9800_GLOBAL: the test changes the controller's global (default) RF profile, so it only runs against a dedicated
 # controller (never the shared lab controllers).
 test_tags: [C9800_GLOBAL]
+# The controller has default entries for 2.4 GHz (default_rf_24gh) and 5 GHz (default_rf_5gh) only.
 builtin_objects:
   - dot11-2-dot-4-ghz-band
   - dot11-5-ghz-band
-  - dot11-6-ghz-band
 doc_category: Wireless
-res_description: This resource can manage the global 802.11 data rates and RX-SOP threshold of one band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept.
+res_description: This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept.
 attributes:
   - yang_name: band
     tf_name: band
@@ -44,7 +44,7 @@ attributes:
   - yang_name: data-rate-9m
     tf_name: data_rate_9m
     description: Global 9 Mbps rate state (`rate RATE_9M`). At least one rate of the band must stay `apf-tx-rate-basic`.
-    example: apf-tx-rate-supported
+    example: apf-tx-rate-unsupported
   - yang_name: data-rate-12m
     tf_name: data_rate_12m
     description: Global 12 Mbps rate state (`rate RATE_12M`). At least one rate of the band must stay `apf-tx-rate-basic`.
@@ -52,7 +52,7 @@ attributes:
   - yang_name: data-rate-18m
     tf_name: data_rate_18m
     description: Global 18 Mbps rate state (`rate RATE_18M`). At least one rate of the band must stay `apf-tx-rate-basic`.
-    example: apf-tx-rate-supported
+    example: apf-tx-rate-unsupported
   - yang_name: data-rate-24m
     tf_name: data_rate_24m
     description: Global 24 Mbps rate state (`rate RATE_24M`). At least one rate of the band must stay `apf-tx-rate-basic`.
@@ -60,15 +60,15 @@ attributes:
   - yang_name: data-rate-36m
     tf_name: data_rate_36m
     description: Global 36 Mbps rate state (`rate RATE_36M`). At least one rate of the band must stay `apf-tx-rate-basic`.
-    example: apf-tx-rate-supported
+    example: apf-tx-rate-unsupported
   - yang_name: data-rate-48m
     tf_name: data_rate_48m
     description: Global 48 Mbps rate state (`rate RATE_48M`). At least one rate of the band must stay `apf-tx-rate-basic`.
-    example: apf-tx-rate-supported
+    example: apf-tx-rate-unsupported
   - yang_name: data-rate-54m
     tf_name: data_rate_54m
     description: Global 54 Mbps rate state (`rate RATE_54M`). At least one rate of the band must stay `apf-tx-rate-basic`.
-    example: apf-tx-rate-supported
+    example: apf-tx-rate-unsupported
   - yang_name: rx-sen-sop-threshold
     tf_name: rx_sop_threshold
     description: Global RX Start-of-Packet threshold (`rx-sop threshold`). `rrm-ewlc-rxsensop-threshold-auto` is `auto` (default).

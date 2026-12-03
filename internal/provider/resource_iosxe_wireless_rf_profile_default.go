@@ -65,7 +65,7 @@ func (r *WirelessRFProfileDefaultResource) Metadata(_ context.Context, req resou
 func (r *WirelessRFProfileDefaultResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "This resource can manage the global 802.11 data rates and RX-SOP threshold of one band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band`, `dot11-6-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).",
+		MarkdownDescription: "This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).",
 
 		Attributes: map[string]schema.Attribute{
 			"device": schema.StringAttribute{
@@ -406,7 +406,7 @@ func (r *WirelessRFProfileDefaultResource) Delete(ctx context.Context, req resou
 	if device.Managed {
 		deleteMode := "all"
 		// Built-in objects cannot be deleted from the device; only remove the configured attributes.
-		builtin := slices.Contains([]string{"dot11-2-dot-4-ghz-band", "dot11-5-ghz-band", "dot11-6-ghz-band"}, state.Band.ValueString())
+		builtin := slices.Contains([]string{"dot11-2-dot-4-ghz-band", "dot11-5-ghz-band"}, state.Band.ValueString())
 		if builtin {
 			deleteMode = "attributes"
 		}

@@ -42,13 +42,13 @@ func TestAccDataSourceIosxeWirelessRFProfileDefault(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_5_5m", "apf-tx-rate-unsupported"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_11m", "apf-tx-rate-unsupported"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_6m", "apf-tx-rate-supported"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_9m", "apf-tx-rate-supported"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_9m", "apf-tx-rate-unsupported"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_12m", "apf-tx-rate-basic"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_18m", "apf-tx-rate-supported"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_18m", "apf-tx-rate-unsupported"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_24m", "apf-tx-rate-basic"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_36m", "apf-tx-rate-supported"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_48m", "apf-tx-rate-supported"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_54m", "apf-tx-rate-supported"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_36m", "apf-tx-rate-unsupported"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_48m", "apf-tx-rate-unsupported"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "data_rate_54m", "apf-tx-rate-unsupported"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "rx_sop_threshold", "rrm-ewlc-rxsensop-threshold-custom"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile_default.test", "rx_sop_threshold_custom", "-79"))
 	resource.Test(t, resource.TestCase{
@@ -79,13 +79,13 @@ func testAccDataSourceIosxeWirelessRFProfileDefaultConfig() string {
 	config += `	data_rate_5_5m = "apf-tx-rate-unsupported"` + "\n"
 	config += `	data_rate_11m = "apf-tx-rate-unsupported"` + "\n"
 	config += `	data_rate_6m = "apf-tx-rate-supported"` + "\n"
-	config += `	data_rate_9m = "apf-tx-rate-supported"` + "\n"
+	config += `	data_rate_9m = "apf-tx-rate-unsupported"` + "\n"
 	config += `	data_rate_12m = "apf-tx-rate-basic"` + "\n"
-	config += `	data_rate_18m = "apf-tx-rate-supported"` + "\n"
+	config += `	data_rate_18m = "apf-tx-rate-unsupported"` + "\n"
 	config += `	data_rate_24m = "apf-tx-rate-basic"` + "\n"
-	config += `	data_rate_36m = "apf-tx-rate-supported"` + "\n"
-	config += `	data_rate_48m = "apf-tx-rate-supported"` + "\n"
-	config += `	data_rate_54m = "apf-tx-rate-supported"` + "\n"
+	config += `	data_rate_36m = "apf-tx-rate-unsupported"` + "\n"
+	config += `	data_rate_48m = "apf-tx-rate-unsupported"` + "\n"
+	config += `	data_rate_54m = "apf-tx-rate-unsupported"` + "\n"
 	config += `	rx_sop_threshold = "rrm-ewlc-rxsensop-threshold-custom"` + "\n"
 	config += `	rx_sop_threshold_custom = -79` + "\n"
 	config += `}` + "\n"

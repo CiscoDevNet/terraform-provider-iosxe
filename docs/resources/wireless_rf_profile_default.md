@@ -3,12 +3,12 @@
 page_title: "iosxe_wireless_rf_profile_default (Resource)"
 subcategory: "Wireless"
 description: |-
-  This resource can manage the global 802.11 data rates and RX-SOP threshold of one band of a C9800 (ap dot11 { 24ghz | 5ghz } rate and rx-sop threshold), stored in the controller's default RF profile for that band. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept. The device's built-in dot11-2-dot-4-ghz-band, dot11-5-ghz-band, dot11-6-ghz-band cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching no commands (a description is cleared).
+  This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (ap dot11 { 24ghz | 5ghz } rate and rx-sop threshold), stored in the controller's default RF profile for that band (default_rf_24gh / default_rf_5gh). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept. The device's built-in dot11-2-dot-4-ghz-band, dot11-5-ghz-band cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching no commands (a description is cleared).
 ---
 
 # iosxe_wireless_rf_profile_default (Resource)
 
-This resource can manage the global 802.11 data rates and RX-SOP threshold of one band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band`, `dot11-6-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).
+This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).
 
 ## Example Usage
 
@@ -21,13 +21,13 @@ resource "iosxe_wireless_rf_profile_default" "example" {
   data_rate_5_5m          = "apf-tx-rate-unsupported"
   data_rate_11m           = "apf-tx-rate-unsupported"
   data_rate_6m            = "apf-tx-rate-supported"
-  data_rate_9m            = "apf-tx-rate-supported"
+  data_rate_9m            = "apf-tx-rate-unsupported"
   data_rate_12m           = "apf-tx-rate-basic"
-  data_rate_18m           = "apf-tx-rate-supported"
+  data_rate_18m           = "apf-tx-rate-unsupported"
   data_rate_24m           = "apf-tx-rate-basic"
-  data_rate_36m           = "apf-tx-rate-supported"
-  data_rate_48m           = "apf-tx-rate-supported"
-  data_rate_54m           = "apf-tx-rate-supported"
+  data_rate_36m           = "apf-tx-rate-unsupported"
+  data_rate_48m           = "apf-tx-rate-unsupported"
+  data_rate_54m           = "apf-tx-rate-unsupported"
   rx_sop_threshold        = "rrm-ewlc-rxsensop-threshold-custom"
   rx_sop_threshold_custom = -79
 }
