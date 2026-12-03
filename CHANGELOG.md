@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Add `iosxe_wireless_exclusion_list` resource and data source for managing individual C9800 client MAC exclusion records
 - Add `iosxe_interface_bdis`, `iosxe_interface_loopbacks`, `iosxe_interface_port_channels`, `iosxe_interface_port_channel_subinterfaces`, `iosxe_interface_tunnels`, `iosxe_interface_vlans`, `iosxe_static_routes`, `iosxe_static_routes_vrfs`, `iosxe_vlans`, `iosxe_vlan_configurations` and `iosxe_vrfs` bulk resources
 - Add `iosxe_wireless_general` resource and data source for the controller-wide C9800 settings in `general-cfg-data`: management frame protection, staggered AP upgrade, client IPv6, feature usage, network assurance and the static client exclusion list
 - Add `iosxe_wireless_apf` resource and data source for the controller-wide C9800 client and AP settings: RF network name, probe limit, AP load balancing, client onboarding events, management via wireless, 802.1X EAPOL timers, FRA interval and priming controller
