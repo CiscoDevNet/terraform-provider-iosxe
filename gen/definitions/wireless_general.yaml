@@ -1,0 +1,66 @@
+---
+name: Wireless General
+path: /Cisco-IOS-XE-wireless-general-cfg:general-cfg-data
+no_delete: true
+# C9800_GLOBAL: controller-wide settings, so the test only runs against a dedicated controller.
+test_tags: [C9800_GLOBAL]
+doc_category: Wireless
+res_description: This resource can manage the controller-wide wireless settings of a C9800 in `general-cfg-data`, apart from the wireless management interface (`iosxe_wireless_system`), including management frame protection (`wireless wps mfp`), staggered AP upgrade (`ap upgrade staggered`), client IPv6 (`wireless ipv6 client`), feature usage reporting, network assurance and the static client exclusion list (`wireless exclusionlist`). Destroying the resource only removes the attributes it configured, which returns them to their defaults.
+attributes:
+  - yang_name: mfp/global-mfp-state
+    tf_name: mfp
+    description: Enable infrastructure management frame protection (`wireless wps mfp`). Default `false`.
+    example: true
+  - yang_name: mfp/ap-impersonation-detection
+    tf_name: mfp_ap_impersonation
+    description: Enable AP impersonation detection (`wireless wps mfp ap-impersonation`). Default `false`.
+    example: true
+  - yang_name: ap-upgrade-config/percentage
+    tf_name: ap_upgrade_staggered
+    description: Staggered AP upgrade batch (`ap upgrade staggered`). `ap-staggered-upgrade-percent-5`, `-15` and `-25` upgrade 5, 15 or 25 percent of the APs at a time, `ap-staggered-upgrade-one-shot` upgrades all at once. `ap-stgd-upg-percent-1` (1 percent) and `ap-stgd-upg-serial` (one at a time) require IOS-XE 17.18 or later. Default `ap-staggered-upgrade-percent-15`.
+    enum_values: [ap-staggered-upgrade-percent-5, ap-staggered-upgrade-percent-15, ap-staggered-upgrade-percent-25, ap-staggered-upgrade-one-shot, ap-stgd-upg-percent-1, ap-stgd-upg-serial]
+    example: ap-staggered-upgrade-percent-5
+  - yang_name: ap-upgrade-config/client-deauth
+    tf_name: ap_upgrade_staggered_client_deauth
+    description: Deauthenticate clients before an AP reboots during a staggered upgrade (`ap upgrade staggered client-deauth`). Default `true`.
+    example: false
+  - yang_name: ap-upgrade-config/client-steering
+    tf_name: ap_upgrade_staggered_client_steering
+    description: Steer clients to other APs during a staggered upgrade (`ap upgrade staggered client-steering`). Default `true`.
+    example: false
+  - yang_name: ipv6-cfg/disable-client-ipv6
+    tf_name: disable_client_ipv6
+    description: Disable IPv6 for wireless clients (`no wireless ipv6 client`). Default `false`.
+    example: true
+  - yang_name: feature-usage-cfg/enable
+    tf_name: feature_usage
+    description: Enable feature usage reporting (`wireless feature-usage enable`). Not supported on the Embedded Wireless Controller. Default `false`.
+    example: true
+  - yang_name: wsa-config/enable
+    tf_name: network_assurance
+    description: Enable network assurance (`network-assurance enable`). Default `false`.
+    example: true
+  - yang_name: wsa-config/url
+    tf_name: network_assurance_url
+    description: Network assurance server URL (`network-assurance url`).
+    example: https://assurance.example.com
+  - yang_name: wsa-config/icap-port
+    tf_name: network_assurance_icap_server_port
+    description: Network assurance ICAP server port (`network-assurance icap server port`). Default `0`.
+    min_int: 0
+    max_int: 65535
+    example: 2000
+  - yang_name: exclusion-list-file-records/exclusion-list-file-record
+    tf_name: exclusionlist
+    description: Static client exclusion list (`wireless exclusionlist <mac>`).
+    type: List
+    attributes:
+      - yang_name: mac-addr
+        tf_name: mac
+        description: Client MAC address, in colon format (for example `00:00:00:00:00:01`).
+        id: true
+        example: 00:00:00:00:00:01
+      - yang_name: description
+        tf_name: description
+        description: Description of the excluded client (`wireless exclusionlist <mac> description`).
+        example: NAC-TEST

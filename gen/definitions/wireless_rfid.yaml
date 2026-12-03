@@ -1,0 +1,15 @@
+---
+name: Wireless RFID
+path: /Cisco-IOS-XE-wireless-rfid-cfg:rfid-cfg-data/rfid
+no_delete: true
+# C9800_GLOBAL: controller-wide settings, so the test only runs against a dedicated controller.
+test_tags: [C9800_GLOBAL]
+doc_category: Wireless
+res_description: This resource can manage the global RFID tag settings of a C9800, currently the RSSI expiry of RFID tags (`location expiry tags`). Destroying the resource only removes the attributes it configured, which returns them to their defaults.
+attributes:
+  - yang_name: rfid-rssi-expiry
+    tf_name: location_expiry_tags
+    description: RSSI expiry of RFID tags in seconds (`location expiry tags`). Default `5`.
+    min_int: 5
+    max_int: 300
+    example: 60
