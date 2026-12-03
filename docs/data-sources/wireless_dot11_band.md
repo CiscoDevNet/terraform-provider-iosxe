@@ -76,7 +76,7 @@ data "iosxe_wireless_dot11_band" "example" {
 - `cleanair_device_xbox` (Boolean) Report this CleanAir interferer type (`cleanair device xbox`). Enabled by default.
 - `cleanair_device_zigbee` (Boolean) Report this CleanAir interferer type (`cleanair device zigbee`). Enabled by default.
 - `dtpc` (Boolean) Dynamic Transmit Power Control (`dtpc`). Enabled by default.
-- `edca_parameters` (String) EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`.
+- `edca_parameters` (String) EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`. `edca-custom` and `edca-invalid` have no CLI equivalent; do not use them.
 - `edca_parameters_client_load_based` (Boolean) Client-load-based EDCA (`edca-parameters client-load-based`). Enabled by default.
 - `id` (String) The path of the retrieved object.
 - `tsm` (Boolean) Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.

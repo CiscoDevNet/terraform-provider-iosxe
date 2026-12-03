@@ -65,7 +65,7 @@ func (r *WirelessDot11BandResource) Metadata(_ context.Context, req resource.Met
 func (r *WirelessDot11BandResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "This resource can manage the controller-wide 802.11 settings of one band of a C9800 (`ap dot11 { 24ghz | 5ghz | 6ghz } ...`). Every band entry always exists on the controller, so destroying the resource only removes the configured attributes, which returns them to their defaults. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band`, `dot11-6-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).",
+		MarkdownDescription: "This resource can manage the controller-wide 802.11 settings of one band of a C9800 (`ap dot11 { 24ghz | 5ghz | 6ghz } ...`). The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band`, `dot11-6-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).",
 
 		Attributes: map[string]schema.Attribute{
 			"device": schema.StringAttribute{
@@ -90,7 +90,7 @@ func (r *WirelessDot11BandResource) Schema(ctx context.Context, req resource.Sch
 				},
 			},
 			"edca_parameters": schema.StringAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`.").AddStringEnumDescription("edca-custom", "edca-custom-voice", "edca-fastlane", "edca-invalid", "edca-iot-low-latency", "edca-spectralink-voice-priority", "edca-video-voice-optimized", "edca-voice-optimized", "edca-wmm").String,
+				MarkdownDescription: helpers.NewAttributeDescription("EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`. `edca-custom` and `edca-invalid` have no CLI equivalent; do not use them.").AddStringEnumDescription("edca-custom", "edca-custom-voice", "edca-fastlane", "edca-invalid", "edca-iot-low-latency", "edca-spectralink-voice-priority", "edca-video-voice-optimized", "edca-voice-optimized", "edca-wmm").String,
 				Optional:            true,
 				Validators: []validator.String{
 					stringvalidator.OneOf("edca-custom", "edca-custom-voice", "edca-fastlane", "edca-invalid", "edca-iot-low-latency", "edca-spectralink-voice-priority", "edca-video-voice-optimized", "edca-voice-optimized", "edca-wmm"),

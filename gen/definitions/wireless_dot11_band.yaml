@@ -10,7 +10,7 @@ builtin_objects:
   - dot11-5-ghz-band
   - dot11-6-ghz-band
 doc_category: Wireless
-res_description: This resource can manage the controller-wide 802.11 settings of one band of a C9800 (`ap dot11 { 24ghz | 5ghz | 6ghz } ...`). Every band entry always exists on the controller, so destroying the resource only removes the configured attributes, which returns them to their defaults.
+res_description: This resource can manage the controller-wide 802.11 settings of one band of a C9800 (`ap dot11 { 24ghz | 5ghz | 6ghz } ...`).
 attributes:
   - yang_name: band
     tf_name: band
@@ -18,7 +18,7 @@ attributes:
     example: dot11-2-dot-4-ghz-band
   - yang_name: g-edca
     tf_name: edca_parameters
-    description: EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`.
+    description: EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`. `edca-custom` and `edca-invalid` have no CLI equivalent; do not use them.
     example: edca-fastlane
   - yang_name: edca-client-load-based
     tf_name: edca_parameters_client_load_based

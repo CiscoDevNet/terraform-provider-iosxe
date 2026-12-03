@@ -73,7 +73,7 @@ func (d *WirelessDot11BandDataSource) Schema(ctx context.Context, req datasource
 				Required:            true,
 			},
 			"edca_parameters": schema.StringAttribute{
-				MarkdownDescription: "EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`.",
+				MarkdownDescription: "EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`. `edca-custom` and `edca-invalid` have no CLI equivalent; do not use them.",
 				Computed:            true,
 			},
 			"edca_parameters_client_load_based": schema.BoolAttribute{

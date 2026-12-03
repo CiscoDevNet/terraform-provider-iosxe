@@ -73,59 +73,59 @@ func (d *WirelessRFProfileDefaultDataSource) Schema(ctx context.Context, req dat
 				Required:            true,
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the default RF profile of the band, as stored by the controller.",
+				MarkdownDescription: "Name of the default RF profile of the band (`default_rf_24gh` or `default_rf_5gh`). Leave it unset or use the existing name; another value renames the controller's default profile, and destroying the resource keeps the name.",
 				Computed:            true,
 			},
 			"data_rate_1m": schema.StringAttribute{
-				MarkdownDescription: "Global 1 Mbps rate state (`rate RATE_1M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 1 Mbps rate state (`rate RATE_1M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_2m": schema.StringAttribute{
-				MarkdownDescription: "Global 2 Mbps rate state (`rate RATE_2M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 2 Mbps rate state (`rate RATE_2M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_5_5m": schema.StringAttribute{
-				MarkdownDescription: "Global 5.5 Mbps rate state (`rate RATE_5_5M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 5.5 Mbps rate state (`rate RATE_5_5M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_11m": schema.StringAttribute{
-				MarkdownDescription: "Global 11 Mbps rate state (`rate RATE_11M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 11 Mbps rate state (`rate RATE_11M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_6m": schema.StringAttribute{
-				MarkdownDescription: "Global 6 Mbps rate state (`rate RATE_6M`). At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 6 Mbps rate state (`rate RATE_6M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_9m": schema.StringAttribute{
-				MarkdownDescription: "Global 9 Mbps rate state (`rate RATE_9M`). At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 9 Mbps rate state (`rate RATE_9M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_12m": schema.StringAttribute{
-				MarkdownDescription: "Global 12 Mbps rate state (`rate RATE_12M`). At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 12 Mbps rate state (`rate RATE_12M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_18m": schema.StringAttribute{
-				MarkdownDescription: "Global 18 Mbps rate state (`rate RATE_18M`). At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 18 Mbps rate state (`rate RATE_18M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_24m": schema.StringAttribute{
-				MarkdownDescription: "Global 24 Mbps rate state (`rate RATE_24M`). At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 24 Mbps rate state (`rate RATE_24M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_36m": schema.StringAttribute{
-				MarkdownDescription: "Global 36 Mbps rate state (`rate RATE_36M`). At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 36 Mbps rate state (`rate RATE_36M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_48m": schema.StringAttribute{
-				MarkdownDescription: "Global 48 Mbps rate state (`rate RATE_48M`). At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 48 Mbps rate state (`rate RATE_48M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"data_rate_54m": schema.StringAttribute{
-				MarkdownDescription: "Global 54 Mbps rate state (`rate RATE_54M`). At least one rate of the band must stay `apf-tx-rate-basic`.",
+				MarkdownDescription: "Global 54 Mbps rate state (`rate RATE_54M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.",
 				Computed:            true,
 			},
 			"rx_sop_threshold": schema.StringAttribute{
-				MarkdownDescription: "Global RX Start-of-Packet threshold (`rx-sop threshold`). `rrm-ewlc-rxsensop-threshold-auto` is `auto` (default).",
+				MarkdownDescription: "Global RX Start-of-Packet threshold (`rx-sop threshold`). `rrm-ewlc-rxsensop-threshold-auto` is `auto` (default), and `-low`, `-medium`, `-high` and `-custom` are `low`, `medium`, `high` and `custom`.",
 				Computed:            true,
 			},
 			"rx_sop_threshold_custom": schema.Int64Attribute{

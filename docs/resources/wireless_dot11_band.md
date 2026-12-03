@@ -3,12 +3,12 @@
 page_title: "iosxe_wireless_dot11_band (Resource)"
 subcategory: "Wireless"
 description: |-
-  This resource can manage the controller-wide 802.11 settings of one band of a C9800 (ap dot11 { 24ghz | 5ghz | 6ghz } ...). Every band entry always exists on the controller, so destroying the resource only removes the configured attributes, which returns them to their defaults. The device's built-in dot11-2-dot-4-ghz-band, dot11-5-ghz-band, dot11-6-ghz-band cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching no commands (a description is cleared).
+  This resource can manage the controller-wide 802.11 settings of one band of a C9800 (ap dot11 { 24ghz | 5ghz | 6ghz } ...). The device's built-in dot11-2-dot-4-ghz-band, dot11-5-ghz-band, dot11-6-ghz-band cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching no commands (a description is cleared).
 ---
 
 # iosxe_wireless_dot11_band (Resource)
 
-This resource can manage the controller-wide 802.11 settings of one band of a C9800 (`ap dot11 { 24ghz | 5ghz | 6ghz } ...`). Every band entry always exists on the controller, so destroying the resource only removes the configured attributes, which returns them to their defaults. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band`, `dot11-6-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).
+This resource can manage the controller-wide 802.11 settings of one band of a C9800 (`ap dot11 { 24ghz | 5ghz | 6ghz } ...`). The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band`, `dot11-6-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).
 
 ## Example Usage
 
@@ -91,7 +91,7 @@ resource "iosxe_wireless_dot11_band" "example" {
 - `cleanair_device_zigbee` (Boolean) Report this CleanAir interferer type (`cleanair device zigbee`). Enabled by default.
 - `device` (String) A device name from the provider configuration.
 - `dtpc` (Boolean) Dynamic Transmit Power Control (`dtpc`). Enabled by default.
-- `edca_parameters` (String) EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`.
+- `edca_parameters` (String) EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`. `edca-custom` and `edca-invalid` have no CLI equivalent; do not use them.
   - Choices: `edca-custom`, `edca-custom-voice`, `edca-fastlane`, `edca-invalid`, `edca-iot-low-latency`, `edca-spectralink-voice-priority`, `edca-video-voice-optimized`, `edca-voice-optimized`, `edca-wmm`
 - `edca_parameters_client_load_based` (Boolean) Client-load-based EDCA (`edca-parameters client-load-based`). Enabled by default.
 - `tsm` (Boolean) Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.

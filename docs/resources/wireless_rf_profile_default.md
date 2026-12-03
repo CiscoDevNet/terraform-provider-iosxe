@@ -3,12 +3,12 @@
 page_title: "iosxe_wireless_rf_profile_default (Resource)"
 subcategory: "Wireless"
 description: |-
-  This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (ap dot11 { 24ghz | 5ghz } rate and rx-sop threshold), stored in the controller's default RF profile for that band (default_rf_24gh / default_rf_5gh). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept. The device's built-in dot11-2-dot-4-ghz-band, dot11-5-ghz-band cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching no commands (a description is cleared).
+  This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (ap dot11 { 24ghz | 5ghz } rate and rx-sop threshold), stored in the controller's default RF profile for that band (default_rf_24gh / default_rf_5gh). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. The device's built-in dot11-2-dot-4-ghz-band, dot11-5-ghz-band cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching no commands (a description is cleared).
 ---
 
 # iosxe_wireless_rf_profile_default (Resource)
 
-This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Every band entry always exists, so destroying the resource only removes the configured attributes, which returns them to their defaults; the profile name is kept. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).
+This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).
 
 ## Example Usage
 
@@ -43,33 +43,33 @@ resource "iosxe_wireless_rf_profile_default" "example" {
 
 ### Optional
 
-- `data_rate_11m` (String) Global 11 Mbps rate state (`rate RATE_11M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_11m` (String) Global 11 Mbps rate state (`rate RATE_11M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_12m` (String) Global 12 Mbps rate state (`rate RATE_12M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_12m` (String) Global 12 Mbps rate state (`rate RATE_12M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_18m` (String) Global 18 Mbps rate state (`rate RATE_18M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_18m` (String) Global 18 Mbps rate state (`rate RATE_18M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_1m` (String) Global 1 Mbps rate state (`rate RATE_1M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_1m` (String) Global 1 Mbps rate state (`rate RATE_1M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_24m` (String) Global 24 Mbps rate state (`rate RATE_24M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_24m` (String) Global 24 Mbps rate state (`rate RATE_24M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_2m` (String) Global 2 Mbps rate state (`rate RATE_2M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_2m` (String) Global 2 Mbps rate state (`rate RATE_2M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_36m` (String) Global 36 Mbps rate state (`rate RATE_36M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_36m` (String) Global 36 Mbps rate state (`rate RATE_36M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_48m` (String) Global 48 Mbps rate state (`rate RATE_48M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_48m` (String) Global 48 Mbps rate state (`rate RATE_48M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_54m` (String) Global 54 Mbps rate state (`rate RATE_54M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_54m` (String) Global 54 Mbps rate state (`rate RATE_54M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_5_5m` (String) Global 5.5 Mbps rate state (`rate RATE_5_5M`). 2.4 GHz only. At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_5_5m` (String) Global 5.5 Mbps rate state (`rate RATE_5_5M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_6m` (String) Global 6 Mbps rate state (`rate RATE_6M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_6m` (String) Global 6 Mbps rate state (`rate RATE_6M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
-- `data_rate_9m` (String) Global 9 Mbps rate state (`rate RATE_9M`). At least one rate of the band must stay `apf-tx-rate-basic`.
+- `data_rate_9m` (String) Global 9 Mbps rate state (`rate RATE_9M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the default of 6, 12 and 24 Mbps on 2.4 GHz) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
 - `device` (String) A device name from the provider configuration.
-- `name` (String) Name of the default RF profile of the band, as stored by the controller.
-- `rx_sop_threshold` (String) Global RX Start-of-Packet threshold (`rx-sop threshold`). `rrm-ewlc-rxsensop-threshold-auto` is `auto` (default).
+- `name` (String) Name of the default RF profile of the band (`default_rf_24gh` or `default_rf_5gh`). Leave it unset or use the existing name; another value renames the controller's default profile, and destroying the resource keeps the name.
+- `rx_sop_threshold` (String) Global RX Start-of-Packet threshold (`rx-sop threshold`). `rrm-ewlc-rxsensop-threshold-auto` is `auto` (default), and `-low`, `-medium`, `-high` and `-custom` are `low`, `medium`, `high` and `custom`.
   - Choices: `rrm-ewlc-rxsensop-threshold-auto`, `rrm-ewlc-rxsensop-threshold-custom`, `rrm-ewlc-rxsensop-threshold-high`, `rrm-ewlc-rxsensop-threshold-low`, `rrm-ewlc-rxsensop-threshold-medium`
 - `rx_sop_threshold_custom` (Number) Custom RX-SOP threshold in dBm (`rx-sop threshold custom`), used when `rx_sop_threshold` is `rrm-ewlc-rxsensop-threshold-custom`. Default `-85`.
   - Range: `-85`-`-60`
