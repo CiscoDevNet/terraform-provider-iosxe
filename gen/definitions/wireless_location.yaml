@@ -1,0 +1,19 @@
+---
+name: Wireless Location
+path: /Cisco-IOS-XE-wireless-location-cfg:location-cfg-data
+no_delete: true
+# C9800_GLOBAL: controller-wide settings, so the test only runs against a dedicated controller.
+test_tags: [C9800_GLOBAL]
+doc_category: Wireless
+res_description: This resource can manage the NMSP settings of a C9800 (`nmsp enable` and `nmsp notification interval rssi rfid`). Destroying the resource only removes the attributes it configured, which returns them to their defaults.
+attributes:
+  - yang_name: nmsp-config/enable
+    tf_name: nmsp
+    description: Enable NMSP (`nmsp enable`). Default `false`.
+    example: true
+  - yang_name: nmsp-config/rssi-measurement-notify-interval
+    tf_name: nmsp_notification_interval_rssi_rfid
+    description: RFID tag RSSI notification interval in seconds (`nmsp notification interval rssi rfid`). Default `2`.
+    min_int: 1
+    max_int: 180
+    example: 30
