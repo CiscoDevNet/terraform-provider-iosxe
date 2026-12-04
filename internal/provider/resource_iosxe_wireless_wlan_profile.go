@@ -128,7 +128,7 @@ func (r *WirelessWLANProfileResource) Schema(ctx context.Context, req resource.S
 				Optional:            true,
 			},
 			"security_wpa_akm_ft_dot1x": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Authentication key management type 802.11r dot1x").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the FT 802.1X AKM (`security wpa akm ft dot1x`). The controller CLI refuses it while FT is adaptive (the device default), so set `security_ft` to `dot11r-enabled`; NETCONF accepts the combination, but CLI users cannot recreate it").String,
 				Optional:            true,
 			},
 			"security_wpa_akm_psk": schema.BoolAttribute{
@@ -136,7 +136,7 @@ func (r *WirelessWLANProfileResource) Schema(ctx context.Context, req resource.S
 				Optional:            true,
 			},
 			"security_wpa_akm_ft_psk": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Authentication key management type 802.11r PSK").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the FT PSK AKM (`security wpa akm ft psk`). The controller CLI refuses it while FT is adaptive (the device default), so set `security_ft` to `dot11r-enabled`; NETCONF accepts the combination, but CLI users cannot recreate it").String,
 				Optional:            true,
 			},
 			"security_wpa_akm_sae": schema.BoolAttribute{
@@ -247,7 +247,7 @@ func (r *WirelessWLANProfileResource) Schema(ctx context.Context, req resource.S
 				Optional:            true,
 			},
 			"security_ft": schema.StringAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Configures Fast Transition Adaptive support").AddStringEnumDescription("dot11r-disabled", "dot11r-enabled", "dot11r-adaptive-enabled").String,
+				MarkdownDescription: helpers.NewAttributeDescription("802.11r Fast Transition mode; `dot11r-enabled` is `security ft`. The device default is `dot11r-adaptive-enabled`. The FT-SAE AKM requires `dot11r-enabled`, and the CLI also refuses the FT PSK and FT 802.1X AKMs with adaptive").AddStringEnumDescription("dot11r-disabled", "dot11r-enabled", "dot11r-adaptive-enabled").String,
 				Optional:            true,
 				Validators: []validator.String{
 					stringvalidator.OneOf("dot11r-disabled", "dot11r-enabled", "dot11r-adaptive-enabled"),

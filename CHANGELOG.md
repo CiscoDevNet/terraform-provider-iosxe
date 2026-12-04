@@ -2,6 +2,7 @@
 
 - Add `mcs_rates` and `band_select_client_mid_rssi` attributes to `iosxe_wireless_rf_profile` resource and data source
 - Fix the upper bound of `band_select_client_rssi`, `coverage_data_rssi_threshold`, `coverage_voice_rssi_threshold` and `tx_power_v1_threshold` of `iosxe_wireless_rf_profile`, which accepted positive values
+- Document on `iosxe_wireless_wlan_profile` that the C9800 CLI refuses the FT PSK and FT 802.1X AKMs with FT adaptive, which NETCONF accepts
 - Add `iosxe_wireless_ap_location` resource and data source for C9800 AP locations (`ap location name`): description, policy, site and RF tags, and the APs of the location
 - Add `tag_persistency` attribute to `iosxe_wireless_apf` resource and data source
 - Add `iosxe_wireless_rrm` resource and data source for the global RRM settings of a C9800 band (`ap dot11 { 24ghz | 5ghz | 6ghz } rrm`): DCA anchor time, interval, sensitivity and maximum width, load and noise inputs, TPC mode, Coverage Hole Detection and monitor measurement interval
