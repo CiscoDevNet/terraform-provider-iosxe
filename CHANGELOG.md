@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add `iosxe_wireless_ap_location` resource and data source for C9800 AP locations (`ap location name`): description, policy, site and RF tags, and the APs of the location
+- Add `tag_persistency` attribute to `iosxe_wireless_apf` resource and data source
 - Add `iosxe_wireless_rrm` resource and data source for the global RRM settings of a C9800 band (`ap dot11 { 24ghz | 5ghz | 6ghz } rrm`): DCA anchor time, interval, sensitivity and maximum width, load and noise inputs, TPC mode, Coverage Hole Detection and monitor measurement interval
 - Add `iosxe_wireless_rrm_group` resource and data source for the RF grouping mode of a C9800 band (`rrm group-mode`)
 - Add `dca_allowed_channels`, `dca_removed_channels`, `channel_foreign`, `channel_chan_width`, `channel_zero_wait_dfs`, `tx_power_max` and `tx_power_min` attributes to `iosxe_wireless_rf_profile_default` resource and data source

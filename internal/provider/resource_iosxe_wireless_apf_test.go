@@ -50,6 +50,7 @@ func TestAccIosxeWirelessAPF(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_apf.test", "security_dot1x_max_login_ignore_identity_response", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_apf.test", "fra_interval", "4"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_apf.test", "priming_controller", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_apf.test", "tag_persistency", "true"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -115,6 +116,7 @@ func testAccIosxeWirelessAPFConfig_all() string {
 	config += `	security_dot1x_max_login_ignore_identity_response = true` + "\n"
 	config += `	fra_interval = 4` + "\n"
 	config += `	priming_controller = true` + "\n"
+	config += `	tag_persistency = true` + "\n"
 	config += `}` + "\n"
 	return config
 }

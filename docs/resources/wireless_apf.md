@@ -26,6 +26,7 @@ resource "iosxe_wireless_apf" "example" {
   security_dot1x_max_login_ignore_identity_response = true
   fra_interval                                      = 4
   priming_controller                                = true
+  tag_persistency                                   = true
 }
 ```
 
@@ -53,6 +54,7 @@ resource "iosxe_wireless_apf" "example" {
 - `security_dot1x_group_key_interval` (Number) EAP broadcast (group) key rotation interval in seconds (`wireless security dot1x group-key interval`). Default `3600`.
   - Range: `120`-`86400`
 - `security_dot1x_max_login_ignore_identity_response` (Boolean) Apply the maximum login count check only after the identity response (`wireless security dot1x max-login-ignore-identity-response`). Absent (`false`) by default.
+- `tag_persistency` (Boolean) Store the tags learned by an AP on the AP, so that it keeps them across rejoins and controller reloads (`ap tag persistency enable`). Default `false`.
 
 ### Read-Only
 
