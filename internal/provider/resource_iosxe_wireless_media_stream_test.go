@@ -39,11 +39,6 @@ func TestAccIosxeWirelessMediaStream(t *testing.T) {
 	}
 	var checks []resource.TestCheckFunc
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_media_stream.test", "multicast_direct", "true"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_media_stream.test", "groups.0.name", "NAC-MS-TEST"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_media_stream.test", "groups.0.start_ip_address", "239.10.10.1"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_media_stream.test", "groups.0.end_ip_address", "239.10.10.20"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_media_stream.test", "groups.0.max_bandwidth", "2000"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_media_stream.test", "groups.0.violation", "1"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -98,13 +93,6 @@ func testAccIosxeWirelessMediaStreamConfig_minimum() string {
 func testAccIosxeWirelessMediaStreamConfig_all() string {
 	config := `resource "iosxe_wireless_media_stream" "test" {` + "\n"
 	config += `	multicast_direct = true` + "\n"
-	config += `	groups = [{` + "\n"
-	config += `		name = "NAC-MS-TEST"` + "\n"
-	config += `		start_ip_address = "239.10.10.1"` + "\n"
-	config += `		end_ip_address = "239.10.10.20"` + "\n"
-	config += `		max_bandwidth = 2000` + "\n"
-	config += `		violation = 1` + "\n"
-	config += `	}]` + "\n"
 	config += `}` + "\n"
 	return config
 }

@@ -23,18 +23,14 @@ package provider
 import (
 	"context"
 	"fmt"
-	"regexp"
 	"strings"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
-	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/netascode/go-netconf"
@@ -65,7 +61,7 @@ func (r *WirelessMediaStreamResource) Metadata(_ context.Context, req resource.M
 func (r *WirelessMediaStreamResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "This resource can manage the Media Stream (reliable multicast) settings of a C9800 (`wireless media-stream`), the global multicast-direct state and the media stream groups. The controller does not allow the global Media Stream record to be deleted, so destroying the resource only removes the attributes and groups it configured, which returns them to their defaults.",
+		MarkdownDescription: "This resource can manage the global Media Stream (reliable multicast) settings of a C9800 (`wireless media-stream multicast-direct`). Media Stream groups are managed with `iosxe_wireless_media_stream_group`. The controller does not allow the global Media Stream record to be deleted, so destroying the resource only removes the attributes it configured, which returns them to their defaults.",
 
 		Attributes: map[string]schema.Attribute{
 			"device": schema.StringAttribute{
@@ -82,43 +78,6 @@ func (r *WirelessMediaStreamResource) Schema(ctx context.Context, req resource.S
 			"multicast_direct": schema.BoolAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Enable multicast-direct globally (`wireless media-stream multicast-direct`). Default `false`.").String,
 				Optional:            true,
-			},
-			"groups": schema.ListNestedAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Media stream groups (`wireless media-stream group`).").String,
-				Optional:            true,
-				NestedObject: schema.NestedAttributeObject{
-					Attributes: map[string]schema.Attribute{
-						"name": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Media stream group name.").String,
-							Required:            true,
-							Validators: []validator.String{
-								stringvalidator.RegexMatches(regexp.MustCompile(`[!-~]([ -~]*[!-~])?`), ""),
-							},
-						},
-						"start_ip_address": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("First multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).").String,
-							Optional:            true,
-						},
-						"end_ip_address": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Last multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).").String,
-							Optional:            true,
-						},
-						"max_bandwidth": schema.Int64Attribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Expected bandwidth of the stream in Kbps (`max-bandwidth`). Default `1000`.").AddIntegerRangeDescription(1, 35000).String,
-							Optional:            true,
-							Validators: []validator.Int64{
-								int64validator.Between(1, 35000),
-							},
-						},
-						"violation": schema.Int64Attribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Action on a resource reservation control (RRC) violation (`violation`). `1` is `fallback` (to best effort), `2` is `drop`. Default `2`.").AddIntegerRangeDescription(1, 2).String,
-							Optional:            true,
-							Validators: []validator.Int64{
-								int64validator.Between(1, 2),
-							},
-						},
-					},
-				},
 			},
 		},
 	}

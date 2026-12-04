@@ -3,27 +3,18 @@
 page_title: "iosxe_wireless_media_stream (Resource)"
 subcategory: "Wireless"
 description: |-
-  This resource can manage the Media Stream (reliable multicast) settings of a C9800 (wireless media-stream), the global multicast-direct state and the media stream groups. The controller does not allow the global Media Stream record to be deleted, so destroying the resource only removes the attributes and groups it configured, which returns them to their defaults.
+  This resource can manage the global Media Stream (reliable multicast) settings of a C9800 (wireless media-stream multicast-direct). Media Stream groups are managed with iosxe_wireless_media_stream_group. The controller does not allow the global Media Stream record to be deleted, so destroying the resource only removes the attributes it configured, which returns them to their defaults.
 ---
 
 # iosxe_wireless_media_stream (Resource)
 
-This resource can manage the Media Stream (reliable multicast) settings of a C9800 (`wireless media-stream`), the global multicast-direct state and the media stream groups. The controller does not allow the global Media Stream record to be deleted, so destroying the resource only removes the attributes and groups it configured, which returns them to their defaults.
+This resource can manage the global Media Stream (reliable multicast) settings of a C9800 (`wireless media-stream multicast-direct`). Media Stream groups are managed with `iosxe_wireless_media_stream_group`. The controller does not allow the global Media Stream record to be deleted, so destroying the resource only removes the attributes it configured, which returns them to their defaults.
 
 ## Example Usage
 
 ```terraform
 resource "iosxe_wireless_media_stream" "example" {
   multicast_direct = true
-  groups = [
-    {
-      name             = "NAC-MS-TEST"
-      start_ip_address = "239.10.10.1"
-      end_ip_address   = "239.10.10.20"
-      max_bandwidth    = 2000
-      violation        = 1
-    }
-  ]
 }
 ```
 
@@ -33,28 +24,11 @@ resource "iosxe_wireless_media_stream" "example" {
 ### Optional
 
 - `device` (String) A device name from the provider configuration.
-- `groups` (Attributes List) Media stream groups (`wireless media-stream group`). (see [below for nested schema](#nestedatt--groups))
 - `multicast_direct` (Boolean) Enable multicast-direct globally (`wireless media-stream multicast-direct`). Default `false`.
 
 ### Read-Only
 
 - `id` (String) The path of the object.
-
-<a id="nestedatt--groups"></a>
-### Nested Schema for `groups`
-
-Required:
-
-- `name` (String) Media stream group name.
-
-Optional:
-
-- `end_ip_address` (String) Last multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).
-- `max_bandwidth` (Number) Expected bandwidth of the stream in Kbps (`max-bandwidth`). Default `1000`.
-  - Range: `1`-`35000`
-- `start_ip_address` (String) First multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).
-- `violation` (Number) Action on a resource reservation control (RRC) violation (`violation`). `1` is `fallback` (to best effort), `2` is `drop`. Default `2`.
-  - Range: `1`-`2`
 
 ## Import
 

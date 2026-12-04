@@ -23,8 +23,6 @@ package provider
 import (
 	"context"
 	"fmt"
-	"reflect"
-	"strconv"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -37,31 +35,15 @@ import (
 
 // Section below is generated&owned by "gen/generator.go". //template:begin types
 type WirelessMediaStream struct {
-	Device          types.String                `tfsdk:"device"`
-	Id              types.String                `tfsdk:"id"`
-	MulticastDirect types.Bool                  `tfsdk:"multicast_direct"`
-	Groups          []WirelessMediaStreamGroups `tfsdk:"groups"`
-}
-type WirelessMediaStreamGroups struct {
-	Name           types.String `tfsdk:"name"`
-	StartIpAddress types.String `tfsdk:"start_ip_address"`
-	EndIpAddress   types.String `tfsdk:"end_ip_address"`
-	MaxBandwidth   types.Int64  `tfsdk:"max_bandwidth"`
-	Violation      types.Int64  `tfsdk:"violation"`
+	Device          types.String `tfsdk:"device"`
+	Id              types.String `tfsdk:"id"`
+	MulticastDirect types.Bool   `tfsdk:"multicast_direct"`
 }
 
 type WirelessMediaStreamData struct {
-	Device          types.String                    `tfsdk:"device"`
-	Id              types.String                    `tfsdk:"id"`
-	MulticastDirect types.Bool                      `tfsdk:"multicast_direct"`
-	Groups          []WirelessMediaStreamGroupsData `tfsdk:"groups"`
-}
-type WirelessMediaStreamGroupsData struct {
-	Name           types.String `tfsdk:"name"`
-	StartIpAddress types.String `tfsdk:"start_ip_address"`
-	EndIpAddress   types.String `tfsdk:"end_ip_address"`
-	MaxBandwidth   types.Int64  `tfsdk:"max_bandwidth"`
-	Violation      types.Int64  `tfsdk:"violation"`
+	Device          types.String `tfsdk:"device"`
+	Id              types.String `tfsdk:"id"`
+	MulticastDirect types.Bool   `tfsdk:"multicast_direct"`
 }
 
 // End of section. //template:end types
@@ -69,21 +51,21 @@ type WirelessMediaStreamGroupsData struct {
 // Section below is generated&owned by "gen/generator.go". //template:begin getPath
 
 func (data WirelessMediaStream) getPath() string {
-	return "Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data"
+	return "Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data/mstream-glob"
 }
 
 func (data WirelessMediaStreamData) getPath() string {
-	return "Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data"
+	return "Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data/mstream-glob"
 }
 
 // getXPath returns the XPath for NETCONF operations
 func (data WirelessMediaStream) getXPath() string {
-	path := "/Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data"
+	path := "/Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data/mstream-glob"
 	return path
 }
 
 func (data WirelessMediaStreamData) getXPath() string {
-	path := "/Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data"
+	path := "/Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data/mstream-glob"
 	return path
 }
 
@@ -104,28 +86,7 @@ func (data WirelessMediaStream) toBodyXML(ctx context.Context, config WirelessMe
 // resources use this to serialize all of their items into a single NETCONF payload.
 func (data WirelessMediaStream) addToBodyXML(ctx context.Context, config WirelessMediaStream, body netconf.Body) netconf.Body {
 	if !data.MulticastDirect.IsNull() && !data.MulticastDirect.IsUnknown() {
-		body = helpers.SetFromXPath(body, data.getXPath()+"/mstream-glob/multicast-direct-state", data.MulticastDirect.ValueBool())
-	}
-	if len(data.Groups) > 0 {
-		for _, item := range data.Groups {
-			cBody := netconf.Body{}
-			if !item.Name.IsNull() && !item.Name.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "group-name", item.Name.ValueString())
-			}
-			if !item.StartIpAddress.IsNull() && !item.StartIpAddress.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "start-ip-addr", item.StartIpAddress.ValueString())
-			}
-			if !item.EndIpAddress.IsNull() && !item.EndIpAddress.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "end-ip-addr", item.EndIpAddress.ValueString())
-			}
-			if !item.MaxBandwidth.IsNull() && !item.MaxBandwidth.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "bandwidth", strconv.FormatInt(item.MaxBandwidth.ValueInt64(), 10))
-			}
-			if !item.Violation.IsNull() && !item.Violation.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "rrc-violation", strconv.FormatInt(item.Violation.ValueInt64(), 10))
-			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/mstream-groups/mstream-group", cBody.Res())
-		}
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-direct-state", data.MulticastDirect.ValueBool())
 	}
 	return body
 }
@@ -135,61 +96,12 @@ func (data WirelessMediaStream) addToBodyXML(ctx context.Context, config Wireles
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *WirelessMediaStream) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mstream-glob/multicast-direct-state"); !data.MulticastDirect.IsNull() {
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-direct-state"); !data.MulticastDirect.IsNull() {
 		if value.Exists() {
 			data.MulticastDirect = types.BoolValue(value.Bool())
 		}
 	} else {
 		data.MulticastDirect = types.BoolNull()
-	}
-	for i := range data.Groups {
-		keys := [...]string{"group-name"}
-		keyValues := [...]string{data.Groups[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/mstream-groups/mstream-group").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
-		if value := helpers.GetFromXPath(r, "group-name"); value.Exists() && !data.Groups[i].Name.IsNull() {
-			data.Groups[i].Name = types.StringValue(value.String())
-		} else {
-			data.Groups[i].Name = types.StringNull()
-		}
-		if value := helpers.GetFromXPath(r, "start-ip-addr"); value.Exists() && !data.Groups[i].StartIpAddress.IsNull() {
-			data.Groups[i].StartIpAddress = types.StringValue(value.String())
-		} else {
-			data.Groups[i].StartIpAddress = types.StringNull()
-		}
-		if value := helpers.GetFromXPath(r, "end-ip-addr"); value.Exists() && !data.Groups[i].EndIpAddress.IsNull() {
-			data.Groups[i].EndIpAddress = types.StringValue(value.String())
-		} else {
-			data.Groups[i].EndIpAddress = types.StringNull()
-		}
-		if value := helpers.GetFromXPath(r, "bandwidth"); value.Exists() && !data.Groups[i].MaxBandwidth.IsNull() {
-			data.Groups[i].MaxBandwidth = types.Int64Value(value.Int())
-		} else {
-			data.Groups[i].MaxBandwidth = types.Int64Null()
-		}
-		if value := helpers.GetFromXPath(r, "rrc-violation"); value.Exists() && !data.Groups[i].Violation.IsNull() {
-			data.Groups[i].Violation = types.Int64Value(value.Int())
-		} else {
-			data.Groups[i].Violation = types.Int64Null()
-		}
 	}
 }
 
@@ -198,33 +110,10 @@ func (data *WirelessMediaStream) updateFromBodyXML(ctx context.Context, res xmld
 // Section below is generated&owned by "gen/generator.go". //template:begin fromBodyXML
 
 func (data *WirelessMediaStream) fromBodyXML(ctx context.Context, res xmldot.Result) {
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mstream-glob/multicast-direct-state"); value.Exists() {
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-direct-state"); value.Exists() {
 		data.MulticastDirect = types.BoolValue(value.Bool())
 	} else {
 		data.MulticastDirect = types.BoolNull()
-	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mstream-groups/mstream-group"); value.Exists() {
-		data.Groups = make([]WirelessMediaStreamGroups, 0)
-		value.ForEach(func(_ int, v xmldot.Result) bool {
-			item := WirelessMediaStreamGroups{}
-			if cValue := helpers.GetFromXPath(v, "group-name"); cValue.Exists() {
-				item.Name = types.StringValue(cValue.String())
-			}
-			if cValue := helpers.GetFromXPath(v, "start-ip-addr"); cValue.Exists() {
-				item.StartIpAddress = types.StringValue(cValue.String())
-			}
-			if cValue := helpers.GetFromXPath(v, "end-ip-addr"); cValue.Exists() {
-				item.EndIpAddress = types.StringValue(cValue.String())
-			}
-			if cValue := helpers.GetFromXPath(v, "bandwidth"); cValue.Exists() {
-				item.MaxBandwidth = types.Int64Value(cValue.Int())
-			}
-			if cValue := helpers.GetFromXPath(v, "rrc-violation"); cValue.Exists() {
-				item.Violation = types.Int64Value(cValue.Int())
-			}
-			data.Groups = append(data.Groups, item)
-			return true
-		})
 	}
 }
 
@@ -233,33 +122,10 @@ func (data *WirelessMediaStream) fromBodyXML(ctx context.Context, res xmldot.Res
 // Section below is generated&owned by "gen/generator.go". //template:begin fromBodyDataXML
 
 func (data *WirelessMediaStreamData) fromBodyXML(ctx context.Context, res xmldot.Result) {
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mstream-glob/multicast-direct-state"); value.Exists() {
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-direct-state"); value.Exists() {
 		data.MulticastDirect = types.BoolValue(value.Bool())
 	} else {
 		data.MulticastDirect = types.BoolNull()
-	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mstream-groups/mstream-group"); value.Exists() {
-		data.Groups = make([]WirelessMediaStreamGroupsData, 0)
-		value.ForEach(func(_ int, v xmldot.Result) bool {
-			item := WirelessMediaStreamGroupsData{}
-			if cValue := helpers.GetFromXPath(v, "group-name"); cValue.Exists() {
-				item.Name = types.StringValue(cValue.String())
-			}
-			if cValue := helpers.GetFromXPath(v, "start-ip-addr"); cValue.Exists() {
-				item.StartIpAddress = types.StringValue(cValue.String())
-			}
-			if cValue := helpers.GetFromXPath(v, "end-ip-addr"); cValue.Exists() {
-				item.EndIpAddress = types.StringValue(cValue.String())
-			}
-			if cValue := helpers.GetFromXPath(v, "bandwidth"); cValue.Exists() {
-				item.MaxBandwidth = types.Int64Value(cValue.Int())
-			}
-			if cValue := helpers.GetFromXPath(v, "rrc-violation"); cValue.Exists() {
-				item.Violation = types.Int64Value(cValue.Int())
-			}
-			data.Groups = append(data.Groups, item)
-			return true
-		})
 	}
 }
 
@@ -269,50 +135,8 @@ func (data *WirelessMediaStreamData) fromBodyXML(ctx context.Context, res xmldot
 
 func (data *WirelessMediaStream) addDeletedItemsXML(ctx context.Context, state WirelessMediaStream, body string) string {
 	b := netconf.NewBody(body)
-	for i := range state.Groups {
-		stateKeys := [...]string{"group-name"}
-		stateKeyValues := [...]string{state.Groups[i].Name.ValueString()}
-		predicates := ""
-		for i := range stateKeys {
-			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
-		}
-
-		emptyKeys := true
-		if !reflect.ValueOf(state.Groups[i].Name.ValueString()).IsZero() {
-			emptyKeys = false
-		}
-		if emptyKeys {
-			continue
-		}
-
-		found := false
-		for j := range data.Groups {
-			found = true
-			if state.Groups[i].Name.ValueString() != data.Groups[j].Name.ValueString() {
-				found = false
-			}
-			if found {
-				if !state.Groups[i].Violation.IsNull() && data.Groups[j].Violation.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mstream-groups/mstream-group%v/rrc-violation", predicates))
-				}
-				if !state.Groups[i].MaxBandwidth.IsNull() && data.Groups[j].MaxBandwidth.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mstream-groups/mstream-group%v/bandwidth", predicates))
-				}
-				if !state.Groups[i].EndIpAddress.IsNull() && data.Groups[j].EndIpAddress.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mstream-groups/mstream-group%v/end-ip-addr", predicates))
-				}
-				if !state.Groups[i].StartIpAddress.IsNull() && data.Groups[j].StartIpAddress.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mstream-groups/mstream-group%v/start-ip-addr", predicates))
-				}
-				break
-			}
-		}
-		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mstream-groups/mstream-group%v", predicates))
-		}
-	}
 	if !state.MulticastDirect.IsNull() && data.MulticastDirect.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/mstream-glob/multicast-direct-state")
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-direct-state")
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
@@ -325,18 +149,8 @@ func (data *WirelessMediaStream) addDeletedItemsXML(ctx context.Context, state W
 
 func (data *WirelessMediaStream) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
-	for i := range data.Groups {
-		keys := [...]string{"group-name"}
-		keyValues := [...]string{data.Groups[i].Name.ValueString()}
-		predicates := ""
-		for i := range keys {
-			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
-		}
-
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/mstream-groups/mstream-group%v", predicates))
-	}
 	if !data.MulticastDirect.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/mstream-glob/multicast-direct-state")
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-direct-state")
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)

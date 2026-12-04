@@ -72,34 +72,6 @@ func (d *WirelessMediaStreamDataSource) Schema(ctx context.Context, req datasour
 				MarkdownDescription: "Enable multicast-direct globally (`wireless media-stream multicast-direct`). Default `false`.",
 				Computed:            true,
 			},
-			"groups": schema.ListNestedAttribute{
-				MarkdownDescription: "Media stream groups (`wireless media-stream group`).",
-				Computed:            true,
-				NestedObject: schema.NestedAttributeObject{
-					Attributes: map[string]schema.Attribute{
-						"name": schema.StringAttribute{
-							MarkdownDescription: "Media stream group name.",
-							Computed:            true,
-						},
-						"start_ip_address": schema.StringAttribute{
-							MarkdownDescription: "First multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).",
-							Computed:            true,
-						},
-						"end_ip_address": schema.StringAttribute{
-							MarkdownDescription: "Last multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).",
-							Computed:            true,
-						},
-						"max_bandwidth": schema.Int64Attribute{
-							MarkdownDescription: "Expected bandwidth of the stream in Kbps (`max-bandwidth`). Default `1000`.",
-							Computed:            true,
-						},
-						"violation": schema.Int64Attribute{
-							MarkdownDescription: "Action on a resource reservation control (RRC) violation (`violation`). `1` is `fallback` (to best effort), `2` is `drop`. Default `2`.",
-							Computed:            true,
-						},
-					},
-				},
-			},
 		},
 	}
 }

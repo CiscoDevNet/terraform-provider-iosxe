@@ -26,17 +26,5 @@ data "iosxe_wireless_media_stream" "example" {
 
 ### Read-Only
 
-- `groups` (Attributes List) Media stream groups (`wireless media-stream group`). (see [below for nested schema](#nestedatt--groups))
 - `id` (String) The path of the retrieved object.
 - `multicast_direct` (Boolean) Enable multicast-direct globally (`wireless media-stream multicast-direct`). Default `false`.
-
-<a id="nestedatt--groups"></a>
-### Nested Schema for `groups`
-
-Read-Only:
-
-- `end_ip_address` (String) Last multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).
-- `max_bandwidth` (Number) Expected bandwidth of the stream in Kbps (`max-bandwidth`). Default `1000`.
-- `name` (String) Media stream group name.
-- `start_ip_address` (String) First multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).
-- `violation` (Number) Action on a resource reservation control (RRC) violation (`violation`). `1` is `fallback` (to best effort), `2` is `drop`. Default `2`.

@@ -9,7 +9,8 @@ description: |-
 
 ## Unreleased
 
-- Add `iosxe_wireless_media_stream` resource and data source for the C9800 Media Stream settings (`wireless media-stream`): global multicast-direct and media stream groups
+- Add `iosxe_wireless_media_stream` resource and data source for the global C9800 Media Stream setting (`wireless media-stream multicast-direct`)
+- Add `iosxe_wireless_media_stream_group` resource and data source for C9800 Media Stream groups (`wireless media-stream group`); changing the address range of a group recreates it, because the controller does not allow it to be changed
 - Add `multicast`, `multicast_mode`, `multicast_group_ipv4_address`, `multicast_non_ip` and `broadcast` attributes to `iosxe_wireless_general` resource and data source
 - Add `cac_media_stream_acm`, `cac_media_stream_max_bandwidth`, `media_stream_multicast_direct`, `media_stream_multicast_direct_admission_besteffort` and `media_stream_video_redirect` attributes to `iosxe_wireless_dot11_band` resource and data source
 - Add `iosxe_interface_bdis`, `iosxe_interface_loopbacks`, `iosxe_interface_port_channels`, `iosxe_interface_port_channel_subinterfaces`, `iosxe_interface_tunnels`, `iosxe_interface_vlans`, `iosxe_static_routes`, `iosxe_static_routes_vrfs`, `iosxe_vlans`, `iosxe_vlan_configurations` and `iosxe_vrfs` bulk resources

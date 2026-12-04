@@ -1,0 +1,37 @@
+---
+name: Wireless Media Stream Group
+path: /Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data/mstream-groups/mstream-group[group-name=%s]
+# The controller rejects removing a group's address range on its own (it resets to 0.0.0.0, which
+# is not a multicast address), so destroy deletes the whole group.
+no_delete_attributes: true
+test_tags: [C9800]
+doc_category: Wireless
+res_description: This resource can manage a Media Stream group of a C9800 (`wireless media-stream group`). The controller does not allow the address range of an existing group to be changed, so changing `start_ip_address` or `end_ip_address` deletes the group and creates it again.
+attributes:
+  - yang_name: group-name
+    tf_name: name
+    description: Media stream group name.
+    id: true
+    example: NAC-MS-TEST
+  - yang_name: start-ip-addr
+    tf_name: start_ip_address
+    description: First multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).
+    mandatory: true
+    requires_replace: true
+    example: 239.10.10.1
+  - yang_name: end-ip-addr
+    tf_name: end_ip_address
+    description: Last multicast address of the group (`wireless media-stream group <name> <start-ip> <end-ip>`).
+    mandatory: true
+    requires_replace: true
+    example: 239.10.10.20
+  - yang_name: bandwidth
+    tf_name: max_bandwidth
+    description: Expected bandwidth of the stream in Kbps (`max-bandwidth`). Default `1000`.
+    example: 2000
+  - yang_name: rrc-violation
+    tf_name: violation
+    description: Action on a resource reservation control (RRC) violation (`violation`). `1` is `fallback` (to best effort), `2` is `drop`. Default `2`.
+    min_int: 1
+    max_int: 2
+    example: 1
