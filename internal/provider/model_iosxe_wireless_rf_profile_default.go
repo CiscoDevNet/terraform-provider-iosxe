@@ -24,6 +24,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"reflect"
 	"strconv"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
@@ -37,45 +38,71 @@ import (
 
 // Section below is generated&owned by "gen/generator.go". //template:begin types
 type WirelessRFProfileDefault struct {
-	Device               types.String `tfsdk:"device"`
-	Id                   types.String `tfsdk:"id"`
-	Band                 types.String `tfsdk:"band"`
-	Name                 types.String `tfsdk:"name"`
-	DataRate1m           types.String `tfsdk:"data_rate_1m"`
-	DataRate2m           types.String `tfsdk:"data_rate_2m"`
-	DataRate55m          types.String `tfsdk:"data_rate_5_5m"`
-	DataRate11m          types.String `tfsdk:"data_rate_11m"`
-	DataRate6m           types.String `tfsdk:"data_rate_6m"`
-	DataRate9m           types.String `tfsdk:"data_rate_9m"`
-	DataRate12m          types.String `tfsdk:"data_rate_12m"`
-	DataRate18m          types.String `tfsdk:"data_rate_18m"`
-	DataRate24m          types.String `tfsdk:"data_rate_24m"`
-	DataRate36m          types.String `tfsdk:"data_rate_36m"`
-	DataRate48m          types.String `tfsdk:"data_rate_48m"`
-	DataRate54m          types.String `tfsdk:"data_rate_54m"`
-	RxSopThreshold       types.String `tfsdk:"rx_sop_threshold"`
-	RxSopThresholdCustom types.Int64  `tfsdk:"rx_sop_threshold_custom"`
+	Device               types.String                                 `tfsdk:"device"`
+	Id                   types.String                                 `tfsdk:"id"`
+	Band                 types.String                                 `tfsdk:"band"`
+	Name                 types.String                                 `tfsdk:"name"`
+	DataRate1m           types.String                                 `tfsdk:"data_rate_1m"`
+	DataRate2m           types.String                                 `tfsdk:"data_rate_2m"`
+	DataRate55m          types.String                                 `tfsdk:"data_rate_5_5m"`
+	DataRate11m          types.String                                 `tfsdk:"data_rate_11m"`
+	DataRate6m           types.String                                 `tfsdk:"data_rate_6m"`
+	DataRate9m           types.String                                 `tfsdk:"data_rate_9m"`
+	DataRate12m          types.String                                 `tfsdk:"data_rate_12m"`
+	DataRate18m          types.String                                 `tfsdk:"data_rate_18m"`
+	DataRate24m          types.String                                 `tfsdk:"data_rate_24m"`
+	DataRate36m          types.String                                 `tfsdk:"data_rate_36m"`
+	DataRate48m          types.String                                 `tfsdk:"data_rate_48m"`
+	DataRate54m          types.String                                 `tfsdk:"data_rate_54m"`
+	RxSopThreshold       types.String                                 `tfsdk:"rx_sop_threshold"`
+	RxSopThresholdCustom types.Int64                                  `tfsdk:"rx_sop_threshold_custom"`
+	DcaAllowedChannels   []WirelessRFProfileDefaultDcaAllowedChannels `tfsdk:"dca_allowed_channels"`
+	DcaRemovedChannels   []WirelessRFProfileDefaultDcaRemovedChannels `tfsdk:"dca_removed_channels"`
+	ChannelForeign       types.Bool                                   `tfsdk:"channel_foreign"`
+	ChannelChanWidth     types.String                                 `tfsdk:"channel_chan_width"`
+	ChannelZeroWaitDfs   types.Bool                                   `tfsdk:"channel_zero_wait_dfs"`
+	TxPowerMax           types.Int64                                  `tfsdk:"tx_power_max"`
+	TxPowerMin           types.Int64                                  `tfsdk:"tx_power_min"`
+}
+type WirelessRFProfileDefaultDcaAllowedChannels struct {
+	Channel types.Int64 `tfsdk:"channel"`
+}
+type WirelessRFProfileDefaultDcaRemovedChannels struct {
+	Channel types.Int64 `tfsdk:"channel"`
 }
 
 type WirelessRFProfileDefaultData struct {
-	Device               types.String `tfsdk:"device"`
-	Id                   types.String `tfsdk:"id"`
-	Band                 types.String `tfsdk:"band"`
-	Name                 types.String `tfsdk:"name"`
-	DataRate1m           types.String `tfsdk:"data_rate_1m"`
-	DataRate2m           types.String `tfsdk:"data_rate_2m"`
-	DataRate55m          types.String `tfsdk:"data_rate_5_5m"`
-	DataRate11m          types.String `tfsdk:"data_rate_11m"`
-	DataRate6m           types.String `tfsdk:"data_rate_6m"`
-	DataRate9m           types.String `tfsdk:"data_rate_9m"`
-	DataRate12m          types.String `tfsdk:"data_rate_12m"`
-	DataRate18m          types.String `tfsdk:"data_rate_18m"`
-	DataRate24m          types.String `tfsdk:"data_rate_24m"`
-	DataRate36m          types.String `tfsdk:"data_rate_36m"`
-	DataRate48m          types.String `tfsdk:"data_rate_48m"`
-	DataRate54m          types.String `tfsdk:"data_rate_54m"`
-	RxSopThreshold       types.String `tfsdk:"rx_sop_threshold"`
-	RxSopThresholdCustom types.Int64  `tfsdk:"rx_sop_threshold_custom"`
+	Device               types.String                                     `tfsdk:"device"`
+	Id                   types.String                                     `tfsdk:"id"`
+	Band                 types.String                                     `tfsdk:"band"`
+	Name                 types.String                                     `tfsdk:"name"`
+	DataRate1m           types.String                                     `tfsdk:"data_rate_1m"`
+	DataRate2m           types.String                                     `tfsdk:"data_rate_2m"`
+	DataRate55m          types.String                                     `tfsdk:"data_rate_5_5m"`
+	DataRate11m          types.String                                     `tfsdk:"data_rate_11m"`
+	DataRate6m           types.String                                     `tfsdk:"data_rate_6m"`
+	DataRate9m           types.String                                     `tfsdk:"data_rate_9m"`
+	DataRate12m          types.String                                     `tfsdk:"data_rate_12m"`
+	DataRate18m          types.String                                     `tfsdk:"data_rate_18m"`
+	DataRate24m          types.String                                     `tfsdk:"data_rate_24m"`
+	DataRate36m          types.String                                     `tfsdk:"data_rate_36m"`
+	DataRate48m          types.String                                     `tfsdk:"data_rate_48m"`
+	DataRate54m          types.String                                     `tfsdk:"data_rate_54m"`
+	RxSopThreshold       types.String                                     `tfsdk:"rx_sop_threshold"`
+	RxSopThresholdCustom types.Int64                                      `tfsdk:"rx_sop_threshold_custom"`
+	DcaAllowedChannels   []WirelessRFProfileDefaultDcaAllowedChannelsData `tfsdk:"dca_allowed_channels"`
+	DcaRemovedChannels   []WirelessRFProfileDefaultDcaRemovedChannelsData `tfsdk:"dca_removed_channels"`
+	ChannelForeign       types.Bool                                       `tfsdk:"channel_foreign"`
+	ChannelChanWidth     types.String                                     `tfsdk:"channel_chan_width"`
+	ChannelZeroWaitDfs   types.Bool                                       `tfsdk:"channel_zero_wait_dfs"`
+	TxPowerMax           types.Int64                                      `tfsdk:"tx_power_max"`
+	TxPowerMin           types.Int64                                      `tfsdk:"tx_power_min"`
+}
+type WirelessRFProfileDefaultDcaAllowedChannelsData struct {
+	Channel types.Int64 `tfsdk:"channel"`
+}
+type WirelessRFProfileDefaultDcaRemovedChannelsData struct {
+	Channel types.Int64 `tfsdk:"channel"`
 }
 
 // End of section. //template:end types
@@ -167,6 +194,39 @@ func (data WirelessRFProfileDefault) addToBodyXML(ctx context.Context, config Wi
 	if !data.RxSopThresholdCustom.IsNull() && !data.RxSopThresholdCustom.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/rx-sen-sop-custom", strconv.FormatInt(data.RxSopThresholdCustom.ValueInt64(), 10))
 	}
+	if len(data.DcaAllowedChannels) > 0 {
+		for _, item := range data.DcaAllowedChannels {
+			cBody := netconf.Body{}
+			if !item.Channel.IsNull() && !item.Channel.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "channel", strconv.FormatInt(item.Channel.ValueInt64(), 10))
+			}
+			body = helpers.SetRawFromXPath(body, data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry", cBody.Res())
+		}
+	}
+	if len(data.DcaRemovedChannels) > 0 {
+		for _, item := range data.DcaRemovedChannels {
+			cBody := netconf.Body{}
+			if !item.Channel.IsNull() && !item.Channel.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "channel", strconv.FormatInt(item.Channel.ValueInt64(), 10))
+			}
+			body = helpers.SetRawFromXPath(body, data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry", cBody.Res())
+		}
+	}
+	if !data.ChannelForeign.IsNull() && !data.ChannelForeign.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/dca-contribution-interference", data.ChannelForeign.ValueBool())
+	}
+	if !data.ChannelChanWidth.IsNull() && !data.ChannelChanWidth.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/rf-dca-chan-width", data.ChannelChanWidth.ValueString())
+	}
+	if !data.ChannelZeroWaitDfs.IsNull() && !data.ChannelZeroWaitDfs.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/zerowt-dfs", data.ChannelZeroWaitDfs.ValueBool())
+	}
+	if !data.TxPowerMax.IsNull() && !data.TxPowerMax.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/tx-power-max", strconv.FormatInt(data.TxPowerMax.ValueInt64(), 10))
+	}
+	if !data.TxPowerMin.IsNull() && !data.TxPowerMin.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/tx-power-min", strconv.FormatInt(data.TxPowerMin.ValueInt64(), 10))
+	}
 	return body
 }
 
@@ -255,6 +315,93 @@ func (data *WirelessRFProfileDefault) updateFromBodyXML(ctx context.Context, res
 	} else {
 		data.RxSopThresholdCustom = types.Int64Null()
 	}
+	for i := range data.DcaAllowedChannels {
+		keys := [...]string{"channel"}
+		keyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
+
+		var r xmldot.Result
+		helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry").ForEach(
+			func(_ int, v xmldot.Result) bool {
+				found := false
+				for ik := range keys {
+					if v.Get(keys[ik]).String() == keyValues[ik] {
+						found = true
+						continue
+					}
+					found = false
+					break
+				}
+				if found {
+					r = v
+					return false
+				}
+				return true
+			},
+		)
+		if value := helpers.GetFromXPath(r, "channel"); value.Exists() && !data.DcaAllowedChannels[i].Channel.IsNull() {
+			data.DcaAllowedChannels[i].Channel = types.Int64Value(value.Int())
+		} else {
+			data.DcaAllowedChannels[i].Channel = types.Int64Null()
+		}
+	}
+	for i := range data.DcaRemovedChannels {
+		keys := [...]string{"channel"}
+		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
+
+		var r xmldot.Result
+		helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry").ForEach(
+			func(_ int, v xmldot.Result) bool {
+				found := false
+				for ik := range keys {
+					if v.Get(keys[ik]).String() == keyValues[ik] {
+						found = true
+						continue
+					}
+					found = false
+					break
+				}
+				if found {
+					r = v
+					return false
+				}
+				return true
+			},
+		)
+		if value := helpers.GetFromXPath(r, "channel"); value.Exists() && !data.DcaRemovedChannels[i].Channel.IsNull() {
+			data.DcaRemovedChannels[i].Channel = types.Int64Value(value.Int())
+		} else {
+			data.DcaRemovedChannels[i].Channel = types.Int64Null()
+		}
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dca-contribution-interference"); !data.ChannelForeign.IsNull() {
+		if value.Exists() {
+			data.ChannelForeign = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelForeign = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-chan-width"); value.Exists() && !data.ChannelChanWidth.IsNull() {
+		data.ChannelChanWidth = types.StringValue(value.String())
+	} else {
+		data.ChannelChanWidth = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/zerowt-dfs"); !data.ChannelZeroWaitDfs.IsNull() {
+		if value.Exists() {
+			data.ChannelZeroWaitDfs = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelZeroWaitDfs = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tx-power-max"); value.Exists() && !data.TxPowerMax.IsNull() {
+		data.TxPowerMax = types.Int64Value(value.Int())
+	} else {
+		data.TxPowerMax = types.Int64Null()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tx-power-min"); value.Exists() && !data.TxPowerMin.IsNull() {
+		data.TxPowerMin = types.Int64Value(value.Int())
+	} else {
+		data.TxPowerMin = types.Int64Null()
+	}
 }
 
 // End of section. //template:end updateFromBodyXML
@@ -306,6 +453,47 @@ func (data *WirelessRFProfileDefault) fromBodyXML(ctx context.Context, res xmldo
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rx-sen-sop-custom"); value.Exists() {
 		data.RxSopThresholdCustom = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry"); value.Exists() {
+		data.DcaAllowedChannels = make([]WirelessRFProfileDefaultDcaAllowedChannels, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessRFProfileDefaultDcaAllowedChannels{}
+			if cValue := helpers.GetFromXPath(v, "channel"); cValue.Exists() {
+				item.Channel = types.Int64Value(cValue.Int())
+			}
+			data.DcaAllowedChannels = append(data.DcaAllowedChannels, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry"); value.Exists() {
+		data.DcaRemovedChannels = make([]WirelessRFProfileDefaultDcaRemovedChannels, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessRFProfileDefaultDcaRemovedChannels{}
+			if cValue := helpers.GetFromXPath(v, "channel"); cValue.Exists() {
+				item.Channel = types.Int64Value(cValue.Int())
+			}
+			data.DcaRemovedChannels = append(data.DcaRemovedChannels, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dca-contribution-interference"); value.Exists() {
+		data.ChannelForeign = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelForeign = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-chan-width"); value.Exists() {
+		data.ChannelChanWidth = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/zerowt-dfs"); value.Exists() {
+		data.ChannelZeroWaitDfs = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelZeroWaitDfs = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tx-power-max"); value.Exists() {
+		data.TxPowerMax = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tx-power-min"); value.Exists() {
+		data.TxPowerMin = types.Int64Value(value.Int())
 	}
 }
 
@@ -359,6 +547,47 @@ func (data *WirelessRFProfileDefaultData) fromBodyXML(ctx context.Context, res x
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rx-sen-sop-custom"); value.Exists() {
 		data.RxSopThresholdCustom = types.Int64Value(value.Int())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry"); value.Exists() {
+		data.DcaAllowedChannels = make([]WirelessRFProfileDefaultDcaAllowedChannelsData, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessRFProfileDefaultDcaAllowedChannelsData{}
+			if cValue := helpers.GetFromXPath(v, "channel"); cValue.Exists() {
+				item.Channel = types.Int64Value(cValue.Int())
+			}
+			data.DcaAllowedChannels = append(data.DcaAllowedChannels, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry"); value.Exists() {
+		data.DcaRemovedChannels = make([]WirelessRFProfileDefaultDcaRemovedChannelsData, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessRFProfileDefaultDcaRemovedChannelsData{}
+			if cValue := helpers.GetFromXPath(v, "channel"); cValue.Exists() {
+				item.Channel = types.Int64Value(cValue.Int())
+			}
+			data.DcaRemovedChannels = append(data.DcaRemovedChannels, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/dca-contribution-interference"); value.Exists() {
+		data.ChannelForeign = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelForeign = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-chan-width"); value.Exists() {
+		data.ChannelChanWidth = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/zerowt-dfs"); value.Exists() {
+		data.ChannelZeroWaitDfs = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelZeroWaitDfs = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tx-power-max"); value.Exists() {
+		data.TxPowerMax = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tx-power-min"); value.Exists() {
+		data.TxPowerMin = types.Int64Value(value.Int())
+	}
 }
 
 // End of section. //template:end fromBodyDataXML
@@ -367,6 +596,81 @@ func (data *WirelessRFProfileDefaultData) fromBodyXML(ctx context.Context, res x
 
 func (data *WirelessRFProfileDefault) addDeletedItemsXML(ctx context.Context, state WirelessRFProfileDefault, body string) string {
 	b := netconf.NewBody(body)
+	if !state.TxPowerMin.IsNull() && data.TxPowerMin.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/tx-power-min")
+	}
+	if !state.TxPowerMax.IsNull() && data.TxPowerMax.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/tx-power-max")
+	}
+	if !state.ChannelZeroWaitDfs.IsNull() && data.ChannelZeroWaitDfs.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/zerowt-dfs")
+	}
+	if !state.ChannelChanWidth.IsNull() && data.ChannelChanWidth.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/rf-dca-chan-width")
+	}
+	if !state.ChannelForeign.IsNull() && data.ChannelForeign.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/dca-contribution-interference")
+	}
+	for i := range state.DcaRemovedChannels {
+		stateKeys := [...]string{"channel"}
+		stateKeyValues := [...]string{strconv.FormatInt(state.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
+		predicates := ""
+		for i := range stateKeys {
+			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
+		}
+
+		emptyKeys := true
+		if !reflect.ValueOf(state.DcaRemovedChannels[i].Channel.ValueInt64()).IsZero() {
+			emptyKeys = false
+		}
+		if emptyKeys {
+			continue
+		}
+
+		found := false
+		for j := range data.DcaRemovedChannels {
+			found = true
+			if state.DcaRemovedChannels[i].Channel.ValueInt64() != data.DcaRemovedChannels[j].Channel.ValueInt64() {
+				found = false
+			}
+			if found {
+				break
+			}
+		}
+		if !found {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry%v", predicates))
+		}
+	}
+	for i := range state.DcaAllowedChannels {
+		stateKeys := [...]string{"channel"}
+		stateKeyValues := [...]string{strconv.FormatInt(state.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
+		predicates := ""
+		for i := range stateKeys {
+			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
+		}
+
+		emptyKeys := true
+		if !reflect.ValueOf(state.DcaAllowedChannels[i].Channel.ValueInt64()).IsZero() {
+			emptyKeys = false
+		}
+		if emptyKeys {
+			continue
+		}
+
+		found := false
+		for j := range data.DcaAllowedChannels {
+			found = true
+			if state.DcaAllowedChannels[i].Channel.ValueInt64() != data.DcaAllowedChannels[j].Channel.ValueInt64() {
+				found = false
+			}
+			if found {
+				break
+			}
+		}
+		if !found {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry%v", predicates))
+		}
+	}
 	if !state.RxSopThresholdCustom.IsNull() && data.RxSopThresholdCustom.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/rx-sen-sop-custom")
 	}
@@ -423,6 +727,41 @@ func (data *WirelessRFProfileDefault) addDeletedItemsXML(ctx context.Context, st
 
 func (data *WirelessRFProfileDefault) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.TxPowerMin.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tx-power-min")
+	}
+	if !data.TxPowerMax.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tx-power-max")
+	}
+	if !data.ChannelZeroWaitDfs.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/zerowt-dfs")
+	}
+	if !data.ChannelChanWidth.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rf-dca-chan-width")
+	}
+	if !data.ChannelForeign.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dca-contribution-interference")
+	}
+	for i := range data.DcaRemovedChannels {
+		keys := [...]string{"channel"}
+		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry%v", predicates))
+	}
+	for i := range data.DcaAllowedChannels {
+		keys := [...]string{"channel"}
+		keyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry%v", predicates))
+	}
 	if !data.RxSopThresholdCustom.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-custom")
 	}
@@ -477,6 +816,41 @@ func (data *WirelessRFProfileDefault) addDeletePathsXML(ctx context.Context, bod
 // deleted: it skips attributes marked builtin_keep so destroying one never disables it.
 func (data *WirelessRFProfileDefault) addBuiltinDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.TxPowerMin.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tx-power-min")
+	}
+	if !data.TxPowerMax.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tx-power-max")
+	}
+	if !data.ChannelZeroWaitDfs.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/zerowt-dfs")
+	}
+	if !data.ChannelChanWidth.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rf-dca-chan-width")
+	}
+	if !data.ChannelForeign.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dca-contribution-interference")
+	}
+	for i := range data.DcaRemovedChannels {
+		keys := [...]string{"channel"}
+		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry%v", predicates))
+	}
+	for i := range data.DcaAllowedChannels {
+		keys := [...]string{"channel"}
+		keyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry%v", predicates))
+	}
 	if !data.RxSopThresholdCustom.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-custom")
 	}

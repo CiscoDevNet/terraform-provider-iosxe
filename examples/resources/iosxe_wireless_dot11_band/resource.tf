@@ -10,6 +10,8 @@ resource "iosxe_wireless_dot11_band" "example" {
   media_stream_multicast_direct                      = true
   media_stream_multicast_direct_admission_besteffort = true
   media_stream_video_redirect                        = true
+  rrm_tpc_tpcv1_chan_aware                           = true
+  rrm_channel_cleanair_event                         = true
   tsm                                                = true
   dtpc                                               = false
   cleanair_device                                    = false

@@ -54,6 +54,11 @@ func TestAccIosxeWirelessRFProfileDefault(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile_default.test", "data_rate_54m", "apf-tx-rate-unsupported"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile_default.test", "rx_sop_threshold", "rrm-ewlc-rxsensop-threshold-custom"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile_default.test", "rx_sop_threshold_custom", "-79"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile_default.test", "dca_allowed_channels.0.channel", "2"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile_default.test", "dca_removed_channels.0.channel", "11"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile_default.test", "channel_foreign", "false"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile_default.test", "tx_power_max", "11"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile_default.test", "tx_power_min", "8"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -126,6 +131,15 @@ func testAccIosxeWirelessRFProfileDefaultConfig_all() string {
 	config += `	data_rate_54m = "apf-tx-rate-unsupported"` + "\n"
 	config += `	rx_sop_threshold = "rrm-ewlc-rxsensop-threshold-custom"` + "\n"
 	config += `	rx_sop_threshold_custom = -79` + "\n"
+	config += `	dca_allowed_channels = [{` + "\n"
+	config += `		channel = 2` + "\n"
+	config += `	}]` + "\n"
+	config += `	dca_removed_channels = [{` + "\n"
+	config += `		channel = 11` + "\n"
+	config += `	}]` + "\n"
+	config += `	channel_foreign = false` + "\n"
+	config += `	tx_power_max = 11` + "\n"
+	config += `	tx_power_min = 8` + "\n"
 	config += `}` + "\n"
 	return config
 }

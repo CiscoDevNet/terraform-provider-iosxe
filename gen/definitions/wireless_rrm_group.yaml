@@ -1,0 +1,24 @@
+---
+name: Wireless RRM Group
+path: /Cisco-IOS-XE-wireless-rrm-cfg:rrm-cfg-data/rrm-mgr-cfg-entries/rrm-mgr-cfg-entry[band=%s]
+no_delete_attributes: true
+# C9800_GLOBAL: the test changes the controller-wide RF grouping mode of a band, so it only runs against a dedicated
+# controller (never the shared lab controllers).
+test_tags: [C9800_GLOBAL]
+# The controller has an entry per band and rejects deleting it ("RRM manager config record cannot be deleted").
+builtin_objects:
+  - dot11-2-dot-4-ghz-band
+  - dot11-5-ghz-band
+  - dot11-6-ghz-band
+doc_category: Wireless
+res_description: This resource can manage the RF grouping mode of one band of a C9800 (`ap dot11 { 24ghz | 5ghz | 6ghz } rrm group-mode`). Destroying the resource returns the grouping mode to `auto`.
+attributes:
+  - yang_name: band
+    tf_name: band
+    id: true
+    example: dot11-5-ghz-band
+  - yang_name: rrm/grouping-mode
+    tf_name: group_mode
+    description: RF grouping mode (`rrm group-mode`). `rrm-automatic` (default) is `auto`, `rrm-leader` is `leader` and `rrm-static` is `off`.
+    enum_values: [rrm-automatic, rrm-leader, rrm-static]
+    example: rrm-leader

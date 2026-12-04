@@ -15,4 +15,17 @@ resource "iosxe_wireless_rf_profile_default" "example" {
   data_rate_54m           = "apf-tx-rate-unsupported"
   rx_sop_threshold        = "rrm-ewlc-rxsensop-threshold-custom"
   rx_sop_threshold_custom = -79
+  dca_allowed_channels = [
+    {
+      channel = 2
+    }
+  ]
+  dca_removed_channels = [
+    {
+      channel = 11
+    }
+  ]
+  channel_foreign = false
+  tx_power_max    = 11
+  tx_power_min    = 8
 }
