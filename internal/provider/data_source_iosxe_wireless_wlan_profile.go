@@ -101,7 +101,7 @@ func (d *WirelessWLANProfileDataSource) Schema(ctx context.Context, req datasour
 				Computed:            true,
 			},
 			"security_wpa_akm_ft_dot1x": schema.BoolAttribute{
-				MarkdownDescription: "Authentication key management type 802.11r dot1x",
+				MarkdownDescription: "Enable the FT 802.1X AKM (`security wpa akm ft dot1x`). The controller CLI refuses it while FT is adaptive (the device default), so set `security_ft` to `dot11r-enabled`; NETCONF accepts the combination, but CLI users cannot recreate it",
 				Computed:            true,
 			},
 			"security_wpa_akm_psk": schema.BoolAttribute{
@@ -109,7 +109,7 @@ func (d *WirelessWLANProfileDataSource) Schema(ctx context.Context, req datasour
 				Computed:            true,
 			},
 			"security_wpa_akm_ft_psk": schema.BoolAttribute{
-				MarkdownDescription: "Authentication key management type 802.11r PSK",
+				MarkdownDescription: "Enable the FT PSK AKM (`security wpa akm ft psk`). The controller CLI refuses it while FT is adaptive (the device default), so set `security_ft` to `dot11r-enabled`; NETCONF accepts the combination, but CLI users cannot recreate it",
 				Computed:            true,
 			},
 			"security_wpa_akm_sae": schema.BoolAttribute{
@@ -202,7 +202,7 @@ func (d *WirelessWLANProfileDataSource) Schema(ctx context.Context, req datasour
 				Computed:            true,
 			},
 			"security_ft": schema.StringAttribute{
-				MarkdownDescription: "Configures Fast Transition Adaptive support",
+				MarkdownDescription: "802.11r Fast Transition mode; `dot11r-enabled` is `security ft`. The device default is `dot11r-adaptive-enabled`. The FT-SAE AKM requires `dot11r-enabled`, and the CLI also refuses the FT PSK and FT 802.1X AKMs with adaptive",
 				Computed:            true,
 			},
 			"security_ft_over_the_ds": schema.BoolAttribute{
