@@ -84,4 +84,6 @@ data "iosxe_wireless_dot11_band" "example" {
 - `media_stream_multicast_direct` (Boolean) Allow multicast-direct streams on the band (`media-stream multicast-direct`).
 - `media_stream_multicast_direct_admission_besteffort` (Boolean) Admit a media stream to the best-effort queue (`media-stream multicast-direct admission-besteffort`).
 - `media_stream_video_redirect` (Boolean) Redirect unicast and multicast video streams to best effort (`media-stream video-redirect`).
+- `rrm_channel_cleanair_event` (Boolean) Event-driven RRM on CleanAir events (`rrm channel cleanair-event`). Default `false`.
+- `rrm_tpc_tpcv1_chan_aware` (Boolean) Channel-aware TPC (`rrm tpc tpcv1-chan-aware`). Default `false`.
 - `tsm` (Boolean) Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.

@@ -112,6 +112,14 @@ func (d *WirelessDot11BandDataSource) Schema(ctx context.Context, req datasource
 				MarkdownDescription: "Redirect unicast and multicast video streams to best effort (`media-stream video-redirect`).",
 				Computed:            true,
 			},
+			"rrm_tpc_tpcv1_chan_aware": schema.BoolAttribute{
+				MarkdownDescription: "Channel-aware TPC (`rrm tpc tpcv1-chan-aware`). Default `false`.",
+				Computed:            true,
+			},
+			"rrm_channel_cleanair_event": schema.BoolAttribute{
+				MarkdownDescription: "Event-driven RRM on CleanAir events (`rrm channel cleanair-event`). Default `false`.",
+				Computed:            true,
+			},
 			"tsm": schema.BoolAttribute{
 				MarkdownDescription: "Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.",
 				Computed:            true,

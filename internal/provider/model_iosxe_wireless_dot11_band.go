@@ -50,6 +50,8 @@ type WirelessDot11Band struct {
 	MediaStreamMulticastDirect                    types.Bool   `tfsdk:"media_stream_multicast_direct"`
 	MediaStreamMulticastDirectAdmissionBesteffort types.Bool   `tfsdk:"media_stream_multicast_direct_admission_besteffort"`
 	MediaStreamVideoRedirect                      types.Bool   `tfsdk:"media_stream_video_redirect"`
+	RrmTpcTpcv1ChanAware                          types.Bool   `tfsdk:"rrm_tpc_tpcv1_chan_aware"`
+	RrmChannelCleanairEvent                       types.Bool   `tfsdk:"rrm_channel_cleanair_event"`
 	Tsm                                           types.Bool   `tfsdk:"tsm"`
 	Dtpc                                          types.Bool   `tfsdk:"dtpc"`
 	CleanairDevice                                types.Bool   `tfsdk:"cleanair_device"`
@@ -109,6 +111,8 @@ type WirelessDot11BandData struct {
 	MediaStreamMulticastDirect                    types.Bool   `tfsdk:"media_stream_multicast_direct"`
 	MediaStreamMulticastDirectAdmissionBesteffort types.Bool   `tfsdk:"media_stream_multicast_direct_admission_besteffort"`
 	MediaStreamVideoRedirect                      types.Bool   `tfsdk:"media_stream_video_redirect"`
+	RrmTpcTpcv1ChanAware                          types.Bool   `tfsdk:"rrm_tpc_tpcv1_chan_aware"`
+	RrmChannelCleanairEvent                       types.Bool   `tfsdk:"rrm_channel_cleanair_event"`
 	Tsm                                           types.Bool   `tfsdk:"tsm"`
 	Dtpc                                          types.Bool   `tfsdk:"dtpc"`
 	CleanairDevice                                types.Bool   `tfsdk:"cleanair_device"`
@@ -227,6 +231,12 @@ func (data WirelessDot11Band) addToBodyXML(ctx context.Context, config WirelessD
 	}
 	if !data.MediaStreamVideoRedirect.IsNull() && !data.MediaStreamVideoRedirect.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/media-stream-band-info-cfg/video-redirect", data.MediaStreamVideoRedirect.ValueBool())
+	}
+	if !data.RrmTpcTpcv1ChanAware.IsNull() && !data.RrmTpcTpcv1ChanAware.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/channel-aware-tpc", data.RrmTpcTpcv1ChanAware.ValueBool())
+	}
+	if !data.RrmChannelCleanairEvent.IsNull() && !data.RrmChannelCleanairEvent.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/spectrum-cfg/rrm-ed-enable", data.RrmChannelCleanairEvent.ValueBool())
 	}
 	if !data.Tsm.IsNull() && !data.Tsm.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/tsm-enable", data.Tsm.ValueBool())
@@ -433,6 +443,20 @@ func (data *WirelessDot11Band) updateFromBodyXML(ctx context.Context, res xmldot
 		}
 	} else {
 		data.MediaStreamVideoRedirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-aware-tpc"); !data.RrmTpcTpcv1ChanAware.IsNull() {
+		if value.Exists() {
+			data.RrmTpcTpcv1ChanAware = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.RrmTpcTpcv1ChanAware = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/spectrum-cfg/rrm-ed-enable"); !data.RrmChannelCleanairEvent.IsNull() {
+		if value.Exists() {
+			data.RrmChannelCleanairEvent = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.RrmChannelCleanairEvent = types.BoolNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tsm-enable"); !data.Tsm.IsNull() {
 		if value.Exists() {
@@ -786,6 +810,16 @@ func (data *WirelessDot11Band) fromBodyXML(ctx context.Context, res xmldot.Resul
 	} else {
 		data.MediaStreamVideoRedirect = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-aware-tpc"); value.Exists() {
+		data.RrmTpcTpcv1ChanAware = types.BoolValue(value.Bool())
+	} else {
+		data.RrmTpcTpcv1ChanAware = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/spectrum-cfg/rrm-ed-enable"); value.Exists() {
+		data.RrmChannelCleanairEvent = types.BoolValue(value.Bool())
+	} else {
+		data.RrmChannelCleanairEvent = types.BoolNull()
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tsm-enable"); value.Exists() {
 		data.Tsm = types.BoolValue(value.Bool())
 	} else {
@@ -1051,6 +1085,16 @@ func (data *WirelessDot11BandData) fromBodyXML(ctx context.Context, res xmldot.R
 		data.MediaStreamVideoRedirect = types.BoolValue(value.Bool())
 	} else {
 		data.MediaStreamVideoRedirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-aware-tpc"); value.Exists() {
+		data.RrmTpcTpcv1ChanAware = types.BoolValue(value.Bool())
+	} else {
+		data.RrmTpcTpcv1ChanAware = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/spectrum-cfg/rrm-ed-enable"); value.Exists() {
+		data.RrmChannelCleanairEvent = types.BoolValue(value.Bool())
+	} else {
+		data.RrmChannelCleanairEvent = types.BoolNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tsm-enable"); value.Exists() {
 		data.Tsm = types.BoolValue(value.Bool())
@@ -1404,6 +1448,12 @@ func (data *WirelessDot11Band) addDeletedItemsXML(ctx context.Context, state Wir
 	if !state.Tsm.IsNull() && data.Tsm.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/tsm-enable")
 	}
+	if !state.RrmChannelCleanairEvent.IsNull() && data.RrmChannelCleanairEvent.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/spectrum-cfg/rrm-ed-enable")
+	}
+	if !state.RrmTpcTpcv1ChanAware.IsNull() && data.RrmTpcTpcv1ChanAware.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/channel-aware-tpc")
+	}
 	if !state.MediaStreamVideoRedirect.IsNull() && data.MediaStreamVideoRedirect.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/media-stream-band-info-cfg/video-redirect")
 	}
@@ -1574,6 +1624,12 @@ func (data *WirelessDot11Band) addDeletePathsXML(ctx context.Context, body strin
 	if !data.Tsm.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tsm-enable")
 	}
+	if !data.RrmChannelCleanairEvent.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/spectrum-cfg/rrm-ed-enable")
+	}
+	if !data.RrmTpcTpcv1ChanAware.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/channel-aware-tpc")
+	}
 	if !data.MediaStreamVideoRedirect.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/media-stream-band-info-cfg/video-redirect")
 	}
@@ -1741,6 +1797,12 @@ func (data *WirelessDot11Band) addBuiltinDeletePathsXML(ctx context.Context, bod
 	}
 	if !data.Tsm.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tsm-enable")
+	}
+	if !data.RrmChannelCleanairEvent.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/spectrum-cfg/rrm-ed-enable")
+	}
+	if !data.RrmTpcTpcv1ChanAware.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/channel-aware-tpc")
 	}
 	if !data.MediaStreamVideoRedirect.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/media-stream-band-info-cfg/video-redirect")

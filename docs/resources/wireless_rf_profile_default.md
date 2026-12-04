@@ -3,12 +3,12 @@
 page_title: "iosxe_wireless_rf_profile_default (Resource)"
 subcategory: "Wireless"
 description: |-
-  This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (ap dot11 { 24ghz | 5ghz } rate and rx-sop threshold), stored in the controller's default RF profile for that band (default_rf_24gh / default_rf_5gh). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Destroying the resource keeps the profile name and the data rates as configured (deleting them would remove the factory basic rates of 5 GHz) and returns the RX-SOP threshold to its default. The device's built-in dot11-2-dot-4-ghz-band, dot11-5-ghz-band cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching no commands (a description is cleared).
+  This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (ap dot11 { 24ghz | 5ghz } rate and rx-sop threshold), stored in the controller's default RF profile for that band (default_rf_24gh / default_rf_5gh). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Destroying the resource keeps the profile name and the data rates as configured (deleting them would remove the factory basic rates of 5 GHz) and returns the RX-SOP threshold and the DCA and transmit power settings to their defaults. The device's built-in dot11-2-dot-4-ghz-band, dot11-5-ghz-band cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching no commands (a description is cleared).
 ---
 
 # iosxe_wireless_rf_profile_default (Resource)
 
-This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Destroying the resource keeps the profile name and the data rates as configured (deleting them would remove the factory basic rates of 5 GHz) and returns the RX-SOP threshold to its default. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).
+This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Destroying the resource keeps the profile name and the data rates as configured (deleting them would remove the factory basic rates of 5 GHz) and returns the RX-SOP threshold and the DCA and transmit power settings to their defaults. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).
 
 ## Example Usage
 
@@ -30,6 +30,19 @@ resource "iosxe_wireless_rf_profile_default" "example" {
   data_rate_54m           = "apf-tx-rate-unsupported"
   rx_sop_threshold        = "rrm-ewlc-rxsensop-threshold-custom"
   rx_sop_threshold_custom = -79
+  dca_allowed_channels = [
+    {
+      channel = 2
+    }
+  ]
+  dca_removed_channels = [
+    {
+      channel = 11
+    }
+  ]
+  channel_foreign = false
+  tx_power_max    = 11
+  tx_power_min    = 8
 }
 ```
 
@@ -43,6 +56,10 @@ resource "iosxe_wireless_rf_profile_default" "example" {
 
 ### Optional
 
+- `channel_chan_width` (String) Global DCA channel width (`rrm channel dca chan-width`). 5 GHz only. `rf-dca-chan-width-20-mhz`, `-40-mhz`, `-80-mhz`, `-160-mhz`, `-8080-mhz` (`80+80`) or `rf-dca-chan-width-best` (default).
+  - Choices: `rf-dca-chan-width-160-mhz`, `rf-dca-chan-width-20-mhz`, `rf-dca-chan-width-40-mhz`, `rf-dca-chan-width-80-mhz`, `rf-dca-chan-width-8080-mhz`, `rf-dca-chan-width-best`
+- `channel_foreign` (Boolean) Use foreign (co-channel) interference in DCA (`rrm channel foreign`). Default `true`.
+- `channel_zero_wait_dfs` (Boolean) Zero-Wait DFS (`rrm channel zero-wait-dfs`). 5 GHz only. Default `false`.
 - `data_rate_11m` (String) Global 11 Mbps rate state (`rate RATE_11M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
 - `data_rate_12m` (String) Global 12 Mbps rate state (`rate RATE_12M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value. On 5 GHz the factory value is `apf-tx-rate-basic`, and removing this attribute sets the rate to `apf-tx-rate-not-applicable`; set `apf-tx-rate-basic` to return to the factory value.
@@ -67,16 +84,39 @@ resource "iosxe_wireless_rf_profile_default" "example" {
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
 - `data_rate_9m` (String) Global 9 Mbps rate state (`rate RATE_9M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
   - Choices: `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`, `apf-tx-rate-supported`, `apf-tx-rate-unsupported`
+- `dca_allowed_channels` (Attributes List) Channels added to the global DCA channel list (`rrm channel dca add`). (see [below for nested schema](#nestedatt--dca_allowed_channels))
+- `dca_removed_channels` (Attributes List) Channels removed from the global DCA channel list (`rrm channel dca remove`). (see [below for nested schema](#nestedatt--dca_removed_channels))
 - `device` (String) A device name from the provider configuration.
 - `name` (String) Name of the default RF profile of the band (`default_rf_24gh` or `default_rf_5gh`). Leave it unset or use the existing name; another value renames the controller's default profile, and destroying the resource keeps the name.
 - `rx_sop_threshold` (String) Global RX Start-of-Packet threshold (`rx-sop threshold`). `rrm-ewlc-rxsensop-threshold-auto` is `auto` (default), and `-low`, `-medium`, `-high` and `-custom` are `low`, `medium`, `high` and `custom`.
   - Choices: `rrm-ewlc-rxsensop-threshold-auto`, `rrm-ewlc-rxsensop-threshold-custom`, `rrm-ewlc-rxsensop-threshold-high`, `rrm-ewlc-rxsensop-threshold-low`, `rrm-ewlc-rxsensop-threshold-medium`
 - `rx_sop_threshold_custom` (Number) Custom RX-SOP threshold in dBm (`rx-sop threshold custom`), used when `rx_sop_threshold` is `rrm-ewlc-rxsensop-threshold-custom`. Default `-85`.
   - Range: `-85`-`-60`
+- `tx_power_max` (Number) Maximum transmit power in dBm assigned by TPC (`rrm txpower max`). Default `30`. Must not be less than `tx_power_min`.
+  - Range: `-10`-`30`
+- `tx_power_min` (Number) Minimum transmit power in dBm assigned by TPC (`rrm txpower min`). Default `-10`.
+  - Range: `-10`-`30`
 
 ### Read-Only
 
 - `id` (String) The path of the object.
+
+<a id="nestedatt--dca_allowed_channels"></a>
+### Nested Schema for `dca_allowed_channels`
+
+Required:
+
+- `channel` (Number) Configure the channel number in allowed channel list
+  - Range: `0`-`4294967295`
+
+
+<a id="nestedatt--dca_removed_channels"></a>
+### Nested Schema for `dca_removed_channels`
+
+Required:
+
+- `channel` (Number) Configure the channel number in allowed channel list
+  - Range: `0`-`4294967295`
 
 ## Import
 

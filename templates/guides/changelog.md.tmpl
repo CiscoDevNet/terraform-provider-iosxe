@@ -9,6 +9,10 @@ description: |-
 
 ## Unreleased
 
+- Add `iosxe_wireless_rrm` resource and data source for the global RRM settings of a C9800 band (`ap dot11 { 24ghz | 5ghz | 6ghz } rrm`): DCA anchor time, interval, sensitivity and maximum width, load and noise inputs, TPC mode, Coverage Hole Detection and monitor measurement interval
+- Add `iosxe_wireless_rrm_group` resource and data source for the RF grouping mode of a C9800 band (`rrm group-mode`)
+- Add `dca_allowed_channels`, `dca_removed_channels`, `channel_foreign`, `channel_chan_width`, `channel_zero_wait_dfs`, `tx_power_max` and `tx_power_min` attributes to `iosxe_wireless_rf_profile_default` resource and data source
+- Add `rrm_tpc_tpcv1_chan_aware` and `rrm_channel_cleanair_event` attributes to `iosxe_wireless_dot11_band` resource and data source
 - Add `iosxe_wireless_media_stream` resource and data source for the global C9800 Media Stream setting (`wireless media-stream multicast-direct`)
 - Add `iosxe_wireless_media_stream_group` resource and data source for C9800 Media Stream groups (`wireless media-stream group`); changing the address range of a group recreates it, because the controller does not allow it to be changed
 - Add `multicast`, `multicast_mode`, `multicast_group_ipv4_address`, `multicast_non_ip` and `broadcast` attributes to `iosxe_wireless_general` resource and data source

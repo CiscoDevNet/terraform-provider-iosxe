@@ -138,6 +138,14 @@ func (r *WirelessDot11BandResource) Schema(ctx context.Context, req resource.Sch
 				MarkdownDescription: helpers.NewAttributeDescription("Redirect unicast and multicast video streams to best effort (`media-stream video-redirect`).").String,
 				Optional:            true,
 			},
+			"rrm_tpc_tpcv1_chan_aware": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Channel-aware TPC (`rrm tpc tpcv1-chan-aware`). Default `false`.").String,
+				Optional:            true,
+			},
+			"rrm_channel_cleanair_event": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Event-driven RRM on CleanAir events (`rrm channel cleanair-event`). Default `false`.").String,
+				Optional:            true,
+			},
 			"tsm": schema.BoolAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.").String,
 				Optional:            true,
