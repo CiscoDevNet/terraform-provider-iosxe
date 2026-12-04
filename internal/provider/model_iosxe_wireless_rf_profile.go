@@ -57,10 +57,12 @@ type WirelessRFProfile struct {
 	DataRate48m                       types.String                          `tfsdk:"data_rate_48m"`
 	DataRate54m                       types.String                          `tfsdk:"data_rate_54m"`
 	BandSelectClientRssi              types.Int64                           `tfsdk:"band_select_client_rssi"`
+	BandSelectClientMidRssi           types.Int64                           `tfsdk:"band_select_client_mid_rssi"`
 	BandSelectCycleCount              types.Int64                           `tfsdk:"band_select_cycle_count"`
 	BandSelectCycleThreshold          types.Int64                           `tfsdk:"band_select_cycle_threshold"`
 	BandSelectExpireDualBand          types.Int64                           `tfsdk:"band_select_expire_dual_band"`
 	BandSelectExpireSuppression       types.Int64                           `tfsdk:"band_select_expire_suppression"`
+	McsRates                          []WirelessRFProfileMcsRates           `tfsdk:"mcs_rates"`
 	DcaAllowedChannels                []WirelessRFProfileDcaAllowedChannels `tfsdk:"dca_allowed_channels"`
 	CoverageDataRssiThreshold         types.Int64                           `tfsdk:"coverage_data_rssi_threshold"`
 	CoverageVoiceRssiThreshold        types.Int64                           `tfsdk:"coverage_voice_rssi_threshold"`
@@ -87,6 +89,10 @@ type WirelessRFProfile struct {
 	Dot11axMultiBssidProfile          types.String                          `tfsdk:"dot11ax_multi_bssid_profile"`
 	Dot11ax6ghzFeature                types.String                          `tfsdk:"dot11ax_6ghz_feature"`
 	Dot11axBcastProbeResponseInterval types.Int64                           `tfsdk:"dot11ax_bcast_probe_response_interval"`
+}
+type WirelessRFProfileMcsRates struct {
+	Index  types.Int64 `tfsdk:"index"`
+	Enable types.Bool  `tfsdk:"enable"`
 }
 type WirelessRFProfileDcaAllowedChannels struct {
 	Channel types.Int64 `tfsdk:"channel"`
@@ -115,10 +121,12 @@ type WirelessRFProfileData struct {
 	DataRate48m                       types.String                              `tfsdk:"data_rate_48m"`
 	DataRate54m                       types.String                              `tfsdk:"data_rate_54m"`
 	BandSelectClientRssi              types.Int64                               `tfsdk:"band_select_client_rssi"`
+	BandSelectClientMidRssi           types.Int64                               `tfsdk:"band_select_client_mid_rssi"`
 	BandSelectCycleCount              types.Int64                               `tfsdk:"band_select_cycle_count"`
 	BandSelectCycleThreshold          types.Int64                               `tfsdk:"band_select_cycle_threshold"`
 	BandSelectExpireDualBand          types.Int64                               `tfsdk:"band_select_expire_dual_band"`
 	BandSelectExpireSuppression       types.Int64                               `tfsdk:"band_select_expire_suppression"`
+	McsRates                          []WirelessRFProfileMcsRatesData           `tfsdk:"mcs_rates"`
 	DcaAllowedChannels                []WirelessRFProfileDcaAllowedChannelsData `tfsdk:"dca_allowed_channels"`
 	CoverageDataRssiThreshold         types.Int64                               `tfsdk:"coverage_data_rssi_threshold"`
 	CoverageVoiceRssiThreshold        types.Int64                               `tfsdk:"coverage_voice_rssi_threshold"`
@@ -145,6 +153,10 @@ type WirelessRFProfileData struct {
 	Dot11axMultiBssidProfile          types.String                              `tfsdk:"dot11ax_multi_bssid_profile"`
 	Dot11ax6ghzFeature                types.String                              `tfsdk:"dot11ax_6ghz_feature"`
 	Dot11axBcastProbeResponseInterval types.Int64                               `tfsdk:"dot11ax_bcast_probe_response_interval"`
+}
+type WirelessRFProfileMcsRatesData struct {
+	Index  types.Int64 `tfsdk:"index"`
+	Enable types.Bool  `tfsdk:"enable"`
 }
 type WirelessRFProfileDcaAllowedChannelsData struct {
 	Channel types.Int64 `tfsdk:"channel"`
@@ -245,6 +257,9 @@ func (data WirelessRFProfile) addToBodyXML(ctx context.Context, config WirelessR
 	if !data.BandSelectClientRssi.IsNull() && !data.BandSelectClientRssi.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/band-select-client-rssi", strconv.FormatInt(data.BandSelectClientRssi.ValueInt64(), 10))
 	}
+	if !data.BandSelectClientMidRssi.IsNull() && !data.BandSelectClientMidRssi.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/band-select-client-mid-rssi", strconv.FormatInt(data.BandSelectClientMidRssi.ValueInt64(), 10))
+	}
 	if !data.BandSelectCycleCount.IsNull() && !data.BandSelectCycleCount.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/band-select-cycle-count", strconv.FormatInt(data.BandSelectCycleCount.ValueInt64(), 10))
 	}
@@ -256,6 +271,18 @@ func (data WirelessRFProfile) addToBodyXML(ctx context.Context, config WirelessR
 	}
 	if !data.BandSelectExpireSuppression.IsNull() && !data.BandSelectExpireSuppression.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/band-select-age-out-suppression", strconv.FormatInt(data.BandSelectExpireSuppression.ValueInt64(), 10))
+	}
+	if len(data.McsRates) > 0 {
+		for _, item := range data.McsRates {
+			cBody := netconf.Body{}
+			if !item.Index.IsNull() && !item.Index.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "rf-index", strconv.FormatInt(item.Index.ValueInt64(), 10))
+			}
+			if !item.Enable.IsNull() && !item.Enable.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "rf-80211n-mcs-enable", item.Enable.ValueBool())
+			}
+			body = helpers.SetRawFromXPath(body, data.getXPath()+"/rf-mcs-entries/rf-mcs-entry", cBody.Res())
+		}
 	}
 	if len(data.DcaAllowedChannels) > 0 {
 		for _, item := range data.DcaAllowedChannels {
@@ -442,6 +469,11 @@ func (data *WirelessRFProfile) updateFromBodyXML(ctx context.Context, res xmldot
 	} else {
 		data.BandSelectClientRssi = types.Int64Null()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/band-select-client-mid-rssi"); value.Exists() && !data.BandSelectClientMidRssi.IsNull() {
+		data.BandSelectClientMidRssi = types.Int64Value(value.Int())
+	} else {
+		data.BandSelectClientMidRssi = types.Int64Null()
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/band-select-cycle-count"); value.Exists() && !data.BandSelectCycleCount.IsNull() {
 		data.BandSelectCycleCount = types.Int64Value(value.Int())
 	} else {
@@ -461,6 +493,42 @@ func (data *WirelessRFProfile) updateFromBodyXML(ctx context.Context, res xmldot
 		data.BandSelectExpireSuppression = types.Int64Value(value.Int())
 	} else {
 		data.BandSelectExpireSuppression = types.Int64Null()
+	}
+	for i := range data.McsRates {
+		keys := [...]string{"rf-index"}
+		keyValues := [...]string{strconv.FormatInt(data.McsRates[i].Index.ValueInt64(), 10)}
+
+		var r xmldot.Result
+		helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-mcs-entries/rf-mcs-entry").ForEach(
+			func(_ int, v xmldot.Result) bool {
+				found := false
+				for ik := range keys {
+					if v.Get(keys[ik]).String() == keyValues[ik] {
+						found = true
+						continue
+					}
+					found = false
+					break
+				}
+				if found {
+					r = v
+					return false
+				}
+				return true
+			},
+		)
+		if value := helpers.GetFromXPath(r, "rf-index"); value.Exists() && !data.McsRates[i].Index.IsNull() {
+			data.McsRates[i].Index = types.Int64Value(value.Int())
+		} else {
+			data.McsRates[i].Index = types.Int64Null()
+		}
+		if value := helpers.GetFromXPath(r, "rf-80211n-mcs-enable"); !data.McsRates[i].Enable.IsNull() {
+			if value.Exists() {
+				data.McsRates[i].Enable = types.BoolValue(value.Bool())
+			}
+		} else {
+			data.McsRates[i].Enable = types.BoolNull()
+		}
 	}
 	for i := range data.DcaAllowedChannels {
 		keys := [...]string{"channel"}
@@ -703,6 +771,9 @@ func (data *WirelessRFProfile) fromBodyXML(ctx context.Context, res xmldot.Resul
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/band-select-client-rssi"); value.Exists() {
 		data.BandSelectClientRssi = types.Int64Value(value.Int())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/band-select-client-mid-rssi"); value.Exists() {
+		data.BandSelectClientMidRssi = types.Int64Value(value.Int())
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/band-select-cycle-count"); value.Exists() {
 		data.BandSelectCycleCount = types.Int64Value(value.Int())
 	}
@@ -714,6 +785,22 @@ func (data *WirelessRFProfile) fromBodyXML(ctx context.Context, res xmldot.Resul
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/band-select-age-out-suppression"); value.Exists() {
 		data.BandSelectExpireSuppression = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-mcs-entries/rf-mcs-entry"); value.Exists() {
+		data.McsRates = make([]WirelessRFProfileMcsRates, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessRFProfileMcsRates{}
+			if cValue := helpers.GetFromXPath(v, "rf-index"); cValue.Exists() {
+				item.Index = types.Int64Value(cValue.Int())
+			}
+			if cValue := helpers.GetFromXPath(v, "rf-80211n-mcs-enable"); cValue.Exists() {
+				item.Enable = types.BoolValue(cValue.Bool())
+			} else {
+				item.Enable = types.BoolNull()
+			}
+			data.McsRates = append(data.McsRates, item)
+			return true
+		})
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel"); value.Exists() {
 		data.DcaAllowedChannels = make([]WirelessRFProfileDcaAllowedChannels, 0)
@@ -872,6 +959,9 @@ func (data *WirelessRFProfileData) fromBodyXML(ctx context.Context, res xmldot.R
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/band-select-client-rssi"); value.Exists() {
 		data.BandSelectClientRssi = types.Int64Value(value.Int())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/band-select-client-mid-rssi"); value.Exists() {
+		data.BandSelectClientMidRssi = types.Int64Value(value.Int())
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/band-select-cycle-count"); value.Exists() {
 		data.BandSelectCycleCount = types.Int64Value(value.Int())
 	}
@@ -883,6 +973,22 @@ func (data *WirelessRFProfileData) fromBodyXML(ctx context.Context, res xmldot.R
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/band-select-age-out-suppression"); value.Exists() {
 		data.BandSelectExpireSuppression = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-mcs-entries/rf-mcs-entry"); value.Exists() {
+		data.McsRates = make([]WirelessRFProfileMcsRatesData, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessRFProfileMcsRatesData{}
+			if cValue := helpers.GetFromXPath(v, "rf-index"); cValue.Exists() {
+				item.Index = types.Int64Value(cValue.Int())
+			}
+			if cValue := helpers.GetFromXPath(v, "rf-80211n-mcs-enable"); cValue.Exists() {
+				item.Enable = types.BoolValue(cValue.Bool())
+			} else {
+				item.Enable = types.BoolNull()
+			}
+			data.McsRates = append(data.McsRates, item)
+			return true
+		})
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel"); value.Exists() {
 		data.DcaAllowedChannels = make([]WirelessRFProfileDcaAllowedChannelsData, 0)
@@ -1124,6 +1230,39 @@ func (data *WirelessRFProfile) addDeletedItemsXML(ctx context.Context, state Wir
 			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel%v", predicates))
 		}
 	}
+	for i := range state.McsRates {
+		stateKeys := [...]string{"rf-index"}
+		stateKeyValues := [...]string{strconv.FormatInt(state.McsRates[i].Index.ValueInt64(), 10)}
+		predicates := ""
+		for i := range stateKeys {
+			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
+		}
+
+		emptyKeys := true
+		if !reflect.ValueOf(state.McsRates[i].Index.ValueInt64()).IsZero() {
+			emptyKeys = false
+		}
+		if emptyKeys {
+			continue
+		}
+
+		found := false
+		for j := range data.McsRates {
+			found = true
+			if state.McsRates[i].Index.ValueInt64() != data.McsRates[j].Index.ValueInt64() {
+				found = false
+			}
+			if found {
+				if !state.McsRates[i].Enable.IsNull() && data.McsRates[j].Enable.IsNull() {
+					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v/rf-80211n-mcs-enable", predicates))
+				}
+				break
+			}
+		}
+		if !found {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v", predicates))
+		}
+	}
 	if !state.BandSelectExpireSuppression.IsNull() && data.BandSelectExpireSuppression.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/band-select-age-out-suppression")
 	}
@@ -1135,6 +1274,9 @@ func (data *WirelessRFProfile) addDeletedItemsXML(ctx context.Context, state Wir
 	}
 	if !state.BandSelectCycleCount.IsNull() && data.BandSelectCycleCount.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/band-select-cycle-count")
+	}
+	if !state.BandSelectClientMidRssi.IsNull() && data.BandSelectClientMidRssi.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/band-select-client-mid-rssi")
 	}
 	if !state.BandSelectClientRssi.IsNull() && data.BandSelectClientRssi.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/band-select-client-rssi")
@@ -1287,6 +1429,16 @@ func (data *WirelessRFProfile) addDeletePathsXML(ctx context.Context, body strin
 
 		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel%v", predicates))
 	}
+	for i := range data.McsRates {
+		keys := [...]string{"rf-index"}
+		keyValues := [...]string{strconv.FormatInt(data.McsRates[i].Index.ValueInt64(), 10)}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v", predicates))
+	}
 	if !data.BandSelectExpireSuppression.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/band-select-age-out-suppression")
 	}
@@ -1298,6 +1450,9 @@ func (data *WirelessRFProfile) addDeletePathsXML(ctx context.Context, body strin
 	}
 	if !data.BandSelectCycleCount.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/band-select-cycle-count")
+	}
+	if !data.BandSelectClientMidRssi.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/band-select-client-mid-rssi")
 	}
 	if !data.BandSelectClientRssi.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/band-select-client-rssi")
@@ -1448,6 +1603,16 @@ func (data *WirelessRFProfile) addBuiltinDeletePathsXML(ctx context.Context, bod
 
 		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel%v", predicates))
 	}
+	for i := range data.McsRates {
+		keys := [...]string{"rf-index"}
+		keyValues := [...]string{strconv.FormatInt(data.McsRates[i].Index.ValueInt64(), 10)}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v", predicates))
+	}
 	if !data.BandSelectExpireSuppression.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/band-select-age-out-suppression")
 	}
@@ -1459,6 +1624,9 @@ func (data *WirelessRFProfile) addBuiltinDeletePathsXML(ctx context.Context, bod
 	}
 	if !data.BandSelectCycleCount.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/band-select-cycle-count")
+	}
+	if !data.BandSelectClientMidRssi.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/band-select-client-mid-rssi")
 	}
 	if !data.BandSelectClientRssi.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/band-select-client-rssi")

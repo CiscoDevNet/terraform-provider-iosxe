@@ -54,10 +54,13 @@ func TestAccIosxeWirelessRFProfile(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "data_rate_48m", "apf-tx-rate-basic"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "data_rate_54m", "apf-tx-rate-basic"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "band_select_client_rssi", "-85"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "band_select_client_mid_rssi", "-75"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "band_select_cycle_count", "3"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "band_select_cycle_threshold", "300"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "band_select_expire_dual_band", "80"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "band_select_expire_suppression", "30"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "mcs_rates.0.index", "15"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "mcs_rates.0.enable", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "dca_allowed_channels.0.channel", "36"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "coverage_data_rssi_threshold", "-75"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_rf_profile.test", "coverage_voice_rssi_threshold", "-75"))
@@ -151,10 +154,15 @@ func testAccIosxeWirelessRFProfileConfig_all() string {
 	config += `	data_rate_48m = "apf-tx-rate-basic"` + "\n"
 	config += `	data_rate_54m = "apf-tx-rate-basic"` + "\n"
 	config += `	band_select_client_rssi = -85` + "\n"
+	config += `	band_select_client_mid_rssi = -75` + "\n"
 	config += `	band_select_cycle_count = 3` + "\n"
 	config += `	band_select_cycle_threshold = 300` + "\n"
 	config += `	band_select_expire_dual_band = 80` + "\n"
 	config += `	band_select_expire_suppression = 30` + "\n"
+	config += `	mcs_rates = [{` + "\n"
+	config += `		index = 15` + "\n"
+	config += `		enable = false` + "\n"
+	config += `	}]` + "\n"
 	config += `	dca_allowed_channels = [{` + "\n"
 	config += `		channel = 36` + "\n"
 	config += `	}]` + "\n"

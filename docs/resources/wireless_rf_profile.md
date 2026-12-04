@@ -30,10 +30,17 @@ resource "iosxe_wireless_rf_profile" "example" {
   data_rate_48m                  = "apf-tx-rate-basic"
   data_rate_54m                  = "apf-tx-rate-basic"
   band_select_client_rssi        = -85
+  band_select_client_mid_rssi    = -75
   band_select_cycle_count        = 3
   band_select_cycle_threshold    = 300
   band_select_expire_dual_band   = 80
   band_select_expire_suppression = 30
+  mcs_rates = [
+    {
+      index  = 15
+      enable = false
+    }
+  ]
   dca_allowed_channels = [
     {
       channel = 36
@@ -76,8 +83,10 @@ resource "iosxe_wireless_rf_profile" "example" {
 
 ### Optional
 
+- `band_select_client_mid_rssi` (Number) Configure medium mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile station between this value and cldband_select_client_rssi will be recorded in suppressed table but will not be denied. The mobile station having RSSI stronger this value will be recorded and denied.
+  - Range: `-90`-`-20`
 - `band_select_client_rssi` (Number) Configure minimum mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile stations having RSSI below this value will not be recorded in the suppressed table. This configuration filters out far away mobile stations with weaker signal strength. This will limit the number of mobile stations on the table to a reasonable amount.
-  - Range: `-90`-`20`
+  - Range: `-90`-`-20`
 - `band_select_cycle_count` (Number) Configure maximum number of cycles not responding.
   - Range: `1`-`10`
 - `band_select_cycle_threshold` (Number) Configure cycle threshold for band select in milliseconds.
@@ -96,11 +105,11 @@ resource "iosxe_wireless_rf_profile" "example" {
 - `channel_psc` (Boolean) Enable or disable preferred scanning channel bias for 6 GHz DCA
 - `channel_zero_wait_dfs` (Boolean) Enable/Disable 802.11a Zero wait DFS feature
 - `coverage_data_rssi_threshold` (Number) Configure Received Signal Strength Indicator(RSSI) threshold value for data packets in dBm.
-  - Range: `-90`-`60`
+  - Range: `-90`-`-60`
 - `coverage_level_global` (Number) Configure client minimum exception level.
   - Range: `1`-`200`
 - `coverage_voice_rssi_threshold` (Number) Configure Received Signal Strength Indicator(RSSI) threshold value for voice packets in dBm.
-  - Range: `-90`-`60`
+  - Range: `-90`-`-60`
 - `data_rate_11m` (String) Configuration for 11 Mbps data rate. Possible values: apf-tx-rate-unsupported    ->  Mark this rate as unsupported apf-tx-rate-supported      ->  Mark this rate as supported apf-tx-rate-basic          ->  Mark this rate as basic apf-tx-rate-not-applicable ->  Mark this rate as not applicable
   - Choices: `apf-tx-rate-unsupported`, `apf-tx-rate-supported`, `apf-tx-rate-basic`, `apf-tx-rate-not-applicable`
 - `data_rate_12m` (String) Configuration for 12 Mbps data rate. Possible values: apf-tx-rate-unsupported    ->  Mark this rate as unsupported apf-tx-rate-supported      ->  Mark this rate as supported apf-tx-rate-basic          ->  Mark this rate as basic apf-tx-rate-not-applicable ->  Mark this rate as not applicable
@@ -144,6 +153,7 @@ resource "iosxe_wireless_rf_profile" "example" {
   - Range: `0`-`20`
 - `max_clients` (Number) Configure maximum number of radio clients per Access-Point(AP) in high density environment.
   - Range: `0`-`500`
+- `mcs_rates` (Attributes List) 802.11n MCS data rates of a 2.4 or 5 GHz profile. On 17.18 an enabled 2.4 or 5 GHz profile needs at least one entry. (see [below for nested schema](#nestedatt--mcs_rates))
 - `status` (Boolean) Configure the Radio-Frequency(rf)-profile operational state. The value false indicates that the Radio-Frequency(rf)-profile is inactive, the value of true indicate the Radio-Frequency(rf)-profile is active
 - `trap_threshold_clients` (Number) Configure threshold number of clients per Access-Point(AP) radio to trigger a trap. The trap ciscoLwappApClientThresholdNotify will be triggered once the count of clients on the AP radio reaches this limit. A value of zero indicates that the trap is disabled.
   - Range: `1`-`200`
@@ -158,7 +168,7 @@ resource "iosxe_wireless_rf_profile" "example" {
 - `tx_power_min` (Number) Lower limit of transmit power in dBm. For an 802.11 network, the system will only accept this configuration if the Transmit Power Control(TPC) is in Auto or Run Once mode
   - Range: `-10`-`30`
 - `tx_power_v1_threshold` (Number) Configure the transmit power control version 1 threshold for the radio resource management algorithm in dBm.
-  - Range: `-80`-`50`
+  - Range: `-80`-`-50`
 
 ### Read-Only
 
@@ -180,6 +190,19 @@ Required:
 
 - `channel` (Number) Configure the channel number in removed channel list
   - Range: `0`-`4294967295`
+
+
+<a id="nestedatt--mcs_rates"></a>
+### Nested Schema for `mcs_rates`
+
+Required:
+
+- `index` (Number) Identifies the Modulation and Coding Scheme (MCS) data rate for a particular RF(Radio-Frequency) profile.
+  - Range: `0`-`31`
+
+Optional:
+
+- `enable` (Boolean) Enable or disable the data rate. When this object is set to 'true' the Modulation and Coding Scheme (MCS) support is enabled. When this object is set to 'false' the MCS support is disabled
 
 ## Import
 
