@@ -116,6 +116,10 @@ func (d *WirelessAPFDataSource) Schema(ctx context.Context, req datasource.Schem
 				MarkdownDescription: "Make the controller a priming controller (`wireless priming-controller`). Absent (`false`) by default.",
 				Computed:            true,
 			},
+			"tag_persistency": schema.BoolAttribute{
+				MarkdownDescription: "Store the tags learned by an AP on the AP, so that it keeps them across rejoins and controller reloads (`ap tag persistency enable`). Default `false`.",
+				Computed:            true,
+			},
 		},
 	}
 }

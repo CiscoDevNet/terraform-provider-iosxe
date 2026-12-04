@@ -11,4 +11,5 @@ resource "iosxe_wireless_apf" "example" {
   security_dot1x_max_login_ignore_identity_response = true
   fra_interval                                      = 4
   priming_controller                                = true
+  tag_persistency                                   = true
 }

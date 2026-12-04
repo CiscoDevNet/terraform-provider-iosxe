@@ -148,6 +148,10 @@ func (r *WirelessAPFResource) Schema(ctx context.Context, req resource.SchemaReq
 				MarkdownDescription: helpers.NewAttributeDescription("Make the controller a priming controller (`wireless priming-controller`). Absent (`false`) by default.").String,
 				Optional:            true,
 			},
+			"tag_persistency": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Store the tags learned by an AP on the AP, so that it keeps them across rejoins and controller reloads (`ap tag persistency enable`). Default `false`.").String,
+				Optional:            true,
+			},
 		},
 	}
 }

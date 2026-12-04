@@ -50,6 +50,7 @@ type WirelessAPF struct {
 	SecurityDot1xMaxLoginIgnoreIdentityResponse types.Bool   `tfsdk:"security_dot1x_max_login_ignore_identity_response"`
 	FraInterval                                 types.Int64  `tfsdk:"fra_interval"`
 	PrimingController                           types.Bool   `tfsdk:"priming_controller"`
+	TagPersistency                              types.Bool   `tfsdk:"tag_persistency"`
 }
 
 type WirelessAPFData struct {
@@ -67,6 +68,7 @@ type WirelessAPFData struct {
 	SecurityDot1xMaxLoginIgnoreIdentityResponse types.Bool   `tfsdk:"security_dot1x_max_login_ignore_identity_response"`
 	FraInterval                                 types.Int64  `tfsdk:"fra_interval"`
 	PrimingController                           types.Bool   `tfsdk:"priming_controller"`
+	TagPersistency                              types.Bool   `tfsdk:"tag_persistency"`
 }
 
 // End of section. //template:end types
@@ -143,6 +145,9 @@ func (data WirelessAPF) addToBodyXML(ctx context.Context, config WirelessAPF, bo
 	}
 	if !data.PrimingController.IsNull() && !data.PrimingController.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/is-priming-ctrlr", data.PrimingController.ValueBool())
+	}
+	if !data.TagPersistency.IsNull() && !data.TagPersistency.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/tag-persist-enabled", data.TagPersistency.ValueBool())
 	}
 	return body
 }
@@ -222,6 +227,13 @@ func (data *WirelessAPF) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 	} else {
 		data.PrimingController = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tag-persist-enabled"); !data.TagPersistency.IsNull() {
+		if value.Exists() {
+			data.TagPersistency = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.TagPersistency = types.BoolNull()
+	}
 }
 
 // End of section. //template:end updateFromBodyXML
@@ -274,6 +286,11 @@ func (data *WirelessAPF) fromBodyXML(ctx context.Context, res xmldot.Result) {
 		data.PrimingController = types.BoolValue(value.Bool())
 	} else {
 		data.PrimingController = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tag-persist-enabled"); value.Exists() {
+		data.TagPersistency = types.BoolValue(value.Bool())
+	} else {
+		data.TagPersistency = types.BoolNull()
 	}
 }
 
@@ -328,6 +345,11 @@ func (data *WirelessAPFData) fromBodyXML(ctx context.Context, res xmldot.Result)
 	} else {
 		data.PrimingController = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tag-persist-enabled"); value.Exists() {
+		data.TagPersistency = types.BoolValue(value.Bool())
+	} else {
+		data.TagPersistency = types.BoolNull()
+	}
 }
 
 // End of section. //template:end fromBodyDataXML
@@ -336,6 +358,9 @@ func (data *WirelessAPFData) fromBodyXML(ctx context.Context, res xmldot.Result)
 
 func (data *WirelessAPF) addDeletedItemsXML(ctx context.Context, state WirelessAPF, body string) string {
 	b := netconf.NewBody(body)
+	if !state.TagPersistency.IsNull() && data.TagPersistency.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/tag-persist-enabled")
+	}
 	if !state.PrimingController.IsNull() && data.PrimingController.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/is-priming-ctrlr")
 	}
@@ -383,6 +408,9 @@ func (data *WirelessAPF) addDeletedItemsXML(ctx context.Context, state WirelessA
 
 func (data *WirelessAPF) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.TagPersistency.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tag-persist-enabled")
+	}
 	if !data.PrimingController.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/is-priming-ctrlr")
 	}
