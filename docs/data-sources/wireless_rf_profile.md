@@ -32,6 +32,7 @@ data "iosxe_wireless_rf_profile" "example" {
 ### Read-Only
 
 - `band` (String) Configure the radio type for this profile.
+- `band_select_client_mid_rssi` (Number) Configure medium mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile station between this value and cldband_select_client_rssi will be recorded in suppressed table but will not be denied. The mobile station having RSSI stronger this value will be recorded and denied.
 - `band_select_client_rssi` (Number) Configure minimum mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile stations having RSSI below this value will not be recorded in the suppressed table. This configuration filters out far away mobile stations with weaker signal strength. This will limit the number of mobile stations on the table to a reasonable amount.
 - `band_select_cycle_count` (Number) Configure maximum number of cycles not responding.
 - `band_select_cycle_threshold` (Number) Configure cycle threshold for band select in milliseconds.
@@ -70,6 +71,7 @@ data "iosxe_wireless_rf_profile" "example" {
 - `load_balancing_denial` (Number) Configure number of clients denial with respect to Access-Point(AP).
 - `load_balancing_window` (Number) Configure number of clients associated between Access-Point(AP)'s.
 - `max_clients` (Number) Configure maximum number of radio clients per Access-Point(AP) in high density environment.
+- `mcs_rates` (Attributes List) 802.11n MCS data rates of a 2.4 or 5 GHz profile. On 17.18 an enabled 2.4 or 5 GHz profile needs at least one entry. (see [below for nested schema](#nestedatt--mcs_rates))
 - `status` (Boolean) Configure the Radio-Frequency(rf)-profile operational state. The value false indicates that the Radio-Frequency(rf)-profile is inactive, the value of true indicate the Radio-Frequency(rf)-profile is active
 - `trap_threshold_clients` (Number) Configure threshold number of clients per Access-Point(AP) radio to trigger a trap. The trap ciscoLwappApClientThresholdNotify will be triggered once the count of clients on the AP radio reaches this limit. A value of zero indicates that the trap is disabled.
 - `trap_threshold_interference` (Number) Configure interference threshold in (%) traps are generated when interference exceeds this value .
@@ -93,3 +95,12 @@ Read-Only:
 Read-Only:
 
 - `channel` (Number) Configure the channel number in removed channel list
+
+
+<a id="nestedatt--mcs_rates"></a>
+### Nested Schema for `mcs_rates`
+
+Read-Only:
+
+- `enable` (Boolean) Enable or disable the data rate. When this object is set to 'true' the Modulation and Coding Scheme (MCS) support is enabled. When this object is set to 'false' the MCS support is disabled
+- `index` (Number) Identifies the Modulation and Coding Scheme (MCS) data rate for a particular RF(Radio-Frequency) profile.

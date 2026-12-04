@@ -190,10 +190,17 @@ func (r *WirelessRFProfileResource) Schema(ctx context.Context, req resource.Sch
 				},
 			},
 			"band_select_client_rssi": schema.Int64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Configure minimum mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile stations having RSSI below this value will not be recorded in the suppressed table. This configuration filters out far away mobile stations with weaker signal strength. This will limit the number of mobile stations on the table to a reasonable amount.").AddIntegerRangeDescription(-90, 20).String,
+				MarkdownDescription: helpers.NewAttributeDescription("Configure minimum mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile stations having RSSI below this value will not be recorded in the suppressed table. This configuration filters out far away mobile stations with weaker signal strength. This will limit the number of mobile stations on the table to a reasonable amount.").AddIntegerRangeDescription(-90, -20).String,
 				Optional:            true,
 				Validators: []validator.Int64{
-					int64validator.Between(-90, 20),
+					int64validator.Between(-90, -20),
+				},
+			},
+			"band_select_client_mid_rssi": schema.Int64Attribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Configure medium mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile station between this value and cldband_select_client_rssi will be recorded in suppressed table but will not be denied. The mobile station having RSSI stronger this value will be recorded and denied.").AddIntegerRangeDescription(-90, -20).String,
+				Optional:            true,
+				Validators: []validator.Int64{
+					int64validator.Between(-90, -20),
 				},
 			},
 			"band_select_cycle_count": schema.Int64Attribute{
@@ -224,6 +231,25 @@ func (r *WirelessRFProfileResource) Schema(ctx context.Context, req resource.Sch
 					int64validator.Between(10, 200),
 				},
 			},
+			"mcs_rates": schema.ListNestedAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("802.11n MCS data rates of a 2.4 or 5 GHz profile. On 17.18 an enabled 2.4 or 5 GHz profile needs at least one entry.").String,
+				Optional:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"index": schema.Int64Attribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Identifies the Modulation and Coding Scheme (MCS) data rate for a particular RF(Radio-Frequency) profile.").AddIntegerRangeDescription(0, 31).String,
+							Required:            true,
+							Validators: []validator.Int64{
+								int64validator.Between(0, 31),
+							},
+						},
+						"enable": schema.BoolAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Enable or disable the data rate. When this object is set to 'true' the Modulation and Coding Scheme (MCS) support is enabled. When this object is set to 'false' the MCS support is disabled").String,
+							Optional:            true,
+						},
+					},
+				},
+			},
 			"dca_allowed_channels": schema.ListNestedAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("List of configurations related to allowed Dynamic Channel Assignment (DCA) channels in a named Radio-Frequency(rf)-profile").String,
 				Optional:            true,
@@ -240,17 +266,17 @@ func (r *WirelessRFProfileResource) Schema(ctx context.Context, req resource.Sch
 				},
 			},
 			"coverage_data_rssi_threshold": schema.Int64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Configure Received Signal Strength Indicator(RSSI) threshold value for data packets in dBm.").AddIntegerRangeDescription(-90, 60).String,
+				MarkdownDescription: helpers.NewAttributeDescription("Configure Received Signal Strength Indicator(RSSI) threshold value for data packets in dBm.").AddIntegerRangeDescription(-90, -60).String,
 				Optional:            true,
 				Validators: []validator.Int64{
-					int64validator.Between(-90, 60),
+					int64validator.Between(-90, -60),
 				},
 			},
 			"coverage_voice_rssi_threshold": schema.Int64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Configure Received Signal Strength Indicator(RSSI) threshold value for voice packets in dBm.").AddIntegerRangeDescription(-90, 60).String,
+				MarkdownDescription: helpers.NewAttributeDescription("Configure Received Signal Strength Indicator(RSSI) threshold value for voice packets in dBm.").AddIntegerRangeDescription(-90, -60).String,
 				Optional:            true,
 				Validators: []validator.Int64{
-					int64validator.Between(-90, 60),
+					int64validator.Between(-90, -60),
 				},
 			},
 			"coverage_level_global": schema.Int64Attribute{
@@ -282,10 +308,10 @@ func (r *WirelessRFProfileResource) Schema(ctx context.Context, req resource.Sch
 				},
 			},
 			"tx_power_v1_threshold": schema.Int64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Configure the transmit power control version 1 threshold for the radio resource management algorithm in dBm.").AddIntegerRangeDescription(-80, 50).String,
+				MarkdownDescription: helpers.NewAttributeDescription("Configure the transmit power control version 1 threshold for the radio resource management algorithm in dBm.").AddIntegerRangeDescription(-80, -50).String,
 				Optional:            true,
 				Validators: []validator.Int64{
-					int64validator.Between(-80, 50),
+					int64validator.Between(-80, -50),
 				},
 			},
 			"tx_power_max": schema.Int64Attribute{

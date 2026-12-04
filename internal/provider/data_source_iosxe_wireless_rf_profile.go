@@ -136,6 +136,10 @@ func (d *WirelessRFProfileDataSource) Schema(ctx context.Context, req datasource
 				MarkdownDescription: "Configure minimum mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile stations having RSSI below this value will not be recorded in the suppressed table. This configuration filters out far away mobile stations with weaker signal strength. This will limit the number of mobile stations on the table to a reasonable amount.",
 				Computed:            true,
 			},
+			"band_select_client_mid_rssi": schema.Int64Attribute{
+				MarkdownDescription: "Configure medium mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile station between this value and cldband_select_client_rssi will be recorded in suppressed table but will not be denied. The mobile station having RSSI stronger this value will be recorded and denied.",
+				Computed:            true,
+			},
 			"band_select_cycle_count": schema.Int64Attribute{
 				MarkdownDescription: "Configure maximum number of cycles not responding.",
 				Computed:            true,
@@ -151,6 +155,22 @@ func (d *WirelessRFProfileDataSource) Schema(ctx context.Context, req datasource
 			"band_select_expire_suppression": schema.Int64Attribute{
 				MarkdownDescription: "Configure expire of suppression in secs.",
 				Computed:            true,
+			},
+			"mcs_rates": schema.ListNestedAttribute{
+				MarkdownDescription: "802.11n MCS data rates of a 2.4 or 5 GHz profile. On 17.18 an enabled 2.4 or 5 GHz profile needs at least one entry.",
+				Computed:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"index": schema.Int64Attribute{
+							MarkdownDescription: "Identifies the Modulation and Coding Scheme (MCS) data rate for a particular RF(Radio-Frequency) profile.",
+							Computed:            true,
+						},
+						"enable": schema.BoolAttribute{
+							MarkdownDescription: "Enable or disable the data rate. When this object is set to 'true' the Modulation and Coding Scheme (MCS) support is enabled. When this object is set to 'false' the MCS support is disabled",
+							Computed:            true,
+						},
+					},
+				},
 			},
 			"dca_allowed_channels": schema.ListNestedAttribute{
 				MarkdownDescription: "List of configurations related to allowed Dynamic Channel Assignment (DCA) channels in a named Radio-Frequency(rf)-profile",
