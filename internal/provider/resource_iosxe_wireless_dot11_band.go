@@ -115,6 +115,29 @@ func (r *WirelessDot11BandResource) Schema(ctx context.Context, req resource.Sch
 				MarkdownDescription: helpers.NewAttributeDescription("SIP-based voice admission control (`cac voice sip`).").String,
 				Optional:            true,
 			},
+			"cac_media_stream_acm": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Video admission control (`cac media-stream acm`).").String,
+				Optional:            true,
+			},
+			"cac_media_stream_max_bandwidth": schema.Int64Attribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Maximum video bandwidth in percent (`cac media-stream max-bandwidth`). Default `5`. On 17.18 the voice and video maximum bandwidths together may not exceed 85.").AddIntegerRangeDescription(5, 85).String,
+				Optional:            true,
+				Validators: []validator.Int64{
+					int64validator.Between(5, 85),
+				},
+			},
+			"media_stream_multicast_direct": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Allow multicast-direct streams on the band (`media-stream multicast-direct`).").String,
+				Optional:            true,
+			},
+			"media_stream_multicast_direct_admission_besteffort": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Admit a media stream to the best-effort queue (`media-stream multicast-direct admission-besteffort`).").String,
+				Optional:            true,
+			},
+			"media_stream_video_redirect": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Redirect unicast and multicast video streams to best effort (`media-stream video-redirect`).").String,
+				Optional:            true,
+			},
 			"tsm": schema.BoolAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.").String,
 				Optional:            true,

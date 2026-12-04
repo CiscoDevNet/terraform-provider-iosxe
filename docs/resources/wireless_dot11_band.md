@@ -14,23 +14,28 @@ This resource can manage the controller-wide 802.11 settings of one band of a C9
 
 ```terraform
 resource "iosxe_wireless_dot11_band" "example" {
-  band                              = "dot11-2-dot-4-ghz-band"
-  edca_parameters                   = "edca-fastlane"
-  edca_parameters_client_load_based = false
-  cac_voice_acm                     = true
-  cac_voice_max_bandwidth           = 50
-  cac_voice_sip                     = true
-  tsm                               = true
-  dtpc                              = false
-  cleanair_device                   = false
-  cleanair_alarm_air_quality        = true
-  cleanair_alarm_device             = true
-  cleanair_device_inv               = false
-  cleanair_alarm_device_inv         = true
-  cleanair_device_jammer            = false
-  cleanair_alarm_device_jammer      = true
-  cleanair_device_nonstd            = false
-  cleanair_alarm_device_nonstd      = true
+  band                                               = "dot11-2-dot-4-ghz-band"
+  edca_parameters                                    = "edca-fastlane"
+  edca_parameters_client_load_based                  = false
+  cac_voice_acm                                      = true
+  cac_voice_max_bandwidth                            = 50
+  cac_voice_sip                                      = true
+  cac_media_stream_acm                               = true
+  cac_media_stream_max_bandwidth                     = 10
+  media_stream_multicast_direct                      = true
+  media_stream_multicast_direct_admission_besteffort = true
+  media_stream_video_redirect                        = true
+  tsm                                                = true
+  dtpc                                               = false
+  cleanair_device                                    = false
+  cleanair_alarm_air_quality                         = true
+  cleanair_alarm_device                              = true
+  cleanair_device_inv                                = false
+  cleanair_alarm_device_inv                          = true
+  cleanair_device_jammer                             = false
+  cleanair_alarm_device_jammer                       = true
+  cleanair_device_nonstd                             = false
+  cleanair_alarm_device_nonstd                       = true
 }
 ```
 
@@ -44,6 +49,9 @@ resource "iosxe_wireless_dot11_band" "example" {
 
 ### Optional
 
+- `cac_media_stream_acm` (Boolean) Video admission control (`cac media-stream acm`).
+- `cac_media_stream_max_bandwidth` (Number) Maximum video bandwidth in percent (`cac media-stream max-bandwidth`). Default `5`. On 17.18 the voice and video maximum bandwidths together may not exceed 85.
+  - Range: `5`-`85`
 - `cac_voice_acm` (Boolean) Voice admission control (`cac voice acm`).
 - `cac_voice_max_bandwidth` (Number) Maximum voice bandwidth in percent (`cac voice max-bandwidth`). On 17.18 the voice and video maximum bandwidths together may not exceed 85.
   - Range: `5`-`85`
@@ -94,6 +102,9 @@ resource "iosxe_wireless_dot11_band" "example" {
 - `edca_parameters` (String) EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`. `edca-custom` and `edca-invalid` have no CLI equivalent; do not use them.
   - Choices: `edca-custom`, `edca-custom-voice`, `edca-fastlane`, `edca-invalid`, `edca-iot-low-latency`, `edca-spectralink-voice-priority`, `edca-video-voice-optimized`, `edca-voice-optimized`, `edca-wmm`
 - `edca_parameters_client_load_based` (Boolean) Client-load-based EDCA (`edca-parameters client-load-based`). Enabled by default.
+- `media_stream_multicast_direct` (Boolean) Allow multicast-direct streams on the band (`media-stream multicast-direct`).
+- `media_stream_multicast_direct_admission_besteffort` (Boolean) Admit a media stream to the best-effort queue (`media-stream multicast-direct admission-besteffort`).
+- `media_stream_video_redirect` (Boolean) Redirect unicast and multicast video streams to best effort (`media-stream video-redirect`).
 - `tsm` (Boolean) Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.
 
 ### Read-Only

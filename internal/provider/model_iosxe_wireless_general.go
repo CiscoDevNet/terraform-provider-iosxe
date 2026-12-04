@@ -49,6 +49,11 @@ type WirelessGeneral struct {
 	NetworkAssurance                 types.Bool                     `tfsdk:"network_assurance"`
 	NetworkAssuranceUrl              types.String                   `tfsdk:"network_assurance_url"`
 	NetworkAssuranceIcapServerPort   types.Int64                    `tfsdk:"network_assurance_icap_server_port"`
+	Multicast                        types.Bool                     `tfsdk:"multicast"`
+	MulticastMode                    types.Bool                     `tfsdk:"multicast_mode"`
+	MulticastGroupIpv4Address        types.String                   `tfsdk:"multicast_group_ipv4_address"`
+	MulticastNonIp                   types.Bool                     `tfsdk:"multicast_non_ip"`
+	Broadcast                        types.Bool                     `tfsdk:"broadcast"`
 	Exclusionlist                    []WirelessGeneralExclusionlist `tfsdk:"exclusionlist"`
 }
 type WirelessGeneralExclusionlist struct {
@@ -69,6 +74,11 @@ type WirelessGeneralData struct {
 	NetworkAssurance                 types.Bool                         `tfsdk:"network_assurance"`
 	NetworkAssuranceUrl              types.String                       `tfsdk:"network_assurance_url"`
 	NetworkAssuranceIcapServerPort   types.Int64                        `tfsdk:"network_assurance_icap_server_port"`
+	Multicast                        types.Bool                         `tfsdk:"multicast"`
+	MulticastMode                    types.Bool                         `tfsdk:"multicast_mode"`
+	MulticastGroupIpv4Address        types.String                       `tfsdk:"multicast_group_ipv4_address"`
+	MulticastNonIp                   types.Bool                         `tfsdk:"multicast_non_ip"`
+	Broadcast                        types.Bool                         `tfsdk:"broadcast"`
 	Exclusionlist                    []WirelessGeneralExclusionlistData `tfsdk:"exclusionlist"`
 }
 type WirelessGeneralExclusionlistData struct {
@@ -144,6 +154,21 @@ func (data WirelessGeneral) addToBodyXML(ctx context.Context, config WirelessGen
 	}
 	if !data.NetworkAssuranceIcapServerPort.IsNull() && !data.NetworkAssuranceIcapServerPort.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/wsa-config/icap-port", strconv.FormatInt(data.NetworkAssuranceIcapServerPort.ValueInt64(), 10))
+	}
+	if !data.Multicast.IsNull() && !data.Multicast.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-config/is-mcast-enabled", data.Multicast.ValueBool())
+	}
+	if !data.MulticastMode.IsNull() && !data.MulticastMode.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-config/multicast-mode", data.MulticastMode.ValueBool())
+	}
+	if !data.MulticastGroupIpv4Address.IsNull() && !data.MulticastGroupIpv4Address.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-config/multicast-over-multicast-ipv4-addr", data.MulticastGroupIpv4Address.ValueString())
+	}
+	if !data.MulticastNonIp.IsNull() && !data.MulticastNonIp.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-config/is-non-ip-multicast-enabled", data.MulticastNonIp.ValueBool())
+	}
+	if !data.Broadcast.IsNull() && !data.Broadcast.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-config/is-broadcast-enabled", data.Broadcast.ValueBool())
 	}
 	if len(data.Exclusionlist) > 0 {
 		for _, item := range data.Exclusionlist {
@@ -228,6 +253,39 @@ func (data *WirelessGeneral) updateFromBodyXML(ctx context.Context, res xmldot.R
 		data.NetworkAssuranceIcapServerPort = types.Int64Value(value.Int())
 	} else {
 		data.NetworkAssuranceIcapServerPort = types.Int64Null()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/is-mcast-enabled"); !data.Multicast.IsNull() {
+		if value.Exists() {
+			data.Multicast = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Multicast = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/multicast-mode"); !data.MulticastMode.IsNull() {
+		if value.Exists() {
+			data.MulticastMode = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.MulticastMode = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/multicast-over-multicast-ipv4-addr"); value.Exists() && !data.MulticastGroupIpv4Address.IsNull() {
+		data.MulticastGroupIpv4Address = types.StringValue(value.String())
+	} else {
+		data.MulticastGroupIpv4Address = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/is-non-ip-multicast-enabled"); !data.MulticastNonIp.IsNull() {
+		if value.Exists() {
+			data.MulticastNonIp = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.MulticastNonIp = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/is-broadcast-enabled"); !data.Broadcast.IsNull() {
+		if value.Exists() {
+			data.Broadcast = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Broadcast = types.BoolNull()
 	}
 	for i := range data.Exclusionlist {
 		keys := [...]string{"mac-addr"}
@@ -314,6 +372,29 @@ func (data *WirelessGeneral) fromBodyXML(ctx context.Context, res xmldot.Result)
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wsa-config/icap-port"); value.Exists() {
 		data.NetworkAssuranceIcapServerPort = types.Int64Value(value.Int())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/is-mcast-enabled"); value.Exists() {
+		data.Multicast = types.BoolValue(value.Bool())
+	} else {
+		data.Multicast = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/multicast-mode"); value.Exists() {
+		data.MulticastMode = types.BoolValue(value.Bool())
+	} else {
+		data.MulticastMode = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/multicast-over-multicast-ipv4-addr"); value.Exists() {
+		data.MulticastGroupIpv4Address = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/is-non-ip-multicast-enabled"); value.Exists() {
+		data.MulticastNonIp = types.BoolValue(value.Bool())
+	} else {
+		data.MulticastNonIp = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/is-broadcast-enabled"); value.Exists() {
+		data.Broadcast = types.BoolValue(value.Bool())
+	} else {
+		data.Broadcast = types.BoolNull()
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record"); value.Exists() {
 		data.Exclusionlist = make([]WirelessGeneralExclusionlist, 0)
 		value.ForEach(func(_ int, v xmldot.Result) bool {
@@ -379,6 +460,29 @@ func (data *WirelessGeneralData) fromBodyXML(ctx context.Context, res xmldot.Res
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wsa-config/icap-port"); value.Exists() {
 		data.NetworkAssuranceIcapServerPort = types.Int64Value(value.Int())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/is-mcast-enabled"); value.Exists() {
+		data.Multicast = types.BoolValue(value.Bool())
+	} else {
+		data.Multicast = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/multicast-mode"); value.Exists() {
+		data.MulticastMode = types.BoolValue(value.Bool())
+	} else {
+		data.MulticastMode = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/multicast-over-multicast-ipv4-addr"); value.Exists() {
+		data.MulticastGroupIpv4Address = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/is-non-ip-multicast-enabled"); value.Exists() {
+		data.MulticastNonIp = types.BoolValue(value.Bool())
+	} else {
+		data.MulticastNonIp = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-config/is-broadcast-enabled"); value.Exists() {
+		data.Broadcast = types.BoolValue(value.Bool())
+	} else {
+		data.Broadcast = types.BoolNull()
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record"); value.Exists() {
 		data.Exclusionlist = make([]WirelessGeneralExclusionlistData, 0)
 		value.ForEach(func(_ int, v xmldot.Result) bool {
@@ -434,6 +538,21 @@ func (data *WirelessGeneral) addDeletedItemsXML(ctx context.Context, state Wirel
 			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record%v", predicates))
 		}
 	}
+	if !state.Broadcast.IsNull() && data.Broadcast.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-config/is-broadcast-enabled")
+	}
+	if !state.MulticastNonIp.IsNull() && data.MulticastNonIp.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-config/is-non-ip-multicast-enabled")
+	}
+	if !state.MulticastGroupIpv4Address.IsNull() && data.MulticastGroupIpv4Address.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-config/multicast-over-multicast-ipv4-addr")
+	}
+	if !state.MulticastMode.IsNull() && data.MulticastMode.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-config/multicast-mode")
+	}
+	if !state.Multicast.IsNull() && data.Multicast.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-config/is-mcast-enabled")
+	}
 	if !state.NetworkAssuranceIcapServerPort.IsNull() && data.NetworkAssuranceIcapServerPort.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/wsa-config/icap-port")
 	}
@@ -484,6 +603,21 @@ func (data *WirelessGeneral) addDeletePathsXML(ctx context.Context, body string)
 		}
 
 		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record%v", predicates))
+	}
+	if !data.Broadcast.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-config/is-broadcast-enabled")
+	}
+	if !data.MulticastNonIp.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-config/is-non-ip-multicast-enabled")
+	}
+	if !data.MulticastGroupIpv4Address.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-config/multicast-over-multicast-ipv4-addr")
+	}
+	if !data.MulticastMode.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-config/multicast-mode")
+	}
+	if !data.Multicast.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-config/is-mcast-enabled")
 	}
 	if !data.NetworkAssuranceIcapServerPort.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/wsa-config/icap-port")

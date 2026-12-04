@@ -31,6 +31,8 @@ data "iosxe_wireless_dot11_band" "example" {
 
 ### Read-Only
 
+- `cac_media_stream_acm` (Boolean) Video admission control (`cac media-stream acm`).
+- `cac_media_stream_max_bandwidth` (Number) Maximum video bandwidth in percent (`cac media-stream max-bandwidth`). Default `5`. On 17.18 the voice and video maximum bandwidths together may not exceed 85.
 - `cac_voice_acm` (Boolean) Voice admission control (`cac voice acm`).
 - `cac_voice_max_bandwidth` (Number) Maximum voice bandwidth in percent (`cac voice max-bandwidth`). On 17.18 the voice and video maximum bandwidths together may not exceed 85.
 - `cac_voice_sip` (Boolean) SIP-based voice admission control (`cac voice sip`).
@@ -79,4 +81,7 @@ data "iosxe_wireless_dot11_band" "example" {
 - `edca_parameters` (String) EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`. `edca-custom` and `edca-invalid` have no CLI equivalent; do not use them.
 - `edca_parameters_client_load_based` (Boolean) Client-load-based EDCA (`edca-parameters client-load-based`). Enabled by default.
 - `id` (String) The path of the retrieved object.
+- `media_stream_multicast_direct` (Boolean) Allow multicast-direct streams on the band (`media-stream multicast-direct`).
+- `media_stream_multicast_direct_admission_besteffort` (Boolean) Admit a media stream to the best-effort queue (`media-stream multicast-direct admission-besteffort`).
+- `media_stream_video_redirect` (Boolean) Redirect unicast and multicast video streams to best effort (`media-stream video-redirect`).
 - `tsm` (Boolean) Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.
