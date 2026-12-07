@@ -48,7 +48,7 @@ func TestAccDataSourceIosxeInterfaceVRRP(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv4_tracks.0.shutdown", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv4_shutdown", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_primary_address", "fe80::1"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_prefixes.0.prefix", "2001:DB8::FFFF/64"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_prefixes.0.prefix", "2001:DB8:FFFF::FFFF/64"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_priority", "120"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_preempt_delay_minimum", "30"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_timers_advertise", "3000"))
@@ -131,7 +131,7 @@ func testAccDataSourceIosxeInterfaceVRRPConfig() string {
 	config += `	ipv4_shutdown = false` + "\n"
 	config += `	ipv6_primary_address = "fe80::1"` + "\n"
 	config += `	ipv6_prefixes = [{` + "\n"
-	config += `		prefix = "2001:DB8::FFFF/64"` + "\n"
+	config += `		prefix = "2001:DB8:FFFF::FFFF/64"` + "\n"
 	config += `	}]` + "\n"
 	config += `	ipv6_priority = 120` + "\n"
 	config += `	ipv6_preempt_delay_minimum = 30` + "\n"
