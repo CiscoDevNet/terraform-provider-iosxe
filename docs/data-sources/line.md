@@ -66,7 +66,7 @@ Read-Only:
 - `password_type` (String)
 - `privilege_level` (Number)
 - `stopbits` (String) Set async line stop bits
-- `transport_output` (List of String) Define which protocols to use for outgoing connections
+- `transport_output` (Set of String) Define which protocols to use for outgoing connections
 - `transport_output_all` (Boolean) All protocols
 - `transport_output_none` (Boolean) Define no transport protocols for line
 
@@ -92,10 +92,10 @@ Read-Only:
 - `password_type` (String)
 - `session_timeout` (Number)
 - `stopbits` (String) Set async line stop bits
-- `transport_input` (List of String) Define which protocols to use when connecting to the terminal server
+- `transport_input` (Set of String) Define which protocols to use when connecting to the terminal server
 - `transport_input_all` (Boolean) All protocols
 - `transport_input_none` (Boolean) Define no transport protocols for line
-- `transport_output` (List of String) Define which protocols to use for outgoing connections
+- `transport_output` (Set of String) Define which protocols to use for outgoing connections
 - `transport_output_all` (Boolean) All protocols
 - `transport_output_none` (Boolean) Define no transport protocols for line
 - `transport_preferred_protocol` (String)

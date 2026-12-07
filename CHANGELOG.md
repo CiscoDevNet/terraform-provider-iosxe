@@ -1,5 +1,6 @@
 ## Unreleased
 
+- BREAKING CHANGE: Change `console.transport_output`, `vty.transport_input` and `vty.transport_output` of `iosxe_line` resource and data source from Lists to Sets. IOS-XE stores the protocols in its own order (for example `transport output telnet ssh`), although the YANG leaf-lists are `ordered-by user`, so a list in any other order planned a change on every run
 - Add `mcs_rates` and `band_select_client_mid_rssi` attributes to `iosxe_wireless_rf_profile` resource and data source
 - Fix the upper bound of `band_select_client_rssi`, `coverage_data_rssi_threshold`, `coverage_voice_rssi_threshold` and `tx_power_v1_threshold` of `iosxe_wireless_rf_profile`, which accepted positive values
 - Document on `iosxe_wireless_wlan_profile` that the C9800 CLI refuses the FT PSK and FT 802.1X AKMs with FT adaptive, which NETCONF accepts
