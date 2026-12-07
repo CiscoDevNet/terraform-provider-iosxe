@@ -39,7 +39,7 @@ resource "iosxe_interface_vrrp" "example" {
   ipv6_primary_address = "fe80::1"
   ipv6_prefixes = [
     {
-      prefix = "2001:DB8::FFFF/64"
+      prefix = "2001:DB8:FFFF::FFFF/64"
     }
   ]
   ipv6_priority              = 120
