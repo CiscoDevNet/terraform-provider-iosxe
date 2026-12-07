@@ -65,7 +65,7 @@ func (r *WirelessRFProfileDefaultResource) Metadata(_ context.Context, req resou
 func (r *WirelessRFProfileDefaultResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Destroying the resource keeps the profile name and the data rates as configured (deleting them would remove the factory basic rates of 5 GHz) and returns the RX-SOP threshold to its default. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).",
+		MarkdownDescription: "This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Destroying the resource keeps the profile name and the data rates as configured (deleting them would remove the factory basic rates of 5 GHz) and returns the RX-SOP threshold and the DCA and transmit power settings to their defaults. The device's built-in `dot11-2-dot-4-ghz-band`, `dot11-5-ghz-band` cannot be deleted: destroying it only removes the attributes Terraform configured, which reverts them like the matching `no` commands (a description is cleared).",
 
 		Attributes: map[string]schema.Attribute{
 			"device": schema.StringAttribute{
@@ -189,6 +189,65 @@ func (r *WirelessRFProfileDefaultResource) Schema(ctx context.Context, req resou
 				Optional:            true,
 				Validators: []validator.Int64{
 					int64validator.Between(-85, -60),
+				},
+			},
+			"dca_allowed_channels": schema.ListNestedAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Channels added to the global DCA channel list (`rrm channel dca add`).").String,
+				Optional:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"channel": schema.Int64Attribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Configure the channel number in allowed channel list").AddIntegerRangeDescription(0, 4294967295).String,
+							Required:            true,
+							Validators: []validator.Int64{
+								int64validator.Between(0, 4294967295),
+							},
+						},
+					},
+				},
+			},
+			"dca_removed_channels": schema.ListNestedAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Channels removed from the global DCA channel list (`rrm channel dca remove`).").String,
+				Optional:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"channel": schema.Int64Attribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Configure the channel number in allowed channel list").AddIntegerRangeDescription(0, 4294967295).String,
+							Required:            true,
+							Validators: []validator.Int64{
+								int64validator.Between(0, 4294967295),
+							},
+						},
+					},
+				},
+			},
+			"channel_foreign": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Use foreign (co-channel) interference in DCA (`rrm channel foreign`). Default `true`.").String,
+				Optional:            true,
+			},
+			"channel_chan_width": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Global DCA channel width (`rrm channel dca chan-width`). 5 GHz only. `rf-dca-chan-width-20-mhz`, `-40-mhz`, `-80-mhz`, `-160-mhz`, `-8080-mhz` (`80+80`) or `rf-dca-chan-width-best` (default).").AddStringEnumDescription("rf-dca-chan-width-160-mhz", "rf-dca-chan-width-20-mhz", "rf-dca-chan-width-40-mhz", "rf-dca-chan-width-80-mhz", "rf-dca-chan-width-8080-mhz", "rf-dca-chan-width-best").String,
+				Optional:            true,
+				Validators: []validator.String{
+					stringvalidator.OneOf("rf-dca-chan-width-160-mhz", "rf-dca-chan-width-20-mhz", "rf-dca-chan-width-40-mhz", "rf-dca-chan-width-80-mhz", "rf-dca-chan-width-8080-mhz", "rf-dca-chan-width-best"),
+				},
+			},
+			"channel_zero_wait_dfs": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Zero-Wait DFS (`rrm channel zero-wait-dfs`). 5 GHz only. Default `false`.").String,
+				Optional:            true,
+			},
+			"tx_power_max": schema.Int64Attribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Maximum transmit power in dBm assigned by TPC (`rrm txpower max`). Default `30`. Must not be less than `tx_power_min`.").AddIntegerRangeDescription(-10, 30).String,
+				Optional:            true,
+				Validators: []validator.Int64{
+					int64validator.Between(-10, 30),
+				},
+			},
+			"tx_power_min": schema.Int64Attribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Minimum transmit power in dBm assigned by TPC (`rrm txpower min`). Default `-10`.").AddIntegerRangeDescription(-10, 30).String,
+				Optional:            true,
+				Validators: []validator.Int64{
+					int64validator.Between(-10, 30),
 				},
 			},
 		},

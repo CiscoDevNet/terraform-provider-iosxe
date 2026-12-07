@@ -114,7 +114,7 @@ attributes:
         type: String
         description: IPv6 prefix
         normalize_ipv6: true
-        example: 2001:DB8::FFFF/64
+        example: 2001:DB8:FFFF::FFFF/64
   - yang_name: address-family/ipv6/priority
     tf_name: ipv6_priority
     description: Priority level

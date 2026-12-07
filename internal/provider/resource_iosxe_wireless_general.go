@@ -65,7 +65,7 @@ func (r *WirelessGeneralResource) Metadata(_ context.Context, req resource.Metad
 func (r *WirelessGeneralResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "This resource can manage the controller-wide wireless settings of a C9800 in `general-cfg-data`, apart from the wireless management interface (`iosxe_wireless_system`), including management frame protection (`wireless wps mfp`), staggered AP upgrade (`ap upgrade staggered`), client IPv6 (`wireless ipv6 client`), feature usage reporting, network assurance and the static client exclusion list (`wireless exclusionlist`). Destroying the resource only removes the attributes it configured, which returns them to their defaults.",
+		MarkdownDescription: "This resource can manage the controller-wide wireless settings of a C9800 in `general-cfg-data`, apart from the wireless management interface (`iosxe_wireless_system`), including management frame protection (`wireless wps mfp`), staggered AP upgrade (`ap upgrade staggered`), client IPv6 (`wireless ipv6 client`), feature usage reporting, network assurance, multicast and broadcast forwarding (`wireless multicast`, `wireless broadcast`) and the static client exclusion list (`wireless exclusionlist`). Destroying the resource only removes the attributes it configured, which returns them to their defaults.",
 
 		Attributes: map[string]schema.Attribute{
 			"device": schema.StringAttribute{
@@ -124,6 +124,29 @@ func (r *WirelessGeneralResource) Schema(ctx context.Context, req resource.Schem
 				Validators: []validator.Int64{
 					int64validator.Between(0, 65535),
 				},
+			},
+			"multicast": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable wireless multicast forwarding (`wireless multicast`). Default `false`.").String,
+				Optional:            true,
+			},
+			"multicast_mode": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Use multicast-multicast mode, in which the controller sends multicast to the APs over the CAPWAP multicast group in `multicast_group_ipv4_address` (`wireless multicast <ip>`). Default `false` (multicast-unicast mode).").String,
+				Optional:            true,
+			},
+			"multicast_group_ipv4_address": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("CAPWAP multicast group address the APs join in multicast-multicast mode (`wireless multicast <ip>`). Default `0.0.0.0`.").String,
+				Optional:            true,
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile(`(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(%[\p{N}\p{L}]+)?`), ""),
+				},
+			},
+			"multicast_non_ip": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable non-IP multicast forwarding (`wireless multicast non-ip`). Default `false`.").String,
+				Optional:            true,
+			},
+			"broadcast": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable broadcast forwarding (`wireless broadcast`). Default `false`.").String,
+				Optional:            true,
 			},
 			"exclusionlist": schema.ListNestedAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Static client exclusion list (`wireless exclusionlist <mac>`).").String,

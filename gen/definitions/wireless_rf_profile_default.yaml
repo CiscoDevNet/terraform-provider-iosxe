@@ -10,7 +10,7 @@ builtin_objects:
   - dot11-2-dot-4-ghz-band
   - dot11-5-ghz-band
 doc_category: Wireless
-res_description: This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Destroying the resource keeps the profile name and the data rates as configured (deleting them would remove the factory basic rates of 5 GHz) and returns the RX-SOP threshold to its default.
+res_description: This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Destroying the resource keeps the profile name and the data rates as configured (deleting them would remove the factory basic rates of 5 GHz) and returns the RX-SOP threshold and the DCA and transmit power settings to their defaults.
 attributes:
   - yang_name: band
     tf_name: band
@@ -91,3 +91,47 @@ attributes:
     min_int: -85
     max_int: -60
     example: -79
+  - yang_name: rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry
+    tf_name: dca_allowed_channels
+    description: Channels added to the global DCA channel list (`rrm channel dca add`).
+    type: List
+    attributes:
+      - yang_name: channel
+        tf_name: channel
+        id: true
+        type: Int64
+        example: 2
+  - yang_name: rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry
+    tf_name: dca_removed_channels
+    description: Channels removed from the global DCA channel list (`rrm channel dca remove`).
+    type: List
+    attributes:
+      - yang_name: channel
+        tf_name: channel
+        id: true
+        type: Int64
+        example: 11
+  - yang_name: dca-contribution-interference
+    tf_name: channel_foreign
+    description: Use foreign (co-channel) interference in DCA (`rrm channel foreign`). Default `true`.
+    example: false
+  - yang_name: rf-dca-chan-width
+    tf_name: channel_chan_width
+    description: Global DCA channel width (`rrm channel dca chan-width`). 5 GHz only. `rf-dca-chan-width-20-mhz`, `-40-mhz`, `-80-mhz`, `-160-mhz`, `-8080-mhz` (`80+80`) or `rf-dca-chan-width-best` (default).
+    example: rf-dca-chan-width-20-mhz
+    # 5 GHz only; the acceptance test uses the 2.4 GHz entry.
+    exclude_test: true
+  - yang_name: zerowt-dfs
+    tf_name: channel_zero_wait_dfs
+    description: Zero-Wait DFS (`rrm channel zero-wait-dfs`). 5 GHz only. Default `false`.
+    example: true
+    # 5 GHz only; the acceptance test uses the 2.4 GHz entry.
+    exclude_test: true
+  - yang_name: tx-power-max
+    tf_name: tx_power_max
+    description: Maximum transmit power in dBm assigned by TPC (`rrm txpower max`). Default `30`. Must not be less than `tx_power_min`.
+    example: 11
+  - yang_name: tx-power-min
+    tf_name: tx_power_min
+    description: Minimum transmit power in dBm assigned by TPC (`rrm txpower min`). Default `-10`.
+    example: 8

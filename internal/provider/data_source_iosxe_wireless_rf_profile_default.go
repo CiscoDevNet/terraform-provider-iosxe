@@ -132,6 +132,50 @@ func (d *WirelessRFProfileDefaultDataSource) Schema(ctx context.Context, req dat
 				MarkdownDescription: "Custom RX-SOP threshold in dBm (`rx-sop threshold custom`), used when `rx_sop_threshold` is `rrm-ewlc-rxsensop-threshold-custom`. Default `-85`.",
 				Computed:            true,
 			},
+			"dca_allowed_channels": schema.ListNestedAttribute{
+				MarkdownDescription: "Channels added to the global DCA channel list (`rrm channel dca add`).",
+				Computed:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"channel": schema.Int64Attribute{
+							MarkdownDescription: "Configure the channel number in allowed channel list",
+							Computed:            true,
+						},
+					},
+				},
+			},
+			"dca_removed_channels": schema.ListNestedAttribute{
+				MarkdownDescription: "Channels removed from the global DCA channel list (`rrm channel dca remove`).",
+				Computed:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"channel": schema.Int64Attribute{
+							MarkdownDescription: "Configure the channel number in allowed channel list",
+							Computed:            true,
+						},
+					},
+				},
+			},
+			"channel_foreign": schema.BoolAttribute{
+				MarkdownDescription: "Use foreign (co-channel) interference in DCA (`rrm channel foreign`). Default `true`.",
+				Computed:            true,
+			},
+			"channel_chan_width": schema.StringAttribute{
+				MarkdownDescription: "Global DCA channel width (`rrm channel dca chan-width`). 5 GHz only. `rf-dca-chan-width-20-mhz`, `-40-mhz`, `-80-mhz`, `-160-mhz`, `-8080-mhz` (`80+80`) or `rf-dca-chan-width-best` (default).",
+				Computed:            true,
+			},
+			"channel_zero_wait_dfs": schema.BoolAttribute{
+				MarkdownDescription: "Zero-Wait DFS (`rrm channel zero-wait-dfs`). 5 GHz only. Default `false`.",
+				Computed:            true,
+			},
+			"tx_power_max": schema.Int64Attribute{
+				MarkdownDescription: "Maximum transmit power in dBm assigned by TPC (`rrm txpower max`). Default `30`. Must not be less than `tx_power_min`.",
+				Computed:            true,
+			},
+			"tx_power_min": schema.Int64Attribute{
+				MarkdownDescription: "Minimum transmit power in dBm assigned by TPC (`rrm txpower min`). Default `-10`.",
+				Computed:            true,
+			},
 		},
 	}
 }

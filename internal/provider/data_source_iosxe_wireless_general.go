@@ -108,6 +108,26 @@ func (d *WirelessGeneralDataSource) Schema(ctx context.Context, req datasource.S
 				MarkdownDescription: "Network assurance ICAP server port (`network-assurance icap server port`). Default `0`.",
 				Computed:            true,
 			},
+			"multicast": schema.BoolAttribute{
+				MarkdownDescription: "Enable wireless multicast forwarding (`wireless multicast`). Default `false`.",
+				Computed:            true,
+			},
+			"multicast_mode": schema.BoolAttribute{
+				MarkdownDescription: "Use multicast-multicast mode, in which the controller sends multicast to the APs over the CAPWAP multicast group in `multicast_group_ipv4_address` (`wireless multicast <ip>`). Default `false` (multicast-unicast mode).",
+				Computed:            true,
+			},
+			"multicast_group_ipv4_address": schema.StringAttribute{
+				MarkdownDescription: "CAPWAP multicast group address the APs join in multicast-multicast mode (`wireless multicast <ip>`). Default `0.0.0.0`.",
+				Computed:            true,
+			},
+			"multicast_non_ip": schema.BoolAttribute{
+				MarkdownDescription: "Enable non-IP multicast forwarding (`wireless multicast non-ip`). Default `false`.",
+				Computed:            true,
+			},
+			"broadcast": schema.BoolAttribute{
+				MarkdownDescription: "Enable broadcast forwarding (`wireless broadcast`). Default `false`.",
+				Computed:            true,
+			},
 			"exclusionlist": schema.ListNestedAttribute{
 				MarkdownDescription: "Static client exclusion list (`wireless exclusionlist <mac>`).",
 				Computed:            true,

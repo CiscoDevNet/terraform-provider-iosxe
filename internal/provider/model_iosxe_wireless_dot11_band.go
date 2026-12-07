@@ -37,111 +37,125 @@ import (
 
 // Section below is generated&owned by "gen/generator.go". //template:begin types
 type WirelessDot11Band struct {
-	Device                         types.String `tfsdk:"device"`
-	Id                             types.String `tfsdk:"id"`
-	Band                           types.String `tfsdk:"band"`
-	EdcaParameters                 types.String `tfsdk:"edca_parameters"`
-	EdcaParametersClientLoadBased  types.Bool   `tfsdk:"edca_parameters_client_load_based"`
-	CacVoiceAcm                    types.Bool   `tfsdk:"cac_voice_acm"`
-	CacVoiceMaxBandwidth           types.Int64  `tfsdk:"cac_voice_max_bandwidth"`
-	CacVoiceSip                    types.Bool   `tfsdk:"cac_voice_sip"`
-	Tsm                            types.Bool   `tfsdk:"tsm"`
-	Dtpc                           types.Bool   `tfsdk:"dtpc"`
-	CleanairDevice                 types.Bool   `tfsdk:"cleanair_device"`
-	CleanairAlarmAirQuality        types.Bool   `tfsdk:"cleanair_alarm_air_quality"`
-	CleanairAlarmDevice            types.Bool   `tfsdk:"cleanair_alarm_device"`
-	CleanairDeviceBleBeacon        types.Bool   `tfsdk:"cleanair_device_ble_beacon"`
-	CleanairAlarmDeviceBleBeacon   types.Bool   `tfsdk:"cleanair_alarm_device_ble_beacon"`
-	CleanairDeviceBtDiscovery      types.Bool   `tfsdk:"cleanair_device_bt_discovery"`
-	CleanairAlarmDeviceBtDiscovery types.Bool   `tfsdk:"cleanair_alarm_device_bt_discovery"`
-	CleanairDeviceBtLink           types.Bool   `tfsdk:"cleanair_device_bt_link"`
-	CleanairAlarmDeviceBtLink      types.Bool   `tfsdk:"cleanair_alarm_device_bt_link"`
-	CleanairDeviceCanopy           types.Bool   `tfsdk:"cleanair_device_canopy"`
-	CleanairAlarmDeviceCanopy      types.Bool   `tfsdk:"cleanair_alarm_device_canopy"`
-	CleanairDeviceContTx           types.Bool   `tfsdk:"cleanair_device_cont_tx"`
-	CleanairAlarmDeviceContTx      types.Bool   `tfsdk:"cleanair_alarm_device_cont_tx"`
-	CleanairDeviceDectLike         types.Bool   `tfsdk:"cleanair_device_dect_like"`
-	CleanairAlarmDeviceDectLike    types.Bool   `tfsdk:"cleanair_alarm_device_dect_like"`
-	CleanairDeviceFh               types.Bool   `tfsdk:"cleanair_device_fh"`
-	CleanairAlarmDeviceFh          types.Bool   `tfsdk:"cleanair_alarm_device_fh"`
-	CleanairDeviceInv              types.Bool   `tfsdk:"cleanair_device_inv"`
-	CleanairAlarmDeviceInv         types.Bool   `tfsdk:"cleanair_alarm_device_inv"`
-	CleanairDeviceJammer           types.Bool   `tfsdk:"cleanair_device_jammer"`
-	CleanairAlarmDeviceJammer      types.Bool   `tfsdk:"cleanair_alarm_device_jammer"`
-	CleanairDeviceMwOven           types.Bool   `tfsdk:"cleanair_device_mw_oven"`
-	CleanairAlarmDeviceMwOven      types.Bool   `tfsdk:"cleanair_alarm_device_mw_oven"`
-	CleanairDeviceNonstd           types.Bool   `tfsdk:"cleanair_device_nonstd"`
-	CleanairAlarmDeviceNonstd      types.Bool   `tfsdk:"cleanair_alarm_device_nonstd"`
-	CleanairDeviceSiFhss           types.Bool   `tfsdk:"cleanair_device_si_fhss"`
-	CleanairAlarmDeviceSiFhss      types.Bool   `tfsdk:"cleanair_alarm_device_si_fhss"`
-	CleanairDeviceSuperag          types.Bool   `tfsdk:"cleanair_device_superag"`
-	CleanairAlarmDeviceSuperag     types.Bool   `tfsdk:"cleanair_alarm_device_superag"`
-	CleanairDeviceTddTx            types.Bool   `tfsdk:"cleanair_device_tdd_tx"`
-	CleanairAlarmDeviceTddTx       types.Bool   `tfsdk:"cleanair_alarm_device_tdd_tx"`
-	CleanairDeviceVideo            types.Bool   `tfsdk:"cleanair_device_video"`
-	CleanairAlarmDeviceVideo       types.Bool   `tfsdk:"cleanair_alarm_device_video"`
-	CleanairDeviceWimaxFixed       types.Bool   `tfsdk:"cleanair_device_wimax_fixed"`
-	CleanairAlarmDeviceWimaxFixed  types.Bool   `tfsdk:"cleanair_alarm_device_wimax_fixed"`
-	CleanairDeviceWimaxMobile      types.Bool   `tfsdk:"cleanair_device_wimax_mobile"`
-	CleanairAlarmDeviceWimaxMobile types.Bool   `tfsdk:"cleanair_alarm_device_wimax_mobile"`
-	CleanairDeviceXbox             types.Bool   `tfsdk:"cleanair_device_xbox"`
-	CleanairAlarmDeviceXbox        types.Bool   `tfsdk:"cleanair_alarm_device_xbox"`
-	CleanairDeviceZigbee           types.Bool   `tfsdk:"cleanair_device_zigbee"`
-	CleanairAlarmDeviceZigbee      types.Bool   `tfsdk:"cleanair_alarm_device_zigbee"`
+	Device                                        types.String `tfsdk:"device"`
+	Id                                            types.String `tfsdk:"id"`
+	Band                                          types.String `tfsdk:"band"`
+	EdcaParameters                                types.String `tfsdk:"edca_parameters"`
+	EdcaParametersClientLoadBased                 types.Bool   `tfsdk:"edca_parameters_client_load_based"`
+	CacVoiceAcm                                   types.Bool   `tfsdk:"cac_voice_acm"`
+	CacVoiceMaxBandwidth                          types.Int64  `tfsdk:"cac_voice_max_bandwidth"`
+	CacVoiceSip                                   types.Bool   `tfsdk:"cac_voice_sip"`
+	CacMediaStreamAcm                             types.Bool   `tfsdk:"cac_media_stream_acm"`
+	CacMediaStreamMaxBandwidth                    types.Int64  `tfsdk:"cac_media_stream_max_bandwidth"`
+	MediaStreamMulticastDirect                    types.Bool   `tfsdk:"media_stream_multicast_direct"`
+	MediaStreamMulticastDirectAdmissionBesteffort types.Bool   `tfsdk:"media_stream_multicast_direct_admission_besteffort"`
+	MediaStreamVideoRedirect                      types.Bool   `tfsdk:"media_stream_video_redirect"`
+	RrmTpcTpcv1ChanAware                          types.Bool   `tfsdk:"rrm_tpc_tpcv1_chan_aware"`
+	RrmChannelCleanairEvent                       types.Bool   `tfsdk:"rrm_channel_cleanair_event"`
+	Tsm                                           types.Bool   `tfsdk:"tsm"`
+	Dtpc                                          types.Bool   `tfsdk:"dtpc"`
+	CleanairDevice                                types.Bool   `tfsdk:"cleanair_device"`
+	CleanairAlarmAirQuality                       types.Bool   `tfsdk:"cleanair_alarm_air_quality"`
+	CleanairAlarmDevice                           types.Bool   `tfsdk:"cleanair_alarm_device"`
+	CleanairDeviceBleBeacon                       types.Bool   `tfsdk:"cleanair_device_ble_beacon"`
+	CleanairAlarmDeviceBleBeacon                  types.Bool   `tfsdk:"cleanair_alarm_device_ble_beacon"`
+	CleanairDeviceBtDiscovery                     types.Bool   `tfsdk:"cleanair_device_bt_discovery"`
+	CleanairAlarmDeviceBtDiscovery                types.Bool   `tfsdk:"cleanair_alarm_device_bt_discovery"`
+	CleanairDeviceBtLink                          types.Bool   `tfsdk:"cleanair_device_bt_link"`
+	CleanairAlarmDeviceBtLink                     types.Bool   `tfsdk:"cleanair_alarm_device_bt_link"`
+	CleanairDeviceCanopy                          types.Bool   `tfsdk:"cleanair_device_canopy"`
+	CleanairAlarmDeviceCanopy                     types.Bool   `tfsdk:"cleanair_alarm_device_canopy"`
+	CleanairDeviceContTx                          types.Bool   `tfsdk:"cleanair_device_cont_tx"`
+	CleanairAlarmDeviceContTx                     types.Bool   `tfsdk:"cleanair_alarm_device_cont_tx"`
+	CleanairDeviceDectLike                        types.Bool   `tfsdk:"cleanair_device_dect_like"`
+	CleanairAlarmDeviceDectLike                   types.Bool   `tfsdk:"cleanair_alarm_device_dect_like"`
+	CleanairDeviceFh                              types.Bool   `tfsdk:"cleanair_device_fh"`
+	CleanairAlarmDeviceFh                         types.Bool   `tfsdk:"cleanair_alarm_device_fh"`
+	CleanairDeviceInv                             types.Bool   `tfsdk:"cleanair_device_inv"`
+	CleanairAlarmDeviceInv                        types.Bool   `tfsdk:"cleanair_alarm_device_inv"`
+	CleanairDeviceJammer                          types.Bool   `tfsdk:"cleanair_device_jammer"`
+	CleanairAlarmDeviceJammer                     types.Bool   `tfsdk:"cleanair_alarm_device_jammer"`
+	CleanairDeviceMwOven                          types.Bool   `tfsdk:"cleanair_device_mw_oven"`
+	CleanairAlarmDeviceMwOven                     types.Bool   `tfsdk:"cleanair_alarm_device_mw_oven"`
+	CleanairDeviceNonstd                          types.Bool   `tfsdk:"cleanair_device_nonstd"`
+	CleanairAlarmDeviceNonstd                     types.Bool   `tfsdk:"cleanair_alarm_device_nonstd"`
+	CleanairDeviceSiFhss                          types.Bool   `tfsdk:"cleanair_device_si_fhss"`
+	CleanairAlarmDeviceSiFhss                     types.Bool   `tfsdk:"cleanair_alarm_device_si_fhss"`
+	CleanairDeviceSuperag                         types.Bool   `tfsdk:"cleanair_device_superag"`
+	CleanairAlarmDeviceSuperag                    types.Bool   `tfsdk:"cleanair_alarm_device_superag"`
+	CleanairDeviceTddTx                           types.Bool   `tfsdk:"cleanair_device_tdd_tx"`
+	CleanairAlarmDeviceTddTx                      types.Bool   `tfsdk:"cleanair_alarm_device_tdd_tx"`
+	CleanairDeviceVideo                           types.Bool   `tfsdk:"cleanair_device_video"`
+	CleanairAlarmDeviceVideo                      types.Bool   `tfsdk:"cleanair_alarm_device_video"`
+	CleanairDeviceWimaxFixed                      types.Bool   `tfsdk:"cleanair_device_wimax_fixed"`
+	CleanairAlarmDeviceWimaxFixed                 types.Bool   `tfsdk:"cleanair_alarm_device_wimax_fixed"`
+	CleanairDeviceWimaxMobile                     types.Bool   `tfsdk:"cleanair_device_wimax_mobile"`
+	CleanairAlarmDeviceWimaxMobile                types.Bool   `tfsdk:"cleanair_alarm_device_wimax_mobile"`
+	CleanairDeviceXbox                            types.Bool   `tfsdk:"cleanair_device_xbox"`
+	CleanairAlarmDeviceXbox                       types.Bool   `tfsdk:"cleanair_alarm_device_xbox"`
+	CleanairDeviceZigbee                          types.Bool   `tfsdk:"cleanair_device_zigbee"`
+	CleanairAlarmDeviceZigbee                     types.Bool   `tfsdk:"cleanair_alarm_device_zigbee"`
 }
 
 type WirelessDot11BandData struct {
-	Device                         types.String `tfsdk:"device"`
-	Id                             types.String `tfsdk:"id"`
-	Band                           types.String `tfsdk:"band"`
-	EdcaParameters                 types.String `tfsdk:"edca_parameters"`
-	EdcaParametersClientLoadBased  types.Bool   `tfsdk:"edca_parameters_client_load_based"`
-	CacVoiceAcm                    types.Bool   `tfsdk:"cac_voice_acm"`
-	CacVoiceMaxBandwidth           types.Int64  `tfsdk:"cac_voice_max_bandwidth"`
-	CacVoiceSip                    types.Bool   `tfsdk:"cac_voice_sip"`
-	Tsm                            types.Bool   `tfsdk:"tsm"`
-	Dtpc                           types.Bool   `tfsdk:"dtpc"`
-	CleanairDevice                 types.Bool   `tfsdk:"cleanair_device"`
-	CleanairAlarmAirQuality        types.Bool   `tfsdk:"cleanair_alarm_air_quality"`
-	CleanairAlarmDevice            types.Bool   `tfsdk:"cleanair_alarm_device"`
-	CleanairDeviceBleBeacon        types.Bool   `tfsdk:"cleanair_device_ble_beacon"`
-	CleanairAlarmDeviceBleBeacon   types.Bool   `tfsdk:"cleanair_alarm_device_ble_beacon"`
-	CleanairDeviceBtDiscovery      types.Bool   `tfsdk:"cleanair_device_bt_discovery"`
-	CleanairAlarmDeviceBtDiscovery types.Bool   `tfsdk:"cleanair_alarm_device_bt_discovery"`
-	CleanairDeviceBtLink           types.Bool   `tfsdk:"cleanair_device_bt_link"`
-	CleanairAlarmDeviceBtLink      types.Bool   `tfsdk:"cleanair_alarm_device_bt_link"`
-	CleanairDeviceCanopy           types.Bool   `tfsdk:"cleanair_device_canopy"`
-	CleanairAlarmDeviceCanopy      types.Bool   `tfsdk:"cleanair_alarm_device_canopy"`
-	CleanairDeviceContTx           types.Bool   `tfsdk:"cleanair_device_cont_tx"`
-	CleanairAlarmDeviceContTx      types.Bool   `tfsdk:"cleanair_alarm_device_cont_tx"`
-	CleanairDeviceDectLike         types.Bool   `tfsdk:"cleanair_device_dect_like"`
-	CleanairAlarmDeviceDectLike    types.Bool   `tfsdk:"cleanair_alarm_device_dect_like"`
-	CleanairDeviceFh               types.Bool   `tfsdk:"cleanair_device_fh"`
-	CleanairAlarmDeviceFh          types.Bool   `tfsdk:"cleanair_alarm_device_fh"`
-	CleanairDeviceInv              types.Bool   `tfsdk:"cleanair_device_inv"`
-	CleanairAlarmDeviceInv         types.Bool   `tfsdk:"cleanair_alarm_device_inv"`
-	CleanairDeviceJammer           types.Bool   `tfsdk:"cleanair_device_jammer"`
-	CleanairAlarmDeviceJammer      types.Bool   `tfsdk:"cleanair_alarm_device_jammer"`
-	CleanairDeviceMwOven           types.Bool   `tfsdk:"cleanair_device_mw_oven"`
-	CleanairAlarmDeviceMwOven      types.Bool   `tfsdk:"cleanair_alarm_device_mw_oven"`
-	CleanairDeviceNonstd           types.Bool   `tfsdk:"cleanair_device_nonstd"`
-	CleanairAlarmDeviceNonstd      types.Bool   `tfsdk:"cleanair_alarm_device_nonstd"`
-	CleanairDeviceSiFhss           types.Bool   `tfsdk:"cleanair_device_si_fhss"`
-	CleanairAlarmDeviceSiFhss      types.Bool   `tfsdk:"cleanair_alarm_device_si_fhss"`
-	CleanairDeviceSuperag          types.Bool   `tfsdk:"cleanair_device_superag"`
-	CleanairAlarmDeviceSuperag     types.Bool   `tfsdk:"cleanair_alarm_device_superag"`
-	CleanairDeviceTddTx            types.Bool   `tfsdk:"cleanair_device_tdd_tx"`
-	CleanairAlarmDeviceTddTx       types.Bool   `tfsdk:"cleanair_alarm_device_tdd_tx"`
-	CleanairDeviceVideo            types.Bool   `tfsdk:"cleanair_device_video"`
-	CleanairAlarmDeviceVideo       types.Bool   `tfsdk:"cleanair_alarm_device_video"`
-	CleanairDeviceWimaxFixed       types.Bool   `tfsdk:"cleanair_device_wimax_fixed"`
-	CleanairAlarmDeviceWimaxFixed  types.Bool   `tfsdk:"cleanair_alarm_device_wimax_fixed"`
-	CleanairDeviceWimaxMobile      types.Bool   `tfsdk:"cleanair_device_wimax_mobile"`
-	CleanairAlarmDeviceWimaxMobile types.Bool   `tfsdk:"cleanair_alarm_device_wimax_mobile"`
-	CleanairDeviceXbox             types.Bool   `tfsdk:"cleanair_device_xbox"`
-	CleanairAlarmDeviceXbox        types.Bool   `tfsdk:"cleanair_alarm_device_xbox"`
-	CleanairDeviceZigbee           types.Bool   `tfsdk:"cleanair_device_zigbee"`
-	CleanairAlarmDeviceZigbee      types.Bool   `tfsdk:"cleanair_alarm_device_zigbee"`
+	Device                                        types.String `tfsdk:"device"`
+	Id                                            types.String `tfsdk:"id"`
+	Band                                          types.String `tfsdk:"band"`
+	EdcaParameters                                types.String `tfsdk:"edca_parameters"`
+	EdcaParametersClientLoadBased                 types.Bool   `tfsdk:"edca_parameters_client_load_based"`
+	CacVoiceAcm                                   types.Bool   `tfsdk:"cac_voice_acm"`
+	CacVoiceMaxBandwidth                          types.Int64  `tfsdk:"cac_voice_max_bandwidth"`
+	CacVoiceSip                                   types.Bool   `tfsdk:"cac_voice_sip"`
+	CacMediaStreamAcm                             types.Bool   `tfsdk:"cac_media_stream_acm"`
+	CacMediaStreamMaxBandwidth                    types.Int64  `tfsdk:"cac_media_stream_max_bandwidth"`
+	MediaStreamMulticastDirect                    types.Bool   `tfsdk:"media_stream_multicast_direct"`
+	MediaStreamMulticastDirectAdmissionBesteffort types.Bool   `tfsdk:"media_stream_multicast_direct_admission_besteffort"`
+	MediaStreamVideoRedirect                      types.Bool   `tfsdk:"media_stream_video_redirect"`
+	RrmTpcTpcv1ChanAware                          types.Bool   `tfsdk:"rrm_tpc_tpcv1_chan_aware"`
+	RrmChannelCleanairEvent                       types.Bool   `tfsdk:"rrm_channel_cleanair_event"`
+	Tsm                                           types.Bool   `tfsdk:"tsm"`
+	Dtpc                                          types.Bool   `tfsdk:"dtpc"`
+	CleanairDevice                                types.Bool   `tfsdk:"cleanair_device"`
+	CleanairAlarmAirQuality                       types.Bool   `tfsdk:"cleanair_alarm_air_quality"`
+	CleanairAlarmDevice                           types.Bool   `tfsdk:"cleanair_alarm_device"`
+	CleanairDeviceBleBeacon                       types.Bool   `tfsdk:"cleanair_device_ble_beacon"`
+	CleanairAlarmDeviceBleBeacon                  types.Bool   `tfsdk:"cleanair_alarm_device_ble_beacon"`
+	CleanairDeviceBtDiscovery                     types.Bool   `tfsdk:"cleanair_device_bt_discovery"`
+	CleanairAlarmDeviceBtDiscovery                types.Bool   `tfsdk:"cleanair_alarm_device_bt_discovery"`
+	CleanairDeviceBtLink                          types.Bool   `tfsdk:"cleanair_device_bt_link"`
+	CleanairAlarmDeviceBtLink                     types.Bool   `tfsdk:"cleanair_alarm_device_bt_link"`
+	CleanairDeviceCanopy                          types.Bool   `tfsdk:"cleanair_device_canopy"`
+	CleanairAlarmDeviceCanopy                     types.Bool   `tfsdk:"cleanair_alarm_device_canopy"`
+	CleanairDeviceContTx                          types.Bool   `tfsdk:"cleanair_device_cont_tx"`
+	CleanairAlarmDeviceContTx                     types.Bool   `tfsdk:"cleanair_alarm_device_cont_tx"`
+	CleanairDeviceDectLike                        types.Bool   `tfsdk:"cleanair_device_dect_like"`
+	CleanairAlarmDeviceDectLike                   types.Bool   `tfsdk:"cleanair_alarm_device_dect_like"`
+	CleanairDeviceFh                              types.Bool   `tfsdk:"cleanair_device_fh"`
+	CleanairAlarmDeviceFh                         types.Bool   `tfsdk:"cleanair_alarm_device_fh"`
+	CleanairDeviceInv                             types.Bool   `tfsdk:"cleanair_device_inv"`
+	CleanairAlarmDeviceInv                        types.Bool   `tfsdk:"cleanair_alarm_device_inv"`
+	CleanairDeviceJammer                          types.Bool   `tfsdk:"cleanair_device_jammer"`
+	CleanairAlarmDeviceJammer                     types.Bool   `tfsdk:"cleanair_alarm_device_jammer"`
+	CleanairDeviceMwOven                          types.Bool   `tfsdk:"cleanair_device_mw_oven"`
+	CleanairAlarmDeviceMwOven                     types.Bool   `tfsdk:"cleanair_alarm_device_mw_oven"`
+	CleanairDeviceNonstd                          types.Bool   `tfsdk:"cleanair_device_nonstd"`
+	CleanairAlarmDeviceNonstd                     types.Bool   `tfsdk:"cleanair_alarm_device_nonstd"`
+	CleanairDeviceSiFhss                          types.Bool   `tfsdk:"cleanair_device_si_fhss"`
+	CleanairAlarmDeviceSiFhss                     types.Bool   `tfsdk:"cleanair_alarm_device_si_fhss"`
+	CleanairDeviceSuperag                         types.Bool   `tfsdk:"cleanair_device_superag"`
+	CleanairAlarmDeviceSuperag                    types.Bool   `tfsdk:"cleanair_alarm_device_superag"`
+	CleanairDeviceTddTx                           types.Bool   `tfsdk:"cleanair_device_tdd_tx"`
+	CleanairAlarmDeviceTddTx                      types.Bool   `tfsdk:"cleanair_alarm_device_tdd_tx"`
+	CleanairDeviceVideo                           types.Bool   `tfsdk:"cleanair_device_video"`
+	CleanairAlarmDeviceVideo                      types.Bool   `tfsdk:"cleanair_alarm_device_video"`
+	CleanairDeviceWimaxFixed                      types.Bool   `tfsdk:"cleanair_device_wimax_fixed"`
+	CleanairAlarmDeviceWimaxFixed                 types.Bool   `tfsdk:"cleanair_alarm_device_wimax_fixed"`
+	CleanairDeviceWimaxMobile                     types.Bool   `tfsdk:"cleanair_device_wimax_mobile"`
+	CleanairAlarmDeviceWimaxMobile                types.Bool   `tfsdk:"cleanair_alarm_device_wimax_mobile"`
+	CleanairDeviceXbox                            types.Bool   `tfsdk:"cleanair_device_xbox"`
+	CleanairAlarmDeviceXbox                       types.Bool   `tfsdk:"cleanair_alarm_device_xbox"`
+	CleanairDeviceZigbee                          types.Bool   `tfsdk:"cleanair_device_zigbee"`
+	CleanairAlarmDeviceZigbee                     types.Bool   `tfsdk:"cleanair_alarm_device_zigbee"`
 }
 
 // End of section. //template:end types
@@ -202,6 +216,27 @@ func (data WirelessDot11Band) addToBodyXML(ctx context.Context, config WirelessD
 	}
 	if !data.CacVoiceSip.IsNull() && !data.CacVoiceSip.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/cac-voice-sip", data.CacVoiceSip.ValueBool())
+	}
+	if !data.CacMediaStreamAcm.IsNull() && !data.CacMediaStreamAcm.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/video-adm-ctrl-support", data.CacMediaStreamAcm.ValueBool())
+	}
+	if !data.CacMediaStreamMaxBandwidth.IsNull() && !data.CacMediaStreamMaxBandwidth.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/cac-video-max-bandwidth", strconv.FormatInt(data.CacMediaStreamMaxBandwidth.ValueInt64(), 10))
+	}
+	if !data.MediaStreamMulticastDirect.IsNull() && !data.MediaStreamMulticastDirect.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/media-stream-band-info-cfg/multicast-direct", data.MediaStreamMulticastDirect.ValueBool())
+	}
+	if !data.MediaStreamMulticastDirectAdmissionBesteffort.IsNull() && !data.MediaStreamMulticastDirectAdmissionBesteffort.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/media-stream-band-info-cfg/multicast-direct-adm-best-effort", data.MediaStreamMulticastDirectAdmissionBesteffort.ValueBool())
+	}
+	if !data.MediaStreamVideoRedirect.IsNull() && !data.MediaStreamVideoRedirect.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/media-stream-band-info-cfg/video-redirect", data.MediaStreamVideoRedirect.ValueBool())
+	}
+	if !data.RrmTpcTpcv1ChanAware.IsNull() && !data.RrmTpcTpcv1ChanAware.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/channel-aware-tpc", data.RrmTpcTpcv1ChanAware.ValueBool())
+	}
+	if !data.RrmChannelCleanairEvent.IsNull() && !data.RrmChannelCleanairEvent.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/spectrum-cfg/rrm-ed-enable", data.RrmChannelCleanairEvent.ValueBool())
 	}
 	if !data.Tsm.IsNull() && !data.Tsm.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/tsm-enable", data.Tsm.ValueBool())
@@ -375,6 +410,53 @@ func (data *WirelessDot11Band) updateFromBodyXML(ctx context.Context, res xmldot
 		}
 	} else {
 		data.CacVoiceSip = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/video-adm-ctrl-support"); !data.CacMediaStreamAcm.IsNull() {
+		if value.Exists() {
+			data.CacMediaStreamAcm = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.CacMediaStreamAcm = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/cac-video-max-bandwidth"); value.Exists() && !data.CacMediaStreamMaxBandwidth.IsNull() {
+		data.CacMediaStreamMaxBandwidth = types.Int64Value(value.Int())
+	} else {
+		data.CacMediaStreamMaxBandwidth = types.Int64Null()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/media-stream-band-info-cfg/multicast-direct"); !data.MediaStreamMulticastDirect.IsNull() {
+		if value.Exists() {
+			data.MediaStreamMulticastDirect = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.MediaStreamMulticastDirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/media-stream-band-info-cfg/multicast-direct-adm-best-effort"); !data.MediaStreamMulticastDirectAdmissionBesteffort.IsNull() {
+		if value.Exists() {
+			data.MediaStreamMulticastDirectAdmissionBesteffort = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.MediaStreamMulticastDirectAdmissionBesteffort = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/media-stream-band-info-cfg/video-redirect"); !data.MediaStreamVideoRedirect.IsNull() {
+		if value.Exists() {
+			data.MediaStreamVideoRedirect = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.MediaStreamVideoRedirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-aware-tpc"); !data.RrmTpcTpcv1ChanAware.IsNull() {
+		if value.Exists() {
+			data.RrmTpcTpcv1ChanAware = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.RrmTpcTpcv1ChanAware = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/spectrum-cfg/rrm-ed-enable"); !data.RrmChannelCleanairEvent.IsNull() {
+		if value.Exists() {
+			data.RrmChannelCleanairEvent = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.RrmChannelCleanairEvent = types.BoolNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tsm-enable"); !data.Tsm.IsNull() {
 		if value.Exists() {
@@ -705,6 +787,39 @@ func (data *WirelessDot11Band) fromBodyXML(ctx context.Context, res xmldot.Resul
 	} else {
 		data.CacVoiceSip = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/video-adm-ctrl-support"); value.Exists() {
+		data.CacMediaStreamAcm = types.BoolValue(value.Bool())
+	} else {
+		data.CacMediaStreamAcm = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/cac-video-max-bandwidth"); value.Exists() {
+		data.CacMediaStreamMaxBandwidth = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/media-stream-band-info-cfg/multicast-direct"); value.Exists() {
+		data.MediaStreamMulticastDirect = types.BoolValue(value.Bool())
+	} else {
+		data.MediaStreamMulticastDirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/media-stream-band-info-cfg/multicast-direct-adm-best-effort"); value.Exists() {
+		data.MediaStreamMulticastDirectAdmissionBesteffort = types.BoolValue(value.Bool())
+	} else {
+		data.MediaStreamMulticastDirectAdmissionBesteffort = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/media-stream-band-info-cfg/video-redirect"); value.Exists() {
+		data.MediaStreamVideoRedirect = types.BoolValue(value.Bool())
+	} else {
+		data.MediaStreamVideoRedirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-aware-tpc"); value.Exists() {
+		data.RrmTpcTpcv1ChanAware = types.BoolValue(value.Bool())
+	} else {
+		data.RrmTpcTpcv1ChanAware = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/spectrum-cfg/rrm-ed-enable"); value.Exists() {
+		data.RrmChannelCleanairEvent = types.BoolValue(value.Bool())
+	} else {
+		data.RrmChannelCleanairEvent = types.BoolNull()
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tsm-enable"); value.Exists() {
 		data.Tsm = types.BoolValue(value.Bool())
 	} else {
@@ -947,6 +1062,39 @@ func (data *WirelessDot11BandData) fromBodyXML(ctx context.Context, res xmldot.R
 		data.CacVoiceSip = types.BoolValue(value.Bool())
 	} else {
 		data.CacVoiceSip = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/video-adm-ctrl-support"); value.Exists() {
+		data.CacMediaStreamAcm = types.BoolValue(value.Bool())
+	} else {
+		data.CacMediaStreamAcm = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/cac-video-max-bandwidth"); value.Exists() {
+		data.CacMediaStreamMaxBandwidth = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/media-stream-band-info-cfg/multicast-direct"); value.Exists() {
+		data.MediaStreamMulticastDirect = types.BoolValue(value.Bool())
+	} else {
+		data.MediaStreamMulticastDirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/media-stream-band-info-cfg/multicast-direct-adm-best-effort"); value.Exists() {
+		data.MediaStreamMulticastDirectAdmissionBesteffort = types.BoolValue(value.Bool())
+	} else {
+		data.MediaStreamMulticastDirectAdmissionBesteffort = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/media-stream-band-info-cfg/video-redirect"); value.Exists() {
+		data.MediaStreamVideoRedirect = types.BoolValue(value.Bool())
+	} else {
+		data.MediaStreamVideoRedirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/channel-aware-tpc"); value.Exists() {
+		data.RrmTpcTpcv1ChanAware = types.BoolValue(value.Bool())
+	} else {
+		data.RrmTpcTpcv1ChanAware = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/spectrum-cfg/rrm-ed-enable"); value.Exists() {
+		data.RrmChannelCleanairEvent = types.BoolValue(value.Bool())
+	} else {
+		data.RrmChannelCleanairEvent = types.BoolNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/tsm-enable"); value.Exists() {
 		data.Tsm = types.BoolValue(value.Bool())
@@ -1300,6 +1448,27 @@ func (data *WirelessDot11Band) addDeletedItemsXML(ctx context.Context, state Wir
 	if !state.Tsm.IsNull() && data.Tsm.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/tsm-enable")
 	}
+	if !state.RrmChannelCleanairEvent.IsNull() && data.RrmChannelCleanairEvent.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/spectrum-cfg/rrm-ed-enable")
+	}
+	if !state.RrmTpcTpcv1ChanAware.IsNull() && data.RrmTpcTpcv1ChanAware.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/channel-aware-tpc")
+	}
+	if !state.MediaStreamVideoRedirect.IsNull() && data.MediaStreamVideoRedirect.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/media-stream-band-info-cfg/video-redirect")
+	}
+	if !state.MediaStreamMulticastDirectAdmissionBesteffort.IsNull() && data.MediaStreamMulticastDirectAdmissionBesteffort.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/media-stream-band-info-cfg/multicast-direct-adm-best-effort")
+	}
+	if !state.MediaStreamMulticastDirect.IsNull() && data.MediaStreamMulticastDirect.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/media-stream-band-info-cfg/multicast-direct")
+	}
+	if !state.CacMediaStreamMaxBandwidth.IsNull() && data.CacMediaStreamMaxBandwidth.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/cac-video-max-bandwidth")
+	}
+	if !state.CacMediaStreamAcm.IsNull() && data.CacMediaStreamAcm.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/video-adm-ctrl-support")
+	}
 	if !state.CacVoiceSip.IsNull() && data.CacVoiceSip.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/cac-voice-sip")
 	}
@@ -1455,6 +1624,27 @@ func (data *WirelessDot11Band) addDeletePathsXML(ctx context.Context, body strin
 	if !data.Tsm.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tsm-enable")
 	}
+	if !data.RrmChannelCleanairEvent.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/spectrum-cfg/rrm-ed-enable")
+	}
+	if !data.RrmTpcTpcv1ChanAware.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/channel-aware-tpc")
+	}
+	if !data.MediaStreamVideoRedirect.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/media-stream-band-info-cfg/video-redirect")
+	}
+	if !data.MediaStreamMulticastDirectAdmissionBesteffort.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/media-stream-band-info-cfg/multicast-direct-adm-best-effort")
+	}
+	if !data.MediaStreamMulticastDirect.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/media-stream-band-info-cfg/multicast-direct")
+	}
+	if !data.CacMediaStreamMaxBandwidth.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/cac-video-max-bandwidth")
+	}
+	if !data.CacMediaStreamAcm.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/video-adm-ctrl-support")
+	}
 	if !data.CacVoiceSip.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/cac-voice-sip")
 	}
@@ -1607,6 +1797,27 @@ func (data *WirelessDot11Band) addBuiltinDeletePathsXML(ctx context.Context, bod
 	}
 	if !data.Tsm.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tsm-enable")
+	}
+	if !data.RrmChannelCleanairEvent.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/spectrum-cfg/rrm-ed-enable")
+	}
+	if !data.RrmTpcTpcv1ChanAware.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/channel-aware-tpc")
+	}
+	if !data.MediaStreamVideoRedirect.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/media-stream-band-info-cfg/video-redirect")
+	}
+	if !data.MediaStreamMulticastDirectAdmissionBesteffort.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/media-stream-band-info-cfg/multicast-direct-adm-best-effort")
+	}
+	if !data.MediaStreamMulticastDirect.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/media-stream-band-info-cfg/multicast-direct")
+	}
+	if !data.CacMediaStreamMaxBandwidth.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/cac-video-max-bandwidth")
+	}
+	if !data.CacMediaStreamAcm.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/video-adm-ctrl-support")
 	}
 	if !data.CacVoiceSip.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/cac-voice-sip")

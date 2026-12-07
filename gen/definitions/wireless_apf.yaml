@@ -67,3 +67,7 @@ attributes:
     tf_name: priming_controller
     description: Make the controller a priming controller (`wireless priming-controller`). Absent (`false`) by default.
     example: true
+  - yang_name: tag-persist-enabled
+    tf_name: tag_persistency
+    description: Store the tags learned by an AP on the AP, so that it keeps them across rejoins and controller reloads (`ap tag persistency enable`). Default `false`.
+    example: true

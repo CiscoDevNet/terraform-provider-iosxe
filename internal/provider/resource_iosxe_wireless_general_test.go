@@ -48,6 +48,11 @@ func TestAccIosxeWirelessGeneral(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "network_assurance", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "network_assurance_url", "https://assurance.example.com"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "network_assurance_icap_server_port", "2000"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "multicast", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "multicast_mode", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "multicast_group_ipv4_address", "239.1.1.1"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "multicast_non_ip", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "broadcast", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "exclusionlist.0.mac", "00:00:00:00:00:01"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "exclusionlist.0.description", "NAC-TEST"))
 	resource.Test(t, resource.TestCase{
@@ -113,6 +118,11 @@ func testAccIosxeWirelessGeneralConfig_all() string {
 	config += `	network_assurance = true` + "\n"
 	config += `	network_assurance_url = "https://assurance.example.com"` + "\n"
 	config += `	network_assurance_icap_server_port = 2000` + "\n"
+	config += `	multicast = true` + "\n"
+	config += `	multicast_mode = true` + "\n"
+	config += `	multicast_group_ipv4_address = "239.1.1.1"` + "\n"
+	config += `	multicast_non_ip = true` + "\n"
+	config += `	broadcast = true` + "\n"
 	config += `	exclusionlist = [{` + "\n"
 	config += `		mac = "00:00:00:00:00:01"` + "\n"
 	config += `		description = "NAC-TEST"` + "\n"

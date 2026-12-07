@@ -1,6 +1,19 @@
 ## Unreleased
 
 - Add `iosxe_wireless_exclusion_list` resource and data source for managing individual C9800 client MAC exclusion records
+- Add `mcs_rates` and `band_select_client_mid_rssi` attributes to `iosxe_wireless_rf_profile` resource and data source
+- Fix the upper bound of `band_select_client_rssi`, `coverage_data_rssi_threshold`, `coverage_voice_rssi_threshold` and `tx_power_v1_threshold` of `iosxe_wireless_rf_profile`, which accepted positive values
+- Document on `iosxe_wireless_wlan_profile` that the C9800 CLI refuses the FT PSK and FT 802.1X AKMs with FT adaptive, which NETCONF accepts
+- Add `iosxe_wireless_ap_location` resource and data source for C9800 AP locations (`ap location name`): description, policy, site and RF tags, and the APs of the location
+- Add `tag_persistency` attribute to `iosxe_wireless_apf` resource and data source
+- Add `iosxe_wireless_rrm` resource and data source for the global RRM settings of a C9800 band (`ap dot11 { 24ghz | 5ghz | 6ghz } rrm`): DCA anchor time, interval, sensitivity and maximum width, load and noise inputs, TPC mode, Coverage Hole Detection and monitor measurement interval
+- Add `iosxe_wireless_rrm_group` resource and data source for the RF grouping mode of a C9800 band (`rrm group-mode`)
+- Add `dca_allowed_channels`, `dca_removed_channels`, `channel_foreign`, `channel_chan_width`, `channel_zero_wait_dfs`, `tx_power_max` and `tx_power_min` attributes to `iosxe_wireless_rf_profile_default` resource and data source
+- Add `rrm_tpc_tpcv1_chan_aware` and `rrm_channel_cleanair_event` attributes to `iosxe_wireless_dot11_band` resource and data source
+- Add `iosxe_wireless_media_stream` resource and data source for the global C9800 Media Stream setting (`wireless media-stream multicast-direct`)
+- Add `iosxe_wireless_media_stream_group` resource and data source for C9800 Media Stream groups (`wireless media-stream group`); changing the address range of a group recreates it, because the controller does not allow it to be changed
+- Add `multicast`, `multicast_mode`, `multicast_group_ipv4_address`, `multicast_non_ip` and `broadcast` attributes to `iosxe_wireless_general` resource and data source
+- Add `cac_media_stream_acm`, `cac_media_stream_max_bandwidth`, `media_stream_multicast_direct`, `media_stream_multicast_direct_admission_besteffort` and `media_stream_video_redirect` attributes to `iosxe_wireless_dot11_band` resource and data source
 - Add `iosxe_interface_bdis`, `iosxe_interface_loopbacks`, `iosxe_interface_port_channels`, `iosxe_interface_port_channel_subinterfaces`, `iosxe_interface_tunnels`, `iosxe_interface_vlans`, `iosxe_static_routes`, `iosxe_static_routes_vrfs`, `iosxe_vlans`, `iosxe_vlan_configurations` and `iosxe_vrfs` bulk resources
 - Add `iosxe_wireless_general` resource and data source for the controller-wide C9800 settings in `general-cfg-data`: management frame protection, staggered AP upgrade, client IPv6, feature usage, network assurance and the static client exclusion list
 - Add `iosxe_wireless_apf` resource and data source for the controller-wide C9800 client and AP settings: RF network name, probe limit, AP load balancing, client onboarding events, management via wireless, 802.1X EAPOL timers, FRA interval and priming controller

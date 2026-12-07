@@ -58,7 +58,7 @@ data "iosxe_wireless_wlan_profile" "example" {
 - `peer_blocking` (String) Represents the name of the ACL applied to this WLAN. If it is required to remove the ACL
 - `radio_policies` (Attributes List) Bands the WLAN is broadcast on (`radio policy dot11 24ghz|5ghz|6ghz`). With no entries the controller uses all bands, and 6 GHz comes up only when WPA3 and 802.11ax are enabled. A WLAN broadcast only on 6 GHz requires `security_wpa_wpa2` false, `security_wpa_wpa3` true and `security_pmf` `apf-vap-pmf-required` (see [below for nested schema](#nestedatt--radio_policies))
 - `security_dot1x_authentication_list` (String) Enter the Authentication list name
-- `security_ft` (String) Configures Fast Transition Adaptive support
+- `security_ft` (String) 802.11r Fast Transition mode; `dot11r-enabled` is `security ft`. The device default is `dot11r-adaptive-enabled`. The FT-SAE AKM requires `dot11r-enabled`, and the CLI also refuses the FT PSK and FT 802.1X AKMs with adaptive
 - `security_ft_over_the_ds` (Boolean) Configures Fast Transition over the DS
 - `security_pmf` (String) Protected Management Frames, 802.11w (`security pmf optional|mandatory`). `apf-vap-pmf-required` is `mandatory`. The controller default is disabled and is not returned on read, so leave the attribute unset for PMF disabled; setting `apf-vap-pmf-disabled` shows a change on every plan. A WLAN broadcast only on 6 GHz requires `apf-vap-pmf-required`
 - `security_web_auth` (Boolean) Configures Web authentication
@@ -67,8 +67,8 @@ data "iosxe_wireless_wlan_profile" "example" {
 - `security_wpa` (Boolean) Enable WPA security on the WLAN (`security wpa`). Set to false for an open WLAN
 - `security_wpa_akm_dot1x` (Boolean) Authentication key management type 802.1x
 - `security_wpa_akm_dot1x_sha256` (Boolean) Enable the 802.1X SHA256 AKM (`security wpa akm dot1x-sha256`). With OWE and SAE, one of the AKMs a 6 GHz WLAN can use
-- `security_wpa_akm_ft_dot1x` (Boolean) Authentication key management type 802.11r dot1x
-- `security_wpa_akm_ft_psk` (Boolean) Authentication key management type 802.11r PSK
+- `security_wpa_akm_ft_dot1x` (Boolean) Enable the FT 802.1X AKM (`security wpa akm ft dot1x`). The controller CLI refuses it while FT is adaptive (the device default), so set `security_ft` to `dot11r-enabled`; NETCONF accepts the combination, but CLI users cannot recreate it
+- `security_wpa_akm_ft_psk` (Boolean) Enable the FT PSK AKM (`security wpa akm ft psk`). The controller CLI refuses it while FT is adaptive (the device default), so set `security_ft` to `dot11r-enabled`; NETCONF accepts the combination, but CLI users cannot recreate it
 - `security_wpa_akm_ft_sae` (Boolean) Authentication key management type FT-SAE
 - `security_wpa_akm_ft_sae_ext_key` (Boolean) Enable the FT-SAE-EXT-KEY AKM (`security wpa akm ft sae ext-key`). It needs a PSK (`security_wpa_psk_key`) and `security_ft` set to `dot11r-enabled`, and the controller refuses it together with FT-802.1X
 - `security_wpa_akm_owe` (Boolean) Enable OWE (`security wpa akm owe`). The controller refuses it while `security_wpa_wpa2` is true

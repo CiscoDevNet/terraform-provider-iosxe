@@ -9,6 +9,11 @@ resource "iosxe_wireless_general" "example" {
   network_assurance                    = true
   network_assurance_url                = "https://assurance.example.com"
   network_assurance_icap_server_port   = 2000
+  multicast                            = true
+  multicast_mode                       = true
+  multicast_group_ipv4_address         = "239.1.1.1"
+  multicast_non_ip                     = true
+  broadcast                            = true
   exclusionlist = [
     {
       mac         = "00:00:00:00:00:01"

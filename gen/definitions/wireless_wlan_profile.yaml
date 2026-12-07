@@ -39,6 +39,7 @@ attributes:
     example: false
   - yang_name: auth-key-mgmt-ft-dot1x
     tf_name: security_wpa_akm_ft_dot1x
+    description: Enable the FT 802.1X AKM (`security wpa akm ft dot1x`). The controller CLI refuses it while FT is adaptive (the device default), so set `security_ft` to `dot11r-enabled`; NETCONF accepts the combination, but CLI users cannot recreate it
     # Excluded from tests: the test value is the YANG default, which the
     # controller omits on read, and a PSK WLAN cannot use the non-default value.
     example: false
@@ -48,6 +49,7 @@ attributes:
     example: true
   - yang_name: auth-key-mgmt-ft-psk
     tf_name: security_wpa_akm_ft_psk
+    description: Enable the FT PSK AKM (`security wpa akm ft psk`). The controller CLI refuses it while FT is adaptive (the device default), so set `security_ft` to `dot11r-enabled`; NETCONF accepts the combination, but CLI users cannot recreate it
     example: true
   - yang_name: auth-key-mgmt-sae
     tf_name: security_wpa_akm_sae
@@ -184,6 +186,7 @@ attributes:
   - yang_name: ft-mode
     tf_name: security_ft
     type: String
+    description: 802.11r Fast Transition mode; `dot11r-enabled` is `security ft`. The device default is `dot11r-adaptive-enabled`. The FT-SAE AKM requires `dot11r-enabled`, and the CLI also refuses the FT PSK and FT 802.1X AKMs with adaptive
     enum_values:
       - dot11r-disabled
       - dot11r-enabled
