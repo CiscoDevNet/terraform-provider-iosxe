@@ -61,7 +61,7 @@ type LineConsole struct {
 	LoggingSynchronous  types.Bool   `tfsdk:"logging_synchronous"`
 	TransportOutputAll  types.Bool   `tfsdk:"transport_output_all"`
 	TransportOutputNone types.Bool   `tfsdk:"transport_output_none"`
-	TransportOutput     types.List   `tfsdk:"transport_output"`
+	TransportOutput     types.Set    `tfsdk:"transport_output"`
 }
 type LineVty struct {
 	First                      types.Int64            `tfsdk:"first"`
@@ -81,14 +81,14 @@ type LineVty struct {
 	AuthorizationExecDefault   types.Bool             `tfsdk:"authorization_exec_default"`
 	TransportInputAll          types.Bool             `tfsdk:"transport_input_all"`
 	TransportInputNone         types.Bool             `tfsdk:"transport_input_none"`
-	TransportInput             types.List             `tfsdk:"transport_input"`
+	TransportInput             types.Set              `tfsdk:"transport_input"`
 	Monitor                    types.Bool             `tfsdk:"monitor"`
 	SessionTimeout             types.Int64            `tfsdk:"session_timeout"`
 	Stopbits                   types.String           `tfsdk:"stopbits"`
 	LoggingSynchronous         types.Bool             `tfsdk:"logging_synchronous"`
 	TransportOutputAll         types.Bool             `tfsdk:"transport_output_all"`
 	TransportOutputNone        types.Bool             `tfsdk:"transport_output_none"`
-	TransportOutput            types.List             `tfsdk:"transport_output"`
+	TransportOutput            types.Set              `tfsdk:"transport_output"`
 }
 type LineAux struct {
 	First               types.String `tfsdk:"first"`
@@ -133,7 +133,7 @@ type LineConsoleData struct {
 	LoggingSynchronous  types.Bool   `tfsdk:"logging_synchronous"`
 	TransportOutputAll  types.Bool   `tfsdk:"transport_output_all"`
 	TransportOutputNone types.Bool   `tfsdk:"transport_output_none"`
-	TransportOutput     types.List   `tfsdk:"transport_output"`
+	TransportOutput     types.Set    `tfsdk:"transport_output"`
 }
 type LineVtyData struct {
 	First                      types.Int64                `tfsdk:"first"`
@@ -151,14 +151,14 @@ type LineVtyData struct {
 	AuthorizationExecDefault   types.Bool                 `tfsdk:"authorization_exec_default"`
 	TransportInputAll          types.Bool                 `tfsdk:"transport_input_all"`
 	TransportInputNone         types.Bool                 `tfsdk:"transport_input_none"`
-	TransportInput             types.List                 `tfsdk:"transport_input"`
+	TransportInput             types.Set                  `tfsdk:"transport_input"`
 	Monitor                    types.Bool                 `tfsdk:"monitor"`
 	SessionTimeout             types.Int64                `tfsdk:"session_timeout"`
 	Stopbits                   types.String               `tfsdk:"stopbits"`
 	LoggingSynchronous         types.Bool                 `tfsdk:"logging_synchronous"`
 	TransportOutputAll         types.Bool                 `tfsdk:"transport_output_all"`
 	TransportOutputNone        types.Bool                 `tfsdk:"transport_output_none"`
-	TransportOutput            types.List                 `tfsdk:"transport_output"`
+	TransportOutput            types.Set                  `tfsdk:"transport_output"`
 }
 type LineAuxData struct {
 	First               types.String `tfsdk:"first"`
@@ -611,9 +611,9 @@ func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Console[i].TransportOutputNone = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "transport/output/output"); value.Exists() && !data.Console[i].TransportOutput.IsNull() {
-			data.Console[i].TransportOutput = helpers.GetStringListXML(value.Array())
+			data.Console[i].TransportOutput = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Console[i].TransportOutput = types.ListNull(types.StringType)
+			data.Console[i].TransportOutput = types.SetNull(types.StringType)
 		}
 	}
 	for i := range data.Vty {
@@ -755,9 +755,9 @@ func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Vty[i].TransportInputNone = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "transport/input/input"); value.Exists() && !data.Vty[i].TransportInput.IsNull() {
-			data.Vty[i].TransportInput = helpers.GetStringListXML(value.Array())
+			data.Vty[i].TransportInput = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Vty[i].TransportInput = types.ListNull(types.StringType)
+			data.Vty[i].TransportInput = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "monitor"); !data.Vty[i].Monitor.IsNull() {
 			if value.Exists() {
@@ -806,9 +806,9 @@ func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Vty[i].TransportOutputNone = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "transport/output/output"); value.Exists() && !data.Vty[i].TransportOutput.IsNull() {
-			data.Vty[i].TransportOutput = helpers.GetStringListXML(value.Array())
+			data.Vty[i].TransportOutput = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Vty[i].TransportOutput = types.ListNull(types.StringType)
+			data.Vty[i].TransportOutput = types.SetNull(types.StringType)
 		}
 	}
 	for i := range data.Aux {
@@ -954,9 +954,9 @@ func (data *Line) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportOutputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/output/output"); cValue.Exists() {
-				item.TransportOutput = helpers.GetStringListXML(cValue.Array())
+				item.TransportOutput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportOutput = types.ListNull(types.StringType)
+				item.TransportOutput = types.SetNull(types.StringType)
 			}
 			data.Console = append(data.Console, item)
 			return true
@@ -1034,9 +1034,9 @@ func (data *Line) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportInputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/input/input"); cValue.Exists() {
-				item.TransportInput = helpers.GetStringListXML(cValue.Array())
+				item.TransportInput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportInput = types.ListNull(types.StringType)
+				item.TransportInput = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "monitor"); cValue.Exists() {
 				item.Monitor = types.BoolValue(true)
@@ -1065,9 +1065,9 @@ func (data *Line) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportOutputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/output/output"); cValue.Exists() {
-				item.TransportOutput = helpers.GetStringListXML(cValue.Array())
+				item.TransportOutput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportOutput = types.ListNull(types.StringType)
+				item.TransportOutput = types.SetNull(types.StringType)
 			}
 			data.Vty = append(data.Vty, item)
 			return true
@@ -1182,9 +1182,9 @@ func (data *LineData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportOutputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/output/output"); cValue.Exists() {
-				item.TransportOutput = helpers.GetStringListXML(cValue.Array())
+				item.TransportOutput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportOutput = types.ListNull(types.StringType)
+				item.TransportOutput = types.SetNull(types.StringType)
 			}
 			data.Console = append(data.Console, item)
 			return true
@@ -1262,9 +1262,9 @@ func (data *LineData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportInputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/input/input"); cValue.Exists() {
-				item.TransportInput = helpers.GetStringListXML(cValue.Array())
+				item.TransportInput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportInput = types.ListNull(types.StringType)
+				item.TransportInput = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "monitor"); cValue.Exists() {
 				item.Monitor = types.BoolValue(true)
@@ -1293,9 +1293,9 @@ func (data *LineData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportOutputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/output/output"); cValue.Exists() {
-				item.TransportOutput = helpers.GetStringListXML(cValue.Array())
+				item.TransportOutput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportOutput = types.ListNull(types.StringType)
+				item.TransportOutput = types.SetNull(types.StringType)
 			}
 			data.Vty = append(data.Vty, item)
 			return true
