@@ -500,9 +500,8 @@ func (data *WirelessRFProfile) updateFromBodyXML(ctx context.Context, res xmldot
 	} else {
 		data.BandSelectExpireSuppression = types.Int64Null()
 	}
-	McsRatesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	McsRatesKeys := [...]string{"rf-index"}
-	McsRatesItems := helpers.CollectListItemsXML(McsRatesParentScope.Raw, "rf-mcs-entries/rf-mcs-entry", McsRatesKeys[:])
+	McsRatesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-mcs-entries/rf-mcs-entry"), McsRatesKeys[:])
 	for i := range data.McsRates {
 		McsRatesKeyValues := [...]string{strconv.FormatInt(data.McsRates[i].Index.ValueInt64(), 10)}
 		r := McsRatesItems[helpers.CompositeKey(McsRatesKeyValues[:]...)]
@@ -519,9 +518,8 @@ func (data *WirelessRFProfile) updateFromBodyXML(ctx context.Context, res xmldot
 			data.McsRates[i].Enable = types.BoolNull()
 		}
 	}
-	DcaAllowedChannelsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	DcaAllowedChannelsKeys := [...]string{"channel"}
-	DcaAllowedChannelsItems := helpers.CollectListItemsXML(DcaAllowedChannelsParentScope.Raw, "rf-dca-allowed-channels/rf-dca-allowed-channel", DcaAllowedChannelsKeys[:])
+	DcaAllowedChannelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel"), DcaAllowedChannelsKeys[:])
 	for i := range data.DcaAllowedChannels {
 		DcaAllowedChannelsKeyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
 		r := DcaAllowedChannelsItems[helpers.CompositeKey(DcaAllowedChannelsKeyValues[:]...)]
@@ -606,9 +604,8 @@ func (data *WirelessRFProfile) updateFromBodyXML(ctx context.Context, res xmldot
 	} else {
 		data.HighDensityRxSopThresholdCustom = types.Int64Null()
 	}
-	DcaRemovedChannelsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	DcaRemovedChannelsKeys := [...]string{"channel"}
-	DcaRemovedChannelsItems := helpers.CollectListItemsXML(DcaRemovedChannelsParentScope.Raw, "rfdca-removed-channels/rfdca-removed-channel", DcaRemovedChannelsKeys[:])
+	DcaRemovedChannelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel"), DcaRemovedChannelsKeys[:])
 	for i := range data.DcaRemovedChannels {
 		DcaRemovedChannelsKeyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
 		r := DcaRemovedChannelsItems[helpers.CompositeKey(DcaRemovedChannelsKeyValues[:]...)]

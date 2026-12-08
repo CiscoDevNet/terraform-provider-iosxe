@@ -184,9 +184,8 @@ func (data *CryptoIKEv2Policy) updateFromBodyXML(ctx context.Context, res xmldot
 	} else {
 		data.MatchFvrfAny = types.BoolNull()
 	}
-	ProposalsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ProposalsKeys := [...]string{"proposals"}
-	ProposalsItems := helpers.CollectListItemsXML(ProposalsParentScope.Raw, "proposal", ProposalsKeys[:])
+	ProposalsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/proposal"), ProposalsKeys[:])
 	for i := range data.Proposals {
 		ProposalsKeyValues := [...]string{data.Proposals[i].Proposals.ValueString()}
 		r := ProposalsItems[helpers.CompositeKey(ProposalsKeyValues[:]...)]

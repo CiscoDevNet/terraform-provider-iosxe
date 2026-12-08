@@ -674,9 +674,8 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *EEM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	EnvironmentVariablesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	EnvironmentVariablesKeys := [...]string{"name"}
-	EnvironmentVariablesItems := helpers.CollectListItemsXML(EnvironmentVariablesParentScope.Raw, "environment", EnvironmentVariablesKeys[:])
+	EnvironmentVariablesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/environment"), EnvironmentVariablesKeys[:])
 	for i := range data.EnvironmentVariables {
 		EnvironmentVariablesKeyValues := [...]string{data.EnvironmentVariables[i].Name.ValueString()}
 		r := EnvironmentVariablesItems[helpers.CompositeKey(EnvironmentVariablesKeyValues[:]...)]
@@ -735,9 +734,8 @@ func (data *EEM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.DetectorRoutingBootupDelay = types.Float64Null()
 	}
-	AppletsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	AppletsKeys := [...]string{"name"}
-	AppletsItems := helpers.CollectListItemsXML(AppletsParentScope.Raw, "applet", AppletsKeys[:])
+	AppletsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/applet"), AppletsKeys[:])
 	for i := range data.Applets {
 		AppletsKeyValues := [...]string{data.Applets[i].Name.ValueString()}
 		r := AppletsItems[helpers.CompositeKey(AppletsKeyValues[:]...)]
@@ -777,7 +775,7 @@ func (data *EEM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Applets[i].EventCliSkip = types.StringNull()
 		}
 		ActionsKeys := [...]string{"name"}
-		ActionsItems := helpers.CollectListItemsXML(r.Raw, "action-config/action", ActionsKeys[:])
+		ActionsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "action-config/action"), ActionsKeys[:])
 		for ci := range data.Applets[i].Actions {
 			ActionsKeyValues := [...]string{data.Applets[i].Actions[ci].Name.ValueString()}
 			cr := ActionsItems[helpers.CompositeKey(ActionsKeyValues[:]...)]

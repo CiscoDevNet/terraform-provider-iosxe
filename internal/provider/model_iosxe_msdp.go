@@ -280,9 +280,8 @@ func (data *MSDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.OriginatorId = types.StringNull()
 	}
-	PeersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PeersKeys := [...]string{"addr"}
-	PeersItems := helpers.CollectListItemsXML(PeersParentScope.Raw, "peer", PeersKeys[:])
+	PeersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/peer"), PeersKeys[:])
 	for i := range data.Peers {
 		PeersKeyValues := [...]string{data.Peers[i].Addr.ValueString()}
 		r := PeersItems[helpers.CompositeKey(PeersKeyValues[:]...)]
@@ -302,9 +301,8 @@ func (data *MSDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Peers[i].ConnectSourceLoopback = types.Int64Null()
 		}
 	}
-	PasswordsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PasswordsKeys := [...]string{"addr"}
-	PasswordsItems := helpers.CollectListItemsXML(PasswordsParentScope.Raw, "password/peer-list", PasswordsKeys[:])
+	PasswordsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/password/peer-list"), PasswordsKeys[:])
 	for i := range data.Passwords {
 		PasswordsKeyValues := [...]string{data.Passwords[i].Addr.ValueString()}
 		r := PasswordsItems[helpers.CompositeKey(PasswordsKeyValues[:]...)]
@@ -314,9 +312,8 @@ func (data *MSDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Passwords[i].Addr = types.StringNull()
 		}
 	}
-	VrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VrfsKeys := [...]string{"name"}
-	VrfsItems := helpers.CollectListItemsXML(VrfsParentScope.Raw, "vrf", VrfsKeys[:])
+	VrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/vrf"), VrfsKeys[:])
 	for i := range data.Vrfs {
 		VrfsKeyValues := [...]string{data.Vrfs[i].Vrf.ValueString()}
 		r := VrfsItems[helpers.CompositeKey(VrfsKeyValues[:]...)]
@@ -331,7 +328,7 @@ func (data *MSDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Vrfs[i].OriginatorId = types.StringNull()
 		}
 		PeersKeys := [...]string{"addr"}
-		PeersItems := helpers.CollectListItemsXML(r.Raw, "peer", PeersKeys[:])
+		PeersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "peer"), PeersKeys[:])
 		for ci := range data.Vrfs[i].Peers {
 			PeersKeyValues := [...]string{data.Vrfs[i].Peers[ci].Addr.ValueString()}
 			cr := PeersItems[helpers.CompositeKey(PeersKeyValues[:]...)]
@@ -352,7 +349,7 @@ func (data *MSDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		PasswordsKeys := [...]string{"addr"}
-		PasswordsItems := helpers.CollectListItemsXML(r.Raw, "password/peer-list", PasswordsKeys[:])
+		PasswordsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "password/peer-list"), PasswordsKeys[:])
 		for ci := range data.Vrfs[i].Passwords {
 			PasswordsKeyValues := [...]string{data.Vrfs[i].Passwords[ci].Addr.ValueString()}
 			cr := PasswordsItems[helpers.CompositeKey(PasswordsKeyValues[:]...)]

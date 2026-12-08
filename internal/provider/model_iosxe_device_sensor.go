@@ -426,9 +426,8 @@ func (data DeviceSensor) addToBodyXML(ctx context.Context, config DeviceSensor, 
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *DeviceSensor) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	FilterListsLldpParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	FilterListsLldpKeys := [...]string{"name"}
-	FilterListsLldpItems := helpers.CollectListItemsXML(FilterListsLldpParentScope.Raw, "filter-list/lldp/list", FilterListsLldpKeys[:])
+	FilterListsLldpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/filter-list/lldp/list"), FilterListsLldpKeys[:])
 	for i := range data.FilterListsLldp {
 		FilterListsLldpKeyValues := [...]string{data.FilterListsLldp[i].Name.ValueString()}
 		r := FilterListsLldpItems[helpers.CompositeKey(FilterListsLldpKeyValues[:]...)]
@@ -483,9 +482,8 @@ func (data *DeviceSensor) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.FilterListsLldp[i].TlvNameSystemCapabilities = types.BoolNull()
 		}
 	}
-	FilterListsDhcpParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	FilterListsDhcpKeys := [...]string{"name"}
-	FilterListsDhcpItems := helpers.CollectListItemsXML(FilterListsDhcpParentScope.Raw, "filter-list/dhcp/list", FilterListsDhcpKeys[:])
+	FilterListsDhcpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/filter-list/dhcp/list"), FilterListsDhcpKeys[:])
 	for i := range data.FilterListsDhcp {
 		FilterListsDhcpKeyValues := [...]string{data.FilterListsDhcp[i].Name.ValueString()}
 		r := FilterListsDhcpItems[helpers.CompositeKey(FilterListsDhcpKeyValues[:]...)]
@@ -558,9 +556,8 @@ func (data *DeviceSensor) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.FilterListsDhcp[i].OptionNameClientFqdn = types.BoolNull()
 		}
 	}
-	FilterListsCdpParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	FilterListsCdpKeys := [...]string{"name"}
-	FilterListsCdpItems := helpers.CollectListItemsXML(FilterListsCdpParentScope.Raw, "filter-list/cdp/list", FilterListsCdpKeys[:])
+	FilterListsCdpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/filter-list/cdp/list"), FilterListsCdpKeys[:])
 	for i := range data.FilterListsCdp {
 		FilterListsCdpKeyValues := [...]string{data.FilterListsCdp[i].Name.ValueString()}
 		r := FilterListsCdpItems[helpers.CompositeKey(FilterListsCdpKeyValues[:]...)]
@@ -615,9 +612,8 @@ func (data *DeviceSensor) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.FilterListsCdp[i].TlvNamePlatformType = types.BoolNull()
 		}
 	}
-	FilterSpecDhcpIncludesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	FilterSpecDhcpIncludesKeys := [...]string{"name"}
-	FilterSpecDhcpIncludesItems := helpers.CollectListItemsXML(FilterSpecDhcpIncludesParentScope.Raw, "filter-spec/dhcp/include/list", FilterSpecDhcpIncludesKeys[:])
+	FilterSpecDhcpIncludesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/filter-spec/dhcp/include/list"), FilterSpecDhcpIncludesKeys[:])
 	for i := range data.FilterSpecDhcpIncludes {
 		FilterSpecDhcpIncludesKeyValues := [...]string{data.FilterSpecDhcpIncludes[i].Name.ValueString()}
 		r := FilterSpecDhcpIncludesItems[helpers.CompositeKey(FilterSpecDhcpIncludesKeyValues[:]...)]
@@ -627,9 +623,8 @@ func (data *DeviceSensor) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.FilterSpecDhcpIncludes[i].Name = types.StringNull()
 		}
 	}
-	FilterSpecDhcpExcludesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	FilterSpecDhcpExcludesKeys := [...]string{"name"}
-	FilterSpecDhcpExcludesItems := helpers.CollectListItemsXML(FilterSpecDhcpExcludesParentScope.Raw, "filter-spec/dhcp/exclude/list", FilterSpecDhcpExcludesKeys[:])
+	FilterSpecDhcpExcludesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/filter-spec/dhcp/exclude/list"), FilterSpecDhcpExcludesKeys[:])
 	for i := range data.FilterSpecDhcpExcludes {
 		FilterSpecDhcpExcludesKeyValues := [...]string{data.FilterSpecDhcpExcludes[i].Name.ValueString()}
 		r := FilterSpecDhcpExcludesItems[helpers.CompositeKey(FilterSpecDhcpExcludesKeyValues[:]...)]
@@ -639,9 +634,8 @@ func (data *DeviceSensor) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.FilterSpecDhcpExcludes[i].Name = types.StringNull()
 		}
 	}
-	FilterSpecLldpIncludesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	FilterSpecLldpIncludesKeys := [...]string{"name"}
-	FilterSpecLldpIncludesItems := helpers.CollectListItemsXML(FilterSpecLldpIncludesParentScope.Raw, "filter-spec/lldp/include/list", FilterSpecLldpIncludesKeys[:])
+	FilterSpecLldpIncludesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/filter-spec/lldp/include/list"), FilterSpecLldpIncludesKeys[:])
 	for i := range data.FilterSpecLldpIncludes {
 		FilterSpecLldpIncludesKeyValues := [...]string{data.FilterSpecLldpIncludes[i].Name.ValueString()}
 		r := FilterSpecLldpIncludesItems[helpers.CompositeKey(FilterSpecLldpIncludesKeyValues[:]...)]
@@ -651,9 +645,8 @@ func (data *DeviceSensor) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.FilterSpecLldpIncludes[i].Name = types.StringNull()
 		}
 	}
-	FilterSpecLldpExcludesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	FilterSpecLldpExcludesKeys := [...]string{"name"}
-	FilterSpecLldpExcludesItems := helpers.CollectListItemsXML(FilterSpecLldpExcludesParentScope.Raw, "filter-spec/lldp/exclude/list", FilterSpecLldpExcludesKeys[:])
+	FilterSpecLldpExcludesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/filter-spec/lldp/exclude/list"), FilterSpecLldpExcludesKeys[:])
 	for i := range data.FilterSpecLldpExcludes {
 		FilterSpecLldpExcludesKeyValues := [...]string{data.FilterSpecLldpExcludes[i].Name.ValueString()}
 		r := FilterSpecLldpExcludesItems[helpers.CompositeKey(FilterSpecLldpExcludesKeyValues[:]...)]
@@ -663,9 +656,8 @@ func (data *DeviceSensor) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.FilterSpecLldpExcludes[i].Name = types.StringNull()
 		}
 	}
-	FilterSpecCdpIncludesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	FilterSpecCdpIncludesKeys := [...]string{"name"}
-	FilterSpecCdpIncludesItems := helpers.CollectListItemsXML(FilterSpecCdpIncludesParentScope.Raw, "filter-spec/cdp/include/list", FilterSpecCdpIncludesKeys[:])
+	FilterSpecCdpIncludesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/filter-spec/cdp/include/list"), FilterSpecCdpIncludesKeys[:])
 	for i := range data.FilterSpecCdpIncludes {
 		FilterSpecCdpIncludesKeyValues := [...]string{data.FilterSpecCdpIncludes[i].Name.ValueString()}
 		r := FilterSpecCdpIncludesItems[helpers.CompositeKey(FilterSpecCdpIncludesKeyValues[:]...)]
@@ -675,9 +667,8 @@ func (data *DeviceSensor) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.FilterSpecCdpIncludes[i].Name = types.StringNull()
 		}
 	}
-	FilterSpecCdpExcludesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	FilterSpecCdpExcludesKeys := [...]string{"name"}
-	FilterSpecCdpExcludesItems := helpers.CollectListItemsXML(FilterSpecCdpExcludesParentScope.Raw, "filter-spec/cdp/exclude/list", FilterSpecCdpExcludesKeys[:])
+	FilterSpecCdpExcludesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/filter-spec/cdp/exclude/list"), FilterSpecCdpExcludesKeys[:])
 	for i := range data.FilterSpecCdpExcludes {
 		FilterSpecCdpExcludesKeyValues := [...]string{data.FilterSpecCdpExcludes[i].Name.ValueString()}
 		r := FilterSpecCdpExcludesItems[helpers.CompositeKey(FilterSpecCdpExcludesKeyValues[:]...)]

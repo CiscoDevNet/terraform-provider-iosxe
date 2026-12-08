@@ -634,9 +634,8 @@ func (data *WirelessWLANProfile) updateFromBodyXML(ctx context.Context, res xmld
 	} else {
 		data.Wmm = types.StringNull()
 	}
-	RadioPoliciesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	RadioPoliciesKeys := [...]string{"band"}
-	RadioPoliciesItems := helpers.CollectListItemsXML(RadioPoliciesParentScope.Raw, "wlan-radio-policies/wlan-radio-policy", RadioPoliciesKeys[:])
+	RadioPoliciesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-radio-policies/wlan-radio-policy"), RadioPoliciesKeys[:])
 	for i := range data.RadioPolicies {
 		RadioPoliciesKeyValues := [...]string{data.RadioPolicies[i].Band.ValueString()}
 		r := RadioPoliciesItems[helpers.CompositeKey(RadioPoliciesKeyValues[:]...)]

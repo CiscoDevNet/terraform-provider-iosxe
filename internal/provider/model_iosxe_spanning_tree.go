@@ -253,9 +253,8 @@ func (data *SpanningTree) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 	} else {
 		data.ExtendSystemId = types.BoolNull()
 	}
-	MstInstancesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	MstInstancesKeys := [...]string{"id"}
-	MstInstancesItems := helpers.CollectListItemsXML(MstInstancesParentScope.Raw, "Cisco-IOS-XE-spanning-tree:mst/configuration/instance", MstInstancesKeys[:])
+	MstInstancesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-spanning-tree:mst/configuration/instance"), MstInstancesKeys[:])
 	for i := range data.MstInstances {
 		MstInstancesKeyValues := [...]string{strconv.FormatInt(data.MstInstances[i].Id.ValueInt64(), 10)}
 		r := MstInstancesItems[helpers.CompositeKey(MstInstancesKeyValues[:]...)]
@@ -270,9 +269,8 @@ func (data *SpanningTree) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.MstInstances[i].VlanIds = types.ListNull(types.Int64Type)
 		}
 	}
-	VlansParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VlansKeys := [...]string{"id"}
-	VlansItems := helpers.CollectListItemsXML(VlansParentScope.Raw, "Cisco-IOS-XE-spanning-tree:vlan", VlansKeys[:])
+	VlansItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-spanning-tree:vlan"), VlansKeys[:])
 	for i := range data.Vlans {
 		VlansKeyValues := [...]string{data.Vlans[i].Id.ValueString()}
 		r := VlansItems[helpers.CompositeKey(VlansKeyValues[:]...)]

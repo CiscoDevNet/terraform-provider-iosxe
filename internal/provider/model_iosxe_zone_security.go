@@ -146,9 +146,8 @@ func (data *ZoneSecurity) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 	} else {
 		data.Protection = types.StringNull()
 	}
-	VpnsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VpnsKeys := [...]string{"id"}
-	VpnsItems := helpers.CollectListItemsXML(VpnsParentScope.Raw, "vpn", VpnsKeys[:])
+	VpnsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/vpn"), VpnsKeys[:])
 	for i := range data.Vpns {
 		VpnsKeyValues := [...]string{strconv.FormatInt(data.Vpns[i].Id.ValueInt64(), 10)}
 		r := VpnsItems[helpers.CompositeKey(VpnsKeyValues[:]...)]

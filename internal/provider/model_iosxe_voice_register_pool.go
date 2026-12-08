@@ -339,9 +339,8 @@ func (data *VoiceRegisterPool) updateFromBodyXML(ctx context.Context, res xmldot
 	} else {
 		data.DtmfRelaySipNotify = types.BoolNull()
 	}
-	CorIncomingParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CorIncomingKeys := [...]string{"id"}
-	CorIncomingItems := helpers.CollectListItemsXML(CorIncomingParentScope.Raw, "cor/incoming", CorIncomingKeys[:])
+	CorIncomingItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/cor/incoming"), CorIncomingKeys[:])
 	for i := range data.CorIncoming {
 		CorIncomingKeyValues := [...]string{data.CorIncoming[i].Id.ValueString()}
 		r := CorIncomingItems[helpers.CompositeKey(CorIncomingKeyValues[:]...)]
@@ -371,9 +370,8 @@ func (data *VoiceRegisterPool) updateFromBodyXML(ctx context.Context, res xmldot
 			data.CorIncoming[i].Upperbound = types.StringNull()
 		}
 	}
-	CorOutgoingParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CorOutgoingKeys := [...]string{"id"}
-	CorOutgoingItems := helpers.CollectListItemsXML(CorOutgoingParentScope.Raw, "cor/outgoing", CorOutgoingKeys[:])
+	CorOutgoingItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/cor/outgoing"), CorOutgoingKeys[:])
 	for i := range data.CorOutgoing {
 		CorOutgoingKeyValues := [...]string{data.CorOutgoing[i].Id.ValueString()}
 		r := CorOutgoingItems[helpers.CompositeKey(CorOutgoingKeyValues[:]...)]

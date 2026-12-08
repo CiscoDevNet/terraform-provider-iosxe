@@ -433,9 +433,8 @@ func (data *WirelessPolicyProfile) updateFromBodyXML(ctx context.Context, res xm
 	} else {
 		data.HttpTlvCaching = types.BoolNull()
 	}
-	Ipv4FlowMonitorsInputParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4FlowMonitorsInputKeys := [...]string{"name"}
-	Ipv4FlowMonitorsInputItems := helpers.CollectListItemsXML(Ipv4FlowMonitorsInputParentScope.Raw, "avc-ipv4-fm-ingress-entries/avc-ipv4-fm-ingress-entry", Ipv4FlowMonitorsInputKeys[:])
+	Ipv4FlowMonitorsInputItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/avc-ipv4-fm-ingress-entries/avc-ipv4-fm-ingress-entry"), Ipv4FlowMonitorsInputKeys[:])
 	for i := range data.Ipv4FlowMonitorsInput {
 		Ipv4FlowMonitorsInputKeyValues := [...]string{data.Ipv4FlowMonitorsInput[i].Name.ValueString()}
 		r := Ipv4FlowMonitorsInputItems[helpers.CompositeKey(Ipv4FlowMonitorsInputKeyValues[:]...)]
@@ -445,9 +444,8 @@ func (data *WirelessPolicyProfile) updateFromBodyXML(ctx context.Context, res xm
 			data.Ipv4FlowMonitorsInput[i].Name = types.StringNull()
 		}
 	}
-	Ipv4FlowMonitorsOutputParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4FlowMonitorsOutputKeys := [...]string{"name"}
-	Ipv4FlowMonitorsOutputItems := helpers.CollectListItemsXML(Ipv4FlowMonitorsOutputParentScope.Raw, "avc-ipv4-fm-egress-entries/avc-ipv4-fm-egress-entry", Ipv4FlowMonitorsOutputKeys[:])
+	Ipv4FlowMonitorsOutputItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/avc-ipv4-fm-egress-entries/avc-ipv4-fm-egress-entry"), Ipv4FlowMonitorsOutputKeys[:])
 	for i := range data.Ipv4FlowMonitorsOutput {
 		Ipv4FlowMonitorsOutputKeyValues := [...]string{data.Ipv4FlowMonitorsOutput[i].Name.ValueString()}
 		r := Ipv4FlowMonitorsOutputItems[helpers.CompositeKey(Ipv4FlowMonitorsOutputKeyValues[:]...)]
@@ -457,9 +455,8 @@ func (data *WirelessPolicyProfile) updateFromBodyXML(ctx context.Context, res xm
 			data.Ipv4FlowMonitorsOutput[i].Name = types.StringNull()
 		}
 	}
-	Ipv6FlowMonitorsInputParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6FlowMonitorsInputKeys := [...]string{"name"}
-	Ipv6FlowMonitorsInputItems := helpers.CollectListItemsXML(Ipv6FlowMonitorsInputParentScope.Raw, "avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry", Ipv6FlowMonitorsInputKeys[:])
+	Ipv6FlowMonitorsInputItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry"), Ipv6FlowMonitorsInputKeys[:])
 	for i := range data.Ipv6FlowMonitorsInput {
 		Ipv6FlowMonitorsInputKeyValues := [...]string{data.Ipv6FlowMonitorsInput[i].Name.ValueString()}
 		r := Ipv6FlowMonitorsInputItems[helpers.CompositeKey(Ipv6FlowMonitorsInputKeyValues[:]...)]
@@ -469,9 +466,8 @@ func (data *WirelessPolicyProfile) updateFromBodyXML(ctx context.Context, res xm
 			data.Ipv6FlowMonitorsInput[i].Name = types.StringNull()
 		}
 	}
-	Ipv6FlowMonitorsOutputParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6FlowMonitorsOutputKeys := [...]string{"name"}
-	Ipv6FlowMonitorsOutputItems := helpers.CollectListItemsXML(Ipv6FlowMonitorsOutputParentScope.Raw, "avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry", Ipv6FlowMonitorsOutputKeys[:])
+	Ipv6FlowMonitorsOutputItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry"), Ipv6FlowMonitorsOutputKeys[:])
 	for i := range data.Ipv6FlowMonitorsOutput {
 		Ipv6FlowMonitorsOutputKeyValues := [...]string{data.Ipv6FlowMonitorsOutput[i].Name.ValueString()}
 		r := Ipv6FlowMonitorsOutputItems[helpers.CompositeKey(Ipv6FlowMonitorsOutputKeyValues[:]...)]
@@ -536,9 +532,8 @@ func (data *WirelessPolicyProfile) updateFromBodyXML(ctx context.Context, res xm
 	} else {
 		data.ServicePolicyClientOutput = types.StringNull()
 	}
-	MobilityAnchorsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	MobilityAnchorsKeys := [...]string{"ip"}
-	MobilityAnchorsItems := helpers.CollectListItemsXML(MobilityAnchorsParentScope.Raw, "guest-mm-db-export-entries/guest-mm-db-export-entry", MobilityAnchorsKeys[:])
+	MobilityAnchorsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry"), MobilityAnchorsKeys[:])
 	for i := range data.MobilityAnchors {
 		MobilityAnchorsKeyValues := [...]string{data.MobilityAnchors[i].Ip.ValueString()}
 		r := MobilityAnchorsItems[helpers.CompositeKey(MobilityAnchorsKeyValues[:]...)]

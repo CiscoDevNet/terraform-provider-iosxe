@@ -131,9 +131,8 @@ func (data *VoiceClassCodec) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Tag = types.Int64Null()
 	}
-	PreferencesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PreferencesKeys := [...]string{"preference-tag"}
-	PreferencesItems := helpers.CollectListItemsXML(PreferencesParentScope.Raw, "codec/preference", PreferencesKeys[:])
+	PreferencesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/codec/preference"), PreferencesKeys[:])
 	for i := range data.Preferences {
 		PreferencesKeyValues := [...]string{strconv.FormatInt(data.Preferences[i].Preference.ValueInt64(), 10)}
 		r := PreferencesItems[helpers.CompositeKey(PreferencesKeyValues[:]...)]

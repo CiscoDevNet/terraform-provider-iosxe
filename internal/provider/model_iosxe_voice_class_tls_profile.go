@@ -252,9 +252,8 @@ func (data *VoiceClassTLSProfile) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.CnSanValidateBidirectional = types.BoolNull()
 	}
-	CnSanNamesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CnSanNamesKeys := [...]string{"id"}
-	CnSanNamesItems := helpers.CollectListItemsXML(CnSanNamesParentScope.Raw, "cn-san/tag", CnSanNamesKeys[:])
+	CnSanNamesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/cn-san/tag"), CnSanNamesKeys[:])
 	for i := range data.CnSanNames {
 		CnSanNamesKeyValues := [...]string{strconv.FormatInt(data.CnSanNames[i].Tag.ValueInt64(), 10)}
 		r := CnSanNamesItems[helpers.CompositeKey(CnSanNamesKeyValues[:]...)]

@@ -4119,9 +4119,8 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 	} else {
 		data.TrapSourceVlan = types.Int64Null()
 	}
-	ContextsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ContextsKeys := [...]string{"name"}
-	ContextsItems := helpers.CollectListItemsXML(ContextsParentScope.Raw, "Cisco-IOS-XE-snmp:context", ContextsKeys[:])
+	ContextsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:context"), ContextsKeys[:])
 	for i := range data.Contexts {
 		ContextsKeyValues := [...]string{data.Contexts[i].Name.ValueString()}
 		r := ContextsItems[helpers.CompositeKey(ContextsKeyValues[:]...)]
@@ -4131,9 +4130,8 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 			data.Contexts[i].Name = types.StringNull()
 		}
 	}
-	ViewsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ViewsKeys := [...]string{"name", "mib"}
-	ViewsItems := helpers.CollectListItemsXML(ViewsParentScope.Raw, "Cisco-IOS-XE-snmp:view", ViewsKeys[:])
+	ViewsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:view"), ViewsKeys[:])
 	for i := range data.Views {
 		ViewsKeyValues := [...]string{data.Views[i].Name.ValueString(), data.Views[i].Mib.ValueString()}
 		r := ViewsItems[helpers.CompositeKey(ViewsKeyValues[:]...)]
@@ -4153,9 +4151,8 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 			data.Views[i].IncExl = types.StringNull()
 		}
 	}
-	GroupsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	GroupsKeys := [...]string{"id"}
-	GroupsItems := helpers.CollectListItemsXML(GroupsParentScope.Raw, "Cisco-IOS-XE-snmp:group", GroupsKeys[:])
+	GroupsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:group"), GroupsKeys[:])
 	for i := range data.Groups {
 		GroupsKeyValues := [...]string{data.Groups[i].Name.ValueString()}
 		r := GroupsItems[helpers.CompositeKey(GroupsKeyValues[:]...)]
@@ -4165,7 +4162,7 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 			data.Groups[i].Name = types.StringNull()
 		}
 		V3SecurityKeys := [...]string{"security-level"}
-		V3SecurityItems := helpers.CollectListItemsXML(r.Raw, "v3/security-level-list-config", V3SecurityKeys[:])
+		V3SecurityItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "v3/security-level-list-config"), V3SecurityKeys[:])
 		for ci := range data.Groups[i].V3Security {
 			V3SecurityKeyValues := [...]string{data.Groups[i].V3Security[ci].SecurityLevel.ValueString()}
 			cr := V3SecurityItems[helpers.CompositeKey(V3SecurityKeyValues[:]...)]
@@ -4211,7 +4208,7 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 			}
 		}
 		V3SecurityContextKeys := [...]string{"security-level", "context"}
-		V3SecurityContextItems := helpers.CollectListItemsXML(r.Raw, "v3/security-level-list-context", V3SecurityContextKeys[:])
+		V3SecurityContextItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "v3/security-level-list-context"), V3SecurityContextKeys[:])
 		for ci := range data.Groups[i].V3SecurityContext {
 			V3SecurityContextKeyValues := [...]string{data.Groups[i].V3SecurityContext[ci].SecurityLevel.ValueString(), data.Groups[i].V3SecurityContext[ci].Context.ValueString()}
 			cr := V3SecurityContextItems[helpers.CompositeKey(V3SecurityContextKeyValues[:]...)]

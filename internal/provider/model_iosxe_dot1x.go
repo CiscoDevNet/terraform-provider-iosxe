@@ -257,9 +257,8 @@ func (data *Dot1x) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.AuthFailEapol = types.BoolNull()
 	}
-	CredentialsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CredentialsKeys := [...]string{"profile-name"}
-	CredentialsItems := helpers.CollectListItemsXML(CredentialsParentScope.Raw, "Cisco-IOS-XE-dot1x:credentials", CredentialsKeys[:])
+	CredentialsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-dot1x:credentials"), CredentialsKeys[:])
 	for i := range data.Credentials {
 		CredentialsKeyValues := [...]string{data.Credentials[i].ProfileName.ValueString()}
 		r := CredentialsItems[helpers.CompositeKey(CredentialsKeyValues[:]...)]

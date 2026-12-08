@@ -526,9 +526,8 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 	{{- else if or (eq .Type "List") (eq .Type "Set")}}
 	{{- $list := (toGoName .TfName)}}
 	{{- if not (hasWriteOnlyId .Attributes)}}
-	{{$list}}ParentScope := helpers.GetFromXPath(res, "data" + data.getXPath())
 	{{$list}}Keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
-	{{$list}}Items := helpers.CollectListItemsXML({{$list}}ParentScope.Raw, "{{.XPath}}", {{$list}}Keys[:])
+	{{$list}}Items := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"), {{$list}}Keys[:])
 	for i := range data.{{$list}} {
 		{{$list}}KeyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
 		r := {{$list}}Items[helpers.CompositeKey({{$list}}KeyValues[:]...)]
@@ -597,7 +596,7 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 		{{- $clist := (toGoName .TfName)}}
 		{{- if not (hasWriteOnlyId .Attributes)}}
 		{{$clist}}Keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
-		{{$clist}}Items := helpers.CollectListItemsXML(r.Raw, "{{.XPath}}", {{$clist}}Keys[:])
+		{{$clist}}Items := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "{{.XPath}}"), {{$clist}}Keys[:])
 		for ci := range data.{{$list}}[i].{{$clist}} {
 			{{$clist}}KeyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
 			cr := {{$clist}}Items[helpers.CompositeKey({{$clist}}KeyValues[:]...)]

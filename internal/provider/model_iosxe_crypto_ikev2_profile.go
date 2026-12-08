@@ -399,9 +399,8 @@ func (data *CryptoIKEv2Profile) updateFromBodyXML(ctx context.Context, res xmldo
 	} else {
 		data.MatchFvrfAny = types.BoolNull()
 	}
-	MatchIdentityRemoteIpv4AddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	MatchIdentityRemoteIpv4AddressesKeys := [...]string{"ipv4-address"}
-	MatchIdentityRemoteIpv4AddressesItems := helpers.CollectListItemsXML(MatchIdentityRemoteIpv4AddressesParentScope.Raw, "match/identity/remote/address/ipv4", MatchIdentityRemoteIpv4AddressesKeys[:])
+	MatchIdentityRemoteIpv4AddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/match/identity/remote/address/ipv4"), MatchIdentityRemoteIpv4AddressesKeys[:])
 	for i := range data.MatchIdentityRemoteIpv4Addresses {
 		MatchIdentityRemoteIpv4AddressesKeyValues := [...]string{data.MatchIdentityRemoteIpv4Addresses[i].Address.ValueString()}
 		r := MatchIdentityRemoteIpv4AddressesItems[helpers.CompositeKey(MatchIdentityRemoteIpv4AddressesKeyValues[:]...)]
@@ -461,9 +460,8 @@ func (data *CryptoIKEv2Profile) updateFromBodyXML(ctx context.Context, res xmldo
 	} else {
 		data.MatchAddressLocalInterfaceLoopbackLegacy = types.Int64Null()
 	}
-	MatchAddressLocalInterfaceLoopbackParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	MatchAddressLocalInterfaceLoopbackKeys := [...]string{"Loopback"}
-	MatchAddressLocalInterfaceLoopbackItems := helpers.CollectListItemsXML(MatchAddressLocalInterfaceLoopbackParentScope.Raw, "match/address/local/interface-options-local/Loopback", MatchAddressLocalInterfaceLoopbackKeys[:])
+	MatchAddressLocalInterfaceLoopbackItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/match/address/local/interface-options-local/Loopback"), MatchAddressLocalInterfaceLoopbackKeys[:])
 	for i := range data.MatchAddressLocalInterfaceLoopback {
 		MatchAddressLocalInterfaceLoopbackKeyValues := [...]string{strconv.FormatInt(data.MatchAddressLocalInterfaceLoopback[i].LoopbackNumber.ValueInt64(), 10)}
 		r := MatchAddressLocalInterfaceLoopbackItems[helpers.CompositeKey(MatchAddressLocalInterfaceLoopbackKeyValues[:]...)]
@@ -514,9 +512,8 @@ func (data *CryptoIKEv2Profile) updateFromBodyXML(ctx context.Context, res xmldo
 	} else {
 		data.MatchCertificateMaps = types.ListNull(types.StringType)
 	}
-	PkiTrustpointsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PkiTrustpointsKeys := [...]string{"name"}
-	PkiTrustpointsItems := helpers.CollectListItemsXML(PkiTrustpointsParentScope.Raw, "pki/trust-points", PkiTrustpointsKeys[:])
+	PkiTrustpointsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/pki/trust-points"), PkiTrustpointsKeys[:])
 	for i := range data.PkiTrustpoints {
 		PkiTrustpointsKeyValues := [...]string{data.PkiTrustpoints[i].Name.ValueString()}
 		r := PkiTrustpointsItems[helpers.CompositeKey(PkiTrustpointsKeyValues[:]...)]

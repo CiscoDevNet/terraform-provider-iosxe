@@ -319,9 +319,8 @@ func (data *WirelessRFProfileDefault) updateFromBodyXML(ctx context.Context, res
 	} else {
 		data.RxSopThresholdCustom = types.Int64Null()
 	}
-	DcaAllowedChannelsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	DcaAllowedChannelsKeys := [...]string{"channel"}
-	DcaAllowedChannelsItems := helpers.CollectListItemsXML(DcaAllowedChannelsParentScope.Raw, "rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry", DcaAllowedChannelsKeys[:])
+	DcaAllowedChannelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry"), DcaAllowedChannelsKeys[:])
 	for i := range data.DcaAllowedChannels {
 		DcaAllowedChannelsKeyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
 		r := DcaAllowedChannelsItems[helpers.CompositeKey(DcaAllowedChannelsKeyValues[:]...)]
@@ -331,9 +330,8 @@ func (data *WirelessRFProfileDefault) updateFromBodyXML(ctx context.Context, res
 			data.DcaAllowedChannels[i].Channel = types.Int64Null()
 		}
 	}
-	DcaRemovedChannelsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	DcaRemovedChannelsKeys := [...]string{"channel"}
-	DcaRemovedChannelsItems := helpers.CollectListItemsXML(DcaRemovedChannelsParentScope.Raw, "rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry", DcaRemovedChannelsKeys[:])
+	DcaRemovedChannelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry"), DcaRemovedChannelsKeys[:])
 	for i := range data.DcaRemovedChannels {
 		DcaRemovedChannelsKeyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
 		r := DcaRemovedChannelsItems[helpers.CompositeKey(DcaRemovedChannelsKeyValues[:]...)]

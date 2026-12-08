@@ -192,9 +192,8 @@ func (data RadiusServer) addToBodyXML(ctx context.Context, config RadiusServer, 
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *RadiusServer) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	AttributesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	AttributesKeys := [...]string{"number"}
-	AttributesItems := helpers.CollectListItemsXML(AttributesParentScope.Raw, "Cisco-IOS-XE-aaa:attribute", AttributesKeys[:])
+	AttributesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-aaa:attribute"), AttributesKeys[:])
 	for i := range data.Attributes {
 		AttributesKeyValues := [...]string{data.Attributes[i].Number.ValueString()}
 		r := AttributesItems[helpers.CompositeKey(AttributesKeyValues[:]...)]
@@ -213,7 +212,7 @@ func (data *RadiusServer) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.Attributes[i].AccessRequestInclude = types.BoolNull()
 		}
 		Attribute31ParametersKeys := [...]string{"calling-station-id"}
-		Attribute31ParametersItems := helpers.CollectListItemsXML(r.Raw, "attri31/attri31-list", Attribute31ParametersKeys[:])
+		Attribute31ParametersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "attri31/attri31-list"), Attribute31ParametersKeys[:])
 		for ci := range data.Attributes[i].Attribute31Parameters {
 			Attribute31ParametersKeyValues := [...]string{data.Attributes[i].Attribute31Parameters[ci].CallingStationId.ValueString()}
 			cr := Attribute31ParametersItems[helpers.CompositeKey(Attribute31ParametersKeyValues[:]...)]

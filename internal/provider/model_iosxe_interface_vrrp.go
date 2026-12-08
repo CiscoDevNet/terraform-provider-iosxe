@@ -296,9 +296,8 @@ func (data *InterfaceVRRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Ipv4PrimaryAddress = types.StringNull()
 	}
-	Ipv4SecondaryAddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4SecondaryAddressesKeys := [...]string{"address"}
-	Ipv4SecondaryAddressesItems := helpers.CollectListItemsXML(Ipv4SecondaryAddressesParentScope.Raw, "address-family/ipv4/address/secondary", Ipv4SecondaryAddressesKeys[:])
+	Ipv4SecondaryAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/address/secondary"), Ipv4SecondaryAddressesKeys[:])
 	for i := range data.Ipv4SecondaryAddresses {
 		Ipv4SecondaryAddressesKeyValues := [...]string{data.Ipv4SecondaryAddresses[i].Address.ValueString()}
 		r := Ipv4SecondaryAddressesItems[helpers.CompositeKey(Ipv4SecondaryAddressesKeyValues[:]...)]
@@ -337,9 +336,8 @@ func (data *InterfaceVRRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Ipv4Description = types.StringNull()
 	}
-	Ipv4TracksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4TracksKeys := [...]string{"object-id"}
-	Ipv4TracksItems := helpers.CollectListItemsXML(Ipv4TracksParentScope.Raw, "address-family/ipv4/track/event", Ipv4TracksKeys[:])
+	Ipv4TracksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/track/event"), Ipv4TracksKeys[:])
 	for i := range data.Ipv4Tracks {
 		Ipv4TracksKeyValues := [...]string{data.Ipv4Tracks[i].ObjectId.ValueString()}
 		r := Ipv4TracksItems[helpers.CompositeKey(Ipv4TracksKeyValues[:]...)]
@@ -377,9 +375,8 @@ func (data *InterfaceVRRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Ipv6PrimaryAddress = types.StringNull()
 	}
-	Ipv6PrefixesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6PrefixesKeys := [...]string{"prefix"}
-	Ipv6PrefixesItems := helpers.CollectListItemsXML(Ipv6PrefixesParentScope.Raw, "address-family/ipv6/address/ipv6-prefix", Ipv6PrefixesKeys[:])
+	Ipv6PrefixesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/address/ipv6-prefix"), Ipv6PrefixesKeys[:])
 	for i := range data.Ipv6Prefixes {
 		Ipv6PrefixesKeyValues := [...]string{data.Ipv6Prefixes[i].Prefix.ValueString()}
 		r := Ipv6PrefixesItems[helpers.CompositeKey(Ipv6PrefixesKeyValues[:]...)]
@@ -409,9 +406,8 @@ func (data *InterfaceVRRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Ipv6Description = types.StringNull()
 	}
-	Ipv6TracksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6TracksKeys := [...]string{"object-id"}
-	Ipv6TracksItems := helpers.CollectListItemsXML(Ipv6TracksParentScope.Raw, "address-family/ipv6/track/event", Ipv6TracksKeys[:])
+	Ipv6TracksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/track/event"), Ipv6TracksKeys[:])
 	for i := range data.Ipv6Tracks {
 		Ipv6TracksKeyValues := [...]string{data.Ipv6Tracks[i].ObjectId.ValueString()}
 		r := Ipv6TracksItems[helpers.CompositeKey(Ipv6TracksKeyValues[:]...)]

@@ -229,9 +229,8 @@ func (data *InterfaceNVE) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 	} else {
 		data.SourceInterfaceLoopback = types.Int64Null()
 	}
-	VniVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VniVrfsKeys := [...]string{"vni-range"}
-	VniVrfsItems := helpers.CollectListItemsXML(VniVrfsParentScope.Raw, "member-in-one-line/member/vni", VniVrfsKeys[:])
+	VniVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/member-in-one-line/member/vni"), VniVrfsKeys[:])
 	for i := range data.VniVrfs {
 		VniVrfsKeyValues := [...]string{data.VniVrfs[i].VniRange.ValueString()}
 		r := VniVrfsItems[helpers.CompositeKey(VniVrfsKeyValues[:]...)]
@@ -246,9 +245,8 @@ func (data *InterfaceNVE) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.VniVrfs[i].Vrf = types.StringNull()
 		}
 	}
-	VnisParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VnisKeys := [...]string{"vni-range"}
-	VnisItems := helpers.CollectListItemsXML(VnisParentScope.Raw, "member/vni", VnisKeys[:])
+	VnisItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/member/vni"), VnisKeys[:])
 	for i := range data.Vnis {
 		VnisKeyValues := [...]string{data.Vnis[i].VniRange.ValueString()}
 		r := VnisItems[helpers.CompositeKey(VnisKeyValues[:]...)]

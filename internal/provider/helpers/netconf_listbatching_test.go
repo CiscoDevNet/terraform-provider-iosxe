@@ -218,6 +218,12 @@ func buildVlanScope(n int) string {
 	return b.String()
 }
 
+// listIn returns the GetFromXPath result for path inside raw, the way
+// generated read code passes a list to CollectListItemsXML.
+func listIn(raw, path string) xmldot.Result {
+	return GetFromXPath(xmldot.Get("<root>"+raw+"</root>", "root"), path)
+}
+
 // vlanParentResult wraps buildVlanScope output so it can be queried the way
 // generated read code queries a get-config reply.
 func vlanParentResult(n int) xmldot.Result {
@@ -230,7 +236,7 @@ func vlanParentResult(n int) xmldot.Result {
 func TestCollectListItemsXML_MatchesForEachScan(t *testing.T) {
 	const n = 50
 	parent := vlanParentResult(n)
-	items := CollectListItemsXML(parent.Raw, "vlan", []string{"id"})
+	items := CollectListItemsXML(GetFromXPath(parent, "vlan"), []string{"id"})
 
 	if len(items) != n {
 		t.Fatalf("collected %d items, want %d", len(items), n)
@@ -270,7 +276,7 @@ func TestCollectListItemsXML_PastWildcardCap(t *testing.T) {
 	for _, n := range []int{999, 1000, 1001, 1500, 4094} {
 		parent := vlanParentResult(n)
 
-		items := CollectListItemsXML(parent.Raw, "vlan", []string{"id"})
+		items := CollectListItemsXML(GetFromXPath(parent, "vlan"), []string{"id"})
 		if len(items) != n {
 			t.Errorf("n=%d: collected %d items, want %d", n, len(items), n)
 		}
@@ -292,7 +298,7 @@ func TestCollectListItemsXML_CompositeKeys(t *testing.T) {
 		`<ip-address>10.0.0.1</ip-address><community-or-user>private</community-or-user><version>3</version>` +
 		`</host>`
 
-	items := CollectListItemsXML(raw, "host", []string{"ip-address", "community-or-user"})
+	items := CollectListItemsXML(listIn(raw, "host"), []string{"ip-address", "community-or-user"})
 
 	if len(items) != 2 {
 		t.Fatalf("collected %d items, want 2", len(items))
@@ -313,7 +319,7 @@ func TestCollectListItemsXML_NestedPath(t *testing.T) {
 		"<instance><id>2</id><vlan-ids>101-200</vlan-ids></instance>" +
 		"</configuration></mst>"
 
-	items := CollectListItemsXML(raw, "mst/configuration/instance", []string{"id"})
+	items := CollectListItemsXML(listIn(raw, "mst/configuration/instance"), []string{"id"})
 	if len(items) != 2 {
 		t.Fatalf("collected %d items, want 2", len(items))
 	}
@@ -333,12 +339,11 @@ func TestCollectListItemsXML_AbsentAndEmpty(t *testing.T) {
 		{"missing element", buildVlanScope(3), "mst"},
 		{"missing container", buildVlanScope(3), "mst/configuration/instance"},
 		{"empty document", "", "vlan"},
-		{"empty path", buildVlanScope(3), ""},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			items := CollectListItemsXML(tc.raw, tc.path, []string{"id"})
+			items := CollectListItemsXML(listIn(tc.raw, tc.path), []string{"id"})
 			if len(items) != 0 {
 				t.Errorf("collected %d items, want 0", len(items))
 			}
@@ -403,11 +408,81 @@ func BenchmarkSetRawFromXPathMulti_Batched(b *testing.B) {
 func BenchmarkCollectListItemsXML(b *testing.B) {
 	for _, n := range []int{100, 500, 1000, 4094} {
 		b.Run(fmt.Sprintf("n=%d", n), func(b *testing.B) {
-			raw := buildVlanScope(n)
+			parent := vlanParentResult(n)
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				CollectListItemsXML(raw, "vlan", []string{"id"})
+				CollectListItemsXML(GetFromXPath(parent, "vlan"), []string{"id"})
 			}
 		})
+	}
+}
+
+// --- CollectListItemsXML below a keyed parent (bulk read path) ------------
+
+// loopbackReply returns a get-config reply holding one Loopback per name, each
+// with its own IPv6 prefix list. Bulk resources hand a reply like this, with
+// every instance in it, to each item's updateFromBodyXML.
+func loopbackReply(names ...string) xmldot.Result {
+	var b strings.Builder
+	b.WriteString("<rpc-reply><data><native><interface>")
+	for _, name := range names {
+		b.WriteString("<Loopback><name>" + name + "</name><ipv6><address>")
+		b.WriteString("<prefix-list><prefix>2001:DB8:" + name + "::/64</prefix><eui-64/></prefix-list>")
+		b.WriteString("<prefix-list><prefix>2002:DB8:" + name + "::/64</prefix></prefix-list>")
+		b.WriteString("</address></ipv6></Loopback>")
+	}
+	b.WriteString("</interface></native></data></rpc-reply>")
+	return xmldot.Get(b.String(), "rpc-reply")
+}
+
+// TestCollectListItemsXML_SiblingInstances pins the bulk read path: with several
+// Loopback siblings in the reply, each item must read its own nested list.
+// GetFromXPath on the keyed parent alone returns every sibling as an array with
+// an empty Raw, which used to make every nested list read back empty.
+func TestCollectListItemsXML_SiblingInstances(t *testing.T) {
+	for _, names := range [][]string{{"201"}, {"200", "201"}, {"200", "201", "202"}} {
+		res := loopbackReply(names...)
+		for _, name := range names {
+			items := CollectListItemsXML(
+				GetFromXPath(res, "data/native/interface/Loopback[name="+name+"]/ipv6/address/prefix-list"),
+				[]string{"prefix"},
+			)
+			if len(items) != 2 {
+				t.Fatalf("%d instances, Loopback%s: collected %d items, want 2", len(names), name, len(items))
+			}
+			first := items[CompositeKey("2001:DB8:"+name+"::/64")]
+			if !first.Exists() || !first.Get("eui-64").Exists() {
+				t.Errorf("%d instances, Loopback%s: first prefix missing or without eui-64", len(names), name)
+			}
+			if second := items[CompositeKey("2002:DB8:"+name+"::/64")]; !second.Exists() || second.Get("eui-64").Exists() {
+				t.Errorf("%d instances, Loopback%s: second prefix missing or with eui-64", len(names), name)
+			}
+		}
+	}
+}
+
+// TestCollectListItemsXML_SiblingPastWildcardCap checks that a list below a
+// keyed parent with siblings is read in full past 1000 entries.
+func TestCollectListItemsXML_SiblingPastWildcardCap(t *testing.T) {
+	const n = 1500
+	reply := "<rpc-reply><data><native><spanning-tree><id>a</id>" + buildVlanScope(n) +
+		"</spanning-tree><spanning-tree><id>b</id>" + buildVlanScope(3) + "</spanning-tree></native></data></rpc-reply>"
+	res := xmldot.Get(reply, "rpc-reply")
+
+	items := CollectListItemsXML(GetFromXPath(res, "data/native/spanning-tree[id=a]/vlan"), []string{"id"})
+	if len(items) != n {
+		t.Errorf("collected %d items, want %d", len(items), n)
+	}
+	items = CollectListItemsXML(GetFromXPath(res, "data/native/spanning-tree[id=b]/vlan"), []string{"id"})
+	if len(items) != 3 {
+		t.Errorf("second instance: collected %d items, want 3", len(items))
+	}
+}
+
+// TestCollectListItemsXML_Missing returns an empty map when the list is absent.
+func TestCollectListItemsXML_Missing(t *testing.T) {
+	res := loopbackReply("200", "201")
+	if items := CollectListItemsXML(GetFromXPath(res, "data/native/interface/Loopback[name=999]/ipv6/address/prefix-list"), []string{"prefix"}); len(items) != 0 {
+		t.Errorf("collected %d items for a missing instance, want 0", len(items))
 	}
 }

@@ -149,9 +149,8 @@ func (data *VoiceClassDPG) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Shutdown = types.BoolNull()
 	}
-	DialPeersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	DialPeersKeys := [...]string{"id"}
-	DialPeersItems := helpers.CollectListItemsXML(DialPeersParentScope.Raw, "dial-peer", DialPeersKeys[:])
+	DialPeersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/dial-peer"), DialPeersKeys[:])
 	for i := range data.DialPeers {
 		DialPeersKeyValues := [...]string{strconv.FormatInt(data.DialPeers[i].DialPeerId.ValueInt64(), 10)}
 		r := DialPeersItems[helpers.CompositeKey(DialPeersKeyValues[:]...)]

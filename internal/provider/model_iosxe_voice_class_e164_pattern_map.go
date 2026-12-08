@@ -146,9 +146,8 @@ func (data *VoiceClassE164PatternMap) updateFromBodyXML(ctx context.Context, res
 	} else {
 		data.Url = types.StringNull()
 	}
-	PatternsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PatternsKeys := [...]string{"WORD"}
-	PatternsItems := helpers.CollectListItemsXML(PatternsParentScope.Raw, "e164", PatternsKeys[:])
+	PatternsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/e164"), PatternsKeys[:])
 	for i := range data.Patterns {
 		PatternsKeyValues := [...]string{data.Patterns[i].Pattern.ValueString()}
 		r := PatternsItems[helpers.CompositeKey(PatternsKeyValues[:]...)]

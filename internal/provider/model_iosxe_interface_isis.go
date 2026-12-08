@@ -137,9 +137,8 @@ func (data *InterfaceISIS) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.NetworkPointToPoint = types.BoolNull()
 	}
-	Ipv4MetricLevelsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4MetricLevelsKeys := [...]string{"levels"}
-	Ipv4MetricLevelsItems := helpers.CollectListItemsXML(Ipv4MetricLevelsParentScope.Raw, "Cisco-IOS-XE-isis:metric/metric-list", Ipv4MetricLevelsKeys[:])
+	Ipv4MetricLevelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-isis:metric/metric-list"), Ipv4MetricLevelsKeys[:])
 	for i := range data.Ipv4MetricLevels {
 		Ipv4MetricLevelsKeyValues := [...]string{data.Ipv4MetricLevels[i].Level.ValueString()}
 		r := Ipv4MetricLevelsItems[helpers.CompositeKey(Ipv4MetricLevelsKeyValues[:]...)]

@@ -599,9 +599,8 @@ func (data *BGPIPv4UnicastVRFNeighbor) updateFromBodyXML(ctx context.Context, re
 	} else {
 		data.DefaultOriginateRouteMap = types.StringNull()
 	}
-	RouteMapsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	RouteMapsKeys := [...]string{"inout"}
-	RouteMapsItems := helpers.CollectListItemsXML(RouteMapsParentScope.Raw, "route-map", RouteMapsKeys[:])
+	RouteMapsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/route-map"), RouteMapsKeys[:])
 	for i := range data.RouteMaps {
 		RouteMapsKeyValues := [...]string{data.RouteMaps[i].InOut.ValueString()}
 		r := RouteMapsItems[helpers.CompositeKey(RouteMapsKeyValues[:]...)]

@@ -235,9 +235,8 @@ func (data *ARP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.EntryLearn = types.Int64Null()
 	}
-	InspectionFiltersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	InspectionFiltersKeys := [...]string{"arpacl"}
-	InspectionFiltersItems := helpers.CollectListItemsXML(InspectionFiltersParentScope.Raw, "inspection/filter", InspectionFiltersKeys[:])
+	InspectionFiltersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/inspection/filter"), InspectionFiltersKeys[:])
 	for i := range data.InspectionFilters {
 		InspectionFiltersKeyValues := [...]string{data.InspectionFilters[i].Name.ValueString()}
 		r := InspectionFiltersItems[helpers.CompositeKey(InspectionFiltersKeyValues[:]...)]
@@ -247,7 +246,7 @@ func (data *ARP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.InspectionFilters[i].Name = types.StringNull()
 		}
 		VlansKeys := [...]string{"vlan-range"}
-		VlansItems := helpers.CollectListItemsXML(r.Raw, "vlan", VlansKeys[:])
+		VlansItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "vlan"), VlansKeys[:])
 		for ci := range data.InspectionFilters[i].Vlans {
 			VlansKeyValues := [...]string{data.InspectionFilters[i].Vlans[ci].VlanRange.ValueString()}
 			cr := VlansItems[helpers.CompositeKey(VlansKeyValues[:]...)]

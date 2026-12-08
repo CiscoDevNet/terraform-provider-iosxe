@@ -154,9 +154,8 @@ func (data *Multicast) updateFromBodyXML(ctx context.Context, res xmldot.Result)
 	} else {
 		data.MultipathSGHash = types.StringNull()
 	}
-	VrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VrfsKeys := [...]string{"name"}
-	VrfsItems := helpers.CollectListItemsXML(VrfsParentScope.Raw, "Cisco-IOS-XE-multicast:vrf", VrfsKeys[:])
+	VrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-multicast:vrf"), VrfsKeys[:])
 	for i := range data.Vrfs {
 		VrfsKeyValues := [...]string{data.Vrfs[i].Vrf.ValueString()}
 		r := VrfsItems[helpers.CompositeKey(VrfsKeyValues[:]...)]

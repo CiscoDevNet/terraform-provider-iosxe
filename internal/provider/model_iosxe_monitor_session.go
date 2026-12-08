@@ -154,9 +154,8 @@ func (data *MonitorSession) updateFromBodyXML(ctx context.Context, res xmldot.Re
 	} else {
 		data.SessionId = types.Int64Null()
 	}
-	DestinationInterfaceParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	DestinationInterfaceKeys := [...]string{"name"}
-	DestinationInterfaceItems := helpers.CollectListItemsXML(DestinationInterfaceParentScope.Raw, "destination/interface", DestinationInterfaceKeys[:])
+	DestinationInterfaceItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/destination/interface"), DestinationInterfaceKeys[:])
 	for i := range data.DestinationInterface {
 		DestinationInterfaceKeyValues := [...]string{data.DestinationInterface[i].Name.ValueString()}
 		r := DestinationInterfaceItems[helpers.CompositeKey(DestinationInterfaceKeyValues[:]...)]
@@ -171,9 +170,8 @@ func (data *MonitorSession) updateFromBodyXML(ctx context.Context, res xmldot.Re
 			data.DestinationInterface[i].Encapsulation = types.StringNull()
 		}
 	}
-	SourceInterfaceParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	SourceInterfaceKeys := [...]string{"name"}
-	SourceInterfaceItems := helpers.CollectListItemsXML(SourceInterfaceParentScope.Raw, "source/interface", SourceInterfaceKeys[:])
+	SourceInterfaceItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/source/interface"), SourceInterfaceKeys[:])
 	for i := range data.SourceInterface {
 		SourceInterfaceKeyValues := [...]string{data.SourceInterface[i].Name.ValueString()}
 		r := SourceInterfaceItems[helpers.CompositeKey(SourceInterfaceKeyValues[:]...)]

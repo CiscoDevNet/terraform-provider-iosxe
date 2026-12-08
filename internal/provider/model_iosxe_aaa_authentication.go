@@ -643,9 +643,8 @@ func (data AAAAuthentication) addToBodyXML(ctx context.Context, config AAAAuthen
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *AAAAuthentication) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	LoginsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	LoginsKeys := [...]string{"name"}
-	LoginsItems := helpers.CollectListItemsXML(LoginsParentScope.Raw, "login", LoginsKeys[:])
+	LoginsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/login"), LoginsKeys[:])
 	for i := range data.Logins {
 		LoginsKeyValues := [...]string{data.Logins[i].Name.ValueString()}
 		r := LoginsItems[helpers.CompositeKey(LoginsKeyValues[:]...)]
@@ -819,9 +818,8 @@ func (data *AAAAuthentication) updateFromBodyXML(ctx context.Context, res xmldot
 			data.Logins[i].A4Group = types.StringNull()
 		}
 	}
-	Dot1xParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Dot1xKeys := [...]string{"name"}
-	Dot1xItems := helpers.CollectListItemsXML(Dot1xParentScope.Raw, "dot1x/dot1x-list", Dot1xKeys[:])
+	Dot1xItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/dot1x/dot1x-list"), Dot1xKeys[:])
 	for i := range data.Dot1x {
 		Dot1xKeyValues := [...]string{data.Dot1x[i].Name.ValueString()}
 		r := Dot1xItems[helpers.CompositeKey(Dot1xKeyValues[:]...)]

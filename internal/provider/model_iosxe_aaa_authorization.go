@@ -641,9 +641,8 @@ func (data AAAAuthorization) addToBodyXML(ctx context.Context, config AAAAuthori
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *AAAAuthorization) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	ExecsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ExecsKeys := [...]string{"name"}
-	ExecsItems := helpers.CollectListItemsXML(ExecsParentScope.Raw, "exec", ExecsKeys[:])
+	ExecsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/exec"), ExecsKeys[:])
 	for i := range data.Execs {
 		ExecsKeyValues := [...]string{data.Execs[i].Name.ValueString()}
 		r := ExecsItems[helpers.CompositeKey(ExecsKeyValues[:]...)]
@@ -817,9 +816,8 @@ func (data *AAAAuthorization) updateFromBodyXML(ctx context.Context, res xmldot.
 			data.Execs[i].A4IfAuthenticated = types.BoolNull()
 		}
 	}
-	NetworksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	NetworksKeys := [...]string{"id"}
-	NetworksItems := helpers.CollectListItemsXML(NetworksParentScope.Raw, "network", NetworksKeys[:])
+	NetworksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/network"), NetworksKeys[:])
 	for i := range data.Networks {
 		NetworksKeyValues := [...]string{data.Networks[i].Id.ValueString()}
 		r := NetworksItems[helpers.CompositeKey(NetworksKeyValues[:]...)]
@@ -885,9 +883,8 @@ func (data *AAAAuthorization) updateFromBodyXML(ctx context.Context, res xmldot.
 			data.Networks[i].A4Group = types.StringNull()
 		}
 	}
-	CommandsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CommandsKeys := [...]string{"level", "list-name"}
-	CommandsItems := helpers.CollectListItemsXML(CommandsParentScope.Raw, "commands", CommandsKeys[:])
+	CommandsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/commands"), CommandsKeys[:])
 	for i := range data.Commands {
 		CommandsKeyValues := [...]string{strconv.FormatInt(data.Commands[i].Level.ValueInt64(), 10), data.Commands[i].ListName.ValueString()}
 		r := CommandsItems[helpers.CompositeKey(CommandsKeyValues[:]...)]
@@ -1111,9 +1108,8 @@ func (data *AAAAuthorization) updateFromBodyXML(ctx context.Context, res xmldot.
 	} else {
 		data.ConfigCommands = types.BoolNull()
 	}
-	ConfigListsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ConfigListsKeys := [...]string{"name"}
-	ConfigListsItems := helpers.CollectListItemsXML(ConfigListsParentScope.Raw, "configuration/config-list", ConfigListsKeys[:])
+	ConfigListsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/configuration/config-list"), ConfigListsKeys[:])
 	for i := range data.ConfigLists {
 		ConfigListsKeyValues := [...]string{data.ConfigLists[i].Name.ValueString()}
 		r := ConfigListsItems[helpers.CompositeKey(ConfigListsKeyValues[:]...)]

@@ -151,9 +151,8 @@ func (data *FlowMonitor) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 	} else {
 		data.Description = types.StringNull()
 	}
-	ExportersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ExportersKeys := [...]string{"name"}
-	ExportersItems := helpers.CollectListItemsXML(ExportersParentScope.Raw, "exporter", ExportersKeys[:])
+	ExportersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/exporter"), ExportersKeys[:])
 	for i := range data.Exporters {
 		ExportersKeyValues := [...]string{data.Exporters[i].Name.ValueString()}
 		r := ExportersItems[helpers.CompositeKey(ExportersKeyValues[:]...)]

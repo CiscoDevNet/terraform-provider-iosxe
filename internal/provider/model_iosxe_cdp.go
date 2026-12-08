@@ -199,9 +199,8 @@ func (data *CDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.FilterTlvList = types.StringNull()
 	}
-	TlvListsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	TlvListsKeys := [...]string{"name"}
-	TlvListsItems := helpers.CollectListItemsXML(TlvListsParentScope.Raw, "Cisco-IOS-XE-cdp:tlv-list", TlvListsKeys[:])
+	TlvListsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list"), TlvListsKeys[:])
 	for i := range data.TlvLists {
 		TlvListsKeyValues := [...]string{data.TlvLists[i].Name.ValueString()}
 		r := TlvListsItems[helpers.CompositeKey(TlvListsKeyValues[:]...)]

@@ -139,9 +139,8 @@ func (data *WirelessPolicyTag) updateFromBodyXML(ctx context.Context, res xmldot
 	} else {
 		data.Description = types.StringNull()
 	}
-	WlanPoliciesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	WlanPoliciesKeys := [...]string{"wlan-profile-name"}
-	WlanPoliciesItems := helpers.CollectListItemsXML(WlanPoliciesParentScope.Raw, "wlan-policies/wlan-policy", WlanPoliciesKeys[:])
+	WlanPoliciesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-policies/wlan-policy"), WlanPoliciesKeys[:])
 	for i := range data.WlanPolicies {
 		WlanPoliciesKeyValues := [...]string{data.WlanPolicies[i].WlanProfileName.ValueString()}
 		r := WlanPoliciesItems[helpers.CompositeKey(WlanPoliciesKeyValues[:]...)]

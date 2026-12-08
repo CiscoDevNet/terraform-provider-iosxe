@@ -407,9 +407,8 @@ func (data *PolicyMapEvent) updateFromBodyXML(ctx context.Context, res xmldot.Re
 	} else {
 		data.MatchType = types.StringNull()
 	}
-	ClassNumbersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ClassNumbersKeys := [...]string{"number"}
-	ClassNumbersItems := helpers.CollectListItemsXML(ClassNumbersParentScope.Raw, "class-number", ClassNumbersKeys[:])
+	ClassNumbersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/class-number"), ClassNumbersKeys[:])
 	for i := range data.ClassNumbers {
 		ClassNumbersKeyValues := [...]string{strconv.FormatInt(data.ClassNumbers[i].Number.ValueInt64(), 10)}
 		r := ClassNumbersItems[helpers.CompositeKey(ClassNumbersKeyValues[:]...)]
@@ -429,7 +428,7 @@ func (data *PolicyMapEvent) updateFromBodyXML(ctx context.Context, res xmldot.Re
 			data.ClassNumbers[i].ExecutionType = types.StringNull()
 		}
 		ActionNumbersKeys := [...]string{"number"}
-		ActionNumbersItems := helpers.CollectListItemsXML(r.Raw, "action-number", ActionNumbersKeys[:])
+		ActionNumbersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "action-number"), ActionNumbersKeys[:])
 		for ci := range data.ClassNumbers[i].ActionNumbers {
 			ActionNumbersKeyValues := [...]string{strconv.FormatInt(data.ClassNumbers[i].ActionNumbers[ci].Number.ValueInt64(), 10)}
 			cr := ActionNumbersItems[helpers.CompositeKey(ActionNumbersKeyValues[:]...)]

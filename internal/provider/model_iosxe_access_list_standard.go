@@ -196,9 +196,8 @@ func (data *AccessListStandard) updateFromBodyXML(ctx context.Context, res xmldo
 	} else {
 		data.Name = types.StringNull()
 	}
-	EntriesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	EntriesKeys := [...]string{"sequence"}
-	EntriesItems := helpers.CollectListItemsXML(EntriesParentScope.Raw, "access-list-seq-rule", EntriesKeys[:])
+	EntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/access-list-seq-rule"), EntriesKeys[:])
 	for i := range data.Entries {
 		EntriesKeyValues := [...]string{strconv.FormatInt(data.Entries[i].Sequence.ValueInt64(), 10)}
 		r := EntriesItems[helpers.CompositeKey(EntriesKeyValues[:]...)]

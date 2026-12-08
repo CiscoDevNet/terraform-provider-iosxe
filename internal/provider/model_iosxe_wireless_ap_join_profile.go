@@ -794,9 +794,8 @@ func (data *WirelessAPJoinProfile) updateFromBodyXML(ctx context.Context, res xm
 	} else {
 		data.CiscoDnaGrpc = types.BoolNull()
 	}
-	SensorEnvironmentsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	SensorEnvironmentsKeys := [...]string{"sensor-type"}
-	SensorEnvironmentsItems := helpers.CollectListItemsXML(SensorEnvironmentsParentScope.Raw, "ap-sensor-cfgs/ap-sensor-cfg", SensorEnvironmentsKeys[:])
+	SensorEnvironmentsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg"), SensorEnvironmentsKeys[:])
 	for i := range data.SensorEnvironments {
 		SensorEnvironmentsKeyValues := [...]string{data.SensorEnvironments[i].SensorType.ValueString()}
 		r := SensorEnvironmentsItems[helpers.CompositeKey(SensorEnvironmentsKeyValues[:]...)]

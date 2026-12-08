@@ -194,9 +194,8 @@ func (data *LLDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.Ipv6ManagementAddresses = types.ListNull(types.StringType)
 	}
-	SystemNamesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	SystemNamesKeys := [...]string{"switch-id"}
-	SystemNamesItems := helpers.CollectListItemsXML(SystemNamesParentScope.Raw, "system-name", SystemNamesKeys[:])
+	SystemNamesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/system-name"), SystemNamesKeys[:])
 	for i := range data.SystemNames {
 		SystemNamesKeyValues := [...]string{strconv.FormatInt(data.SystemNames[i].SwitchId.ValueInt64(), 10)}
 		r := SystemNamesItems[helpers.CompositeKey(SystemNamesKeyValues[:]...)]

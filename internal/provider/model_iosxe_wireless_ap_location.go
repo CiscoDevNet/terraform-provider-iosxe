@@ -164,9 +164,8 @@ func (data *WirelessAPLocation) updateFromBodyXML(ctx context.Context, res xmldo
 	} else {
 		data.TagRf = types.StringNull()
 	}
-	ApsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ApsKeys := [...]string{"ap-mac"}
-	ApsItems := helpers.CollectListItemsXML(ApsParentScope.Raw, "associated-aps/associated-ap", ApsKeys[:])
+	ApsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/associated-aps/associated-ap"), ApsKeys[:])
 	for i := range data.Aps {
 		ApsKeyValues := [...]string{data.Aps[i].Mac.ValueString()}
 		r := ApsItems[helpers.CompositeKey(ApsKeyValues[:]...)]

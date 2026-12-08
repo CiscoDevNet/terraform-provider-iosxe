@@ -175,9 +175,8 @@ func (data *BGPPeerPolicyTemplate) updateFromBodyXML(ctx context.Context, res xm
 	} else {
 		data.SendCommunity = types.StringNull()
 	}
-	RouteMapsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	RouteMapsKeys := [...]string{"inout"}
-	RouteMapsItems := helpers.CollectListItemsXML(RouteMapsParentScope.Raw, "route-map1", RouteMapsKeys[:])
+	RouteMapsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/route-map1"), RouteMapsKeys[:])
 	for i := range data.RouteMaps {
 		RouteMapsKeyValues := [...]string{data.RouteMaps[i].InOut.ValueString()}
 		r := RouteMapsItems[helpers.CompositeKey(RouteMapsKeyValues[:]...)]

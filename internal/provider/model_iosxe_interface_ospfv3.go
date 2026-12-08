@@ -316,9 +316,8 @@ func (data *InterfaceOSPFv3) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Priority = types.Int64Null()
 	}
-	ProcessIdsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ProcessIdsKeys := [...]string{"id"}
-	ProcessIdsItems := helpers.CollectListItemsXML(ProcessIdsParentScope.Raw, "process-id", ProcessIdsKeys[:])
+	ProcessIdsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/process-id"), ProcessIdsKeys[:])
 	for i := range data.ProcessIds {
 		ProcessIdsKeyValues := [...]string{strconv.FormatInt(data.ProcessIds[i].Id.ValueInt64(), 10)}
 		r := ProcessIdsItems[helpers.CompositeKey(ProcessIdsKeyValues[:]...)]
@@ -328,7 +327,7 @@ func (data *InterfaceOSPFv3) updateFromBodyXML(ctx context.Context, res xmldot.R
 			data.ProcessIds[i].Id = types.Int64Null()
 		}
 		Ipv4AreasKeys := [...]string{"id"}
-		Ipv4AreasItems := helpers.CollectListItemsXML(r.Raw, "ipv4/area", Ipv4AreasKeys[:])
+		Ipv4AreasItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "ipv4/area"), Ipv4AreasKeys[:])
 		for ci := range data.ProcessIds[i].Ipv4Areas {
 			Ipv4AreasKeyValues := [...]string{data.ProcessIds[i].Ipv4Areas[ci].Id.ValueString()}
 			cr := Ipv4AreasItems[helpers.CompositeKey(Ipv4AreasKeyValues[:]...)]
@@ -344,7 +343,7 @@ func (data *InterfaceOSPFv3) updateFromBodyXML(ctx context.Context, res xmldot.R
 			}
 		}
 		Ipv6AreasKeys := [...]string{"id"}
-		Ipv6AreasItems := helpers.CollectListItemsXML(r.Raw, "ipv6/area", Ipv6AreasKeys[:])
+		Ipv6AreasItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "ipv6/area"), Ipv6AreasKeys[:])
 		for ci := range data.ProcessIds[i].Ipv6Areas {
 			Ipv6AreasKeyValues := [...]string{data.ProcessIds[i].Ipv6Areas[ci].Id.ValueString()}
 			cr := Ipv6AreasItems[helpers.CompositeKey(Ipv6AreasKeyValues[:]...)]

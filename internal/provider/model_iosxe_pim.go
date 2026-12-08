@@ -522,9 +522,8 @@ func (data *PIM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.RpAddressBidir = types.BoolNull()
 	}
-	RpAddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	RpAddressesKeys := [...]string{"access-list"}
-	RpAddressesItems := helpers.CollectListItemsXML(RpAddressesParentScope.Raw, "Cisco-IOS-XE-multicast:rp-address-list", RpAddressesKeys[:])
+	RpAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-multicast:rp-address-list"), RpAddressesKeys[:])
 	for i := range data.RpAddresses {
 		RpAddressesKeyValues := [...]string{data.RpAddresses[i].AccessList.ValueString()}
 		r := RpAddressesItems[helpers.CompositeKey(RpAddressesKeyValues[:]...)]
@@ -557,9 +556,8 @@ func (data *PIM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.RpAddresses[i].Bidir = types.BoolNull()
 		}
 	}
-	RpCandidatesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	RpCandidatesKeys := [...]string{"interface"}
-	RpCandidatesItems := helpers.CollectListItemsXML(RpCandidatesParentScope.Raw, "Cisco-IOS-XE-multicast:rp-candidate", RpCandidatesKeys[:])
+	RpCandidatesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-multicast:rp-candidate"), RpCandidatesKeys[:])
 	for i := range data.RpCandidates {
 		RpCandidatesKeyValues := [...]string{data.RpCandidates[i].Interface.ValueString()}
 		r := RpCandidatesItems[helpers.CompositeKey(RpCandidatesKeyValues[:]...)]
@@ -593,9 +591,8 @@ func (data *PIM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.RpCandidates[i].Bidir = types.BoolNull()
 		}
 	}
-	VrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VrfsKeys := [...]string{"id"}
-	VrfsItems := helpers.CollectListItemsXML(VrfsParentScope.Raw, "Cisco-IOS-XE-multicast:vrf", VrfsKeys[:])
+	VrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-multicast:vrf"), VrfsKeys[:])
 	for i := range data.Vrfs {
 		VrfsKeyValues := [...]string{data.Vrfs[i].Vrf.ValueString()}
 		r := VrfsItems[helpers.CompositeKey(VrfsKeyValues[:]...)]
@@ -692,7 +689,7 @@ func (data *PIM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Vrfs[i].CacheRpfOif = types.BoolNull()
 		}
 		RpAddressesKeys := [...]string{"access-list"}
-		RpAddressesItems := helpers.CollectListItemsXML(r.Raw, "rp-address-list", RpAddressesKeys[:])
+		RpAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "rp-address-list"), RpAddressesKeys[:])
 		for ci := range data.Vrfs[i].RpAddresses {
 			RpAddressesKeyValues := [...]string{data.Vrfs[i].RpAddresses[ci].AccessList.ValueString()}
 			cr := RpAddressesItems[helpers.CompositeKey(RpAddressesKeyValues[:]...)]
@@ -726,7 +723,7 @@ func (data *PIM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		RpCandidatesKeys := [...]string{"interface"}
-		RpCandidatesItems := helpers.CollectListItemsXML(r.Raw, "rp-candidate", RpCandidatesKeys[:])
+		RpCandidatesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "rp-candidate"), RpCandidatesKeys[:])
 		for ci := range data.Vrfs[i].RpCandidates {
 			RpCandidatesKeyValues := [...]string{data.Vrfs[i].RpCandidates[ci].Interface.ValueString()}
 			cr := RpCandidatesItems[helpers.CompositeKey(RpCandidatesKeyValues[:]...)]

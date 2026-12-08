@@ -131,9 +131,8 @@ func (data *VoiceClassTLSCipher) updateFromBodyXML(ctx context.Context, res xmld
 	} else {
 		data.Tag = types.Int64Null()
 	}
-	CiphersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CiphersKeys := [...]string{"preference"}
-	CiphersItems := helpers.CollectListItemsXML(CiphersParentScope.Raw, "cipher", CiphersKeys[:])
+	CiphersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/cipher"), CiphersKeys[:])
 	for i := range data.Ciphers {
 		CiphersKeyValues := [...]string{strconv.FormatInt(data.Ciphers[i].Preference.ValueInt64(), 10)}
 		r := CiphersItems[helpers.CompositeKey(CiphersKeyValues[:]...)]

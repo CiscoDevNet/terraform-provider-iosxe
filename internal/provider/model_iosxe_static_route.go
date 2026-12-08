@@ -216,9 +216,8 @@ func (data *StaticRoute) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 	} else {
 		data.Mask = types.StringNull()
 	}
-	NextHopsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	NextHopsKeys := [...]string{"fwd"}
-	NextHopsItems := helpers.CollectListItemsXML(NextHopsParentScope.Raw, "fwd-list", NextHopsKeys[:])
+	NextHopsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/fwd-list"), NextHopsKeys[:])
 	for i := range data.NextHops {
 		NextHopsKeyValues := [...]string{data.NextHops[i].NextHop.ValueString()}
 		r := NextHopsItems[helpers.CompositeKey(NextHopsKeyValues[:]...)]
@@ -261,9 +260,8 @@ func (data *StaticRoute) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			data.NextHops[i].Tag = types.Int64Null()
 		}
 	}
-	NextHopsWithTrackParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	NextHopsWithTrackKeys := [...]string{"fwd"}
-	NextHopsWithTrackItems := helpers.CollectListItemsXML(NextHopsWithTrackParentScope.Raw, "fwd-list-with-track", NextHopsWithTrackKeys[:])
+	NextHopsWithTrackItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/fwd-list-with-track"), NextHopsWithTrackKeys[:])
 	for i := range data.NextHopsWithTrack {
 		NextHopsWithTrackKeyValues := [...]string{data.NextHopsWithTrack[i].NextHop.ValueString()}
 		r := NextHopsWithTrackItems[helpers.CompositeKey(NextHopsWithTrackKeyValues[:]...)]

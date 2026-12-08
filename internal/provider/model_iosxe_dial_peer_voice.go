@@ -854,9 +854,8 @@ func (data *DialPeerVoice) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Prefix = types.StringNull()
 	}
-	TrunkGroupsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	TrunkGroupsKeys := [...]string{"id"}
-	TrunkGroupsItems := helpers.CollectListItemsXML(TrunkGroupsParentScope.Raw, "trunkgroup", TrunkGroupsKeys[:])
+	TrunkGroupsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/trunkgroup"), TrunkGroupsKeys[:])
 	for i := range data.TrunkGroups {
 		TrunkGroupsKeyValues := [...]string{data.TrunkGroups[i].Name.ValueString()}
 		r := TrunkGroupsItems[helpers.CompositeKey(TrunkGroupsKeyValues[:]...)]

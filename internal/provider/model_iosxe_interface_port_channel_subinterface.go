@@ -768,9 +768,8 @@ func (data *InterfacePortChannelSubinterface) updateFromBodyXML(ctx context.Cont
 	} else {
 		data.TrustDevice = types.StringNull()
 	}
-	HelperAddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	HelperAddressesKeys := [...]string{"address"}
-	HelperAddressesItems := helpers.CollectListItemsXML(HelperAddressesParentScope.Raw, "ip/helper-address", HelperAddressesKeys[:])
+	HelperAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/helper-address"), HelperAddressesKeys[:])
 	for i := range data.HelperAddresses {
 		HelperAddressesKeyValues := [...]string{data.HelperAddresses[i].Address.ValueString()}
 		r := HelperAddressesItems[helpers.CompositeKey(HelperAddressesKeyValues[:]...)]
@@ -874,9 +873,8 @@ func (data *InterfacePortChannelSubinterface) updateFromBodyXML(ctx context.Cont
 	} else {
 		data.Ipv6AddressDhcp = types.BoolNull()
 	}
-	Ipv6LinkLocalAddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6LinkLocalAddressesKeys := [...]string{"address"}
-	Ipv6LinkLocalAddressesItems := helpers.CollectListItemsXML(Ipv6LinkLocalAddressesParentScope.Raw, "ipv6/address/link-local-address", Ipv6LinkLocalAddressesKeys[:])
+	Ipv6LinkLocalAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/link-local-address"), Ipv6LinkLocalAddressesKeys[:])
 	for i := range data.Ipv6LinkLocalAddresses {
 		Ipv6LinkLocalAddressesKeyValues := [...]string{data.Ipv6LinkLocalAddresses[i].Address.ValueString()}
 		r := Ipv6LinkLocalAddressesItems[helpers.CompositeKey(Ipv6LinkLocalAddressesKeyValues[:]...)]
@@ -895,9 +893,8 @@ func (data *InterfacePortChannelSubinterface) updateFromBodyXML(ctx context.Cont
 			data.Ipv6LinkLocalAddresses[i].LinkLocal = types.BoolNull()
 		}
 	}
-	Ipv6AddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6AddressesKeys := [...]string{"prefix"}
-	Ipv6AddressesItems := helpers.CollectListItemsXML(Ipv6AddressesParentScope.Raw, "ipv6/address/prefix-list", Ipv6AddressesKeys[:])
+	Ipv6AddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/prefix-list"), Ipv6AddressesKeys[:])
 	for i := range data.Ipv6Addresses {
 		Ipv6AddressesKeyValues := [...]string{data.Ipv6Addresses[i].Prefix.ValueString()}
 		r := Ipv6AddressesItems[helpers.CompositeKey(Ipv6AddressesKeyValues[:]...)]
@@ -916,9 +913,8 @@ func (data *InterfacePortChannelSubinterface) updateFromBodyXML(ctx context.Cont
 			data.Ipv6Addresses[i].Eui64 = types.BoolNull()
 		}
 	}
-	Ipv6FlowMonitorsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6FlowMonitorsKeys := [...]string{"name", "direction"}
-	Ipv6FlowMonitorsItems := helpers.CollectListItemsXML(Ipv6FlowMonitorsParentScope.Raw, "ipv6/Cisco-IOS-XE-flow:flow/monitor-new", Ipv6FlowMonitorsKeys[:])
+	Ipv6FlowMonitorsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new"), Ipv6FlowMonitorsKeys[:])
 	for i := range data.Ipv6FlowMonitors {
 		Ipv6FlowMonitorsKeyValues := [...]string{data.Ipv6FlowMonitors[i].Name.ValueString(), data.Ipv6FlowMonitors[i].Direction.ValueString()}
 		r := Ipv6FlowMonitorsItems[helpers.CompositeKey(Ipv6FlowMonitorsKeyValues[:]...)]
@@ -980,9 +976,8 @@ func (data *InterfacePortChannelSubinterface) updateFromBodyXML(ctx context.Cont
 	} else {
 		data.IpNatOutside = types.BoolNull()
 	}
-	IpFlowMonitorsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IpFlowMonitorsKeys := [...]string{"name", "direction"}
-	IpFlowMonitorsItems := helpers.CollectListItemsXML(IpFlowMonitorsParentScope.Raw, "ip/Cisco-IOS-XE-flow:flow/monitor-new", IpFlowMonitorsKeys[:])
+	IpFlowMonitorsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new"), IpFlowMonitorsKeys[:])
 	for i := range data.IpFlowMonitors {
 		IpFlowMonitorsKeyValues := [...]string{data.IpFlowMonitors[i].Name.ValueString(), data.IpFlowMonitors[i].Direction.ValueString()}
 		r := IpFlowMonitorsItems[helpers.CompositeKey(IpFlowMonitorsKeyValues[:]...)]

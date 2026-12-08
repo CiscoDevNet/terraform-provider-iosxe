@@ -136,9 +136,8 @@ func (data *VoiceTranslationRule) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.Tag = types.Int64Null()
 	}
-	RulesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	RulesKeys := [...]string{"id"}
-	RulesItems := helpers.CollectListItemsXML(RulesParentScope.Raw, "rule", RulesKeys[:])
+	RulesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/rule"), RulesKeys[:])
 	for i := range data.Rules {
 		RulesKeyValues := [...]string{strconv.FormatInt(data.Rules[i].RuleId.ValueInt64(), 10)}
 		r := RulesItems[helpers.CompositeKey(RulesKeyValues[:]...)]

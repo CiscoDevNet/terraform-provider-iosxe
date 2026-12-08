@@ -2187,55 +2187,34 @@ func CompositeKey(values ...string) string {
 	return strings.Join(values, "\x1f")
 }
 
-// CollectListItemsXML walks rawXML exactly once, collecting every
-// occurrence of a repeated element into a map keyed by CompositeKey of its
-// key value(s).
+// CollectListItemsXML walks the entries of list (a GetFromXPath result for
+// the list itself, either one element or an array of them) exactly once and
+// returns them keyed by CompositeKey of their key value(s).
 //
 // Generated read code used to look up each declared item with its own
 // GetFromXPath(...).ForEach scan over the whole list, which is quadratic in
 // the list length. Collecting the list once and reusing the result via O(1)
 // map lookups keeps the total cost to a single pass.
 //
+// Pass the list's full XPath to GetFromXPath, for example
+// "data/native/interface/Loopback[name=201]/ipv6/address/prefix-list", not the
+// parent's: in a reply that holds several instances of the parent, as bulk
+// resources read, GetFromXPath on the keyed parent alone returns an array of
+// every sibling, whose Raw is empty.
+//
 // This relies on xmldot v0.6.0 or later. Earlier versions capped array
 // queries at 1000 elements, so every item past the 1000th was silently
 // dropped (#619).
-func CollectListItemsXML(rawXML string, elementPath string, keyNames []string) map[string]xmldot.Result {
+func CollectListItemsXML(list xmldot.Result, keyNames []string) map[string]xmldot.Result {
 	result := make(map[string]xmldot.Result)
-
-	trimmedPath := strings.TrimPrefix(elementPath, "/")
-	segments := splitXPathSegments(trimmedPath)
-	if len(segments) == 0 {
-		return result
-	}
-
-	remaining := rawXML
-	if len(segments) > 1 {
-		for _, seg := range segments[:len(segments)-1] {
-			name, _ := parseXPathSegment(seg)
-			name = removeNamespacePrefix(name)
-			parent := xmldot.Get(remaining, name)
-			if !parent.Exists() {
-				return result
-			}
-			remaining = parent.Raw
+	list.ForEach(func(_ int, match xmldot.Result) bool {
+		keyParts := make([]string, len(keyNames))
+		for i, kn := range keyNames {
+			keyParts[i] = match.Get(removeNamespacePrefix(kn)).String()
 		}
-	}
-
-	finalSegment := segments[len(segments)-1]
-	elementName, _ := parseXPathSegment(finalSegment)
-	elementName = removeNamespacePrefix(elementName)
-
-	GetFromXPath(xmldot.Get("<root>"+remaining+"</root>", "root"), elementName).ForEach(
-		func(_ int, match xmldot.Result) bool {
-			keyParts := make([]string, len(keyNames))
-			for i, kn := range keyNames {
-				keyParts[i] = match.Get(removeNamespacePrefix(kn)).String()
-			}
-			result[CompositeKey(keyParts...)] = match
-			return true
-		},
-	)
-
+		result[CompositeKey(keyParts...)] = match
+		return true
+	})
 	return result
 }
 

@@ -235,9 +235,8 @@ func (data *CryptoIKEv2Keyring) updateFromBodyXML(ctx context.Context, res xmldo
 	} else {
 		data.Name = types.StringNull()
 	}
-	PeersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PeersKeys := [...]string{"name"}
-	PeersItems := helpers.CollectListItemsXML(PeersParentScope.Raw, "peer", PeersKeys[:])
+	PeersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/peer"), PeersKeys[:])
 	for i := range data.Peers {
 		PeersKeyValues := [...]string{data.Peers[i].Name.ValueString()}
 		r := PeersItems[helpers.CompositeKey(PeersKeyValues[:]...)]

@@ -339,9 +339,8 @@ func (data *BGPAddressFamilyIPv4) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.Ipv4UnicastRedistributeStaticMetric = types.Int64Null()
 	}
-	Ipv4UnicastAggregateAddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4UnicastAggregateAddressesKeys := [...]string{"ipv4-address", "ipv4-mask"}
-	Ipv4UnicastAggregateAddressesItems := helpers.CollectListItemsXML(Ipv4UnicastAggregateAddressesParentScope.Raw, "ipv4-unicast/aggregate-address", Ipv4UnicastAggregateAddressesKeys[:])
+	Ipv4UnicastAggregateAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv4-unicast/aggregate-address"), Ipv4UnicastAggregateAddressesKeys[:])
 	for i := range data.Ipv4UnicastAggregateAddresses {
 		Ipv4UnicastAggregateAddressesKeyValues := [...]string{data.Ipv4UnicastAggregateAddresses[i].Ipv4Address.ValueString(), data.Ipv4UnicastAggregateAddresses[i].Ipv4Mask.ValueString()}
 		r := Ipv4UnicastAggregateAddressesItems[helpers.CompositeKey(Ipv4UnicastAggregateAddressesKeyValues[:]...)]
@@ -356,9 +355,8 @@ func (data *BGPAddressFamilyIPv4) updateFromBodyXML(ctx context.Context, res xml
 			data.Ipv4UnicastAggregateAddresses[i].Ipv4Mask = types.StringNull()
 		}
 	}
-	Ipv4UnicastNetworksMaskParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4UnicastNetworksMaskKeys := [...]string{"number", "mask"}
-	Ipv4UnicastNetworksMaskItems := helpers.CollectListItemsXML(Ipv4UnicastNetworksMaskParentScope.Raw, "ipv4-unicast/network/with-mask", Ipv4UnicastNetworksMaskKeys[:])
+	Ipv4UnicastNetworksMaskItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv4-unicast/network/with-mask"), Ipv4UnicastNetworksMaskKeys[:])
 	for i := range data.Ipv4UnicastNetworksMask {
 		Ipv4UnicastNetworksMaskKeyValues := [...]string{data.Ipv4UnicastNetworksMask[i].Network.ValueString(), data.Ipv4UnicastNetworksMask[i].Mask.ValueString()}
 		r := Ipv4UnicastNetworksMaskItems[helpers.CompositeKey(Ipv4UnicastNetworksMaskKeyValues[:]...)]
@@ -387,9 +385,8 @@ func (data *BGPAddressFamilyIPv4) updateFromBodyXML(ctx context.Context, res xml
 			data.Ipv4UnicastNetworksMask[i].Backdoor = types.BoolNull()
 		}
 	}
-	Ipv4UnicastNetworksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4UnicastNetworksKeys := [...]string{"number"}
-	Ipv4UnicastNetworksItems := helpers.CollectListItemsXML(Ipv4UnicastNetworksParentScope.Raw, "ipv4-unicast/network/no-mask", Ipv4UnicastNetworksKeys[:])
+	Ipv4UnicastNetworksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv4-unicast/network/no-mask"), Ipv4UnicastNetworksKeys[:])
 	for i := range data.Ipv4UnicastNetworks {
 		Ipv4UnicastNetworksKeyValues := [...]string{data.Ipv4UnicastNetworks[i].Network.ValueString()}
 		r := Ipv4UnicastNetworksItems[helpers.CompositeKey(Ipv4UnicastNetworksKeyValues[:]...)]
@@ -413,9 +410,8 @@ func (data *BGPAddressFamilyIPv4) updateFromBodyXML(ctx context.Context, res xml
 			data.Ipv4UnicastNetworks[i].Backdoor = types.BoolNull()
 		}
 	}
-	Ipv4UnicastAdminDistancesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4UnicastAdminDistancesKeys := [...]string{"distance", "srcip", "wildbits"}
-	Ipv4UnicastAdminDistancesItems := helpers.CollectListItemsXML(Ipv4UnicastAdminDistancesParentScope.Raw, "ipv4-unicast/distance/adm-distance", Ipv4UnicastAdminDistancesKeys[:])
+	Ipv4UnicastAdminDistancesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv4-unicast/distance/adm-distance"), Ipv4UnicastAdminDistancesKeys[:])
 	for i := range data.Ipv4UnicastAdminDistances {
 		Ipv4UnicastAdminDistancesKeyValues := [...]string{strconv.FormatInt(data.Ipv4UnicastAdminDistances[i].Distance.ValueInt64(), 10), data.Ipv4UnicastAdminDistances[i].SourceIp.ValueString(), data.Ipv4UnicastAdminDistances[i].Wildcard.ValueString()}
 		r := Ipv4UnicastAdminDistancesItems[helpers.CompositeKey(Ipv4UnicastAdminDistancesKeyValues[:]...)]

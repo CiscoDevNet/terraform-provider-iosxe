@@ -630,9 +630,8 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.UpdateNewinfoPeriodic = types.Int64Null()
 	}
-	IdentitiesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IdentitiesKeys := [...]string{"name"}
-	IdentitiesItems := helpers.CollectListItemsXML(IdentitiesParentScope.Raw, "identity/accounting-list", IdentitiesKeys[:])
+	IdentitiesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/identity/accounting-list"), IdentitiesKeys[:])
 	for i := range data.Identities {
 		IdentitiesKeyValues := [...]string{data.Identities[i].Name.ValueString()}
 		r := IdentitiesItems[helpers.CompositeKey(IdentitiesKeyValues[:]...)]
@@ -709,9 +708,8 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.IdentityDefaultStartStopGroup4 = types.StringNull()
 	}
-	NetworksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	NetworksKeys := [...]string{"id"}
-	NetworksItems := helpers.CollectListItemsXML(NetworksParentScope.Raw, "network", NetworksKeys[:])
+	NetworksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/network"), NetworksKeys[:])
 	for i := range data.Networks {
 		NetworksKeyValues := [...]string{data.Networks[i].Id.ValueString()}
 		r := NetworksItems[helpers.CompositeKey(NetworksKeyValues[:]...)]
@@ -738,9 +736,8 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.SystemGuaranteeFirst = types.BoolNull()
 	}
-	CommandsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CommandsKeys := [...]string{"level", "list-name"}
-	CommandsItems := helpers.CollectListItemsXML(CommandsParentScope.Raw, "commands", CommandsKeys[:])
+	CommandsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/commands"), CommandsKeys[:])
 	for i := range data.Commands {
 		CommandsKeyValues := [...]string{strconv.FormatInt(data.Commands[i].Level.ValueInt64(), 10), data.Commands[i].ListName.ValueString()}
 		r := CommandsItems[helpers.CompositeKey(CommandsKeyValues[:]...)]
@@ -807,9 +804,8 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 			data.Commands[i].Group4Group = types.StringNull()
 		}
 	}
-	ConnectionsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ConnectionsKeys := [...]string{"name"}
-	ConnectionsItems := helpers.CollectListItemsXML(ConnectionsParentScope.Raw, "connection", ConnectionsKeys[:])
+	ConnectionsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/connection"), ConnectionsKeys[:])
 	for i := range data.Connections {
 		ConnectionsKeyValues := [...]string{data.Connections[i].Name.ValueString()}
 		r := ConnectionsItems[helpers.CompositeKey(ConnectionsKeyValues[:]...)]
@@ -913,9 +909,8 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 			data.Connections[i].StopOnlyGroup4 = types.StringNull()
 		}
 	}
-	ExecsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ExecsKeys := [...]string{"name"}
-	ExecsItems := helpers.CollectListItemsXML(ExecsParentScope.Raw, "exec", ExecsKeys[:])
+	ExecsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/exec"), ExecsKeys[:])
 	for i := range data.Execs {
 		ExecsKeyValues := [...]string{data.Execs[i].Name.ValueString()}
 		r := ExecsItems[helpers.CompositeKey(ExecsKeyValues[:]...)]
@@ -1057,9 +1052,8 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Dot1xDefaultStartStopGroupLogger = types.BoolNull()
 	}
-	Dot1xParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Dot1xKeys := [...]string{"name"}
-	Dot1xItems := helpers.CollectListItemsXML(Dot1xParentScope.Raw, "dot1x/accounting-list", Dot1xKeys[:])
+	Dot1xItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/dot1x/accounting-list"), Dot1xKeys[:])
 	for i := range data.Dot1x {
 		Dot1xKeyValues := [...]string{data.Dot1x[i].Name.ValueString()}
 		r := Dot1xItems[helpers.CompositeKey(Dot1xKeyValues[:]...)]

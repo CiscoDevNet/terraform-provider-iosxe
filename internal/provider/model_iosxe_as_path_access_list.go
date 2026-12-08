@@ -130,9 +130,8 @@ func (data *ASPathAccessList) updateFromBodyXML(ctx context.Context, res xmldot.
 	} else {
 		data.Name = types.Int64Null()
 	}
-	EntriesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	EntriesKeys := [...]string{"action", "string"}
-	EntriesItems := helpers.CollectListItemsXML(EntriesParentScope.Raw, "extended-grouping/extended_grouping", EntriesKeys[:])
+	EntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/extended-grouping/extended_grouping"), EntriesKeys[:])
 	for i := range data.Entries {
 		EntriesKeyValues := [...]string{data.Entries[i].Action.ValueString(), data.Entries[i].Regex.ValueString()}
 		r := EntriesItems[helpers.CompositeKey(EntriesKeyValues[:]...)]

@@ -409,9 +409,8 @@ func (data *KeyChain) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.Tcp = types.BoolNull()
 	}
-	KeysParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	KeysKeys := [...]string{"id"}
-	KeysItems := helpers.CollectListItemsXML(KeysParentScope.Raw, "key", KeysKeys[:])
+	KeysItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/key"), KeysKeys[:])
 	for i := range data.Keys {
 		KeysKeyValues := [...]string{data.Keys[i].Id.ValueString()}
 		r := KeysItems[helpers.CompositeKey(KeysKeyValues[:]...)]

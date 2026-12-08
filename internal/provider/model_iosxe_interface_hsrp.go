@@ -433,9 +433,8 @@ func (data *InterfaceHSRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.RedirectUnknown = types.BoolNull()
 	}
-	StandbyListParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	StandbyListKeys := [...]string{"group-number"}
-	StandbyListItems := helpers.CollectListItemsXML(StandbyListParentScope.Raw, "standby-list", StandbyListKeys[:])
+	StandbyListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/standby-list"), StandbyListKeys[:])
 	for i := range data.StandbyList {
 		StandbyListKeyValues := [...]string{strconv.FormatInt(data.StandbyList[i].GroupNumber.ValueInt64(), 10)}
 		r := StandbyListItems[helpers.CompositeKey(StandbyListKeyValues[:]...)]
@@ -474,7 +473,7 @@ func (data *InterfaceHSRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 			data.StandbyList[i].IpAddress = types.StringNull()
 		}
 		IpSecondaryAddressesKeys := [...]string{"address"}
-		IpSecondaryAddressesItems := helpers.CollectListItemsXML(r.Raw, "ip-config/secondary-address", IpSecondaryAddressesKeys[:])
+		IpSecondaryAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "ip-config/secondary-address"), IpSecondaryAddressesKeys[:])
 		for ci := range data.StandbyList[i].IpSecondaryAddresses {
 			IpSecondaryAddressesKeyValues := [...]string{data.StandbyList[i].IpSecondaryAddresses[ci].Address.ValueString()}
 			cr := IpSecondaryAddressesItems[helpers.CompositeKey(IpSecondaryAddressesKeyValues[:]...)]
@@ -499,7 +498,7 @@ func (data *InterfaceHSRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 			data.StandbyList[i].Ipv6LinkLocal = types.StringNull()
 		}
 		Ipv6AddressesKeys := [...]string{"prefix"}
-		Ipv6AddressesItems := helpers.CollectListItemsXML(r.Raw, "ipv6-config/ipv6_prefix", Ipv6AddressesKeys[:])
+		Ipv6AddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "ipv6-config/ipv6_prefix"), Ipv6AddressesKeys[:])
 		for ci := range data.StandbyList[i].Ipv6Addresses {
 			Ipv6AddressesKeyValues := [...]string{data.StandbyList[i].Ipv6Addresses[ci].Prefix.ValueString()}
 			cr := Ipv6AddressesItems[helpers.CompositeKey(Ipv6AddressesKeyValues[:]...)]
@@ -569,7 +568,7 @@ func (data *InterfaceHSRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 			data.StandbyList[i].TimersHoldTimeMsec = types.Int64Null()
 		}
 		TracksKeys := [...]string{"number"}
-		TracksItems := helpers.CollectListItemsXML(r.Raw, "track", TracksKeys[:])
+		TracksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "track"), TracksKeys[:])
 		for ci := range data.StandbyList[i].Tracks {
 			TracksKeyValues := [...]string{strconv.FormatInt(data.StandbyList[i].Tracks[ci].Number.ValueInt64(), 10)}
 			cr := TracksItems[helpers.CompositeKey(TracksKeyValues[:]...)]

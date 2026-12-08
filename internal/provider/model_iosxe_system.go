@@ -1573,9 +1573,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpMulticastRoutingDistributed = types.BoolNull()
 	}
-	MulticastRoutingVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	MulticastRoutingVrfsKeys := [...]string{"name"}
-	MulticastRoutingVrfsItems := helpers.CollectListItemsXML(MulticastRoutingVrfsParentScope.Raw, "ip/Cisco-IOS-XE-multicast:multicast-routing/vrf", MulticastRoutingVrfsKeys[:])
+	MulticastRoutingVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-multicast:multicast-routing/vrf"), MulticastRoutingVrfsKeys[:])
 	for i := range data.MulticastRoutingVrfs {
 		MulticastRoutingVrfsKeyValues := [...]string{data.MulticastRoutingVrfs[i].Vrf.ValueString()}
 		r := MulticastRoutingVrfsItems[helpers.CompositeKey(MulticastRoutingVrfsKeyValues[:]...)]
@@ -1618,9 +1617,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpHttpAuthenticationAaaLoginAuthentication = types.StringNull()
 	}
-	IpHttpAuthenticationAaaCommandAuthorizationParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IpHttpAuthenticationAaaCommandAuthorizationKeys := [...]string{"level"}
-	IpHttpAuthenticationAaaCommandAuthorizationItems := helpers.CollectListItemsXML(IpHttpAuthenticationAaaCommandAuthorizationParentScope.Raw, "ip/Cisco-IOS-XE-http:http/authentication/aaa/command-authorization", IpHttpAuthenticationAaaCommandAuthorizationKeys[:])
+	IpHttpAuthenticationAaaCommandAuthorizationItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-http:http/authentication/aaa/command-authorization"), IpHttpAuthenticationAaaCommandAuthorizationKeys[:])
 	for i := range data.IpHttpAuthenticationAaaCommandAuthorization {
 		IpHttpAuthenticationAaaCommandAuthorizationKeyValues := [...]string{strconv.FormatInt(data.IpHttpAuthenticationAaaCommandAuthorization[i].Level.ValueInt64(), 10)}
 		r := IpHttpAuthenticationAaaCommandAuthorizationItems[helpers.CompositeKey(IpHttpAuthenticationAaaCommandAuthorizationKeyValues[:]...)]
@@ -1698,9 +1696,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpNameServers = types.ListNull(types.StringType)
 	}
-	IpNameServersVrfParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IpNameServersVrfKeys := [...]string{"word"}
-	IpNameServersVrfItems := helpers.CollectListItemsXML(IpNameServersVrfParentScope.Raw, "ip/name-server/vrf", IpNameServersVrfKeys[:])
+	IpNameServersVrfItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/name-server/vrf"), IpNameServersVrfKeys[:])
 	for i := range data.IpNameServersVrf {
 		IpNameServersVrfKeyValues := [...]string{data.IpNameServersVrf[i].Vrf.ValueString()}
 		r := IpNameServersVrfItems[helpers.CompositeKey(IpNameServersVrfKeyValues[:]...)]
@@ -1733,9 +1730,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpDomainLookupRecursive = types.BoolNull()
 	}
-	IpDomainLookupVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IpDomainLookupVrfsKeys := [...]string{"vrf-name"}
-	IpDomainLookupVrfsItems := helpers.CollectListItemsXML(IpDomainLookupVrfsParentScope.Raw, "ip/domain/lookup-settings/lookup/vrf", IpDomainLookupVrfsKeys[:])
+	IpDomainLookupVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/domain/lookup-settings/lookup/vrf"), IpDomainLookupVrfsKeys[:])
 	for i := range data.IpDomainLookupVrfs {
 		IpDomainLookupVrfsKeyValues := [...]string{data.IpDomainLookupVrfs[i].Vrf.ValueString()}
 		r := IpDomainLookupVrfsItems[helpers.CompositeKey(IpDomainLookupVrfsKeyValues[:]...)]
@@ -2058,9 +2054,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.ControlPlaneServicePolicyInput = types.StringNull()
 	}
-	PnpProfilesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PnpProfilesKeys := [...]string{"name"}
-	PnpProfilesItems := helpers.CollectListItemsXML(PnpProfilesParentScope.Raw, "Cisco-IOS-XE-pnp:pnp/profile", PnpProfilesKeys[:])
+	PnpProfilesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-pnp:pnp/profile"), PnpProfilesKeys[:])
 	for i := range data.PnpProfiles {
 		PnpProfilesKeyValues := [...]string{data.PnpProfiles[i].Name.ValueString()}
 		r := PnpProfilesItems[helpers.CompositeKey(PnpProfilesKeyValues[:]...)]
@@ -2180,9 +2175,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpRadiusSourceInterfaceVrf = types.StringNull()
 	}
-	BootSystemFlashFilesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	BootSystemFlashFilesKeys := [...]string{"flash-leaf"}
-	BootSystemFlashFilesItems := helpers.CollectListItemsXML(BootSystemFlashFilesParentScope.Raw, "boot/system/flash/flash-list-ordered-by-user", BootSystemFlashFilesKeys[:])
+	BootSystemFlashFilesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/boot/system/flash/flash-list-ordered-by-user"), BootSystemFlashFilesKeys[:])
 	for i := range data.BootSystemFlashFiles {
 		BootSystemFlashFilesKeyValues := [...]string{data.BootSystemFlashFiles[i].Path.ValueString()}
 		r := BootSystemFlashFilesItems[helpers.CompositeKey(BootSystemFlashFilesKeyValues[:]...)]
@@ -2192,9 +2186,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.BootSystemFlashFiles[i].Path = types.StringNull()
 		}
 	}
-	BootSystemBootfilesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	BootSystemBootfilesKeys := [...]string{"filename"}
-	BootSystemBootfilesItems := helpers.CollectListItemsXML(BootSystemBootfilesParentScope.Raw, "boot/system/bootfile/filename-list-ordered-by-user", BootSystemBootfilesKeys[:])
+	BootSystemBootfilesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/boot/system/bootfile/filename-list-ordered-by-user"), BootSystemBootfilesKeys[:])
 	for i := range data.BootSystemBootfiles {
 		BootSystemBootfilesKeyValues := [...]string{data.BootSystemBootfiles[i].Path.ValueString()}
 		r := BootSystemBootfilesItems[helpers.CompositeKey(BootSystemBootfilesKeyValues[:]...)]
@@ -2209,9 +2202,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.EnableSecretLevel = types.Int64Null()
 	}
-	IpHostsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IpHostsKeys := [...]string{"name"}
-	IpHostsItems := helpers.CollectListItemsXML(IpHostsParentScope.Raw, "ip/host/host-list", IpHostsKeys[:])
+	IpHostsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/host/host-list"), IpHostsKeys[:])
 	for i := range data.IpHosts {
 		IpHostsKeyValues := [...]string{data.IpHosts[i].Name.ValueString()}
 		r := IpHostsItems[helpers.CompositeKey(IpHostsKeyValues[:]...)]
@@ -2226,9 +2218,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.IpHosts[i].Ips = types.ListNull(types.StringType)
 		}
 	}
-	IpHostsVrfParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IpHostsVrfKeys := [...]string{"vrf-name"}
-	IpHostsVrfItems := helpers.CollectListItemsXML(IpHostsVrfParentScope.Raw, "ip/host/vrf", IpHostsVrfKeys[:])
+	IpHostsVrfItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/host/vrf"), IpHostsVrfKeys[:])
 	for i := range data.IpHostsVrf {
 		IpHostsVrfKeyValues := [...]string{data.IpHostsVrf[i].Vrf.ValueString()}
 		r := IpHostsVrfItems[helpers.CompositeKey(IpHostsVrfKeyValues[:]...)]
@@ -2238,7 +2229,7 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.IpHostsVrf[i].Vrf = types.StringNull()
 		}
 		HostsKeys := [...]string{"host-name"}
-		HostsItems := helpers.CollectListItemsXML(r.Raw, "host-name", HostsKeys[:])
+		HostsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "host-name"), HostsKeys[:])
 		for ci := range data.IpHostsVrf[i].Hosts {
 			HostsKeyValues := [...]string{data.IpHostsVrf[i].Hosts[ci].Name.ValueString()}
 			cr := HostsItems[helpers.CompositeKey(HostsKeyValues[:]...)]
@@ -2366,9 +2357,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.Version = types.StringNull()
 	}
-	TrackObjectsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	TrackObjectsKeys := [...]string{"object-number"}
-	TrackObjectsItems := helpers.CollectListItemsXML(TrackObjectsParentScope.Raw, "track/Cisco-IOS-XE-track:tracked-object-v2", TrackObjectsKeys[:])
+	TrackObjectsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/track/Cisco-IOS-XE-track:tracked-object-v2"), TrackObjectsKeys[:])
 	for i := range data.TrackObjects {
 		TrackObjectsKeyValues := [...]string{data.TrackObjects[i].Number.ValueString()}
 		r := TrackObjectsItems[helpers.CompositeKey(TrackObjectsKeyValues[:]...)]
@@ -2569,9 +2559,8 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.DeviceClassifier = types.BoolNull()
 	}
-	TableMapsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	TableMapsKeys := [...]string{"name"}
-	TableMapsItems := helpers.CollectListItemsXML(TableMapsParentScope.Raw, "table-map", TableMapsKeys[:])
+	TableMapsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/table-map"), TableMapsKeys[:])
 	for i := range data.TableMaps {
 		TableMapsKeyValues := [...]string{data.TableMaps[i].Name.ValueString()}
 		r := TableMapsItems[helpers.CompositeKey(TableMapsKeyValues[:]...)]
@@ -2586,7 +2575,7 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.TableMaps[i].Default = types.StringNull()
 		}
 		MappingsKeys := [...]string{"from"}
-		MappingsItems := helpers.CollectListItemsXML(r.Raw, "Cisco-IOS-XE-qos:map-list", MappingsKeys[:])
+		MappingsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "Cisco-IOS-XE-qos:map-list"), MappingsKeys[:])
 		for ci := range data.TableMaps[i].Mappings {
 			MappingsKeyValues := [...]string{strconv.FormatInt(data.TableMaps[i].Mappings[ci].From.ValueInt64(), 10)}
 			cr := MappingsItems[helpers.CompositeKey(MappingsKeyValues[:]...)]

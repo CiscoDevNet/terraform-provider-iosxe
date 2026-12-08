@@ -160,9 +160,8 @@ func (data SLA) addToBodyXML(ctx context.Context, config SLA, body netconf.Body)
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *SLA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	EntriesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	EntriesKeys := [...]string{"number"}
-	EntriesItems := helpers.CollectListItemsXML(EntriesParentScope.Raw, "entry", EntriesKeys[:])
+	EntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/entry"), EntriesKeys[:])
 	for i := range data.Entries {
 		EntriesKeyValues := [...]string{strconv.FormatInt(data.Entries[i].Number.ValueInt64(), 10)}
 		r := EntriesItems[helpers.CompositeKey(EntriesKeyValues[:]...)]
@@ -187,9 +186,8 @@ func (data *SLA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Entries[i].IcmpEchoFrequency = types.Int64Null()
 		}
 	}
-	SchedulesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	SchedulesKeys := [...]string{"entry-number"}
-	SchedulesItems := helpers.CollectListItemsXML(SchedulesParentScope.Raw, "schedule", SchedulesKeys[:])
+	SchedulesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/schedule"), SchedulesKeys[:])
 	for i := range data.Schedules {
 		SchedulesKeyValues := [...]string{strconv.FormatInt(data.Schedules[i].EntryNumber.ValueInt64(), 10)}
 		r := SchedulesItems[helpers.CompositeKey(SchedulesKeyValues[:]...)]

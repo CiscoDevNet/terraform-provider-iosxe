@@ -362,9 +362,8 @@ func (data *EVPN) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.MulticastAdvertise = types.BoolNull()
 	}
-	ProfilesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ProfilesKeys := [...]string{"name"}
-	ProfilesItems := helpers.CollectListItemsXML(ProfilesParentScope.Raw, "l2-profile/evpn/profile/profile-name-list", ProfilesKeys[:])
+	ProfilesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/l2-profile/evpn/profile/profile-name-list"), ProfilesKeys[:])
 	for i := range data.Profiles {
 		ProfilesKeyValues := [...]string{data.Profiles[i].Name.ValueString()}
 		r := ProfilesItems[helpers.CompositeKey(ProfilesKeyValues[:]...)]

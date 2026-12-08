@@ -155,9 +155,8 @@ func (data *BridgeDomain) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 	} else {
 		data.MemberVni = types.Int64Null()
 	}
-	MemberInterfacesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	MemberInterfacesKeys := [...]string{"interface"}
-	MemberInterfacesItems := helpers.CollectListItemsXML(MemberInterfacesParentScope.Raw, "member/member-interface", MemberInterfacesKeys[:])
+	MemberInterfacesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/member/member-interface"), MemberInterfacesKeys[:])
 	for i := range data.MemberInterfaces {
 		MemberInterfacesKeyValues := [...]string{data.MemberInterfaces[i].Interface.ValueString()}
 		r := MemberInterfacesItems[helpers.CompositeKey(MemberInterfacesKeyValues[:]...)]
@@ -167,7 +166,7 @@ func (data *BridgeDomain) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.MemberInterfaces[i].Interface = types.StringNull()
 		}
 		ServiceInstancesKeys := [...]string{"instance-id"}
-		ServiceInstancesItems := helpers.CollectListItemsXML(r.Raw, "service-instance-list", ServiceInstancesKeys[:])
+		ServiceInstancesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "service-instance-list"), ServiceInstancesKeys[:])
 		for ci := range data.MemberInterfaces[i].ServiceInstances {
 			ServiceInstancesKeyValues := [...]string{strconv.FormatInt(data.MemberInterfaces[i].ServiceInstances[ci].InstanceId.ValueInt64(), 10)}
 			cr := ServiceInstancesItems[helpers.CompositeKey(ServiceInstancesKeyValues[:]...)]

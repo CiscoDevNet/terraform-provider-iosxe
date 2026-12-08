@@ -182,9 +182,8 @@ func (data CryptoPKI) addToBodyXML(ctx context.Context, config CryptoPKI, body n
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *CryptoPKI) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	TrustpointsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	TrustpointsKeys := [...]string{"id"}
-	TrustpointsItems := helpers.CollectListItemsXML(TrustpointsParentScope.Raw, "trustpoint", TrustpointsKeys[:])
+	TrustpointsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/trustpoint"), TrustpointsKeys[:])
 	for i := range data.Trustpoints {
 		TrustpointsKeyValues := [...]string{data.Trustpoints[i].Id.ValueString()}
 		r := TrustpointsItems[helpers.CompositeKey(TrustpointsKeyValues[:]...)]

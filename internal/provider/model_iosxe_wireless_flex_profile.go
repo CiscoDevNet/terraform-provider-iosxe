@@ -205,9 +205,8 @@ func (data *WirelessFlexProfile) updateFromBodyXML(ctx context.Context, res xmld
 	} else {
 		data.Predownload = types.BoolNull()
 	}
-	VlanNamesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VlanNamesKeys := [...]string{"interface-name"}
-	VlanNamesItems := helpers.CollectListItemsXML(VlanNamesParentScope.Raw, "if-name-vlan-ids/if-name-vlan-id", VlanNamesKeys[:])
+	VlanNamesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/if-name-vlan-ids/if-name-vlan-id"), VlanNamesKeys[:])
 	for i := range data.VlanNames {
 		VlanNamesKeyValues := [...]string{data.VlanNames[i].Name.ValueString()}
 		r := VlanNamesItems[helpers.CompositeKey(VlanNamesKeyValues[:]...)]
@@ -222,9 +221,8 @@ func (data *WirelessFlexProfile) updateFromBodyXML(ctx context.Context, res xmld
 			data.VlanNames[i].VlanId = types.Int64Null()
 		}
 	}
-	AclPoliciesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	AclPoliciesKeys := [...]string{"acl-name"}
-	AclPoliciesItems := helpers.CollectListItemsXML(AclPoliciesParentScope.Raw, "policy-acls/policy-acl", AclPoliciesKeys[:])
+	AclPoliciesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/policy-acls/policy-acl"), AclPoliciesKeys[:])
 	for i := range data.AclPolicies {
 		AclPoliciesKeyValues := [...]string{data.AclPolicies[i].Name.ValueString()}
 		r := AclPoliciesItems[helpers.CompositeKey(AclPoliciesKeyValues[:]...)]

@@ -212,9 +212,8 @@ func (data *InterfaceVRRPV2) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.IpPrimaryAddress = types.StringNull()
 	}
-	IpSecondaryAddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IpSecondaryAddressesKeys := [...]string{"address"}
-	IpSecondaryAddressesItems := helpers.CollectListItemsXML(IpSecondaryAddressesParentScope.Raw, "ip/secondary", IpSecondaryAddressesKeys[:])
+	IpSecondaryAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/secondary"), IpSecondaryAddressesKeys[:])
 	for i := range data.IpSecondaryAddresses {
 		IpSecondaryAddressesKeyValues := [...]string{data.IpSecondaryAddresses[i].Address.ValueString()}
 		r := IpSecondaryAddressesItems[helpers.CompositeKey(IpSecondaryAddressesKeyValues[:]...)]
@@ -265,9 +264,8 @@ func (data *InterfaceVRRPV2) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Description = types.StringNull()
 	}
-	TracksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	TracksKeys := [...]string{"object-id"}
-	TracksItems := helpers.CollectListItemsXML(TracksParentScope.Raw, "track/event", TracksKeys[:])
+	TracksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/track/event"), TracksKeys[:])
 	for i := range data.Tracks {
 		TracksKeyValues := [...]string{strconv.FormatInt(data.Tracks[i].ObjectId.ValueInt64(), 10)}
 		r := TracksItems[helpers.CompositeKey(TracksKeyValues[:]...)]

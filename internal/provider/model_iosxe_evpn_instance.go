@@ -343,9 +343,8 @@ func (data *EVPNInstance) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 	} else {
 		data.VlanBasedRouteTargetExportLegacy = types.StringNull()
 	}
-	VlanBasedRouteTargetExportsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VlanBasedRouteTargetExportsKeys := [...]string{"rt-value"}
-	VlanBasedRouteTargetExportsItems := helpers.CollectListItemsXML(VlanBasedRouteTargetExportsParentScope.Raw, "vlan-based/route-target-v2/export", VlanBasedRouteTargetExportsKeys[:])
+	VlanBasedRouteTargetExportsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/vlan-based/route-target-v2/export"), VlanBasedRouteTargetExportsKeys[:])
 	for i := range data.VlanBasedRouteTargetExports {
 		VlanBasedRouteTargetExportsKeyValues := [...]string{data.VlanBasedRouteTargetExports[i].RouteTarget.ValueString()}
 		r := VlanBasedRouteTargetExportsItems[helpers.CompositeKey(VlanBasedRouteTargetExportsKeyValues[:]...)]
@@ -355,9 +354,8 @@ func (data *EVPNInstance) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.VlanBasedRouteTargetExports[i].RouteTarget = types.StringNull()
 		}
 	}
-	VlanBasedRouteTargetImportsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VlanBasedRouteTargetImportsKeys := [...]string{"rt-value"}
-	VlanBasedRouteTargetImportsItems := helpers.CollectListItemsXML(VlanBasedRouteTargetImportsParentScope.Raw, "vlan-based/route-target-v2/import", VlanBasedRouteTargetImportsKeys[:])
+	VlanBasedRouteTargetImportsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/vlan-based/route-target-v2/import"), VlanBasedRouteTargetImportsKeys[:])
 	for i := range data.VlanBasedRouteTargetImports {
 		VlanBasedRouteTargetImportsKeyValues := [...]string{data.VlanBasedRouteTargetImports[i].RouteTarget.ValueString()}
 		r := VlanBasedRouteTargetImportsItems[helpers.CompositeKey(VlanBasedRouteTargetImportsKeyValues[:]...)]

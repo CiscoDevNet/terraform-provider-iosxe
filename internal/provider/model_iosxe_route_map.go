@@ -842,9 +842,8 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.Name = types.StringNull()
 	}
-	EntriesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	EntriesKeys := [...]string{"seq_no"}
-	EntriesItems := helpers.CollectListItemsXML(EntriesParentScope.Raw, "Cisco-IOS-XE-route-map:route-map-without-order-seq", EntriesKeys[:])
+	EntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq"), EntriesKeys[:])
 	for i := range data.Entries {
 		EntriesKeyValues := [...]string{strconv.FormatInt(data.Entries[i].Seq.ValueInt64(), 10)}
 		r := EntriesItems[helpers.CompositeKey(EntriesKeyValues[:]...)]
@@ -859,7 +858,7 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 			data.Entries[i].Operation = types.StringNull()
 		}
 		DescriptionsKeys := [...]string{"description-leaf"}
-		DescriptionsItems := helpers.CollectListItemsXML(r.Raw, "descriptions", DescriptionsKeys[:])
+		DescriptionsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "descriptions"), DescriptionsKeys[:])
 		for ci := range data.Entries[i].Descriptions {
 			DescriptionsKeyValues := [...]string{data.Entries[i].Descriptions[ci].Description.ValueString()}
 			cr := DescriptionsItems[helpers.CompositeKey(DescriptionsKeyValues[:]...)]
@@ -1351,7 +1350,7 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 			data.Entries[i].SetAsPathReplaceAny = types.BoolNull()
 		}
 		SetAsPathReplaceAsKeys := [...]string{"as-number"}
-		SetAsPathReplaceAsItems := helpers.CollectListItemsXML(r.Raw, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/as-path/replace/as-container", SetAsPathReplaceAsKeys[:])
+		SetAsPathReplaceAsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/as-path/replace/as-container"), SetAsPathReplaceAsKeys[:])
 		for ci := range data.Entries[i].SetAsPathReplaceAs {
 			SetAsPathReplaceAsKeyValues := [...]string{data.Entries[i].SetAsPathReplaceAs[ci].AsNumber.ValueString()}
 			cr := SetAsPathReplaceAsItems[helpers.CompositeKey(SetAsPathReplaceAsKeyValues[:]...)]

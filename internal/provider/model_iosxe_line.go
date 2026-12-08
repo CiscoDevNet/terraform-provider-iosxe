@@ -519,9 +519,8 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	ConsoleParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ConsoleKeys := [...]string{"first"}
-	ConsoleItems := helpers.CollectListItemsXML(ConsoleParentScope.Raw, "console", ConsoleKeys[:])
+	ConsoleItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/console"), ConsoleKeys[:])
 	for i := range data.Console {
 		ConsoleKeyValues := [...]string{data.Console[i].First.ValueString()}
 		r := ConsoleItems[helpers.CompositeKey(ConsoleKeyValues[:]...)]
@@ -607,9 +606,8 @@ func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Console[i].TransportOutput = types.SetNull(types.StringType)
 		}
 	}
-	VtyParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VtyKeys := [...]string{"first"}
-	VtyItems := helpers.CollectListItemsXML(VtyParentScope.Raw, "vty", VtyKeys[:])
+	VtyItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/vty"), VtyKeys[:])
 	for i := range data.Vty {
 		VtyKeyValues := [...]string{strconv.FormatInt(data.Vty[i].First.ValueInt64(), 10)}
 		r := VtyItems[helpers.CompositeKey(VtyKeyValues[:]...)]
@@ -624,7 +622,7 @@ func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Vty[i].Last = types.Int64Null()
 		}
 		AccessClassesKeys := [...]string{"direction"}
-		AccessClassesItems := helpers.CollectListItemsXML(r.Raw, "access-class/acccess-list", AccessClassesKeys[:])
+		AccessClassesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "access-class/acccess-list"), AccessClassesKeys[:])
 		for ci := range data.Vty[i].AccessClasses {
 			AccessClassesKeyValues := [...]string{data.Vty[i].AccessClasses[ci].Direction.ValueString()}
 			cr := AccessClassesItems[helpers.CompositeKey(AccessClassesKeyValues[:]...)]
@@ -767,9 +765,8 @@ func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Vty[i].TransportOutput = types.SetNull(types.StringType)
 		}
 	}
-	AuxParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	AuxKeys := [...]string{"first"}
-	AuxItems := helpers.CollectListItemsXML(AuxParentScope.Raw, "aux", AuxKeys[:])
+	AuxItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/aux"), AuxKeys[:])
 	for i := range data.Aux {
 		AuxKeyValues := [...]string{data.Aux[i].First.ValueString()}
 		r := AuxItems[helpers.CompositeKey(AuxKeyValues[:]...)]

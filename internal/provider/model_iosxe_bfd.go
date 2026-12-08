@@ -371,9 +371,8 @@ func (data BFD) addToBodyXML(ctx context.Context, config BFD, body netconf.Body)
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *BFD) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	Ipv4BothVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4BothVrfsKeys := [...]string{"dst-vrf", "dest-ip", "src-vrf", "src-ip"}
-	Ipv4BothVrfsItems := helpers.CollectListItemsXML(Ipv4BothVrfsParentScope.Raw, "Cisco-IOS-XE-bfd:map/ipv4-list-with-both-vrf/ipv4", Ipv4BothVrfsKeys[:])
+	Ipv4BothVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-both-vrf/ipv4"), Ipv4BothVrfsKeys[:])
 	for i := range data.Ipv4BothVrfs {
 		Ipv4BothVrfsKeyValues := [...]string{data.Ipv4BothVrfs[i].DstVrf.ValueString(), data.Ipv4BothVrfs[i].DestIp.ValueString(), data.Ipv4BothVrfs[i].SrcVrf.ValueString(), data.Ipv4BothVrfs[i].SrcIp.ValueString()}
 		r := Ipv4BothVrfsItems[helpers.CompositeKey(Ipv4BothVrfsKeyValues[:]...)]
@@ -403,9 +402,8 @@ func (data *BFD) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv4BothVrfs[i].TemplateName = types.StringNull()
 		}
 	}
-	Ipv4WithoutVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4WithoutVrfsKeys := [...]string{"dest-ip", "src-ip"}
-	Ipv4WithoutVrfsItems := helpers.CollectListItemsXML(Ipv4WithoutVrfsParentScope.Raw, "Cisco-IOS-XE-bfd:map/ipv4-list-without-vrf/ipv4", Ipv4WithoutVrfsKeys[:])
+	Ipv4WithoutVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-without-vrf/ipv4"), Ipv4WithoutVrfsKeys[:])
 	for i := range data.Ipv4WithoutVrfs {
 		Ipv4WithoutVrfsKeyValues := [...]string{data.Ipv4WithoutVrfs[i].DestIp.ValueString(), data.Ipv4WithoutVrfs[i].SrcIp.ValueString()}
 		r := Ipv4WithoutVrfsItems[helpers.CompositeKey(Ipv4WithoutVrfsKeyValues[:]...)]
@@ -425,9 +423,8 @@ func (data *BFD) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv4WithoutVrfs[i].TemplateName = types.StringNull()
 		}
 	}
-	Ipv4WithSrcVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4WithSrcVrfsKeys := [...]string{"dest-ip", "src-vrf", "src-ip"}
-	Ipv4WithSrcVrfsItems := helpers.CollectListItemsXML(Ipv4WithSrcVrfsParentScope.Raw, "Cisco-IOS-XE-bfd:map/ipv4-list-with-src-vrf/ipv4", Ipv4WithSrcVrfsKeys[:])
+	Ipv4WithSrcVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-src-vrf/ipv4"), Ipv4WithSrcVrfsKeys[:])
 	for i := range data.Ipv4WithSrcVrfs {
 		Ipv4WithSrcVrfsKeyValues := [...]string{data.Ipv4WithSrcVrfs[i].DestIp.ValueString(), data.Ipv4WithSrcVrfs[i].SrcVrf.ValueString(), data.Ipv4WithSrcVrfs[i].SrcIp.ValueString()}
 		r := Ipv4WithSrcVrfsItems[helpers.CompositeKey(Ipv4WithSrcVrfsKeyValues[:]...)]
@@ -452,9 +449,8 @@ func (data *BFD) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv4WithSrcVrfs[i].TemplateName = types.StringNull()
 		}
 	}
-	Ipv4WithDstVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4WithDstVrfsKeys := [...]string{"dst-vrf", "dest-ip", "src-ip"}
-	Ipv4WithDstVrfsItems := helpers.CollectListItemsXML(Ipv4WithDstVrfsParentScope.Raw, "Cisco-IOS-XE-bfd:map/ipv4-list-with-dst-vrf/ipv4", Ipv4WithDstVrfsKeys[:])
+	Ipv4WithDstVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-dst-vrf/ipv4"), Ipv4WithDstVrfsKeys[:])
 	for i := range data.Ipv4WithDstVrfs {
 		Ipv4WithDstVrfsKeyValues := [...]string{data.Ipv4WithDstVrfs[i].DstVrf.ValueString(), data.Ipv4WithDstVrfs[i].DestIp.ValueString(), data.Ipv4WithDstVrfs[i].SrcIp.ValueString()}
 		r := Ipv4WithDstVrfsItems[helpers.CompositeKey(Ipv4WithDstVrfsKeyValues[:]...)]
@@ -479,9 +475,8 @@ func (data *BFD) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv4WithDstVrfs[i].TemplateName = types.StringNull()
 		}
 	}
-	Ipv6WithBothVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6WithBothVrfsKeys := [...]string{"dst-vrf", "dest-ipv6", "src-vrf", "src-ipv6"}
-	Ipv6WithBothVrfsItems := helpers.CollectListItemsXML(Ipv6WithBothVrfsParentScope.Raw, "Cisco-IOS-XE-bfd:map/ipv6-list-with-both-vrf/ipv6", Ipv6WithBothVrfsKeys[:])
+	Ipv6WithBothVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-both-vrf/ipv6"), Ipv6WithBothVrfsKeys[:])
 	for i := range data.Ipv6WithBothVrfs {
 		Ipv6WithBothVrfsKeyValues := [...]string{data.Ipv6WithBothVrfs[i].DstVrf.ValueString(), data.Ipv6WithBothVrfs[i].DestIpv6.ValueString(), data.Ipv6WithBothVrfs[i].SrcVrf.ValueString(), data.Ipv6WithBothVrfs[i].SrcIpv6.ValueString()}
 		r := Ipv6WithBothVrfsItems[helpers.CompositeKey(Ipv6WithBothVrfsKeyValues[:]...)]
@@ -511,9 +506,8 @@ func (data *BFD) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6WithBothVrfs[i].TemplateName = types.StringNull()
 		}
 	}
-	Ipv6WithoutVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6WithoutVrfsKeys := [...]string{"dest-ipv6", "src-ipv6"}
-	Ipv6WithoutVrfsItems := helpers.CollectListItemsXML(Ipv6WithoutVrfsParentScope.Raw, "Cisco-IOS-XE-bfd:map/ipv6-list-without-vrf/ipv6", Ipv6WithoutVrfsKeys[:])
+	Ipv6WithoutVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-without-vrf/ipv6"), Ipv6WithoutVrfsKeys[:])
 	for i := range data.Ipv6WithoutVrfs {
 		Ipv6WithoutVrfsKeyValues := [...]string{data.Ipv6WithoutVrfs[i].DestIpv6.ValueString(), data.Ipv6WithoutVrfs[i].SrcIpv6.ValueString()}
 		r := Ipv6WithoutVrfsItems[helpers.CompositeKey(Ipv6WithoutVrfsKeyValues[:]...)]
@@ -533,9 +527,8 @@ func (data *BFD) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6WithoutVrfs[i].TemplateName = types.StringNull()
 		}
 	}
-	Ipv6WithSrcVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6WithSrcVrfsKeys := [...]string{"dest-ipv6", "src-vrf", "src-ipv6"}
-	Ipv6WithSrcVrfsItems := helpers.CollectListItemsXML(Ipv6WithSrcVrfsParentScope.Raw, "Cisco-IOS-XE-bfd:map/ipv6-list-with-src-vrf/ipv6", Ipv6WithSrcVrfsKeys[:])
+	Ipv6WithSrcVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-src-vrf/ipv6"), Ipv6WithSrcVrfsKeys[:])
 	for i := range data.Ipv6WithSrcVrfs {
 		Ipv6WithSrcVrfsKeyValues := [...]string{data.Ipv6WithSrcVrfs[i].DestIpv6.ValueString(), data.Ipv6WithSrcVrfs[i].SrcVrf.ValueString(), data.Ipv6WithSrcVrfs[i].SrcIpv6.ValueString()}
 		r := Ipv6WithSrcVrfsItems[helpers.CompositeKey(Ipv6WithSrcVrfsKeyValues[:]...)]
@@ -560,9 +553,8 @@ func (data *BFD) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6WithSrcVrfs[i].TemplateName = types.StringNull()
 		}
 	}
-	Ipv6WithDstVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6WithDstVrfsKeys := [...]string{"dst-vrf", "dest-ipv6", "src-ipv6"}
-	Ipv6WithDstVrfsItems := helpers.CollectListItemsXML(Ipv6WithDstVrfsParentScope.Raw, "Cisco-IOS-XE-bfd:map/ipv6-list-with-dst-vrf/ipv6", Ipv6WithDstVrfsKeys[:])
+	Ipv6WithDstVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-dst-vrf/ipv6"), Ipv6WithDstVrfsKeys[:])
 	for i := range data.Ipv6WithDstVrfs {
 		Ipv6WithDstVrfsKeyValues := [...]string{data.Ipv6WithDstVrfs[i].DstVrf.ValueString(), data.Ipv6WithDstVrfs[i].DestIpv6.ValueString(), data.Ipv6WithDstVrfs[i].SrcIpv6.ValueString()}
 		r := Ipv6WithDstVrfsItems[helpers.CompositeKey(Ipv6WithDstVrfsKeyValues[:]...)]

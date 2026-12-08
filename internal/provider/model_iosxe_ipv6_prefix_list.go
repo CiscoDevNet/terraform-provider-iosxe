@@ -161,9 +161,8 @@ func (data IPv6PrefixList) addToBodyXML(ctx context.Context, config IPv6PrefixLi
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *IPv6PrefixList) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	PrefixesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PrefixesKeys := [...]string{"name", "no"}
-	PrefixesItems := helpers.CollectListItemsXML(PrefixesParentScope.Raw, "prefixes", PrefixesKeys[:])
+	PrefixesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/prefixes"), PrefixesKeys[:])
 	for i := range data.Prefixes {
 		PrefixesKeyValues := [...]string{data.Prefixes[i].Name.ValueString(), strconv.FormatInt(data.Prefixes[i].Seq.ValueInt64(), 10)}
 		r := PrefixesItems[helpers.CompositeKey(PrefixesKeyValues[:]...)]
@@ -198,9 +197,8 @@ func (data *IPv6PrefixList) updateFromBodyXML(ctx context.Context, res xmldot.Re
 			data.Prefixes[i].Le = types.Int64Null()
 		}
 	}
-	PrefixListDescriptionParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PrefixListDescriptionKeys := [...]string{"name"}
-	PrefixListDescriptionItems := helpers.CollectListItemsXML(PrefixListDescriptionParentScope.Raw, "prefix-list-description", PrefixListDescriptionKeys[:])
+	PrefixListDescriptionItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/prefix-list-description"), PrefixListDescriptionKeys[:])
 	for i := range data.PrefixListDescription {
 		PrefixListDescriptionKeyValues := [...]string{data.PrefixListDescription[i].Name.ValueString()}
 		r := PrefixListDescriptionItems[helpers.CompositeKey(PrefixListDescriptionKeyValues[:]...)]

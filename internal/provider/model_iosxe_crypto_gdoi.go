@@ -628,9 +628,8 @@ func (data *CryptoGDOI) updateFromBodyXML(ctx context.Context, res xmldot.Result
 	} else {
 		data.ServerLocalSaReceiveOnly = types.BoolNull()
 	}
-	ServerLocalSaIpsecParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ServerLocalSaIpsecKeys := [...]string{"sequence"}
-	ServerLocalSaIpsecItems := helpers.CollectListItemsXML(ServerLocalSaIpsecParentScope.Raw, "server/local/sa/ipsec", ServerLocalSaIpsecKeys[:])
+	ServerLocalSaIpsecItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/server/local/sa/ipsec"), ServerLocalSaIpsecKeys[:])
 	for i := range data.ServerLocalSaIpsec {
 		ServerLocalSaIpsecKeyValues := [...]string{strconv.FormatInt(data.ServerLocalSaIpsec[i].Sequence.ValueInt64(), 10)}
 		r := ServerLocalSaIpsecItems[helpers.CompositeKey(ServerLocalSaIpsecKeyValues[:]...)]

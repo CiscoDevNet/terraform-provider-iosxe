@@ -1021,9 +1021,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.MplsLdpSync = types.BoolNull()
 	}
-	NeighborsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	NeighborsKeys := [...]string{"ip"}
-	NeighborsItems := helpers.CollectListItemsXML(NeighborsParentScope.Raw, "neighbor", NeighborsKeys[:])
+	NeighborsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/neighbor"), NeighborsKeys[:])
 	for i := range data.Neighbors {
 		NeighborsKeyValues := [...]string{data.Neighbors[i].Ip.ValueString()}
 		r := NeighborsItems[helpers.CompositeKey(NeighborsKeyValues[:]...)]
@@ -1043,9 +1042,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Neighbors[i].Cost = types.Int64Null()
 		}
 	}
-	NetworksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	NetworksKeys := [...]string{"ip", "wildcard"}
-	NetworksItems := helpers.CollectListItemsXML(NetworksParentScope.Raw, "network", NetworksKeys[:])
+	NetworksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/network"), NetworksKeys[:])
 	for i := range data.Networks {
 		NetworksKeyValues := [...]string{data.Networks[i].Ip.ValueString(), data.Networks[i].Wildcard.ValueString()}
 		r := NetworksItems[helpers.CompositeKey(NetworksKeyValues[:]...)]
@@ -1082,9 +1080,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.Shutdown = types.BoolNull()
 	}
-	SummaryAddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	SummaryAddressesKeys := [...]string{"ip", "mask"}
-	SummaryAddressesItems := helpers.CollectListItemsXML(SummaryAddressesParentScope.Raw, "summary-address", SummaryAddressesKeys[:])
+	SummaryAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/summary-address"), SummaryAddressesKeys[:])
 	for i := range data.SummaryAddresses {
 		SummaryAddressesKeyValues := [...]string{data.SummaryAddresses[i].Ip.ValueString(), data.SummaryAddresses[i].Mask.ValueString()}
 		r := SummaryAddressesItems[helpers.CompositeKey(SummaryAddressesKeyValues[:]...)]
@@ -1099,9 +1096,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.SummaryAddresses[i].Mask = types.StringNull()
 		}
 	}
-	AreasParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	AreasKeys := [...]string{"area-id"}
-	AreasItems := helpers.CollectListItemsXML(AreasParentScope.Raw, "area", AreasKeys[:])
+	AreasItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/area"), AreasKeys[:])
 	for i := range data.Areas {
 		AreasKeyValues := [...]string{data.Areas[i].AreaId.ValueString()}
 		r := AreasItems[helpers.CompositeKey(AreasKeyValues[:]...)]
@@ -1354,9 +1350,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.RedistributeConnectedNssaOnly = types.BoolNull()
 	}
-	RedistributeOspfParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	RedistributeOspfKeys := [...]string{"process-id"}
-	RedistributeOspfItems := helpers.CollectListItemsXML(RedistributeOspfParentScope.Raw, "redistribute/ospf", RedistributeOspfKeys[:])
+	RedistributeOspfItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/redistribute/ospf"), RedistributeOspfKeys[:])
 	for i := range data.RedistributeOspf {
 		RedistributeOspfKeyValues := [...]string{strconv.FormatInt(data.RedistributeOspf[i].ProcessId.ValueInt64(), 10)}
 		r := RedistributeOspfItems[helpers.CompositeKey(RedistributeOspfKeyValues[:]...)]
@@ -1438,9 +1433,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.RedistributeOspf[i].Vrf = types.StringNull()
 		}
 	}
-	DistributeListInAccessListsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	DistributeListInAccessListsKeys := [...]string{"in"}
-	DistributeListInAccessListsItems := helpers.CollectListItemsXML(DistributeListInAccessListsParentScope.Raw, "distribute-list/access-list/access-list-in", DistributeListInAccessListsKeys[:])
+	DistributeListInAccessListsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/distribute-list/access-list/access-list-in"), DistributeListInAccessListsKeys[:])
 	for i := range data.DistributeListInAccessLists {
 		DistributeListInAccessListsKeyValues := [...]string{data.DistributeListInAccessLists[i].In.ValueString()}
 		r := DistributeListInAccessListsItems[helpers.CompositeKey(DistributeListInAccessListsKeyValues[:]...)]
@@ -1455,9 +1449,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.DistributeListInAccessLists[i].AccessList = types.StringNull()
 		}
 	}
-	DistributeListOutAccessListsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	DistributeListOutAccessListsKeys := [...]string{"out"}
-	DistributeListOutAccessListsItems := helpers.CollectListItemsXML(DistributeListOutAccessListsParentScope.Raw, "distribute-list/access-list/access-list-out", DistributeListOutAccessListsKeys[:])
+	DistributeListOutAccessListsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/distribute-list/access-list/access-list-out"), DistributeListOutAccessListsKeys[:])
 	for i := range data.DistributeListOutAccessLists {
 		DistributeListOutAccessListsKeyValues := [...]string{data.DistributeListOutAccessLists[i].Out.ValueString()}
 		r := DistributeListOutAccessListsItems[helpers.CompositeKey(DistributeListOutAccessListsKeyValues[:]...)]
@@ -1472,9 +1465,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.DistributeListOutAccessLists[i].AccessList = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableGigabitEthernetsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableGigabitEthernetsKeys := [...]string{"name"}
-	PassiveInterfaceDisableGigabitEthernetsItems := helpers.CollectListItemsXML(PassiveInterfaceDisableGigabitEthernetsParentScope.Raw, "passive-interface-config/disable-interface/GigabitEthernet", PassiveInterfaceDisableGigabitEthernetsKeys[:])
+	PassiveInterfaceDisableGigabitEthernetsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/GigabitEthernet"), PassiveInterfaceDisableGigabitEthernetsKeys[:])
 	for i := range data.PassiveInterfaceDisableGigabitEthernets {
 		PassiveInterfaceDisableGigabitEthernetsKeyValues := [...]string{data.PassiveInterfaceDisableGigabitEthernets[i].Name.ValueString()}
 		r := PassiveInterfaceDisableGigabitEthernetsItems[helpers.CompositeKey(PassiveInterfaceDisableGigabitEthernetsKeyValues[:]...)]
@@ -1484,9 +1476,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableGigabitEthernets[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableTwoGigabitEthernetsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableTwoGigabitEthernetsKeys := [...]string{"name"}
-	PassiveInterfaceDisableTwoGigabitEthernetsItems := helpers.CollectListItemsXML(PassiveInterfaceDisableTwoGigabitEthernetsParentScope.Raw, "passive-interface-config/disable-interface/TwoGigabitEthernet", PassiveInterfaceDisableTwoGigabitEthernetsKeys[:])
+	PassiveInterfaceDisableTwoGigabitEthernetsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/TwoGigabitEthernet"), PassiveInterfaceDisableTwoGigabitEthernetsKeys[:])
 	for i := range data.PassiveInterfaceDisableTwoGigabitEthernets {
 		PassiveInterfaceDisableTwoGigabitEthernetsKeyValues := [...]string{data.PassiveInterfaceDisableTwoGigabitEthernets[i].Name.ValueString()}
 		r := PassiveInterfaceDisableTwoGigabitEthernetsItems[helpers.CompositeKey(PassiveInterfaceDisableTwoGigabitEthernetsKeyValues[:]...)]
@@ -1496,9 +1487,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableTwoGigabitEthernets[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableFiveGigabitEthernetsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableFiveGigabitEthernetsKeys := [...]string{"name"}
-	PassiveInterfaceDisableFiveGigabitEthernetsItems := helpers.CollectListItemsXML(PassiveInterfaceDisableFiveGigabitEthernetsParentScope.Raw, "passive-interface-config/disable-interface/FiveGigabitEthernet", PassiveInterfaceDisableFiveGigabitEthernetsKeys[:])
+	PassiveInterfaceDisableFiveGigabitEthernetsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/FiveGigabitEthernet"), PassiveInterfaceDisableFiveGigabitEthernetsKeys[:])
 	for i := range data.PassiveInterfaceDisableFiveGigabitEthernets {
 		PassiveInterfaceDisableFiveGigabitEthernetsKeyValues := [...]string{data.PassiveInterfaceDisableFiveGigabitEthernets[i].Name.ValueString()}
 		r := PassiveInterfaceDisableFiveGigabitEthernetsItems[helpers.CompositeKey(PassiveInterfaceDisableFiveGigabitEthernetsKeyValues[:]...)]
@@ -1508,9 +1498,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableFiveGigabitEthernets[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableTenGigabitEthernetsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableTenGigabitEthernetsKeys := [...]string{"name"}
-	PassiveInterfaceDisableTenGigabitEthernetsItems := helpers.CollectListItemsXML(PassiveInterfaceDisableTenGigabitEthernetsParentScope.Raw, "passive-interface-config/disable-interface/TenGigabitEthernet", PassiveInterfaceDisableTenGigabitEthernetsKeys[:])
+	PassiveInterfaceDisableTenGigabitEthernetsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/TenGigabitEthernet"), PassiveInterfaceDisableTenGigabitEthernetsKeys[:])
 	for i := range data.PassiveInterfaceDisableTenGigabitEthernets {
 		PassiveInterfaceDisableTenGigabitEthernetsKeyValues := [...]string{data.PassiveInterfaceDisableTenGigabitEthernets[i].Name.ValueString()}
 		r := PassiveInterfaceDisableTenGigabitEthernetsItems[helpers.CompositeKey(PassiveInterfaceDisableTenGigabitEthernetsKeyValues[:]...)]
@@ -1520,9 +1509,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableTenGigabitEthernets[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableTwentyFiveGigabitEthernetsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableTwentyFiveGigabitEthernetsKeys := [...]string{"name"}
-	PassiveInterfaceDisableTwentyFiveGigabitEthernetsItems := helpers.CollectListItemsXML(PassiveInterfaceDisableTwentyFiveGigabitEthernetsParentScope.Raw, "passive-interface-config/disable-interface/TwentyFiveGigabitE", PassiveInterfaceDisableTwentyFiveGigabitEthernetsKeys[:])
+	PassiveInterfaceDisableTwentyFiveGigabitEthernetsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/TwentyFiveGigabitE"), PassiveInterfaceDisableTwentyFiveGigabitEthernetsKeys[:])
 	for i := range data.PassiveInterfaceDisableTwentyFiveGigabitEthernets {
 		PassiveInterfaceDisableTwentyFiveGigabitEthernetsKeyValues := [...]string{data.PassiveInterfaceDisableTwentyFiveGigabitEthernets[i].Name.ValueString()}
 		r := PassiveInterfaceDisableTwentyFiveGigabitEthernetsItems[helpers.CompositeKey(PassiveInterfaceDisableTwentyFiveGigabitEthernetsKeyValues[:]...)]
@@ -1532,9 +1520,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableTwentyFiveGigabitEthernets[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableFortyGigabitEthernetsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableFortyGigabitEthernetsKeys := [...]string{"name"}
-	PassiveInterfaceDisableFortyGigabitEthernetsItems := helpers.CollectListItemsXML(PassiveInterfaceDisableFortyGigabitEthernetsParentScope.Raw, "passive-interface-config/disable-interface/FortyGigabitEthernet", PassiveInterfaceDisableFortyGigabitEthernetsKeys[:])
+	PassiveInterfaceDisableFortyGigabitEthernetsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/FortyGigabitEthernet"), PassiveInterfaceDisableFortyGigabitEthernetsKeys[:])
 	for i := range data.PassiveInterfaceDisableFortyGigabitEthernets {
 		PassiveInterfaceDisableFortyGigabitEthernetsKeyValues := [...]string{data.PassiveInterfaceDisableFortyGigabitEthernets[i].Name.ValueString()}
 		r := PassiveInterfaceDisableFortyGigabitEthernetsItems[helpers.CompositeKey(PassiveInterfaceDisableFortyGigabitEthernetsKeyValues[:]...)]
@@ -1544,9 +1531,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableFortyGigabitEthernets[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableHundredGigabitEthernetsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableHundredGigabitEthernetsKeys := [...]string{"name"}
-	PassiveInterfaceDisableHundredGigabitEthernetsItems := helpers.CollectListItemsXML(PassiveInterfaceDisableHundredGigabitEthernetsParentScope.Raw, "passive-interface-config/disable-interface/HundredGigabitE", PassiveInterfaceDisableHundredGigabitEthernetsKeys[:])
+	PassiveInterfaceDisableHundredGigabitEthernetsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/HundredGigabitE"), PassiveInterfaceDisableHundredGigabitEthernetsKeys[:])
 	for i := range data.PassiveInterfaceDisableHundredGigabitEthernets {
 		PassiveInterfaceDisableHundredGigabitEthernetsKeyValues := [...]string{data.PassiveInterfaceDisableHundredGigabitEthernets[i].Name.ValueString()}
 		r := PassiveInterfaceDisableHundredGigabitEthernetsItems[helpers.CompositeKey(PassiveInterfaceDisableHundredGigabitEthernetsKeyValues[:]...)]
@@ -1556,9 +1542,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableHundredGigabitEthernets[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableTwoHundredGigabitEthernetsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableTwoHundredGigabitEthernetsKeys := [...]string{"name"}
-	PassiveInterfaceDisableTwoHundredGigabitEthernetsItems := helpers.CollectListItemsXML(PassiveInterfaceDisableTwoHundredGigabitEthernetsParentScope.Raw, "passive-interface-config/disable-interface/TwoHundredGigabitE", PassiveInterfaceDisableTwoHundredGigabitEthernetsKeys[:])
+	PassiveInterfaceDisableTwoHundredGigabitEthernetsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/TwoHundredGigabitE"), PassiveInterfaceDisableTwoHundredGigabitEthernetsKeys[:])
 	for i := range data.PassiveInterfaceDisableTwoHundredGigabitEthernets {
 		PassiveInterfaceDisableTwoHundredGigabitEthernetsKeyValues := [...]string{data.PassiveInterfaceDisableTwoHundredGigabitEthernets[i].Name.ValueString()}
 		r := PassiveInterfaceDisableTwoHundredGigabitEthernetsItems[helpers.CompositeKey(PassiveInterfaceDisableTwoHundredGigabitEthernetsKeyValues[:]...)]
@@ -1568,9 +1553,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableTwoHundredGigabitEthernets[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableFourHundredGigabitEthernetsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableFourHundredGigabitEthernetsKeys := [...]string{"name"}
-	PassiveInterfaceDisableFourHundredGigabitEthernetsItems := helpers.CollectListItemsXML(PassiveInterfaceDisableFourHundredGigabitEthernetsParentScope.Raw, "passive-interface-config/disable-interface/FourHundredGigabitE", PassiveInterfaceDisableFourHundredGigabitEthernetsKeys[:])
+	PassiveInterfaceDisableFourHundredGigabitEthernetsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/FourHundredGigabitE"), PassiveInterfaceDisableFourHundredGigabitEthernetsKeys[:])
 	for i := range data.PassiveInterfaceDisableFourHundredGigabitEthernets {
 		PassiveInterfaceDisableFourHundredGigabitEthernetsKeyValues := [...]string{data.PassiveInterfaceDisableFourHundredGigabitEthernets[i].Name.ValueString()}
 		r := PassiveInterfaceDisableFourHundredGigabitEthernetsItems[helpers.CompositeKey(PassiveInterfaceDisableFourHundredGigabitEthernetsKeyValues[:]...)]
@@ -1580,9 +1564,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableFourHundredGigabitEthernets[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableLoopbacksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableLoopbacksKeys := [...]string{"name"}
-	PassiveInterfaceDisableLoopbacksItems := helpers.CollectListItemsXML(PassiveInterfaceDisableLoopbacksParentScope.Raw, "passive-interface-config/disable-interface/Loopback", PassiveInterfaceDisableLoopbacksKeys[:])
+	PassiveInterfaceDisableLoopbacksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/Loopback"), PassiveInterfaceDisableLoopbacksKeys[:])
 	for i := range data.PassiveInterfaceDisableLoopbacks {
 		PassiveInterfaceDisableLoopbacksKeyValues := [...]string{data.PassiveInterfaceDisableLoopbacks[i].Name.ValueString()}
 		r := PassiveInterfaceDisableLoopbacksItems[helpers.CompositeKey(PassiveInterfaceDisableLoopbacksKeyValues[:]...)]
@@ -1592,9 +1575,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableLoopbacks[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableVlansParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableVlansKeys := [...]string{"name"}
-	PassiveInterfaceDisableVlansItems := helpers.CollectListItemsXML(PassiveInterfaceDisableVlansParentScope.Raw, "passive-interface-config/disable-interface/Vlan", PassiveInterfaceDisableVlansKeys[:])
+	PassiveInterfaceDisableVlansItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/Vlan"), PassiveInterfaceDisableVlansKeys[:])
 	for i := range data.PassiveInterfaceDisableVlans {
 		PassiveInterfaceDisableVlansKeyValues := [...]string{data.PassiveInterfaceDisableVlans[i].Name.ValueString()}
 		r := PassiveInterfaceDisableVlansItems[helpers.CompositeKey(PassiveInterfaceDisableVlansKeyValues[:]...)]
@@ -1604,9 +1586,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableVlans[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisableTunnelsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisableTunnelsKeys := [...]string{"name"}
-	PassiveInterfaceDisableTunnelsItems := helpers.CollectListItemsXML(PassiveInterfaceDisableTunnelsParentScope.Raw, "passive-interface-config/disable-interface/Tunnel", PassiveInterfaceDisableTunnelsKeys[:])
+	PassiveInterfaceDisableTunnelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/Tunnel"), PassiveInterfaceDisableTunnelsKeys[:])
 	for i := range data.PassiveInterfaceDisableTunnels {
 		PassiveInterfaceDisableTunnelsKeyValues := [...]string{data.PassiveInterfaceDisableTunnels[i].Name.ValueString()}
 		r := PassiveInterfaceDisableTunnelsItems[helpers.CompositeKey(PassiveInterfaceDisableTunnelsKeyValues[:]...)]
@@ -1616,9 +1597,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisableTunnels[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisablePortChannelsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisablePortChannelsKeys := [...]string{"name"}
-	PassiveInterfaceDisablePortChannelsItems := helpers.CollectListItemsXML(PassiveInterfaceDisablePortChannelsParentScope.Raw, "passive-interface-config/disable-interface/Port-channel", PassiveInterfaceDisablePortChannelsKeys[:])
+	PassiveInterfaceDisablePortChannelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/Port-channel"), PassiveInterfaceDisablePortChannelsKeys[:])
 	for i := range data.PassiveInterfaceDisablePortChannels {
 		PassiveInterfaceDisablePortChannelsKeyValues := [...]string{data.PassiveInterfaceDisablePortChannels[i].Name.ValueString()}
 		r := PassiveInterfaceDisablePortChannelsItems[helpers.CompositeKey(PassiveInterfaceDisablePortChannelsKeyValues[:]...)]
@@ -1628,9 +1608,8 @@ func (data *OSPF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PassiveInterfaceDisablePortChannels[i].Name = types.StringNull()
 		}
 	}
-	PassiveInterfaceDisablePortChannelSubinterfacesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PassiveInterfaceDisablePortChannelSubinterfacesKeys := [...]string{"name"}
-	PassiveInterfaceDisablePortChannelSubinterfacesItems := helpers.CollectListItemsXML(PassiveInterfaceDisablePortChannelSubinterfacesParentScope.Raw, "passive-interface-config/disable-interface/Port-channel-subinterface/Port-channel", PassiveInterfaceDisablePortChannelSubinterfacesKeys[:])
+	PassiveInterfaceDisablePortChannelSubinterfacesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/passive-interface-config/disable-interface/Port-channel-subinterface/Port-channel"), PassiveInterfaceDisablePortChannelSubinterfacesKeys[:])
 	for i := range data.PassiveInterfaceDisablePortChannelSubinterfaces {
 		PassiveInterfaceDisablePortChannelSubinterfacesKeyValues := [...]string{data.PassiveInterfaceDisablePortChannelSubinterfaces[i].Name.ValueString()}
 		r := PassiveInterfaceDisablePortChannelSubinterfacesItems[helpers.CompositeKey(PassiveInterfaceDisablePortChannelSubinterfacesKeyValues[:]...)]

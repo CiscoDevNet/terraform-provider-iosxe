@@ -407,9 +407,8 @@ func (data *DeviceTracking) updateFromBodyXML(ctx context.Context, res xmldot.Re
 	} else {
 		data.BindingReachableLifetime = types.Int64Null()
 	}
-	PoliciesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PoliciesKeys := [...]string{"word"}
-	PoliciesItems := helpers.CollectListItemsXML(PoliciesParentScope.Raw, "Cisco-IOS-XE-device-tracking:policy", PoliciesKeys[:])
+	PoliciesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-device-tracking:policy"), PoliciesKeys[:])
 	for i := range data.Policies {
 		PoliciesKeyValues := [...]string{data.Policies[i].Name.ValueString()}
 		r := PoliciesItems[helpers.CompositeKey(PoliciesKeyValues[:]...)]

@@ -828,9 +828,8 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.Console = types.BoolNull()
 	}
-	SourceInterfacesVrfParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	SourceInterfacesVrfKeys := [...]string{"vrf"}
-	SourceInterfacesVrfItems := helpers.CollectListItemsXML(SourceInterfacesVrfParentScope.Raw, "source-interface-conf/source-interface-vrf", SourceInterfacesVrfKeys[:])
+	SourceInterfacesVrfItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/source-interface-conf/source-interface-vrf"), SourceInterfacesVrfKeys[:])
 	for i := range data.SourceInterfacesVrf {
 		SourceInterfacesVrfKeyValues := [...]string{data.SourceInterfacesVrf[i].Vrf.ValueString()}
 		r := SourceInterfacesVrfItems[helpers.CompositeKey(SourceInterfacesVrfKeyValues[:]...)]
@@ -845,9 +844,8 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.SourceInterfacesVrf[i].InterfaceName = types.StringNull()
 		}
 	}
-	Ipv4HostsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4HostsKeys := [...]string{"ipv4-host"}
-	Ipv4HostsItems := helpers.CollectListItemsXML(Ipv4HostsParentScope.Raw, "host/ipv4-host-list", Ipv4HostsKeys[:])
+	Ipv4HostsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/host/ipv4-host-list"), Ipv4HostsKeys[:])
 	for i := range data.Ipv4Hosts {
 		Ipv4HostsKeyValues := [...]string{data.Ipv4Hosts[i].Ipv4Host.ValueString()}
 		r := Ipv4HostsItems[helpers.CompositeKey(Ipv4HostsKeyValues[:]...)]
@@ -857,9 +855,8 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv4Hosts[i].Ipv4Host = types.StringNull()
 		}
 	}
-	Ipv4HostsTransportParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4HostsTransportKeys := [...]string{"ipv4-host"}
-	Ipv4HostsTransportItems := helpers.CollectListItemsXML(Ipv4HostsTransportParentScope.Raw, "host/ipv4-host-transport-list", Ipv4HostsTransportKeys[:])
+	Ipv4HostsTransportItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/host/ipv4-host-transport-list"), Ipv4HostsTransportKeys[:])
 	for i := range data.Ipv4HostsTransport {
 		Ipv4HostsTransportKeyValues := [...]string{data.Ipv4HostsTransport[i].Ipv4Host.ValueString()}
 		r := Ipv4HostsTransportItems[helpers.CompositeKey(Ipv4HostsTransportKeyValues[:]...)]
@@ -869,7 +866,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv4HostsTransport[i].Ipv4Host = types.StringNull()
 		}
 		TransportUdpPortsKeys := [...]string{"port-number"}
-		TransportUdpPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/udp/port-config", TransportUdpPortsKeys[:])
+		TransportUdpPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/udp/port-config"), TransportUdpPortsKeys[:])
 		for ci := range data.Ipv4HostsTransport[i].TransportUdpPorts {
 			TransportUdpPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv4HostsTransport[i].TransportUdpPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportUdpPortsItems[helpers.CompositeKey(TransportUdpPortsKeyValues[:]...)]
@@ -880,7 +877,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		TransportTcpPortsKeys := [...]string{"port-number"}
-		TransportTcpPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/tcp/port-config", TransportTcpPortsKeys[:])
+		TransportTcpPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/tcp/port-config"), TransportTcpPortsKeys[:])
 		for ci := range data.Ipv4HostsTransport[i].TransportTcpPorts {
 			TransportTcpPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv4HostsTransport[i].TransportTcpPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportTcpPortsItems[helpers.CompositeKey(TransportTcpPortsKeyValues[:]...)]
@@ -891,7 +888,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		TransportTlsPortsKeys := [...]string{"port-number"}
-		TransportTlsPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/tls/port", TransportTlsPortsKeys[:])
+		TransportTlsPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/tls/port"), TransportTlsPortsKeys[:])
 		for ci := range data.Ipv4HostsTransport[i].TransportTlsPorts {
 			TransportTlsPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv4HostsTransport[i].TransportTlsPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportTlsPortsItems[helpers.CompositeKey(TransportTlsPortsKeyValues[:]...)]
@@ -907,9 +904,8 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
-	Ipv4VrfHostsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4VrfHostsKeys := [...]string{"ipv4-host", "vrf"}
-	Ipv4VrfHostsItems := helpers.CollectListItemsXML(Ipv4VrfHostsParentScope.Raw, "host/ipv4-host-vrf-list", Ipv4VrfHostsKeys[:])
+	Ipv4VrfHostsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/host/ipv4-host-vrf-list"), Ipv4VrfHostsKeys[:])
 	for i := range data.Ipv4VrfHosts {
 		Ipv4VrfHostsKeyValues := [...]string{data.Ipv4VrfHosts[i].Ipv4Host.ValueString(), data.Ipv4VrfHosts[i].Vrf.ValueString()}
 		r := Ipv4VrfHostsItems[helpers.CompositeKey(Ipv4VrfHostsKeyValues[:]...)]
@@ -924,9 +920,8 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv4VrfHosts[i].Vrf = types.StringNull()
 		}
 	}
-	Ipv4VrfHostsTransportParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4VrfHostsTransportKeys := [...]string{"ipv4-host", "vrf"}
-	Ipv4VrfHostsTransportItems := helpers.CollectListItemsXML(Ipv4VrfHostsTransportParentScope.Raw, "host/ipv4-host-vrf-transport-list", Ipv4VrfHostsTransportKeys[:])
+	Ipv4VrfHostsTransportItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/host/ipv4-host-vrf-transport-list"), Ipv4VrfHostsTransportKeys[:])
 	for i := range data.Ipv4VrfHostsTransport {
 		Ipv4VrfHostsTransportKeyValues := [...]string{data.Ipv4VrfHostsTransport[i].Ipv4Host.ValueString(), data.Ipv4VrfHostsTransport[i].Vrf.ValueString()}
 		r := Ipv4VrfHostsTransportItems[helpers.CompositeKey(Ipv4VrfHostsTransportKeyValues[:]...)]
@@ -941,7 +936,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv4VrfHostsTransport[i].Vrf = types.StringNull()
 		}
 		TransportUdpPortsKeys := [...]string{"port-number"}
-		TransportUdpPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/udp/port-config", TransportUdpPortsKeys[:])
+		TransportUdpPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/udp/port-config"), TransportUdpPortsKeys[:])
 		for ci := range data.Ipv4VrfHostsTransport[i].TransportUdpPorts {
 			TransportUdpPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv4VrfHostsTransport[i].TransportUdpPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportUdpPortsItems[helpers.CompositeKey(TransportUdpPortsKeyValues[:]...)]
@@ -952,7 +947,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		TransportTcpPortsKeys := [...]string{"port-number"}
-		TransportTcpPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/tcp/port-config", TransportTcpPortsKeys[:])
+		TransportTcpPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/tcp/port-config"), TransportTcpPortsKeys[:])
 		for ci := range data.Ipv4VrfHostsTransport[i].TransportTcpPorts {
 			TransportTcpPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv4VrfHostsTransport[i].TransportTcpPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportTcpPortsItems[helpers.CompositeKey(TransportTcpPortsKeyValues[:]...)]
@@ -963,7 +958,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		TransportTlsPortsKeys := [...]string{"port-number"}
-		TransportTlsPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/tls/port", TransportTlsPortsKeys[:])
+		TransportTlsPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/tls/port"), TransportTlsPortsKeys[:])
 		for ci := range data.Ipv4VrfHostsTransport[i].TransportTlsPorts {
 			TransportTlsPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv4VrfHostsTransport[i].TransportTlsPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportTlsPortsItems[helpers.CompositeKey(TransportTlsPortsKeyValues[:]...)]
@@ -979,9 +974,8 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
-	Ipv6HostsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6HostsKeys := [...]string{"ipv6-host"}
-	Ipv6HostsItems := helpers.CollectListItemsXML(Ipv6HostsParentScope.Raw, "host/ipv6/ipv6-host-list", Ipv6HostsKeys[:])
+	Ipv6HostsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/host/ipv6/ipv6-host-list"), Ipv6HostsKeys[:])
 	for i := range data.Ipv6Hosts {
 		Ipv6HostsKeyValues := [...]string{data.Ipv6Hosts[i].Ipv6Host.ValueString()}
 		r := Ipv6HostsItems[helpers.CompositeKey(Ipv6HostsKeyValues[:]...)]
@@ -991,9 +985,8 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6Hosts[i].Ipv6Host = types.StringNull()
 		}
 	}
-	Ipv6HostsTransportParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6HostsTransportKeys := [...]string{"ipv6-host"}
-	Ipv6HostsTransportItems := helpers.CollectListItemsXML(Ipv6HostsTransportParentScope.Raw, "host/ipv6/ipv6-host-transport-list", Ipv6HostsTransportKeys[:])
+	Ipv6HostsTransportItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/host/ipv6/ipv6-host-transport-list"), Ipv6HostsTransportKeys[:])
 	for i := range data.Ipv6HostsTransport {
 		Ipv6HostsTransportKeyValues := [...]string{data.Ipv6HostsTransport[i].Ipv6Host.ValueString()}
 		r := Ipv6HostsTransportItems[helpers.CompositeKey(Ipv6HostsTransportKeyValues[:]...)]
@@ -1003,7 +996,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6HostsTransport[i].Ipv6Host = types.StringNull()
 		}
 		TransportUdpPortsKeys := [...]string{"port-number"}
-		TransportUdpPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/udp/port-config", TransportUdpPortsKeys[:])
+		TransportUdpPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/udp/port-config"), TransportUdpPortsKeys[:])
 		for ci := range data.Ipv6HostsTransport[i].TransportUdpPorts {
 			TransportUdpPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv6HostsTransport[i].TransportUdpPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportUdpPortsItems[helpers.CompositeKey(TransportUdpPortsKeyValues[:]...)]
@@ -1014,7 +1007,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		TransportTcpPortsKeys := [...]string{"port-number"}
-		TransportTcpPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/tcp/port-config", TransportTcpPortsKeys[:])
+		TransportTcpPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/tcp/port-config"), TransportTcpPortsKeys[:])
 		for ci := range data.Ipv6HostsTransport[i].TransportTcpPorts {
 			TransportTcpPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv6HostsTransport[i].TransportTcpPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportTcpPortsItems[helpers.CompositeKey(TransportTcpPortsKeyValues[:]...)]
@@ -1025,7 +1018,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		TransportTlsPortsKeys := [...]string{"port-number"}
-		TransportTlsPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/tls/port", TransportTlsPortsKeys[:])
+		TransportTlsPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/tls/port"), TransportTlsPortsKeys[:])
 		for ci := range data.Ipv6HostsTransport[i].TransportTlsPorts {
 			TransportTlsPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv6HostsTransport[i].TransportTlsPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportTlsPortsItems[helpers.CompositeKey(TransportTlsPortsKeyValues[:]...)]
@@ -1041,9 +1034,8 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
-	Ipv6VrfHostsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6VrfHostsKeys := [...]string{"ipv6-host", "vrf"}
-	Ipv6VrfHostsItems := helpers.CollectListItemsXML(Ipv6VrfHostsParentScope.Raw, "host/ipv6/ipv6-host-vrf-list", Ipv6VrfHostsKeys[:])
+	Ipv6VrfHostsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/host/ipv6/ipv6-host-vrf-list"), Ipv6VrfHostsKeys[:])
 	for i := range data.Ipv6VrfHosts {
 		Ipv6VrfHostsKeyValues := [...]string{data.Ipv6VrfHosts[i].Ipv6Host.ValueString(), data.Ipv6VrfHosts[i].Vrf.ValueString()}
 		r := Ipv6VrfHostsItems[helpers.CompositeKey(Ipv6VrfHostsKeyValues[:]...)]
@@ -1058,9 +1050,8 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6VrfHosts[i].Vrf = types.StringNull()
 		}
 	}
-	Ipv6VrfHostsTransportParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6VrfHostsTransportKeys := [...]string{"ipv6-host", "vrf"}
-	Ipv6VrfHostsTransportItems := helpers.CollectListItemsXML(Ipv6VrfHostsTransportParentScope.Raw, "host/ipv6/ipv6-host-vrf-transport-list", Ipv6VrfHostsTransportKeys[:])
+	Ipv6VrfHostsTransportItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list"), Ipv6VrfHostsTransportKeys[:])
 	for i := range data.Ipv6VrfHostsTransport {
 		Ipv6VrfHostsTransportKeyValues := [...]string{data.Ipv6VrfHostsTransport[i].Ipv6Host.ValueString(), data.Ipv6VrfHostsTransport[i].Vrf.ValueString()}
 		r := Ipv6VrfHostsTransportItems[helpers.CompositeKey(Ipv6VrfHostsTransportKeyValues[:]...)]
@@ -1075,7 +1066,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6VrfHostsTransport[i].Vrf = types.StringNull()
 		}
 		TransportUdpPortsKeys := [...]string{"port-number"}
-		TransportUdpPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/udp/port-config", TransportUdpPortsKeys[:])
+		TransportUdpPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/udp/port-config"), TransportUdpPortsKeys[:])
 		for ci := range data.Ipv6VrfHostsTransport[i].TransportUdpPorts {
 			TransportUdpPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv6VrfHostsTransport[i].TransportUdpPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportUdpPortsItems[helpers.CompositeKey(TransportUdpPortsKeyValues[:]...)]
@@ -1086,7 +1077,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		TransportTcpPortsKeys := [...]string{"port-number"}
-		TransportTcpPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/tcp/port-config", TransportTcpPortsKeys[:])
+		TransportTcpPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/tcp/port-config"), TransportTcpPortsKeys[:])
 		for ci := range data.Ipv6VrfHostsTransport[i].TransportTcpPorts {
 			TransportTcpPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv6VrfHostsTransport[i].TransportTcpPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportTcpPortsItems[helpers.CompositeKey(TransportTcpPortsKeyValues[:]...)]
@@ -1097,7 +1088,7 @@ func (data *Logging) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		TransportTlsPortsKeys := [...]string{"port-number"}
-		TransportTlsPortsItems := helpers.CollectListItemsXML(r.Raw, "transport/tls/port", TransportTlsPortsKeys[:])
+		TransportTlsPortsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "transport/tls/port"), TransportTlsPortsKeys[:])
 		for ci := range data.Ipv6VrfHostsTransport[i].TransportTlsPorts {
 			TransportTlsPortsKeyValues := [...]string{strconv.FormatInt(data.Ipv6VrfHostsTransport[i].TransportTlsPorts[ci].PortNumber.ValueInt64(), 10)}
 			cr := TransportTlsPortsItems[helpers.CompositeKey(TransportTlsPortsKeyValues[:]...)]

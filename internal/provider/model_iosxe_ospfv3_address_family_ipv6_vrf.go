@@ -607,9 +607,8 @@ func (data *OSPFv3AddressFamilyIPv6VRF) updateFromBodyXML(ctx context.Context, r
 	} else {
 		data.RedistributeConnected = types.BoolNull()
 	}
-	SummaryPrefixParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	SummaryPrefixKeys := [...]string{"prefix"}
-	SummaryPrefixItems := helpers.CollectListItemsXML(SummaryPrefixParentScope.Raw, "summary-prefix", SummaryPrefixKeys[:])
+	SummaryPrefixItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/summary-prefix"), SummaryPrefixKeys[:])
 	for i := range data.SummaryPrefix {
 		SummaryPrefixKeyValues := [...]string{data.SummaryPrefix[i].Prefix.ValueString()}
 		r := SummaryPrefixItems[helpers.CompositeKey(SummaryPrefixKeyValues[:]...)]
@@ -619,9 +618,8 @@ func (data *OSPFv3AddressFamilyIPv6VRF) updateFromBodyXML(ctx context.Context, r
 			data.SummaryPrefix[i].Prefix = types.StringNull()
 		}
 	}
-	AreasParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	AreasKeys := [...]string{"area-id"}
-	AreasItems := helpers.CollectListItemsXML(AreasParentScope.Raw, "area-config", AreasKeys[:])
+	AreasItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/area-config"), AreasKeys[:])
 	for i := range data.Areas {
 		AreasKeyValues := [...]string{data.Areas[i].AreaId.ValueString()}
 		r := AreasItems[helpers.CompositeKey(AreasKeyValues[:]...)]

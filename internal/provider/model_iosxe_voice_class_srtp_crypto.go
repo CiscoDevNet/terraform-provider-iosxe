@@ -131,9 +131,8 @@ func (data *VoiceClassSRTPCrypto) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.Tag = types.Int64Null()
 	}
-	CryptosParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CryptosKeys := [...]string{"id"}
-	CryptosItems := helpers.CollectListItemsXML(CryptosParentScope.Raw, "crypto", CryptosKeys[:])
+	CryptosItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/crypto"), CryptosKeys[:])
 	for i := range data.Cryptos {
 		CryptosKeyValues := [...]string{strconv.FormatInt(data.Cryptos[i].Preference.ValueInt64(), 10)}
 		r := CryptosItems[helpers.CompositeKey(CryptosKeyValues[:]...)]

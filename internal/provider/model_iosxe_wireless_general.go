@@ -289,9 +289,8 @@ func (data *WirelessGeneral) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Broadcast = types.BoolNull()
 	}
-	ExclusionlistParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ExclusionlistKeys := [...]string{"mac-addr"}
-	ExclusionlistItems := helpers.CollectListItemsXML(ExclusionlistParentScope.Raw, "exclusion-list-file-records/exclusion-list-file-record", ExclusionlistKeys[:])
+	ExclusionlistItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record"), ExclusionlistKeys[:])
 	for i := range data.Exclusionlist {
 		ExclusionlistKeyValues := [...]string{data.Exclusionlist[i].Mac.ValueString()}
 		r := ExclusionlistItems[helpers.CompositeKey(ExclusionlistKeyValues[:]...)]

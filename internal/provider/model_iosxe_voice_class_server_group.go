@@ -200,9 +200,8 @@ func (data *VoiceClassServerGroup) updateFromBodyXML(ctx context.Context, res xm
 	} else {
 		data.HuntSchemeRoundRobin = types.BoolNull()
 	}
-	Ipv4ParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4Keys := [...]string{"address"}
-	Ipv4Items := helpers.CollectListItemsXML(Ipv4ParentScope.Raw, "ipv4-address/ipv4", Ipv4Keys[:])
+	Ipv4Items := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv4-address/ipv4"), Ipv4Keys[:])
 	for i := range data.Ipv4 {
 		Ipv4KeyValues := [...]string{data.Ipv4[i].Address.ValueString()}
 		r := Ipv4Items[helpers.CompositeKey(Ipv4KeyValues[:]...)]
@@ -217,9 +216,8 @@ func (data *VoiceClassServerGroup) updateFromBodyXML(ctx context.Context, res xm
 			data.Ipv4[i].Preference = types.Int64Null()
 		}
 	}
-	Ipv4WithPortParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv4WithPortKeys := [...]string{"address", "port"}
-	Ipv4WithPortItems := helpers.CollectListItemsXML(Ipv4WithPortParentScope.Raw, "ipv4-address/ipv4-addr-port/ipv4", Ipv4WithPortKeys[:])
+	Ipv4WithPortItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv4-address/ipv4-addr-port/ipv4"), Ipv4WithPortKeys[:])
 	for i := range data.Ipv4WithPort {
 		Ipv4WithPortKeyValues := [...]string{data.Ipv4WithPort[i].Address.ValueString(), strconv.FormatInt(data.Ipv4WithPort[i].Port.ValueInt64(), 10)}
 		r := Ipv4WithPortItems[helpers.CompositeKey(Ipv4WithPortKeyValues[:]...)]

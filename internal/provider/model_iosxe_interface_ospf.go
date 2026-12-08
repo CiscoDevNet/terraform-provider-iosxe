@@ -381,9 +381,8 @@ func (data *InterfaceOSPF) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.TtlSecurityHops = types.Int64Null()
 	}
-	ProcessIdsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ProcessIdsKeys := [...]string{"id"}
-	ProcessIdsItems := helpers.CollectListItemsXML(ProcessIdsParentScope.Raw, "process-id", ProcessIdsKeys[:])
+	ProcessIdsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/process-id"), ProcessIdsKeys[:])
 	for i := range data.ProcessIds {
 		ProcessIdsKeyValues := [...]string{strconv.FormatInt(data.ProcessIds[i].Id.ValueInt64(), 10)}
 		r := ProcessIdsItems[helpers.CompositeKey(ProcessIdsKeyValues[:]...)]
@@ -393,7 +392,7 @@ func (data *InterfaceOSPF) updateFromBodyXML(ctx context.Context, res xmldot.Res
 			data.ProcessIds[i].Id = types.Int64Null()
 		}
 		AreasKeys := [...]string{"area-id"}
-		AreasItems := helpers.CollectListItemsXML(r.Raw, "area", AreasKeys[:])
+		AreasItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "area"), AreasKeys[:])
 		for ci := range data.ProcessIds[i].Areas {
 			AreasKeyValues := [...]string{data.ProcessIds[i].Areas[ci].AreaId.ValueString()}
 			cr := AreasItems[helpers.CompositeKey(AreasKeyValues[:]...)]
@@ -404,9 +403,8 @@ func (data *InterfaceOSPF) updateFromBodyXML(ctx context.Context, res xmldot.Res
 			}
 		}
 	}
-	MultiAreaIdsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	MultiAreaIdsKeys := [...]string{"area-id"}
-	MultiAreaIdsItems := helpers.CollectListItemsXML(MultiAreaIdsParentScope.Raw, "multi-area/multi-area-id", MultiAreaIdsKeys[:])
+	MultiAreaIdsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/multi-area/multi-area-id"), MultiAreaIdsKeys[:])
 	for i := range data.MultiAreaIds {
 		MultiAreaIdsKeyValues := [...]string{data.MultiAreaIds[i].AreaId.ValueString()}
 		r := MultiAreaIdsItems[helpers.CompositeKey(MultiAreaIdsKeyValues[:]...)]
@@ -416,9 +414,8 @@ func (data *InterfaceOSPF) updateFromBodyXML(ctx context.Context, res xmldot.Res
 			data.MultiAreaIds[i].AreaId = types.StringNull()
 		}
 	}
-	MessageDigestKeysParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	MessageDigestKeysKeys := [...]string{"id"}
-	MessageDigestKeysItems := helpers.CollectListItemsXML(MessageDigestKeysParentScope.Raw, "message-digest-key", MessageDigestKeysKeys[:])
+	MessageDigestKeysItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/message-digest-key"), MessageDigestKeysKeys[:])
 	for i := range data.MessageDigestKeys {
 		MessageDigestKeysKeyValues := [...]string{strconv.FormatInt(data.MessageDigestKeys[i].Id.ValueInt64(), 10)}
 		r := MessageDigestKeysItems[helpers.CompositeKey(MessageDigestKeysKeyValues[:]...)]

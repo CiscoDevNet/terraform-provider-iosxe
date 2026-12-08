@@ -144,9 +144,8 @@ func (data *Privilege) updateFromBodyXML(ctx context.Context, res xmldot.Result)
 	} else {
 		data.Mode = types.StringNull()
 	}
-	LevelsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	LevelsKeys := [...]string{"privilege"}
-	LevelsItems := helpers.CollectListItemsXML(LevelsParentScope.Raw, "level", LevelsKeys[:])
+	LevelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/level"), LevelsKeys[:])
 	for i := range data.Levels {
 		LevelsKeyValues := [...]string{strconv.FormatInt(data.Levels[i].Level.ValueInt64(), 10)}
 		r := LevelsItems[helpers.CompositeKey(LevelsKeyValues[:]...)]
@@ -156,7 +155,7 @@ func (data *Privilege) updateFromBodyXML(ctx context.Context, res xmldot.Result)
 			data.Levels[i].Level = types.Int64Null()
 		}
 		CommandsKeys := [...]string{"command"}
-		CommandsItems := helpers.CollectListItemsXML(r.Raw, "command-list", CommandsKeys[:])
+		CommandsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "command-list"), CommandsKeys[:])
 		for ci := range data.Levels[i].Commands {
 			CommandsKeyValues := [...]string{data.Levels[i].Commands[ci].Command.ValueString()}
 			cr := CommandsItems[helpers.CompositeKey(CommandsKeyValues[:]...)]

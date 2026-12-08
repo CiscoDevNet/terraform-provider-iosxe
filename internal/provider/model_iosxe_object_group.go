@@ -1849,9 +1849,8 @@ func (data ObjectGroup) addToBodyXML(ctx context.Context, config ObjectGroup, bo
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	FqdnParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	FqdnKeys := [...]string{"name"}
-	FqdnItems := helpers.CollectListItemsXML(FqdnParentScope.Raw, "Cisco-IOS-XE-object-group:fqdn", FqdnKeys[:])
+	FqdnItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-object-group:fqdn"), FqdnKeys[:])
 	for i := range data.Fqdn {
 		FqdnKeyValues := [...]string{data.Fqdn[i].Name.ValueString()}
 		r := FqdnItems[helpers.CompositeKey(FqdnKeyValues[:]...)]
@@ -1866,7 +1865,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			data.Fqdn[i].Description = types.StringNull()
 		}
 		GroupObjectsKeys := [...]string{"fqdn-group"}
-		GroupObjectsItems := helpers.CollectListItemsXML(r.Raw, "group-object", GroupObjectsKeys[:])
+		GroupObjectsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "group-object"), GroupObjectsKeys[:])
 		for ci := range data.Fqdn[i].GroupObjects {
 			GroupObjectsKeyValues := [...]string{data.Fqdn[i].GroupObjects[ci].GroupName.ValueString()}
 			cr := GroupObjectsItems[helpers.CompositeKey(GroupObjectsKeyValues[:]...)]
@@ -1877,7 +1876,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		PatternsKeys := [...]string{"fqdn-pattern"}
-		PatternsItems := helpers.CollectListItemsXML(r.Raw, "pattern", PatternsKeys[:])
+		PatternsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "pattern"), PatternsKeys[:])
 		for ci := range data.Fqdn[i].Patterns {
 			PatternsKeyValues := [...]string{data.Fqdn[i].Patterns[ci].FqdnPattern.ValueString()}
 			cr := PatternsItems[helpers.CompositeKey(PatternsKeyValues[:]...)]
@@ -1888,9 +1887,8 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 	}
-	NetworkParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	NetworkKeys := [...]string{"name"}
-	NetworkItems := helpers.CollectListItemsXML(NetworkParentScope.Raw, "Cisco-IOS-XE-object-group:network", NetworkKeys[:])
+	NetworkItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-object-group:network"), NetworkKeys[:])
 	for i := range data.Network {
 		NetworkKeyValues := [...]string{data.Network[i].Name.ValueString()}
 		r := NetworkItems[helpers.CompositeKey(NetworkKeyValues[:]...)]
@@ -1905,7 +1903,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			data.Network[i].Description = types.StringNull()
 		}
 		HostsKeys := [...]string{"ipv4-host"}
-		HostsItems := helpers.CollectListItemsXML(r.Raw, "obj-Mode-config-network-group/host", HostsKeys[:])
+		HostsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "obj-Mode-config-network-group/host"), HostsKeys[:])
 		for ci := range data.Network[i].Hosts {
 			HostsKeyValues := [...]string{data.Network[i].Hosts[ci].Ipv4Host.ValueString()}
 			cr := HostsItems[helpers.CompositeKey(HostsKeyValues[:]...)]
@@ -1916,7 +1914,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		NetworkAddressesKeys := [...]string{"ipv4_addr", "ipv4_mask"}
-		NetworkAddressesItems := helpers.CollectListItemsXML(r.Raw, "obj-Mode-config-network-group/network_address", NetworkAddressesKeys[:])
+		NetworkAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "obj-Mode-config-network-group/network_address"), NetworkAddressesKeys[:])
 		for ci := range data.Network[i].NetworkAddresses {
 			NetworkAddressesKeyValues := [...]string{data.Network[i].NetworkAddresses[ci].Ipv4Address.ValueString(), data.Network[i].NetworkAddresses[ci].Ipv4Mask.ValueString()}
 			cr := NetworkAddressesItems[helpers.CompositeKey(NetworkAddressesKeyValues[:]...)]
@@ -1932,7 +1930,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		AddressRangesKeys := [...]string{"addr-range-start", "addr-range-end"}
-		AddressRangesItems := helpers.CollectListItemsXML(r.Raw, "obj-Mode-config-network-group/addr-ranges", AddressRangesKeys[:])
+		AddressRangesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "obj-Mode-config-network-group/addr-ranges"), AddressRangesKeys[:])
 		for ci := range data.Network[i].AddressRanges {
 			AddressRangesKeyValues := [...]string{data.Network[i].AddressRanges[ci].Start.ValueString(), data.Network[i].AddressRanges[ci].End.ValueString()}
 			cr := AddressRangesItems[helpers.CompositeKey(AddressRangesKeyValues[:]...)]
@@ -1948,7 +1946,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		GroupObjectsKeys := [...]string{"network-group"}
-		GroupObjectsItems := helpers.CollectListItemsXML(r.Raw, "obj-Mode-config-network-group/group-objects", GroupObjectsKeys[:])
+		GroupObjectsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "obj-Mode-config-network-group/group-objects"), GroupObjectsKeys[:])
 		for ci := range data.Network[i].GroupObjects {
 			GroupObjectsKeyValues := [...]string{data.Network[i].GroupObjects[ci].GroupName.ValueString()}
 			cr := GroupObjectsItems[helpers.CompositeKey(GroupObjectsKeyValues[:]...)]
@@ -1959,9 +1957,8 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 	}
-	ServiceParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ServiceKeys := [...]string{"name"}
-	ServiceItems := helpers.CollectListItemsXML(ServiceParentScope.Raw, "Cisco-IOS-XE-object-group:service", ServiceKeys[:])
+	ServiceItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-object-group:service"), ServiceKeys[:])
 	for i := range data.Service {
 		ServiceKeyValues := [...]string{data.Service[i].Name.ValueString()}
 		r := ServiceItems[helpers.CompositeKey(ServiceKeyValues[:]...)]
@@ -1976,7 +1973,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			data.Service[i].Description = types.StringNull()
 		}
 		GroupObjectsKeys := [...]string{"service-group"}
-		GroupObjectsItems := helpers.CollectListItemsXML(r.Raw, "group-objects", GroupObjectsKeys[:])
+		GroupObjectsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "group-objects"), GroupObjectsKeys[:])
 		for ci := range data.Service[i].GroupObjects {
 			GroupObjectsKeyValues := [...]string{data.Service[i].GroupObjects[ci].GroupName.ValueString()}
 			cr := GroupObjectsItems[helpers.CompositeKey(GroupObjectsKeyValues[:]...)]
@@ -2294,7 +2291,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			data.Service[i].IcmpUnreachable = types.BoolNull()
 		}
 		TcpDstPortListOpKeys := [...]string{"operator", "tcp-port"}
-		TcpDstPortListOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-port-list-op", TcpDstPortListOpKeys[:])
+		TcpDstPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-port-list-op"), TcpDstPortListOpKeys[:])
 		for ci := range data.Service[i].TcpDstPortListOp {
 			TcpDstPortListOpKeyValues := [...]string{data.Service[i].TcpDstPortListOp[ci].Operator.ValueString(), data.Service[i].TcpDstPortListOp[ci].Port.ValueString()}
 			cr := TcpDstPortListOpItems[helpers.CompositeKey(TcpDstPortListOpKeyValues[:]...)]
@@ -2310,7 +2307,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpDstPortListKeys := [...]string{"tcp-port"}
-		TcpDstPortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-port-list-no-op", TcpDstPortListKeys[:])
+		TcpDstPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-port-list-no-op"), TcpDstPortListKeys[:])
 		for ci := range data.Service[i].TcpDstPortList {
 			TcpDstPortListKeyValues := [...]string{data.Service[i].TcpDstPortList[ci].Port.ValueString()}
 			cr := TcpDstPortListItems[helpers.CompositeKey(TcpDstPortListKeyValues[:]...)]
@@ -2321,7 +2318,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpDstPortRangesKeys := [...]string{"tcp-min-port", "tcp-max-port"}
-		TcpDstPortRangesItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-range-port-list/range", TcpDstPortRangesKeys[:])
+		TcpDstPortRangesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-range-port-list/range"), TcpDstPortRangesKeys[:])
 		for ci := range data.Service[i].TcpDstPortRanges {
 			TcpDstPortRangesKeyValues := [...]string{data.Service[i].TcpDstPortRanges[ci].MinPort.ValueString(), data.Service[i].TcpDstPortRanges[ci].MaxPort.ValueString()}
 			cr := TcpDstPortRangesItems[helpers.CompositeKey(TcpDstPortRangesKeyValues[:]...)]
@@ -2337,7 +2334,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcPortListOpKeys := [...]string{"operator", "tcp-port"}
-		TcpSrcPortListOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-port-list-op/source", TcpSrcPortListOpKeys[:])
+		TcpSrcPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-port-list-op/source"), TcpSrcPortListOpKeys[:])
 		for ci := range data.Service[i].TcpSrcPortListOp {
 			TcpSrcPortListOpKeyValues := [...]string{data.Service[i].TcpSrcPortListOp[ci].Operator.ValueString(), data.Service[i].TcpSrcPortListOp[ci].Port.ValueString()}
 			cr := TcpSrcPortListOpItems[helpers.CompositeKey(TcpSrcPortListOpKeyValues[:]...)]
@@ -2353,7 +2350,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcPortListKeys := [...]string{"tcp-port"}
-		TcpSrcPortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-port-list-no-op/source", TcpSrcPortListKeys[:])
+		TcpSrcPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-port-list-no-op/source"), TcpSrcPortListKeys[:])
 		for ci := range data.Service[i].TcpSrcPortList {
 			TcpSrcPortListKeyValues := [...]string{data.Service[i].TcpSrcPortList[ci].Port.ValueString()}
 			cr := TcpSrcPortListItems[helpers.CompositeKey(TcpSrcPortListKeyValues[:]...)]
@@ -2364,7 +2361,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcPortRangesKeys := [...]string{"tcp-min-port", "tcp-max-port"}
-		TcpSrcPortRangesItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-range-port-list/source/range", TcpSrcPortRangesKeys[:])
+		TcpSrcPortRangesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-range-port-list/source/range"), TcpSrcPortRangesKeys[:])
 		for ci := range data.Service[i].TcpSrcPortRanges {
 			TcpSrcPortRangesKeyValues := [...]string{data.Service[i].TcpSrcPortRanges[ci].MinPort.ValueString(), data.Service[i].TcpSrcPortRanges[ci].MaxPort.ValueString()}
 			cr := TcpSrcPortRangesItems[helpers.CompositeKey(TcpSrcPortRangesKeyValues[:]...)]
@@ -2380,7 +2377,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcDstPortListOpKeys := [...]string{"src-operator", "tcp-src-port", "dst-operator", "tcp-dst-port"}
-		TcpSrcDstPortListOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-dst-port-list-op/source", TcpSrcDstPortListOpKeys[:])
+		TcpSrcDstPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-dst-port-list-op/source"), TcpSrcDstPortListOpKeys[:])
 		for ci := range data.Service[i].TcpSrcDstPortListOp {
 			TcpSrcDstPortListOpKeyValues := [...]string{data.Service[i].TcpSrcDstPortListOp[ci].SrcOperator.ValueString(), data.Service[i].TcpSrcDstPortListOp[ci].SrcPort.ValueString(), data.Service[i].TcpSrcDstPortListOp[ci].DstOperator.ValueString(), data.Service[i].TcpSrcDstPortListOp[ci].DstPort.ValueString()}
 			cr := TcpSrcDstPortListOpItems[helpers.CompositeKey(TcpSrcDstPortListOpKeyValues[:]...)]
@@ -2406,7 +2403,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcDstPortListKeys := [...]string{"tcp-src-port", "tcp-dst-port"}
-		TcpSrcDstPortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-dst-port-list-no-op/source", TcpSrcDstPortListKeys[:])
+		TcpSrcDstPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-dst-port-list-no-op/source"), TcpSrcDstPortListKeys[:])
 		for ci := range data.Service[i].TcpSrcDstPortList {
 			TcpSrcDstPortListKeyValues := [...]string{data.Service[i].TcpSrcDstPortList[ci].SrcPort.ValueString(), data.Service[i].TcpSrcDstPortList[ci].DstPort.ValueString()}
 			cr := TcpSrcDstPortListItems[helpers.CompositeKey(TcpSrcDstPortListKeyValues[:]...)]
@@ -2422,7 +2419,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcDstPortListSrcOpKeys := [...]string{"src-operator", "tcp-src-port", "tcp-dst-port"}
-		TcpSrcDstPortListSrcOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-dst-port-list-src-op/source", TcpSrcDstPortListSrcOpKeys[:])
+		TcpSrcDstPortListSrcOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-dst-port-list-src-op/source"), TcpSrcDstPortListSrcOpKeys[:])
 		for ci := range data.Service[i].TcpSrcDstPortListSrcOp {
 			TcpSrcDstPortListSrcOpKeyValues := [...]string{data.Service[i].TcpSrcDstPortListSrcOp[ci].SrcOperator.ValueString(), data.Service[i].TcpSrcDstPortListSrcOp[ci].SrcPort.ValueString(), data.Service[i].TcpSrcDstPortListSrcOp[ci].DstPort.ValueString()}
 			cr := TcpSrcDstPortListSrcOpItems[helpers.CompositeKey(TcpSrcDstPortListSrcOpKeyValues[:]...)]
@@ -2443,7 +2440,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcDstPortListDstOpKeys := [...]string{"tcp-src-port", "dst-operator", "tcp-dst-port"}
-		TcpSrcDstPortListDstOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-dst-port-list-dst-op/source", TcpSrcDstPortListDstOpKeys[:])
+		TcpSrcDstPortListDstOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-dst-port-list-dst-op/source"), TcpSrcDstPortListDstOpKeys[:])
 		for ci := range data.Service[i].TcpSrcDstPortListDstOp {
 			TcpSrcDstPortListDstOpKeyValues := [...]string{data.Service[i].TcpSrcDstPortListDstOp[ci].SrcPort.ValueString(), data.Service[i].TcpSrcDstPortListDstOp[ci].DstOperator.ValueString(), data.Service[i].TcpSrcDstPortListDstOp[ci].DstPort.ValueString()}
 			cr := TcpSrcDstPortListDstOpItems[helpers.CompositeKey(TcpSrcDstPortListDstOpKeyValues[:]...)]
@@ -2464,7 +2461,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcRangeDstPortListOpKeys := [...]string{"tcp-src-min-port", "tcp-src-max-port", "operator", "tcp-dst-port"}
-		TcpSrcRangeDstPortListOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-range-dst-port-list-op/source", TcpSrcRangeDstPortListOpKeys[:])
+		TcpSrcRangeDstPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-range-dst-port-list-op/source"), TcpSrcRangeDstPortListOpKeys[:])
 		for ci := range data.Service[i].TcpSrcRangeDstPortListOp {
 			TcpSrcRangeDstPortListOpKeyValues := [...]string{data.Service[i].TcpSrcRangeDstPortListOp[ci].SrcMinPort.ValueString(), data.Service[i].TcpSrcRangeDstPortListOp[ci].SrcMaxPort.ValueString(), data.Service[i].TcpSrcRangeDstPortListOp[ci].Operator.ValueString(), data.Service[i].TcpSrcRangeDstPortListOp[ci].DstPort.ValueString()}
 			cr := TcpSrcRangeDstPortListOpItems[helpers.CompositeKey(TcpSrcRangeDstPortListOpKeyValues[:]...)]
@@ -2490,7 +2487,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcRangeDstPortListKeys := [...]string{"tcp-src-min-port", "tcp-src-max-port", "tcp-dst-port"}
-		TcpSrcRangeDstPortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-range-dst-port-list-no-op/source", TcpSrcRangeDstPortListKeys[:])
+		TcpSrcRangeDstPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-range-dst-port-list-no-op/source"), TcpSrcRangeDstPortListKeys[:])
 		for ci := range data.Service[i].TcpSrcRangeDstPortList {
 			TcpSrcRangeDstPortListKeyValues := [...]string{data.Service[i].TcpSrcRangeDstPortList[ci].SrcMinPort.ValueString(), data.Service[i].TcpSrcRangeDstPortList[ci].SrcMaxPort.ValueString(), data.Service[i].TcpSrcRangeDstPortList[ci].DstPort.ValueString()}
 			cr := TcpSrcRangeDstPortListItems[helpers.CompositeKey(TcpSrcRangeDstPortListKeyValues[:]...)]
@@ -2511,7 +2508,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcDstRangePortListOpKeys := [...]string{"operator", "tcp-src-port", "tcp-dst-min-port", "tcp-dst-max-port"}
-		TcpSrcDstRangePortListOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-dst-range-port-list-op/source", TcpSrcDstRangePortListOpKeys[:])
+		TcpSrcDstRangePortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-dst-range-port-list-op/source"), TcpSrcDstRangePortListOpKeys[:])
 		for ci := range data.Service[i].TcpSrcDstRangePortListOp {
 			TcpSrcDstRangePortListOpKeyValues := [...]string{data.Service[i].TcpSrcDstRangePortListOp[ci].Operator.ValueString(), data.Service[i].TcpSrcDstRangePortListOp[ci].SrcPort.ValueString(), data.Service[i].TcpSrcDstRangePortListOp[ci].DstMinPort.ValueString(), data.Service[i].TcpSrcDstRangePortListOp[ci].DstMaxPort.ValueString()}
 			cr := TcpSrcDstRangePortListOpItems[helpers.CompositeKey(TcpSrcDstRangePortListOpKeyValues[:]...)]
@@ -2537,7 +2534,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcDstRangePortListKeys := [...]string{"tcp-src-port", "tcp-dst-min-port", "tcp-dst-max-port"}
-		TcpSrcDstRangePortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-dst-range-port-list-no-op/source", TcpSrcDstRangePortListKeys[:])
+		TcpSrcDstRangePortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-dst-range-port-list-no-op/source"), TcpSrcDstRangePortListKeys[:])
 		for ci := range data.Service[i].TcpSrcDstRangePortList {
 			TcpSrcDstRangePortListKeyValues := [...]string{data.Service[i].TcpSrcDstRangePortList[ci].SrcPort.ValueString(), data.Service[i].TcpSrcDstRangePortList[ci].DstMinPort.ValueString(), data.Service[i].TcpSrcDstRangePortList[ci].DstMaxPort.ValueString()}
 			cr := TcpSrcDstRangePortListItems[helpers.CompositeKey(TcpSrcDstRangePortListKeyValues[:]...)]
@@ -2558,7 +2555,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpSrcRangeDstRangePortListKeys := [...]string{"tcp-src-min-port", "tcp-src-max-port", "tcp-dst-min-port", "tcp-dst-max-port"}
-		TcpSrcRangeDstRangePortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-conf/tcp/tcp-src-range-dst-range-port-list/source", TcpSrcRangeDstRangePortListKeys[:])
+		TcpSrcRangeDstRangePortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-conf/tcp/tcp-src-range-dst-range-port-list/source"), TcpSrcRangeDstRangePortListKeys[:])
 		for ci := range data.Service[i].TcpSrcRangeDstRangePortList {
 			TcpSrcRangeDstRangePortListKeyValues := [...]string{data.Service[i].TcpSrcRangeDstRangePortList[ci].SrcMinPort.ValueString(), data.Service[i].TcpSrcRangeDstRangePortList[ci].SrcMaxPort.ValueString(), data.Service[i].TcpSrcRangeDstRangePortList[ci].DstMinPort.ValueString(), data.Service[i].TcpSrcRangeDstRangePortList[ci].DstMaxPort.ValueString()}
 			cr := TcpSrcRangeDstRangePortListItems[helpers.CompositeKey(TcpSrcRangeDstRangePortListKeyValues[:]...)]
@@ -2584,7 +2581,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpDstPortListOpKeys := [...]string{"operator", "udp-port"}
-		UdpDstPortListOpItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-port-list-op", UdpDstPortListOpKeys[:])
+		UdpDstPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-port-list-op"), UdpDstPortListOpKeys[:])
 		for ci := range data.Service[i].UdpDstPortListOp {
 			UdpDstPortListOpKeyValues := [...]string{data.Service[i].UdpDstPortListOp[ci].Operator.ValueString(), data.Service[i].UdpDstPortListOp[ci].Port.ValueString()}
 			cr := UdpDstPortListOpItems[helpers.CompositeKey(UdpDstPortListOpKeyValues[:]...)]
@@ -2600,7 +2597,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpDstPortListKeys := [...]string{"udp-port"}
-		UdpDstPortListItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-port-list-no-op", UdpDstPortListKeys[:])
+		UdpDstPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-port-list-no-op"), UdpDstPortListKeys[:])
 		for ci := range data.Service[i].UdpDstPortList {
 			UdpDstPortListKeyValues := [...]string{data.Service[i].UdpDstPortList[ci].Port.ValueString()}
 			cr := UdpDstPortListItems[helpers.CompositeKey(UdpDstPortListKeyValues[:]...)]
@@ -2611,7 +2608,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpDstPortRangesKeys := [...]string{"udp-min-port", "udp-max-port"}
-		UdpDstPortRangesItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-range-port-list/range", UdpDstPortRangesKeys[:])
+		UdpDstPortRangesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-range-port-list/range"), UdpDstPortRangesKeys[:])
 		for ci := range data.Service[i].UdpDstPortRanges {
 			UdpDstPortRangesKeyValues := [...]string{data.Service[i].UdpDstPortRanges[ci].MinPort.ValueString(), data.Service[i].UdpDstPortRanges[ci].MaxPort.ValueString()}
 			cr := UdpDstPortRangesItems[helpers.CompositeKey(UdpDstPortRangesKeyValues[:]...)]
@@ -2627,7 +2624,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcPortListOpKeys := [...]string{"operator", "udp-port"}
-		UdpSrcPortListOpItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-port-list-op/source", UdpSrcPortListOpKeys[:])
+		UdpSrcPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-port-list-op/source"), UdpSrcPortListOpKeys[:])
 		for ci := range data.Service[i].UdpSrcPortListOp {
 			UdpSrcPortListOpKeyValues := [...]string{data.Service[i].UdpSrcPortListOp[ci].Operator.ValueString(), data.Service[i].UdpSrcPortListOp[ci].Port.ValueString()}
 			cr := UdpSrcPortListOpItems[helpers.CompositeKey(UdpSrcPortListOpKeyValues[:]...)]
@@ -2643,7 +2640,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcPortListKeys := [...]string{"udp-port"}
-		UdpSrcPortListItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-port-list-no-op/source", UdpSrcPortListKeys[:])
+		UdpSrcPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-port-list-no-op/source"), UdpSrcPortListKeys[:])
 		for ci := range data.Service[i].UdpSrcPortList {
 			UdpSrcPortListKeyValues := [...]string{data.Service[i].UdpSrcPortList[ci].Port.ValueString()}
 			cr := UdpSrcPortListItems[helpers.CompositeKey(UdpSrcPortListKeyValues[:]...)]
@@ -2654,7 +2651,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcPortRangesKeys := [...]string{"udp-min-port", "udp-max-port"}
-		UdpSrcPortRangesItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-range-port-list/source/range", UdpSrcPortRangesKeys[:])
+		UdpSrcPortRangesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-range-port-list/source/range"), UdpSrcPortRangesKeys[:])
 		for ci := range data.Service[i].UdpSrcPortRanges {
 			UdpSrcPortRangesKeyValues := [...]string{data.Service[i].UdpSrcPortRanges[ci].MinPort.ValueString(), data.Service[i].UdpSrcPortRanges[ci].MaxPort.ValueString()}
 			cr := UdpSrcPortRangesItems[helpers.CompositeKey(UdpSrcPortRangesKeyValues[:]...)]
@@ -2670,7 +2667,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcDstPortListOpKeys := [...]string{"src-operator", "udp-src-port", "dst-operator", "udp-dst-port"}
-		UdpSrcDstPortListOpItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-dst-port-list-op/source", UdpSrcDstPortListOpKeys[:])
+		UdpSrcDstPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-dst-port-list-op/source"), UdpSrcDstPortListOpKeys[:])
 		for ci := range data.Service[i].UdpSrcDstPortListOp {
 			UdpSrcDstPortListOpKeyValues := [...]string{data.Service[i].UdpSrcDstPortListOp[ci].SrcOperator.ValueString(), data.Service[i].UdpSrcDstPortListOp[ci].SrcPort.ValueString(), data.Service[i].UdpSrcDstPortListOp[ci].DstOperator.ValueString(), data.Service[i].UdpSrcDstPortListOp[ci].DstPort.ValueString()}
 			cr := UdpSrcDstPortListOpItems[helpers.CompositeKey(UdpSrcDstPortListOpKeyValues[:]...)]
@@ -2696,7 +2693,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcDstPortListKeys := [...]string{"udp-src-port", "udp-dst-port"}
-		UdpSrcDstPortListItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-dst-port-list-no-op/source", UdpSrcDstPortListKeys[:])
+		UdpSrcDstPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-dst-port-list-no-op/source"), UdpSrcDstPortListKeys[:])
 		for ci := range data.Service[i].UdpSrcDstPortList {
 			UdpSrcDstPortListKeyValues := [...]string{data.Service[i].UdpSrcDstPortList[ci].SrcPort.ValueString(), data.Service[i].UdpSrcDstPortList[ci].DstPort.ValueString()}
 			cr := UdpSrcDstPortListItems[helpers.CompositeKey(UdpSrcDstPortListKeyValues[:]...)]
@@ -2712,7 +2709,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcDstPortListSrcOpKeys := [...]string{"src-operator", "udp-src-port", "udp-dst-port"}
-		UdpSrcDstPortListSrcOpItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-dst-port-list-src-op/source", UdpSrcDstPortListSrcOpKeys[:])
+		UdpSrcDstPortListSrcOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-dst-port-list-src-op/source"), UdpSrcDstPortListSrcOpKeys[:])
 		for ci := range data.Service[i].UdpSrcDstPortListSrcOp {
 			UdpSrcDstPortListSrcOpKeyValues := [...]string{data.Service[i].UdpSrcDstPortListSrcOp[ci].SrcOperator.ValueString(), data.Service[i].UdpSrcDstPortListSrcOp[ci].SrcPort.ValueString(), data.Service[i].UdpSrcDstPortListSrcOp[ci].DstPort.ValueString()}
 			cr := UdpSrcDstPortListSrcOpItems[helpers.CompositeKey(UdpSrcDstPortListSrcOpKeyValues[:]...)]
@@ -2733,7 +2730,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcDstPortListDstOpKeys := [...]string{"udp-src-port", "dst-operator", "udp-dst-port"}
-		UdpSrcDstPortListDstOpItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-dst-port-list-dst-op/source", UdpSrcDstPortListDstOpKeys[:])
+		UdpSrcDstPortListDstOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-dst-port-list-dst-op/source"), UdpSrcDstPortListDstOpKeys[:])
 		for ci := range data.Service[i].UdpSrcDstPortListDstOp {
 			UdpSrcDstPortListDstOpKeyValues := [...]string{data.Service[i].UdpSrcDstPortListDstOp[ci].SrcPort.ValueString(), data.Service[i].UdpSrcDstPortListDstOp[ci].DstOperator.ValueString(), data.Service[i].UdpSrcDstPortListDstOp[ci].DstPort.ValueString()}
 			cr := UdpSrcDstPortListDstOpItems[helpers.CompositeKey(UdpSrcDstPortListDstOpKeyValues[:]...)]
@@ -2754,7 +2751,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcRangeDstPortListOpKeys := [...]string{"udp-src-min-port", "udp-src-max-port", "operator", "udp-dst-port"}
-		UdpSrcRangeDstPortListOpItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-range-dst-port-list-op/source", UdpSrcRangeDstPortListOpKeys[:])
+		UdpSrcRangeDstPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-range-dst-port-list-op/source"), UdpSrcRangeDstPortListOpKeys[:])
 		for ci := range data.Service[i].UdpSrcRangeDstPortListOp {
 			UdpSrcRangeDstPortListOpKeyValues := [...]string{data.Service[i].UdpSrcRangeDstPortListOp[ci].SrcMinPort.ValueString(), data.Service[i].UdpSrcRangeDstPortListOp[ci].SrcMaxPort.ValueString(), data.Service[i].UdpSrcRangeDstPortListOp[ci].Operator.ValueString(), data.Service[i].UdpSrcRangeDstPortListOp[ci].DstPort.ValueString()}
 			cr := UdpSrcRangeDstPortListOpItems[helpers.CompositeKey(UdpSrcRangeDstPortListOpKeyValues[:]...)]
@@ -2780,7 +2777,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcRangeDstPortListKeys := [...]string{"udp-src-min-port", "udp-src-max-port", "udp-dst-port"}
-		UdpSrcRangeDstPortListItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-range-dst-port-list-no-op/source", UdpSrcRangeDstPortListKeys[:])
+		UdpSrcRangeDstPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-range-dst-port-list-no-op/source"), UdpSrcRangeDstPortListKeys[:])
 		for ci := range data.Service[i].UdpSrcRangeDstPortList {
 			UdpSrcRangeDstPortListKeyValues := [...]string{data.Service[i].UdpSrcRangeDstPortList[ci].SrcMinPort.ValueString(), data.Service[i].UdpSrcRangeDstPortList[ci].SrcMaxPort.ValueString(), data.Service[i].UdpSrcRangeDstPortList[ci].DstPort.ValueString()}
 			cr := UdpSrcRangeDstPortListItems[helpers.CompositeKey(UdpSrcRangeDstPortListKeyValues[:]...)]
@@ -2801,7 +2798,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcDstRangePortListOpKeys := [...]string{"operator", "udp-src-port", "udp-dst-min-port", "udp-dst-max-port"}
-		UdpSrcDstRangePortListOpItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-dst-range-port-list-op/source", UdpSrcDstRangePortListOpKeys[:])
+		UdpSrcDstRangePortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-dst-range-port-list-op/source"), UdpSrcDstRangePortListOpKeys[:])
 		for ci := range data.Service[i].UdpSrcDstRangePortListOp {
 			UdpSrcDstRangePortListOpKeyValues := [...]string{data.Service[i].UdpSrcDstRangePortListOp[ci].Operator.ValueString(), data.Service[i].UdpSrcDstRangePortListOp[ci].SrcPort.ValueString(), data.Service[i].UdpSrcDstRangePortListOp[ci].DstMinPort.ValueString(), data.Service[i].UdpSrcDstRangePortListOp[ci].DstMaxPort.ValueString()}
 			cr := UdpSrcDstRangePortListOpItems[helpers.CompositeKey(UdpSrcDstRangePortListOpKeyValues[:]...)]
@@ -2827,7 +2824,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcDstRangePortListKeys := [...]string{"udp-src-port", "udp-dst-min-port", "udp-dst-max-port"}
-		UdpSrcDstRangePortListItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-dst-range-port-list-no-op/source", UdpSrcDstRangePortListKeys[:])
+		UdpSrcDstRangePortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-dst-range-port-list-no-op/source"), UdpSrcDstRangePortListKeys[:])
 		for ci := range data.Service[i].UdpSrcDstRangePortList {
 			UdpSrcDstRangePortListKeyValues := [...]string{data.Service[i].UdpSrcDstRangePortList[ci].SrcPort.ValueString(), data.Service[i].UdpSrcDstRangePortList[ci].DstMinPort.ValueString(), data.Service[i].UdpSrcDstRangePortList[ci].DstMaxPort.ValueString()}
 			cr := UdpSrcDstRangePortListItems[helpers.CompositeKey(UdpSrcDstRangePortListKeyValues[:]...)]
@@ -2848,7 +2845,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		UdpSrcRangeDstRangePortListKeys := [...]string{"udp-src-min-port", "udp-src-max-port", "udp-dst-min-port", "udp-dst-max-port"}
-		UdpSrcRangeDstRangePortListItems := helpers.CollectListItemsXML(r.Raw, "udp-conf/udp/udp-src-range-dst-range-port-list/source", UdpSrcRangeDstRangePortListKeys[:])
+		UdpSrcRangeDstRangePortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "udp-conf/udp/udp-src-range-dst-range-port-list/source"), UdpSrcRangeDstRangePortListKeys[:])
 		for ci := range data.Service[i].UdpSrcRangeDstRangePortList {
 			UdpSrcRangeDstRangePortListKeyValues := [...]string{data.Service[i].UdpSrcRangeDstRangePortList[ci].SrcMinPort.ValueString(), data.Service[i].UdpSrcRangeDstRangePortList[ci].SrcMaxPort.ValueString(), data.Service[i].UdpSrcRangeDstRangePortList[ci].DstMinPort.ValueString(), data.Service[i].UdpSrcRangeDstRangePortList[ci].DstMaxPort.ValueString()}
 			cr := UdpSrcRangeDstRangePortListItems[helpers.CompositeKey(UdpSrcRangeDstRangePortListKeyValues[:]...)]
@@ -2874,7 +2871,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpDstPortListOpKeys := [...]string{"operator", "tcp-udp-port"}
-		TcpUdpDstPortListOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-port-list-op", TcpUdpDstPortListOpKeys[:])
+		TcpUdpDstPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-port-list-op"), TcpUdpDstPortListOpKeys[:])
 		for ci := range data.Service[i].TcpUdpDstPortListOp {
 			TcpUdpDstPortListOpKeyValues := [...]string{data.Service[i].TcpUdpDstPortListOp[ci].Operator.ValueString(), data.Service[i].TcpUdpDstPortListOp[ci].Port.ValueString()}
 			cr := TcpUdpDstPortListOpItems[helpers.CompositeKey(TcpUdpDstPortListOpKeyValues[:]...)]
@@ -2890,7 +2887,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpDstPortListKeys := [...]string{"tcp-udp-port"}
-		TcpUdpDstPortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-port-list-no-op", TcpUdpDstPortListKeys[:])
+		TcpUdpDstPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-port-list-no-op"), TcpUdpDstPortListKeys[:])
 		for ci := range data.Service[i].TcpUdpDstPortList {
 			TcpUdpDstPortListKeyValues := [...]string{data.Service[i].TcpUdpDstPortList[ci].Port.ValueString()}
 			cr := TcpUdpDstPortListItems[helpers.CompositeKey(TcpUdpDstPortListKeyValues[:]...)]
@@ -2901,7 +2898,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpDstPortRangesKeys := [...]string{"tcp-udp-min-port", "tcp-udp-max-port"}
-		TcpUdpDstPortRangesItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-range-port-list/range", TcpUdpDstPortRangesKeys[:])
+		TcpUdpDstPortRangesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-range-port-list/range"), TcpUdpDstPortRangesKeys[:])
 		for ci := range data.Service[i].TcpUdpDstPortRanges {
 			TcpUdpDstPortRangesKeyValues := [...]string{data.Service[i].TcpUdpDstPortRanges[ci].MinPort.ValueString(), data.Service[i].TcpUdpDstPortRanges[ci].MaxPort.ValueString()}
 			cr := TcpUdpDstPortRangesItems[helpers.CompositeKey(TcpUdpDstPortRangesKeyValues[:]...)]
@@ -2917,7 +2914,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcPortListOpKeys := [...]string{"operator", "tcp-udp-port"}
-		TcpUdpSrcPortListOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-port-list-op/source", TcpUdpSrcPortListOpKeys[:])
+		TcpUdpSrcPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-port-list-op/source"), TcpUdpSrcPortListOpKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcPortListOp {
 			TcpUdpSrcPortListOpKeyValues := [...]string{data.Service[i].TcpUdpSrcPortListOp[ci].Operator.ValueString(), data.Service[i].TcpUdpSrcPortListOp[ci].Port.ValueString()}
 			cr := TcpUdpSrcPortListOpItems[helpers.CompositeKey(TcpUdpSrcPortListOpKeyValues[:]...)]
@@ -2933,7 +2930,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcPortListKeys := [...]string{"tcp-udp-port"}
-		TcpUdpSrcPortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-port-list-no-op/source", TcpUdpSrcPortListKeys[:])
+		TcpUdpSrcPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-port-list-no-op/source"), TcpUdpSrcPortListKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcPortList {
 			TcpUdpSrcPortListKeyValues := [...]string{data.Service[i].TcpUdpSrcPortList[ci].Port.ValueString()}
 			cr := TcpUdpSrcPortListItems[helpers.CompositeKey(TcpUdpSrcPortListKeyValues[:]...)]
@@ -2944,7 +2941,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcPortRangesKeys := [...]string{"tcp-udp-min-port", "tcp-udp-max-port"}
-		TcpUdpSrcPortRangesItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-range-port-list/source/range", TcpUdpSrcPortRangesKeys[:])
+		TcpUdpSrcPortRangesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-range-port-list/source/range"), TcpUdpSrcPortRangesKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcPortRanges {
 			TcpUdpSrcPortRangesKeyValues := [...]string{data.Service[i].TcpUdpSrcPortRanges[ci].MinPort.ValueString(), data.Service[i].TcpUdpSrcPortRanges[ci].MaxPort.ValueString()}
 			cr := TcpUdpSrcPortRangesItems[helpers.CompositeKey(TcpUdpSrcPortRangesKeyValues[:]...)]
@@ -2960,7 +2957,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcDstPortListOpKeys := [...]string{"src-operator", "tcp-udp-src-port", "dst-operator", "tcp-udp-dst-port"}
-		TcpUdpSrcDstPortListOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-dst-port-list-op/source", TcpUdpSrcDstPortListOpKeys[:])
+		TcpUdpSrcDstPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-dst-port-list-op/source"), TcpUdpSrcDstPortListOpKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcDstPortListOp {
 			TcpUdpSrcDstPortListOpKeyValues := [...]string{data.Service[i].TcpUdpSrcDstPortListOp[ci].SrcOperator.ValueString(), data.Service[i].TcpUdpSrcDstPortListOp[ci].SrcPort.ValueString(), data.Service[i].TcpUdpSrcDstPortListOp[ci].DstOperator.ValueString(), data.Service[i].TcpUdpSrcDstPortListOp[ci].DstPort.ValueString()}
 			cr := TcpUdpSrcDstPortListOpItems[helpers.CompositeKey(TcpUdpSrcDstPortListOpKeyValues[:]...)]
@@ -2986,7 +2983,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcDstPortListKeys := [...]string{"tcp-udp-src-port", "tcp-udp-dst-port"}
-		TcpUdpSrcDstPortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-dst-port-list-no-op/source", TcpUdpSrcDstPortListKeys[:])
+		TcpUdpSrcDstPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-dst-port-list-no-op/source"), TcpUdpSrcDstPortListKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcDstPortList {
 			TcpUdpSrcDstPortListKeyValues := [...]string{data.Service[i].TcpUdpSrcDstPortList[ci].SrcPort.ValueString(), data.Service[i].TcpUdpSrcDstPortList[ci].DstPort.ValueString()}
 			cr := TcpUdpSrcDstPortListItems[helpers.CompositeKey(TcpUdpSrcDstPortListKeyValues[:]...)]
@@ -3002,7 +2999,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcDstPortListSrcOpKeys := [...]string{"src-operator", "tcp-udp-src-port", "tcp-udp-dst-port"}
-		TcpUdpSrcDstPortListSrcOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-dst-port-list-src-op/source", TcpUdpSrcDstPortListSrcOpKeys[:])
+		TcpUdpSrcDstPortListSrcOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-dst-port-list-src-op/source"), TcpUdpSrcDstPortListSrcOpKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcDstPortListSrcOp {
 			TcpUdpSrcDstPortListSrcOpKeyValues := [...]string{data.Service[i].TcpUdpSrcDstPortListSrcOp[ci].SrcOperator.ValueString(), data.Service[i].TcpUdpSrcDstPortListSrcOp[ci].SrcPort.ValueString(), data.Service[i].TcpUdpSrcDstPortListSrcOp[ci].DstPort.ValueString()}
 			cr := TcpUdpSrcDstPortListSrcOpItems[helpers.CompositeKey(TcpUdpSrcDstPortListSrcOpKeyValues[:]...)]
@@ -3023,7 +3020,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcDstPortListDstOpKeys := [...]string{"tcp-udp-src-port", "dst-operator", "tcp-udp-dst-port"}
-		TcpUdpSrcDstPortListDstOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-dst-port-list-dst-op/source", TcpUdpSrcDstPortListDstOpKeys[:])
+		TcpUdpSrcDstPortListDstOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-dst-port-list-dst-op/source"), TcpUdpSrcDstPortListDstOpKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcDstPortListDstOp {
 			TcpUdpSrcDstPortListDstOpKeyValues := [...]string{data.Service[i].TcpUdpSrcDstPortListDstOp[ci].SrcPort.ValueString(), data.Service[i].TcpUdpSrcDstPortListDstOp[ci].DstOperator.ValueString(), data.Service[i].TcpUdpSrcDstPortListDstOp[ci].DstPort.ValueString()}
 			cr := TcpUdpSrcDstPortListDstOpItems[helpers.CompositeKey(TcpUdpSrcDstPortListDstOpKeyValues[:]...)]
@@ -3044,7 +3041,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcRangeDstPortListOpKeys := [...]string{"tcp-udp-src-min-port", "tcp-udp-src-max-port", "operator", "tcp-udp-dst-port"}
-		TcpUdpSrcRangeDstPortListOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-range-dst-port-list-op/source", TcpUdpSrcRangeDstPortListOpKeys[:])
+		TcpUdpSrcRangeDstPortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-range-dst-port-list-op/source"), TcpUdpSrcRangeDstPortListOpKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcRangeDstPortListOp {
 			TcpUdpSrcRangeDstPortListOpKeyValues := [...]string{data.Service[i].TcpUdpSrcRangeDstPortListOp[ci].SrcMinPort.ValueString(), data.Service[i].TcpUdpSrcRangeDstPortListOp[ci].SrcMaxPort.ValueString(), data.Service[i].TcpUdpSrcRangeDstPortListOp[ci].Operator.ValueString(), data.Service[i].TcpUdpSrcRangeDstPortListOp[ci].DstPort.ValueString()}
 			cr := TcpUdpSrcRangeDstPortListOpItems[helpers.CompositeKey(TcpUdpSrcRangeDstPortListOpKeyValues[:]...)]
@@ -3070,7 +3067,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcRangeDstPortListKeys := [...]string{"tcp-udp-src-min-port", "tcp-udp-src-max-port", "tcp-udp-dst-port"}
-		TcpUdpSrcRangeDstPortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-range-dst-port-list-no-op/source", TcpUdpSrcRangeDstPortListKeys[:])
+		TcpUdpSrcRangeDstPortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-range-dst-port-list-no-op/source"), TcpUdpSrcRangeDstPortListKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcRangeDstPortList {
 			TcpUdpSrcRangeDstPortListKeyValues := [...]string{data.Service[i].TcpUdpSrcRangeDstPortList[ci].SrcMinPort.ValueString(), data.Service[i].TcpUdpSrcRangeDstPortList[ci].SrcMaxPort.ValueString(), data.Service[i].TcpUdpSrcRangeDstPortList[ci].DstPort.ValueString()}
 			cr := TcpUdpSrcRangeDstPortListItems[helpers.CompositeKey(TcpUdpSrcRangeDstPortListKeyValues[:]...)]
@@ -3091,7 +3088,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcDstRangePortListOpKeys := [...]string{"operator", "tcp-udp-src-port", "tcp-udp-dst-min-port", "tcp-udp-dst-max-port"}
-		TcpUdpSrcDstRangePortListOpItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-dst-range-port-list-op/source", TcpUdpSrcDstRangePortListOpKeys[:])
+		TcpUdpSrcDstRangePortListOpItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-dst-range-port-list-op/source"), TcpUdpSrcDstRangePortListOpKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcDstRangePortListOp {
 			TcpUdpSrcDstRangePortListOpKeyValues := [...]string{data.Service[i].TcpUdpSrcDstRangePortListOp[ci].Operator.ValueString(), data.Service[i].TcpUdpSrcDstRangePortListOp[ci].SrcPort.ValueString(), data.Service[i].TcpUdpSrcDstRangePortListOp[ci].DstMinPort.ValueString(), data.Service[i].TcpUdpSrcDstRangePortListOp[ci].DstMaxPort.ValueString()}
 			cr := TcpUdpSrcDstRangePortListOpItems[helpers.CompositeKey(TcpUdpSrcDstRangePortListOpKeyValues[:]...)]
@@ -3117,7 +3114,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcDstRangePortListKeys := [...]string{"tcp-udp-src-port", "tcp-udp-dst-min-port", "tcp-udp-dst-max-port"}
-		TcpUdpSrcDstRangePortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-dst-range-port-list-no-op/source", TcpUdpSrcDstRangePortListKeys[:])
+		TcpUdpSrcDstRangePortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-dst-range-port-list-no-op/source"), TcpUdpSrcDstRangePortListKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcDstRangePortList {
 			TcpUdpSrcDstRangePortListKeyValues := [...]string{data.Service[i].TcpUdpSrcDstRangePortList[ci].SrcPort.ValueString(), data.Service[i].TcpUdpSrcDstRangePortList[ci].DstMinPort.ValueString(), data.Service[i].TcpUdpSrcDstRangePortList[ci].DstMaxPort.ValueString()}
 			cr := TcpUdpSrcDstRangePortListItems[helpers.CompositeKey(TcpUdpSrcDstRangePortListKeyValues[:]...)]
@@ -3138,7 +3135,7 @@ func (data *ObjectGroup) updateFromBodyXML(ctx context.Context, res xmldot.Resul
 			}
 		}
 		TcpUdpSrcRangeDstRangePortListKeys := [...]string{"tcp-udp-src-min-port", "tcp-udp-src-max-port", "tcp-udp-dst-min-port", "tcp-udp-dst-max-port"}
-		TcpUdpSrcRangeDstRangePortListItems := helpers.CollectListItemsXML(r.Raw, "tcp-udp/tcp-udp-src-range-dst-range-port-list/source", TcpUdpSrcRangeDstRangePortListKeys[:])
+		TcpUdpSrcRangeDstRangePortListItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "tcp-udp/tcp-udp-src-range-dst-range-port-list/source"), TcpUdpSrcRangeDstRangePortListKeys[:])
 		for ci := range data.Service[i].TcpUdpSrcRangeDstRangePortList {
 			TcpUdpSrcRangeDstRangePortListKeyValues := [...]string{data.Service[i].TcpUdpSrcRangeDstRangePortList[ci].SrcMinPort.ValueString(), data.Service[i].TcpUdpSrcRangeDstRangePortList[ci].SrcMaxPort.ValueString(), data.Service[i].TcpUdpSrcRangeDstRangePortList[ci].DstMinPort.ValueString(), data.Service[i].TcpUdpSrcRangeDstRangePortList[ci].DstMaxPort.ValueString()}
 			cr := TcpUdpSrcRangeDstRangePortListItems[helpers.CompositeKey(TcpUdpSrcRangeDstRangePortListKeyValues[:]...)]

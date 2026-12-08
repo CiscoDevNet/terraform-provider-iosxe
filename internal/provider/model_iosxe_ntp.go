@@ -618,9 +618,8 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.AccessGroupServeOnlyAcl = types.StringNull()
 	}
-	AuthenticationKeysParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	AuthenticationKeysKeys := [...]string{"number"}
-	AuthenticationKeysItems := helpers.CollectListItemsXML(AuthenticationKeysParentScope.Raw, "Cisco-IOS-XE-ntp:authentication-key", AuthenticationKeysKeys[:])
+	AuthenticationKeysItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key"), AuthenticationKeysKeys[:])
 	for i := range data.AuthenticationKeys {
 		AuthenticationKeysKeyValues := [...]string{strconv.FormatInt(data.AuthenticationKeys[i].Number.ValueInt64(), 10)}
 		r := AuthenticationKeysItems[helpers.CompositeKey(AuthenticationKeysKeyValues[:]...)]
@@ -707,9 +706,8 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.SourceVlan = types.Int64Null()
 	}
-	ServersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ServersKeys := [...]string{"ip-address"}
-	ServersItems := helpers.CollectListItemsXML(ServersParentScope.Raw, "Cisco-IOS-XE-ntp:server/server-list", ServersKeys[:])
+	ServersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list"), ServersKeys[:])
 	for i := range data.Servers {
 		ServersKeyValues := [...]string{data.Servers[i].IpAddress.ValueString()}
 		r := ServersItems[helpers.CompositeKey(ServersKeyValues[:]...)]
@@ -770,9 +768,8 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Servers[i].Periodic = types.BoolNull()
 		}
 	}
-	ServerVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ServerVrfsKeys := [...]string{"name"}
-	ServerVrfsItems := helpers.CollectListItemsXML(ServerVrfsParentScope.Raw, "Cisco-IOS-XE-ntp:server/vrf", ServerVrfsKeys[:])
+	ServerVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf"), ServerVrfsKeys[:])
 	for i := range data.ServerVrfs {
 		ServerVrfsKeyValues := [...]string{data.ServerVrfs[i].Name.ValueString()}
 		r := ServerVrfsItems[helpers.CompositeKey(ServerVrfsKeyValues[:]...)]
@@ -782,7 +779,7 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.ServerVrfs[i].Name = types.StringNull()
 		}
 		ServersKeys := [...]string{"ip-address"}
-		ServersItems := helpers.CollectListItemsXML(r.Raw, "server-list", ServersKeys[:])
+		ServersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "server-list"), ServersKeys[:])
 		for ci := range data.ServerVrfs[i].Servers {
 			ServersKeyValues := [...]string{data.ServerVrfs[i].Servers[ci].IpAddress.ValueString()}
 			cr := ServersItems[helpers.CompositeKey(ServersKeyValues[:]...)]
@@ -839,9 +836,8 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
-	PeersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PeersKeys := [...]string{"ip-address"}
-	PeersItems := helpers.CollectListItemsXML(PeersParentScope.Raw, "Cisco-IOS-XE-ntp:peer/server-list", PeersKeys[:])
+	PeersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list"), PeersKeys[:])
 	for i := range data.Peers {
 		PeersKeyValues := [...]string{data.Peers[i].IpAddress.ValueString()}
 		r := PeersItems[helpers.CompositeKey(PeersKeyValues[:]...)]
@@ -875,9 +871,8 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Peers[i].Version = types.Int64Null()
 		}
 	}
-	PeerVrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PeerVrfsKeys := [...]string{"name"}
-	PeerVrfsItems := helpers.CollectListItemsXML(PeerVrfsParentScope.Raw, "Cisco-IOS-XE-ntp:peer/vrf", PeerVrfsKeys[:])
+	PeerVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf"), PeerVrfsKeys[:])
 	for i := range data.PeerVrfs {
 		PeerVrfsKeyValues := [...]string{data.PeerVrfs[i].Name.ValueString()}
 		r := PeerVrfsItems[helpers.CompositeKey(PeerVrfsKeyValues[:]...)]
@@ -887,7 +882,7 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.PeerVrfs[i].Name = types.StringNull()
 		}
 		PeersKeys := [...]string{"ip-address"}
-		PeersItems := helpers.CollectListItemsXML(r.Raw, "server-list", PeersKeys[:])
+		PeersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "server-list"), PeersKeys[:])
 		for ci := range data.PeerVrfs[i].Peers {
 			PeersKeyValues := [...]string{data.PeerVrfs[i].Peers[ci].IpAddress.ValueString()}
 			cr := PeersItems[helpers.CompositeKey(PeersKeyValues[:]...)]
@@ -917,9 +912,8 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
-	TrustedKeysParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	TrustedKeysKeys := [...]string{"number"}
-	TrustedKeysItems := helpers.CollectListItemsXML(TrustedKeysParentScope.Raw, "Cisco-IOS-XE-ntp:trusted-key", TrustedKeysKeys[:])
+	TrustedKeysItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:trusted-key"), TrustedKeysKeys[:])
 	for i := range data.TrustedKeys {
 		TrustedKeysKeyValues := [...]string{strconv.FormatInt(data.TrustedKeys[i].Number.ValueInt64(), 10)}
 		r := TrustedKeysItems[helpers.CompositeKey(TrustedKeysKeyValues[:]...)]

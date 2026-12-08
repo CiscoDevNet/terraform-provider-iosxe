@@ -389,9 +389,8 @@ func (data *ClassMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.MatchAuthorizationStatusUnauthorized = types.BoolNull()
 	}
-	MatchActivatedServiceTemplatesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	MatchActivatedServiceTemplatesKeys := [...]string{"service-name"}
-	MatchActivatedServiceTemplatesItems := helpers.CollectListItemsXML(MatchActivatedServiceTemplatesParentScope.Raw, "match/activated-service-template", MatchActivatedServiceTemplatesKeys[:])
+	MatchActivatedServiceTemplatesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/match/activated-service-template"), MatchActivatedServiceTemplatesKeys[:])
 	for i := range data.MatchActivatedServiceTemplates {
 		MatchActivatedServiceTemplatesKeyValues := [...]string{data.MatchActivatedServiceTemplates[i].ServiceName.ValueString()}
 		r := MatchActivatedServiceTemplatesItems[helpers.CompositeKey(MatchActivatedServiceTemplatesKeyValues[:]...)]
@@ -500,9 +499,8 @@ func (data *ClassMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.MatchIpPrecedence = types.ListNull(types.StringType)
 	}
-	MatchProtocolParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	MatchProtocolKeys := [...]string{"protocols"}
-	MatchProtocolItems := helpers.CollectListItemsXML(MatchProtocolParentScope.Raw, "match/protocol/protocols-list", MatchProtocolKeys[:])
+	MatchProtocolItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/match/protocol/protocols-list"), MatchProtocolKeys[:])
 	for i := range data.MatchProtocol {
 		MatchProtocolKeyValues := [...]string{data.MatchProtocol[i].Protocols.ValueString()}
 		r := MatchProtocolItems[helpers.CompositeKey(MatchProtocolKeyValues[:]...)]

@@ -207,9 +207,8 @@ func (data *MDTSubscription) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.FilterXpath = types.StringNull()
 	}
-	ReceiversParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ReceiversKeys := [...]string{"address", "port"}
-	ReceiversItems := helpers.CollectListItemsXML(ReceiversParentScope.Raw, "mdt-receivers", ReceiversKeys[:])
+	ReceiversItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/mdt-receivers"), ReceiversKeys[:])
 	for i := range data.Receivers {
 		ReceiversKeyValues := [...]string{data.Receivers[i].Address.ValueString(), strconv.FormatInt(data.Receivers[i].Port.ValueInt64(), 10)}
 		r := ReceiversItems[helpers.CompositeKey(ReceiversKeyValues[:]...)]

@@ -242,9 +242,8 @@ func (data *EIGRPVRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.RouterId = types.StringNull()
 	}
-	NetworksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	NetworksKeys := [...]string{"ipv4-address", "wildcard"}
-	NetworksItems := helpers.CollectListItemsXML(NetworksParentScope.Raw, "network/address-wildcard", NetworksKeys[:])
+	NetworksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/network/address-wildcard"), NetworksKeys[:])
 	for i := range data.Networks {
 		NetworksKeyValues := [...]string{data.Networks[i].Ip.ValueString(), data.Networks[i].Wildcard.ValueString()}
 		r := NetworksItems[helpers.CompositeKey(NetworksKeyValues[:]...)]
@@ -271,9 +270,8 @@ func (data *EIGRPVRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.AutoSummary = types.BoolNull()
 	}
-	AfInterfacesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	AfInterfacesKeys := [...]string{"interface"}
-	AfInterfacesItems := helpers.CollectListItemsXML(AfInterfacesParentScope.Raw, "af-interface", AfInterfacesKeys[:])
+	AfInterfacesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/af-interface"), AfInterfacesKeys[:])
 	for i := range data.AfInterfaces {
 		AfInterfacesKeyValues := [...]string{data.AfInterfaces[i].Interface.ValueString()}
 		r := AfInterfacesItems[helpers.CompositeKey(AfInterfacesKeyValues[:]...)]

@@ -300,9 +300,8 @@ func (data *BGPAddressFamilyIPv6VRF) updateFromBodyXML(ctx context.Context, res 
 	} else {
 		data.AfName = types.StringNull()
 	}
-	VrfsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	VrfsKeys := [...]string{"name"}
-	VrfsItems := helpers.CollectListItemsXML(VrfsParentScope.Raw, "vrf", VrfsKeys[:])
+	VrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/vrf"), VrfsKeys[:])
 	for i := range data.Vrfs {
 		VrfsKeyValues := [...]string{data.Vrfs[i].Name.ValueString()}
 		r := VrfsItems[helpers.CompositeKey(VrfsKeyValues[:]...)]
@@ -369,7 +368,7 @@ func (data *BGPAddressFamilyIPv6VRF) updateFromBodyXML(ctx context.Context, res 
 			data.Vrfs[i].Ipv6UnicastRouterIdIp = types.StringNull()
 		}
 		Ipv6UnicastAggregateAddressesKeys := [...]string{"ipv6-address"}
-		Ipv6UnicastAggregateAddressesItems := helpers.CollectListItemsXML(r.Raw, "ipv6-unicast/aggregate-address", Ipv6UnicastAggregateAddressesKeys[:])
+		Ipv6UnicastAggregateAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "ipv6-unicast/aggregate-address"), Ipv6UnicastAggregateAddressesKeys[:])
 		for ci := range data.Vrfs[i].Ipv6UnicastAggregateAddresses {
 			Ipv6UnicastAggregateAddressesKeyValues := [...]string{data.Vrfs[i].Ipv6UnicastAggregateAddresses[ci].Ipv6Address.ValueString()}
 			cr := Ipv6UnicastAggregateAddressesItems[helpers.CompositeKey(Ipv6UnicastAggregateAddressesKeyValues[:]...)]
@@ -380,7 +379,7 @@ func (data *BGPAddressFamilyIPv6VRF) updateFromBodyXML(ctx context.Context, res 
 			}
 		}
 		Ipv6UnicastNetworksKeys := [...]string{"number"}
-		Ipv6UnicastNetworksItems := helpers.CollectListItemsXML(r.Raw, "ipv6-unicast/network", Ipv6UnicastNetworksKeys[:])
+		Ipv6UnicastNetworksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "ipv6-unicast/network"), Ipv6UnicastNetworksKeys[:])
 		for ci := range data.Vrfs[i].Ipv6UnicastNetworks {
 			Ipv6UnicastNetworksKeyValues := [...]string{data.Vrfs[i].Ipv6UnicastNetworks[ci].Network.ValueString()}
 			cr := Ipv6UnicastNetworksItems[helpers.CompositeKey(Ipv6UnicastNetworksKeyValues[:]...)]
@@ -414,7 +413,7 @@ func (data *BGPAddressFamilyIPv6VRF) updateFromBodyXML(ctx context.Context, res 
 			}
 		}
 		Ipv6UnicastAdminDistancesKeys := [...]string{"distance", "src-ipv6-address"}
-		Ipv6UnicastAdminDistancesItems := helpers.CollectListItemsXML(r.Raw, "ipv6-unicast/distance/adm-distance", Ipv6UnicastAdminDistancesKeys[:])
+		Ipv6UnicastAdminDistancesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "ipv6-unicast/distance/adm-distance"), Ipv6UnicastAdminDistancesKeys[:])
 		for ci := range data.Vrfs[i].Ipv6UnicastAdminDistances {
 			Ipv6UnicastAdminDistancesKeyValues := [...]string{strconv.FormatInt(data.Vrfs[i].Ipv6UnicastAdminDistances[ci].Distance.ValueInt64(), 10), data.Vrfs[i].Ipv6UnicastAdminDistances[ci].SourceIpv6Address.ValueString()}
 			cr := Ipv6UnicastAdminDistancesItems[helpers.CompositeKey(Ipv6UnicastAdminDistancesKeyValues[:]...)]

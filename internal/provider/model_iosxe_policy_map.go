@@ -399,9 +399,8 @@ func (data *PolicyMap) updateFromBodyXML(ctx context.Context, res xmldot.Result)
 	} else {
 		data.Description = types.StringNull()
 	}
-	ClassesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ClassesKeys := [...]string{"name"}
-	ClassesItems := helpers.CollectListItemsXML(ClassesParentScope.Raw, "class", ClassesKeys[:])
+	ClassesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/class"), ClassesKeys[:])
 	for i := range data.Classes {
 		ClassesKeyValues := [...]string{data.Classes[i].Name.ValueString()}
 		r := ClassesItems[helpers.CompositeKey(ClassesKeyValues[:]...)]
@@ -435,7 +434,7 @@ func (data *PolicyMap) updateFromBodyXML(ctx context.Context, res xmldot.Result)
 			data.Classes[i].PolicyParameterMap = types.StringNull()
 		}
 		ActionsKeys := [...]string{"action-type"}
-		ActionsItems := helpers.CollectListItemsXML(r.Raw, "action-list", ActionsKeys[:])
+		ActionsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "action-list"), ActionsKeys[:])
 		for ci := range data.Classes[i].Actions {
 			ActionsKeyValues := [...]string{data.Classes[i].Actions[ci].Type.ValueString()}
 			cr := ActionsItems[helpers.CompositeKey(ActionsKeyValues[:]...)]

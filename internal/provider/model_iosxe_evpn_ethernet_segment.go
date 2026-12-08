@@ -181,9 +181,8 @@ func (data *EVPNEthernetSegment) updateFromBodyXML(ctx context.Context, res xmld
 	} else {
 		data.RedundancySingleActive = types.BoolNull()
 	}
-	IdentifierTypesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IdentifierTypesKeys := [...]string{"identifier-type"}
-	IdentifierTypesItems := helpers.CollectListItemsXML(IdentifierTypesParentScope.Raw, "identifier/type", IdentifierTypesKeys[:])
+	IdentifierTypesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/identifier/type"), IdentifierTypesKeys[:])
 	for i := range data.IdentifierTypes {
 		IdentifierTypesKeyValues := [...]string{strconv.FormatInt(data.IdentifierTypes[i].Type.ValueInt64(), 10)}
 		r := IdentifierTypesItems[helpers.CompositeKey(IdentifierTypesKeyValues[:]...)]

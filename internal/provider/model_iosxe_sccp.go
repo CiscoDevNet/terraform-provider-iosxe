@@ -215,9 +215,8 @@ func (data *SCCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpPrecedence = types.Int64Null()
 	}
-	CcmServersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CcmServersKeys := [...]string{"host"}
-	CcmServersItems := helpers.CollectListItemsXML(CcmServersParentScope.Raw, "sccp/sccp-ccm-list/ccm", CcmServersKeys[:])
+	CcmServersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/sccp/sccp-ccm-list/ccm"), CcmServersKeys[:])
 	for i := range data.CcmServers {
 		CcmServersKeyValues := [...]string{data.CcmServers[i].Host.ValueString()}
 		r := CcmServersItems[helpers.CompositeKey(CcmServersKeyValues[:]...)]
@@ -237,9 +236,8 @@ func (data *SCCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.CcmServers[i].Version = types.StringNull()
 		}
 	}
-	CcmGroupsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CcmGroupsKeys := [...]string{"id"}
-	CcmGroupsItems := helpers.CollectListItemsXML(CcmGroupsParentScope.Raw, "sccp/sccp-ccm-group-list/ccm/group", CcmGroupsKeys[:])
+	CcmGroupsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group"), CcmGroupsKeys[:])
 	for i := range data.CcmGroups {
 		CcmGroupsKeyValues := [...]string{strconv.FormatInt(data.CcmGroups[i].GroupId.ValueInt64(), 10)}
 		r := CcmGroupsItems[helpers.CompositeKey(CcmGroupsKeyValues[:]...)]
@@ -254,7 +252,7 @@ func (data *SCCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.CcmGroups[i].Description = types.StringNull()
 		}
 		AssociateCcmKeys := [...]string{"id"}
-		AssociateCcmItems := helpers.CollectListItemsXML(r.Raw, "associate/ccm", AssociateCcmKeys[:])
+		AssociateCcmItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "associate/ccm"), AssociateCcmKeys[:])
 		for ci := range data.CcmGroups[i].AssociateCcm {
 			AssociateCcmKeyValues := [...]string{strconv.FormatInt(data.CcmGroups[i].AssociateCcm[ci].CcmId.ValueInt64(), 10)}
 			cr := AssociateCcmItems[helpers.CompositeKey(AssociateCcmKeyValues[:]...)]
@@ -270,7 +268,7 @@ func (data *SCCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 		AssociateProfilesKeys := [...]string{"id"}
-		AssociateProfilesItems := helpers.CollectListItemsXML(r.Raw, "associate/profile", AssociateProfilesKeys[:])
+		AssociateProfilesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "associate/profile"), AssociateProfilesKeys[:])
 		for ci := range data.CcmGroups[i].AssociateProfiles {
 			AssociateProfilesKeyValues := [...]string{strconv.FormatInt(data.CcmGroups[i].AssociateProfiles[ci].ProfileId.ValueInt64(), 10)}
 			cr := AssociateProfilesItems[helpers.CompositeKey(AssociateProfilesKeyValues[:]...)]

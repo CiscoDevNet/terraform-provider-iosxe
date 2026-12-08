@@ -373,9 +373,8 @@ func (data *AAA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.SessionId = types.StringNull()
 	}
-	ServerRadiusDynamicAuthorClientsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	ServerRadiusDynamicAuthorClientsKeys := [...]string{"ip"}
-	ServerRadiusDynamicAuthorClientsItems := helpers.CollectListItemsXML(ServerRadiusDynamicAuthorClientsParentScope.Raw, "Cisco-IOS-XE-aaa:server/radius/dynamic-author/client", ServerRadiusDynamicAuthorClientsKeys[:])
+	ServerRadiusDynamicAuthorClientsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client"), ServerRadiusDynamicAuthorClientsKeys[:])
 	for i := range data.ServerRadiusDynamicAuthorClients {
 		ServerRadiusDynamicAuthorClientsKeyValues := [...]string{data.ServerRadiusDynamicAuthorClients[i].Ip.ValueString()}
 		r := ServerRadiusDynamicAuthorClientsItems[helpers.CompositeKey(ServerRadiusDynamicAuthorClientsKeyValues[:]...)]
@@ -385,9 +384,8 @@ func (data *AAA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.ServerRadiusDynamicAuthorClients[i].Ip = types.StringNull()
 		}
 	}
-	GroupServerRadiusParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	GroupServerRadiusKeys := [...]string{"name"}
-	GroupServerRadiusItems := helpers.CollectListItemsXML(GroupServerRadiusParentScope.Raw, "Cisco-IOS-XE-aaa:group/server/radius", GroupServerRadiusKeys[:])
+	GroupServerRadiusItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius"), GroupServerRadiusKeys[:])
 	for i := range data.GroupServerRadius {
 		GroupServerRadiusKeyValues := [...]string{data.GroupServerRadius[i].Name.ValueString()}
 		r := GroupServerRadiusItems[helpers.CompositeKey(GroupServerRadiusKeyValues[:]...)]
@@ -402,7 +400,7 @@ func (data *AAA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.GroupServerRadius[i].Deadtime = types.Int64Null()
 		}
 		ServerNamesKeys := [...]string{"name"}
-		ServerNamesItems := helpers.CollectListItemsXML(r.Raw, "server/name", ServerNamesKeys[:])
+		ServerNamesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "server/name"), ServerNamesKeys[:])
 		for ci := range data.GroupServerRadius[i].ServerNames {
 			ServerNamesKeyValues := [...]string{data.GroupServerRadius[i].ServerNames[ci].Name.ValueString()}
 			cr := ServerNamesItems[helpers.CompositeKey(ServerNamesKeyValues[:]...)]
@@ -458,9 +456,8 @@ func (data *AAA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.GroupServerRadius[i].IpRadiusSourceInterfaceHundredGigabitEthernet = types.StringNull()
 		}
 	}
-	GroupServerTacacsplusParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	GroupServerTacacsplusKeys := [...]string{"name"}
-	GroupServerTacacsplusItems := helpers.CollectListItemsXML(GroupServerTacacsplusParentScope.Raw, "Cisco-IOS-XE-aaa:group/server/tacacsplus", GroupServerTacacsplusKeys[:])
+	GroupServerTacacsplusItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus"), GroupServerTacacsplusKeys[:])
 	for i := range data.GroupServerTacacsplus {
 		GroupServerTacacsplusKeyValues := [...]string{data.GroupServerTacacsplus[i].Name.ValueString()}
 		r := GroupServerTacacsplusItems[helpers.CompositeKey(GroupServerTacacsplusKeyValues[:]...)]
@@ -470,7 +467,7 @@ func (data *AAA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.GroupServerTacacsplus[i].Name = types.StringNull()
 		}
 		ServerNamesKeys := [...]string{"name"}
-		ServerNamesItems := helpers.CollectListItemsXML(r.Raw, "server/name", ServerNamesKeys[:])
+		ServerNamesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "server/name"), ServerNamesKeys[:])
 		for ci := range data.GroupServerTacacsplus[i].ServerNames {
 			ServerNamesKeyValues := [...]string{data.GroupServerTacacsplus[i].ServerNames[ci].Name.ValueString()}
 			cr := ServerNamesItems[helpers.CompositeKey(ServerNamesKeyValues[:]...)]

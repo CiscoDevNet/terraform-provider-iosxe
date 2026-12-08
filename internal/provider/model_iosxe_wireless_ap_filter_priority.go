@@ -117,9 +117,8 @@ func (data WirelessAPFilterPriority) addToBodyXML(ctx context.Context, config Wi
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *WirelessAPFilterPriority) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	PrioritiesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PrioritiesKeys := [...]string{"priority"}
-	PrioritiesItems := helpers.CollectListItemsXML(PrioritiesParentScope.Raw, "ap-rule-priority-cfg-entry", PrioritiesKeys[:])
+	PrioritiesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-rule-priority-cfg-entry"), PrioritiesKeys[:])
 	for i := range data.Priorities {
 		PrioritiesKeyValues := [...]string{strconv.FormatInt(data.Priorities[i].Priority.ValueInt64(), 10)}
 		r := PrioritiesItems[helpers.CompositeKey(PrioritiesKeyValues[:]...)]

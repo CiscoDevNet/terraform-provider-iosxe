@@ -821,9 +821,8 @@ func (data *Template) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.SwitchportPortSecurityAgingTypeInactivity = types.BoolNull()
 	}
-	SwitchportPortSecurityMaximumRangeParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	SwitchportPortSecurityMaximumRangeKeys := [...]string{"range"}
-	SwitchportPortSecurityMaximumRangeItems := helpers.CollectListItemsXML(SwitchportPortSecurityMaximumRangeParentScope.Raw, "switchport/port-security/maximum/range", SwitchportPortSecurityMaximumRangeKeys[:])
+	SwitchportPortSecurityMaximumRangeItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/switchport/port-security/maximum/range"), SwitchportPortSecurityMaximumRangeKeys[:])
 	for i := range data.SwitchportPortSecurityMaximumRange {
 		SwitchportPortSecurityMaximumRangeKeyValues := [...]string{strconv.FormatInt(data.SwitchportPortSecurityMaximumRange[i].Range.ValueInt64(), 10)}
 		r := SwitchportPortSecurityMaximumRangeItems[helpers.CompositeKey(SwitchportPortSecurityMaximumRangeKeyValues[:]...)]
@@ -1140,9 +1139,8 @@ func (data *Template) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.IpDhcpSnoopingTrust = types.BoolNull()
 	}
-	IpAccessGroupParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IpAccessGroupKeys := [...]string{"direction"}
-	IpAccessGroupItems := helpers.CollectListItemsXML(IpAccessGroupParentScope.Raw, "ip/access-group", IpAccessGroupKeys[:])
+	IpAccessGroupItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/access-group"), IpAccessGroupKeys[:])
 	for i := range data.IpAccessGroup {
 		IpAccessGroupKeyValues := [...]string{data.IpAccessGroup[i].Direction.ValueString()}
 		r := IpAccessGroupItems[helpers.CompositeKey(IpAccessGroupKeyValues[:]...)]
@@ -1189,9 +1187,8 @@ func (data *Template) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.DeviceTracking = types.BoolNull()
 	}
-	DeviceTrackingAttachPolicyParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	DeviceTrackingAttachPolicyKeys := [...]string{"policy-name"}
-	DeviceTrackingAttachPolicyItems := helpers.CollectListItemsXML(DeviceTrackingAttachPolicyParentScope.Raw, "device-tracking/attach-policy/policy-name", DeviceTrackingAttachPolicyKeys[:])
+	DeviceTrackingAttachPolicyItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/device-tracking/attach-policy/policy-name"), DeviceTrackingAttachPolicyKeys[:])
 	for i := range data.DeviceTrackingAttachPolicy {
 		DeviceTrackingAttachPolicyKeyValues := [...]string{data.DeviceTrackingAttachPolicy[i].PolicyName.ValueString()}
 		r := DeviceTrackingAttachPolicyItems[helpers.CompositeKey(DeviceTrackingAttachPolicyKeyValues[:]...)]

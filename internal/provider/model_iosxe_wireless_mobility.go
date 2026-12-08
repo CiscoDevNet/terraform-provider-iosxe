@@ -187,9 +187,8 @@ func (data *WirelessMobility) updateFromBodyXML(ctx context.Context, res xmldot.
 	} else {
 		data.Dscp = types.Int64Null()
 	}
-	GroupMembersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	GroupMembersKeys := [...]string{"mac-addr"}
-	GroupMembersItems := helpers.CollectListItemsXML(GroupMembersParentScope.Raw, "mobility-peers/mobility-peer", GroupMembersKeys[:])
+	GroupMembersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/mobility-peers/mobility-peer"), GroupMembersKeys[:])
 	for i := range data.GroupMembers {
 		GroupMembersKeyValues := [...]string{data.GroupMembers[i].MacAddress.ValueString()}
 		r := GroupMembersItems[helpers.CompositeKey(GroupMembersKeyValues[:]...)]

@@ -150,9 +150,8 @@ func (data *L2VFI) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.VpnId = types.Int64Null()
 	}
-	NeighborsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	NeighborsKeys := [...]string{"router-id"}
-	NeighborsItems := helpers.CollectListItemsXML(NeighborsParentScope.Raw, "neighbor", NeighborsKeys[:])
+	NeighborsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/neighbor"), NeighborsKeys[:])
 	for i := range data.Neighbors {
 		NeighborsKeyValues := [...]string{data.Neighbors[i].IpAddress.ValueString()}
 		r := NeighborsItems[helpers.CompositeKey(NeighborsKeyValues[:]...)]

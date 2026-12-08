@@ -166,9 +166,8 @@ func (data *ISIS) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.AreaTag = types.StringNull()
 	}
-	NetsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	NetsKeys := [...]string{"tag"}
-	NetsItems := helpers.CollectListItemsXML(NetsParentScope.Raw, "net", NetsKeys[:])
+	NetsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/net"), NetsKeys[:])
 	for i := range data.Nets {
 		NetsKeyValues := [...]string{data.Nets[i].Tag.ValueString()}
 		r := NetsItems[helpers.CompositeKey(NetsKeyValues[:]...)]

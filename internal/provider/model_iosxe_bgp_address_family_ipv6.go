@@ -291,9 +291,8 @@ func (data *BGPAddressFamilyIPv6) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.Ipv6UnicastRedistributeStaticMetric = types.Int64Null()
 	}
-	Ipv6UnicastAggregateAddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6UnicastAggregateAddressesKeys := [...]string{"ipv6-address"}
-	Ipv6UnicastAggregateAddressesItems := helpers.CollectListItemsXML(Ipv6UnicastAggregateAddressesParentScope.Raw, "ipv6-unicast/aggregate-address", Ipv6UnicastAggregateAddressesKeys[:])
+	Ipv6UnicastAggregateAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6-unicast/aggregate-address"), Ipv6UnicastAggregateAddressesKeys[:])
 	for i := range data.Ipv6UnicastAggregateAddresses {
 		Ipv6UnicastAggregateAddressesKeyValues := [...]string{data.Ipv6UnicastAggregateAddresses[i].Ipv6Address.ValueString()}
 		r := Ipv6UnicastAggregateAddressesItems[helpers.CompositeKey(Ipv6UnicastAggregateAddressesKeyValues[:]...)]
@@ -303,9 +302,8 @@ func (data *BGPAddressFamilyIPv6) updateFromBodyXML(ctx context.Context, res xml
 			data.Ipv6UnicastAggregateAddresses[i].Ipv6Address = types.StringNull()
 		}
 	}
-	Ipv6UnicastNetworksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6UnicastNetworksKeys := [...]string{"number"}
-	Ipv6UnicastNetworksItems := helpers.CollectListItemsXML(Ipv6UnicastNetworksParentScope.Raw, "ipv6-unicast/network", Ipv6UnicastNetworksKeys[:])
+	Ipv6UnicastNetworksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6-unicast/network"), Ipv6UnicastNetworksKeys[:])
 	for i := range data.Ipv6UnicastNetworks {
 		Ipv6UnicastNetworksKeyValues := [...]string{data.Ipv6UnicastNetworks[i].Network.ValueString()}
 		r := Ipv6UnicastNetworksItems[helpers.CompositeKey(Ipv6UnicastNetworksKeyValues[:]...)]
@@ -329,9 +327,8 @@ func (data *BGPAddressFamilyIPv6) updateFromBodyXML(ctx context.Context, res xml
 			data.Ipv6UnicastNetworks[i].Backdoor = types.BoolNull()
 		}
 	}
-	Ipv6UnicastAdminDistancesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6UnicastAdminDistancesKeys := [...]string{"distance", "src-ipv6-address"}
-	Ipv6UnicastAdminDistancesItems := helpers.CollectListItemsXML(Ipv6UnicastAdminDistancesParentScope.Raw, "ipv6-unicast/distance/adm-distance", Ipv6UnicastAdminDistancesKeys[:])
+	Ipv6UnicastAdminDistancesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6-unicast/distance/adm-distance"), Ipv6UnicastAdminDistancesKeys[:])
 	for i := range data.Ipv6UnicastAdminDistances {
 		Ipv6UnicastAdminDistancesKeyValues := [...]string{strconv.FormatInt(data.Ipv6UnicastAdminDistances[i].Distance.ValueInt64(), 10), data.Ipv6UnicastAdminDistances[i].SourceIpv6Address.ValueString()}
 		r := Ipv6UnicastAdminDistancesItems[helpers.CompositeKey(Ipv6UnicastAdminDistancesKeyValues[:]...)]

@@ -1182,9 +1182,8 @@ func (data *VoiceClassTenant) updateFromBodyXML(ctx context.Context, res xmldot.
 	} else {
 		data.AuthenticationRealm = types.StringNull()
 	}
-	CredentialsNumbersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CredentialsNumbersKeys := [...]string{"number"}
-	CredentialsNumbersItems := helpers.CollectListItemsXML(CredentialsNumbersParentScope.Raw, "credentials/number-list", CredentialsNumbersKeys[:])
+	CredentialsNumbersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/credentials/number-list"), CredentialsNumbersKeys[:])
 	for i := range data.CredentialsNumbers {
 		CredentialsNumbersKeyValues := [...]string{data.CredentialsNumbers[i].Number.ValueString()}
 		r := CredentialsNumbersItems[helpers.CompositeKey(CredentialsNumbersKeyValues[:]...)]

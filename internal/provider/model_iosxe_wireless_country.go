@@ -111,9 +111,8 @@ func (data WirelessCountry) addToBodyXML(ctx context.Context, config WirelessCou
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *WirelessCountry) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	CountriesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	CountriesKeys := [...]string{"country-code"}
-	CountriesItems := helpers.CollectListItemsXML(CountriesParentScope.Raw, "configured-country", CountriesKeys[:])
+	CountriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/configured-country"), CountriesKeys[:])
 	for i := range data.Countries {
 		CountriesKeyValues := [...]string{data.Countries[i].CountryCode.ValueString()}
 		r := CountriesItems[helpers.CompositeKey(CountriesKeyValues[:]...)]

@@ -334,9 +334,8 @@ func (data NAT) addToBodyXML(ctx context.Context, config NAT, body netconf.Body)
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *NAT) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	InsideSourceInterfacesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	InsideSourceInterfacesKeys := [...]string{"id"}
-	InsideSourceInterfacesItems := helpers.CollectListItemsXML(InsideSourceInterfacesParentScope.Raw, "inside/source/list-interface/list", InsideSourceInterfacesKeys[:])
+	InsideSourceInterfacesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/inside/source/list-interface/list"), InsideSourceInterfacesKeys[:])
 	for i := range data.InsideSourceInterfaces {
 		InsideSourceInterfacesKeyValues := [...]string{data.InsideSourceInterfaces[i].Id.ValueString()}
 		r := InsideSourceInterfacesItems[helpers.CompositeKey(InsideSourceInterfacesKeyValues[:]...)]
@@ -346,7 +345,7 @@ func (data *NAT) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.InsideSourceInterfaces[i].Id = types.StringNull()
 		}
 		InterfacesKeys := [...]string{"name"}
-		InterfacesItems := helpers.CollectListItemsXML(r.Raw, "interface", InterfacesKeys[:])
+		InterfacesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "interface"), InterfacesKeys[:])
 		for ci := range data.InsideSourceInterfaces[i].Interfaces {
 			InterfacesKeyValues := [...]string{data.InsideSourceInterfaces[i].Interfaces[ci].Interface.ValueString()}
 			cr := InterfacesItems[helpers.CompositeKey(InterfacesKeyValues[:]...)]
@@ -366,9 +365,8 @@ func (data *NAT) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
-	InsideSourceStaticEntriesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	InsideSourceStaticEntriesKeys := [...]string{"local-ip", "global-ip"}
-	InsideSourceStaticEntriesItems := helpers.CollectListItemsXML(InsideSourceStaticEntriesParentScope.Raw, "inside/source/static/nat-static-transport-list", InsideSourceStaticEntriesKeys[:])
+	InsideSourceStaticEntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/inside/source/static/nat-static-transport-list"), InsideSourceStaticEntriesKeys[:])
 	for i := range data.InsideSourceStaticEntries {
 		InsideSourceStaticEntriesKeyValues := [...]string{data.InsideSourceStaticEntries[i].LocalIp.ValueString(), data.InsideSourceStaticEntries[i].GlobalIp.ValueString()}
 		r := InsideSourceStaticEntriesItems[helpers.CompositeKey(InsideSourceStaticEntriesKeyValues[:]...)]
@@ -481,9 +479,8 @@ func (data *NAT) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.InsideSourceStaticEntries[i].EgressInterfaceLoopback = types.StringNull()
 		}
 	}
-	OutsideSourceStaticEntriesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	OutsideSourceStaticEntriesKeys := [...]string{"global-ip", "local-ip"}
-	OutsideSourceStaticEntriesItems := helpers.CollectListItemsXML(OutsideSourceStaticEntriesParentScope.Raw, "outside/source/static/nat-static-transport-list-no-vrf", OutsideSourceStaticEntriesKeys[:])
+	OutsideSourceStaticEntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf"), OutsideSourceStaticEntriesKeys[:])
 	for i := range data.OutsideSourceStaticEntries {
 		OutsideSourceStaticEntriesKeyValues := [...]string{data.OutsideSourceStaticEntries[i].GlobalIp.ValueString(), data.OutsideSourceStaticEntries[i].LocalIp.ValueString()}
 		r := OutsideSourceStaticEntriesItems[helpers.CompositeKey(OutsideSourceStaticEntriesKeyValues[:]...)]

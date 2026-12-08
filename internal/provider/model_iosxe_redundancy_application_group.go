@@ -256,9 +256,8 @@ func (data *RedundancyApplicationGroup) updateFromBodyXML(ctx context.Context, r
 	} else {
 		data.Shutdown = types.BoolNull()
 	}
-	TracksParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	TracksKeys := [...]string{"object-number"}
-	TracksItems := helpers.CollectListItemsXML(TracksParentScope.Raw, "Cisco-IOS-XE-track:track", TracksKeys[:])
+	TracksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-track:track"), TracksKeys[:])
 	for i := range data.Tracks {
 		TracksKeyValues := [...]string{data.Tracks[i].ObjectNumber.ValueString()}
 		r := TracksItems[helpers.CompositeKey(TracksKeyValues[:]...)]

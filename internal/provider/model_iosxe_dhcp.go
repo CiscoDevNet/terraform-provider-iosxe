@@ -784,9 +784,8 @@ func (data *DHCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.SnoopingInformationOptionFormatRemoteIdHostname = types.BoolNull()
 	}
-	SnoopingVlansLegacyParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	SnoopingVlansLegacyKeys := [...]string{"id"}
-	SnoopingVlansLegacyItems := helpers.CollectListItemsXML(SnoopingVlansLegacyParentScope.Raw, "ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-list", SnoopingVlansLegacyKeys[:])
+	SnoopingVlansLegacyItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-list"), SnoopingVlansLegacyKeys[:])
 	for i := range data.SnoopingVlansLegacy {
 		SnoopingVlansLegacyKeyValues := [...]string{data.SnoopingVlansLegacy[i].VlanId.ValueString()}
 		r := SnoopingVlansLegacyItems[helpers.CompositeKey(SnoopingVlansLegacyKeyValues[:]...)]
@@ -796,9 +795,8 @@ func (data *DHCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.SnoopingVlansLegacy[i].VlanId = types.StringNull()
 		}
 	}
-	SnoopingVlansParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	SnoopingVlansKeys := [...]string{"id"}
-	SnoopingVlansItems := helpers.CollectListItemsXML(SnoopingVlansParentScope.Raw, "ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-v2", SnoopingVlansKeys[:])
+	SnoopingVlansItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-v2"), SnoopingVlansKeys[:])
 	for i := range data.SnoopingVlans {
 		SnoopingVlansKeyValues := [...]string{strconv.FormatInt(data.SnoopingVlans[i].VlanId.ValueInt64(), 10)}
 		r := SnoopingVlansItems[helpers.CompositeKey(SnoopingVlansKeyValues[:]...)]
@@ -808,9 +806,8 @@ func (data *DHCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.SnoopingVlans[i].VlanId = types.Int64Null()
 		}
 	}
-	PoolsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PoolsKeys := [...]string{"id"}
-	PoolsItems := helpers.CollectListItemsXML(PoolsParentScope.Raw, "ip/dhcp/Cisco-IOS-XE-dhcp:pool", PoolsKeys[:])
+	PoolsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool"), PoolsKeys[:])
 	for i := range data.Pools {
 		PoolsKeyValues := [...]string{data.Pools[i].Name.ValueString()}
 		r := PoolsItems[helpers.CompositeKey(PoolsKeyValues[:]...)]
@@ -850,7 +847,7 @@ func (data *DHCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Pools[i].NetworkMask = types.StringNull()
 		}
 		SecondaryNetworksKeys := [...]string{"number"}
-		SecondaryNetworksItems := helpers.CollectListItemsXML(r.Raw, "network/secondary-network", SecondaryNetworksKeys[:])
+		SecondaryNetworksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "network/secondary-network"), SecondaryNetworksKeys[:])
 		for ci := range data.Pools[i].SecondaryNetworks {
 			SecondaryNetworksKeyValues := [...]string{data.Pools[i].SecondaryNetworks[ci].Number.ValueString()}
 			cr := SecondaryNetworksItems[helpers.CompositeKey(SecondaryNetworksKeyValues[:]...)]
@@ -957,7 +954,7 @@ func (data *DHCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Pools[i].SubnetPrefixLength = types.Int64Null()
 		}
 		OptionsKeys := [...]string{"option-range"}
-		OptionsItems := helpers.CollectListItemsXML(r.Raw, "option/option-range", OptionsKeys[:])
+		OptionsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "option/option-range"), OptionsKeys[:])
 		for ci := range data.Pools[i].Options {
 			OptionsKeyValues := [...]string{strconv.FormatInt(data.Pools[i].Options[ci].OptionCode.ValueInt64(), 10)}
 			cr := OptionsItems[helpers.CompositeKey(OptionsKeyValues[:]...)]
@@ -988,9 +985,8 @@ func (data *DHCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
-	Ipv6PoolsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6PoolsKeys := [...]string{"name"}
-	Ipv6PoolsItems := helpers.CollectListItemsXML(Ipv6PoolsParentScope.Raw, "ipv6/dhcp/Cisco-IOS-XE-dhcp:pool", Ipv6PoolsKeys[:])
+	Ipv6PoolsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool"), Ipv6PoolsKeys[:])
 	for i := range data.Ipv6Pools {
 		Ipv6PoolsKeyValues := [...]string{data.Ipv6Pools[i].Name.ValueString()}
 		r := Ipv6PoolsItems[helpers.CompositeKey(Ipv6PoolsKeyValues[:]...)]
@@ -1005,7 +1001,7 @@ func (data *DHCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6Pools[i].Vrf = types.StringNull()
 		}
 		AddressPrefixesKeys := [...]string{"ipv6-address"}
-		AddressPrefixesItems := helpers.CollectListItemsXML(r.Raw, "address/prefix", AddressPrefixesKeys[:])
+		AddressPrefixesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "address/prefix"), AddressPrefixesKeys[:])
 		for ci := range data.Ipv6Pools[i].AddressPrefixes {
 			AddressPrefixesKeyValues := [...]string{data.Ipv6Pools[i].AddressPrefixes[ci].Address.ValueString()}
 			cr := AddressPrefixesItems[helpers.CompositeKey(AddressPrefixesKeyValues[:]...)]
@@ -1041,7 +1037,7 @@ func (data *DHCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6Pools[i].PrefixDelegationPoolPreferredLifetime = types.StringNull()
 		}
 		PrefixDelegationPrefixesKeys := [...]string{"ipv6-prefix"}
-		PrefixDelegationPrefixesItems := helpers.CollectListItemsXML(r.Raw, "prefix-delegation/pd-prefix", PrefixDelegationPrefixesKeys[:])
+		PrefixDelegationPrefixesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "prefix-delegation/pd-prefix"), PrefixDelegationPrefixesKeys[:])
 		for ci := range data.Ipv6Pools[i].PrefixDelegationPrefixes {
 			PrefixDelegationPrefixesKeyValues := [...]string{data.Ipv6Pools[i].PrefixDelegationPrefixes[ci].Prefix.ValueString()}
 			cr := PrefixDelegationPrefixesItems[helpers.CompositeKey(PrefixDelegationPrefixesKeyValues[:]...)]
@@ -1082,7 +1078,7 @@ func (data *DHCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6Pools[i].DomainNames = types.ListNull(types.StringType)
 		}
 		LinkAddressesKeys := [...]string{"address"}
-		LinkAddressesItems := helpers.CollectListItemsXML(r.Raw, "link-address", LinkAddressesKeys[:])
+		LinkAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "link-address"), LinkAddressesKeys[:])
 		for ci := range data.Ipv6Pools[i].LinkAddresses {
 			LinkAddressesKeyValues := [...]string{data.Ipv6Pools[i].LinkAddresses[ci].Address.ValueString()}
 			cr := LinkAddressesItems[helpers.CompositeKey(LinkAddressesKeyValues[:]...)]
@@ -1107,7 +1103,7 @@ func (data *DHCP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6Pools[i].OptionIncludeAll = types.BoolNull()
 		}
 		VendorSpecificsKeys := [...]string{"value"}
-		VendorSpecificsItems := helpers.CollectListItemsXML(r.Raw, "vendor-specific", VendorSpecificsKeys[:])
+		VendorSpecificsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "vendor-specific"), VendorSpecificsKeys[:])
 		for ci := range data.Ipv6Pools[i].VendorSpecifics {
 			VendorSpecificsKeyValues := [...]string{strconv.FormatInt(data.Ipv6Pools[i].VendorSpecifics[ci].EnterpriseId.ValueInt64(), 10)}
 			cr := VendorSpecificsItems[helpers.CompositeKey(VendorSpecificsKeyValues[:]...)]

@@ -266,9 +266,8 @@ func (data *ServiceTemplate) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Name = types.StringNull()
 	}
-	AccessGroupsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	AccessGroupsKeys := [...]string{"name"}
-	AccessGroupsItems := helpers.CollectListItemsXML(AccessGroupsParentScope.Raw, "access-group-config", AccessGroupsKeys[:])
+	AccessGroupsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/access-group-config"), AccessGroupsKeys[:])
 	for i := range data.AccessGroups {
 		AccessGroupsKeyValues := [...]string{data.AccessGroups[i].Name.ValueString()}
 		r := AccessGroupsItems[helpers.CompositeKey(AccessGroupsKeyValues[:]...)]
@@ -326,9 +325,8 @@ func (data *ServiceTemplate) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Description = types.StringNull()
 	}
-	InterfaceTemplatesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	InterfaceTemplatesKeys := [...]string{"name"}
-	InterfaceTemplatesItems := helpers.CollectListItemsXML(InterfaceTemplatesParentScope.Raw, "interface-template", InterfaceTemplatesKeys[:])
+	InterfaceTemplatesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/interface-template"), InterfaceTemplatesKeys[:])
 	for i := range data.InterfaceTemplates {
 		InterfaceTemplatesKeyValues := [...]string{data.InterfaceTemplates[i].Name.ValueString()}
 		r := InterfaceTemplatesItems[helpers.CompositeKey(InterfaceTemplatesKeyValues[:]...)]
@@ -388,9 +386,8 @@ func (data *ServiceTemplate) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.ServicePolicyQosOutput = types.StringNull()
 	}
-	TagsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	TagsKeys := [...]string{"name"}
-	TagsItems := helpers.CollectListItemsXML(TagsParentScope.Raw, "tag-config", TagsKeys[:])
+	TagsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/tag-config"), TagsKeys[:])
 	for i := range data.Tags {
 		TagsKeyValues := [...]string{data.Tags[i].Name.ValueString()}
 		r := TagsItems[helpers.CompositeKey(TagsKeyValues[:]...)]

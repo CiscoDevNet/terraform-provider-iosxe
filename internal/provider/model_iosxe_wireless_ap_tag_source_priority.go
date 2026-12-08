@@ -117,9 +117,8 @@ func (data WirelessAPTagSourcePriority) addToBodyXML(ctx context.Context, config
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *WirelessAPTagSourcePriority) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	PrioritiesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	PrioritiesKeys := [...]string{"priority"}
-	PrioritiesItems := helpers.CollectListItemsXML(PrioritiesParentScope.Raw, "tag-source-priority-config", PrioritiesKeys[:])
+	PrioritiesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/tag-source-priority-config"), PrioritiesKeys[:])
 	for i := range data.Priorities {
 		PrioritiesKeyValues := [...]string{strconv.FormatInt(data.Priorities[i].Priority.ValueInt64(), 10)}
 		r := PrioritiesItems[helpers.CompositeKey(PrioritiesKeyValues[:]...)]

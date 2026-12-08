@@ -1074,9 +1074,8 @@ func (data *InterfacePortChannel) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.TrustDevice = types.StringNull()
 	}
-	HelperAddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	HelperAddressesKeys := [...]string{"address"}
-	HelperAddressesItems := helpers.CollectListItemsXML(HelperAddressesParentScope.Raw, "ip/helper-address", HelperAddressesKeys[:])
+	HelperAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/helper-address"), HelperAddressesKeys[:])
 	for i := range data.HelperAddresses {
 		HelperAddressesKeyValues := [...]string{data.HelperAddresses[i].Address.ValueString()}
 		r := HelperAddressesItems[helpers.CompositeKey(HelperAddressesKeyValues[:]...)]
@@ -1180,9 +1179,8 @@ func (data *InterfacePortChannel) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.Ipv6AddressDhcp = types.BoolNull()
 	}
-	Ipv6DhcpServersParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6DhcpServersKeys := [...]string{"word"}
-	Ipv6DhcpServersItems := helpers.CollectListItemsXML(Ipv6DhcpServersParentScope.Raw, "ipv6/dhcp/Cisco-IOS-XE-dhcp:server", Ipv6DhcpServersKeys[:])
+	Ipv6DhcpServersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server"), Ipv6DhcpServersKeys[:])
 	for i := range data.Ipv6DhcpServers {
 		Ipv6DhcpServersKeyValues := [...]string{data.Ipv6DhcpServers[i].PoolName.ValueString()}
 		r := Ipv6DhcpServersItems[helpers.CompositeKey(Ipv6DhcpServersKeyValues[:]...)]
@@ -1229,9 +1227,8 @@ func (data *InterfacePortChannel) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.Ipv6DhcpClientPdRapidCommit = types.BoolNull()
 	}
-	Ipv6DhcpRelayDestinationsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6DhcpRelayDestinationsKeys := [...]string{"ipv6-address"}
-	Ipv6DhcpRelayDestinationsItems := helpers.CollectListItemsXML(Ipv6DhcpRelayDestinationsParentScope.Raw, "ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address", Ipv6DhcpRelayDestinationsKeys[:])
+	Ipv6DhcpRelayDestinationsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address"), Ipv6DhcpRelayDestinationsKeys[:])
 	for i := range data.Ipv6DhcpRelayDestinations {
 		Ipv6DhcpRelayDestinationsKeyValues := [...]string{data.Ipv6DhcpRelayDestinations[i].Address.ValueString()}
 		r := Ipv6DhcpRelayDestinationsItems[helpers.CompositeKey(Ipv6DhcpRelayDestinationsKeyValues[:]...)]
@@ -1264,9 +1261,8 @@ func (data *InterfacePortChannel) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.Ipv6DhcpRelayOptionVpn = types.BoolNull()
 	}
-	Ipv6LinkLocalAddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6LinkLocalAddressesKeys := [...]string{"address"}
-	Ipv6LinkLocalAddressesItems := helpers.CollectListItemsXML(Ipv6LinkLocalAddressesParentScope.Raw, "ipv6/address/link-local-address", Ipv6LinkLocalAddressesKeys[:])
+	Ipv6LinkLocalAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/link-local-address"), Ipv6LinkLocalAddressesKeys[:])
 	for i := range data.Ipv6LinkLocalAddresses {
 		Ipv6LinkLocalAddressesKeyValues := [...]string{data.Ipv6LinkLocalAddresses[i].Address.ValueString()}
 		r := Ipv6LinkLocalAddressesItems[helpers.CompositeKey(Ipv6LinkLocalAddressesKeyValues[:]...)]
@@ -1285,9 +1281,8 @@ func (data *InterfacePortChannel) updateFromBodyXML(ctx context.Context, res xml
 			data.Ipv6LinkLocalAddresses[i].LinkLocal = types.BoolNull()
 		}
 	}
-	Ipv6AddressesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6AddressesKeys := [...]string{"prefix"}
-	Ipv6AddressesItems := helpers.CollectListItemsXML(Ipv6AddressesParentScope.Raw, "ipv6/address/prefix-list", Ipv6AddressesKeys[:])
+	Ipv6AddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/prefix-list"), Ipv6AddressesKeys[:])
 	for i := range data.Ipv6Addresses {
 		Ipv6AddressesKeyValues := [...]string{data.Ipv6Addresses[i].Prefix.ValueString()}
 		r := Ipv6AddressesItems[helpers.CompositeKey(Ipv6AddressesKeyValues[:]...)]
@@ -1306,9 +1301,8 @@ func (data *InterfacePortChannel) updateFromBodyXML(ctx context.Context, res xml
 			data.Ipv6Addresses[i].Eui64 = types.BoolNull()
 		}
 	}
-	Ipv6FlowMonitorsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	Ipv6FlowMonitorsKeys := [...]string{"name", "direction"}
-	Ipv6FlowMonitorsItems := helpers.CollectListItemsXML(Ipv6FlowMonitorsParentScope.Raw, "ipv6/Cisco-IOS-XE-flow:flow/monitor-new", Ipv6FlowMonitorsKeys[:])
+	Ipv6FlowMonitorsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new"), Ipv6FlowMonitorsKeys[:])
 	for i := range data.Ipv6FlowMonitors {
 		Ipv6FlowMonitorsKeyValues := [...]string{data.Ipv6FlowMonitors[i].Name.ValueString(), data.Ipv6FlowMonitors[i].Direction.ValueString()}
 		r := Ipv6FlowMonitorsItems[helpers.CompositeKey(Ipv6FlowMonitorsKeyValues[:]...)]
@@ -1443,9 +1437,8 @@ func (data *InterfacePortChannel) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.DeviceTracking = types.BoolNull()
 	}
-	DeviceTrackingAttachedPoliciesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	DeviceTrackingAttachedPoliciesKeys := [...]string{"attach-policy"}
-	DeviceTrackingAttachedPoliciesItems := helpers.CollectListItemsXML(DeviceTrackingAttachedPoliciesParentScope.Raw, "Cisco-IOS-XE-switch:device-tracking/attached-policies", DeviceTrackingAttachedPoliciesKeys[:])
+	DeviceTrackingAttachedPoliciesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-switch:device-tracking/attached-policies"), DeviceTrackingAttachedPoliciesKeys[:])
 	for i := range data.DeviceTrackingAttachedPolicies {
 		DeviceTrackingAttachedPoliciesKeyValues := [...]string{data.DeviceTrackingAttachedPolicies[i].Name.ValueString()}
 		r := DeviceTrackingAttachedPoliciesItems[helpers.CompositeKey(DeviceTrackingAttachedPoliciesKeyValues[:]...)]
@@ -1462,9 +1455,8 @@ func (data *InterfacePortChannel) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.NegotiationAuto = types.BoolNull()
 	}
-	EvpnEthernetSegmentsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	EvpnEthernetSegmentsKeys := [...]string{"es-value"}
-	EvpnEthernetSegmentsItems := helpers.CollectListItemsXML(EvpnEthernetSegmentsParentScope.Raw, "Cisco-IOS-XE-l2vpn:evpn/ethernet-segment-num/ethernet-segment", EvpnEthernetSegmentsKeys[:])
+	EvpnEthernetSegmentsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-l2vpn:evpn/ethernet-segment-num/ethernet-segment"), EvpnEthernetSegmentsKeys[:])
 	for i := range data.EvpnEthernetSegments {
 		EvpnEthernetSegmentsKeyValues := [...]string{strconv.FormatInt(data.EvpnEthernetSegments[i].EsValue.ValueInt64(), 10)}
 		r := EvpnEthernetSegmentsItems[helpers.CompositeKey(EvpnEthernetSegmentsKeyValues[:]...)]
@@ -1474,9 +1466,8 @@ func (data *InterfacePortChannel) updateFromBodyXML(ctx context.Context, res xml
 			data.EvpnEthernetSegments[i].EsValue = types.Int64Null()
 		}
 	}
-	EvpnEthernetSegmentsLegacyParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	EvpnEthernetSegmentsLegacyKeys := [...]string{"es-value"}
-	EvpnEthernetSegmentsLegacyItems := helpers.CollectListItemsXML(EvpnEthernetSegmentsLegacyParentScope.Raw, "Cisco-IOS-XE-l2vpn:evpn/ethernet-segment", EvpnEthernetSegmentsLegacyKeys[:])
+	EvpnEthernetSegmentsLegacyItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-l2vpn:evpn/ethernet-segment"), EvpnEthernetSegmentsLegacyKeys[:])
 	for i := range data.EvpnEthernetSegmentsLegacy {
 		EvpnEthernetSegmentsLegacyKeyValues := [...]string{strconv.FormatInt(data.EvpnEthernetSegmentsLegacy[i].EsValue.ValueInt64(), 10)}
 		r := EvpnEthernetSegmentsLegacyItems[helpers.CompositeKey(EvpnEthernetSegmentsLegacyKeyValues[:]...)]
@@ -1537,9 +1528,8 @@ func (data *InterfacePortChannel) updateFromBodyXML(ctx context.Context, res xml
 	} else {
 		data.IpVerifyUnicastSourceAllowDefault = types.BoolNull()
 	}
-	IpFlowMonitorsParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
 	IpFlowMonitorsKeys := [...]string{"name", "direction"}
-	IpFlowMonitorsItems := helpers.CollectListItemsXML(IpFlowMonitorsParentScope.Raw, "ip/Cisco-IOS-XE-flow:flow/monitor-new", IpFlowMonitorsKeys[:])
+	IpFlowMonitorsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new"), IpFlowMonitorsKeys[:])
 	for i := range data.IpFlowMonitors {
 		IpFlowMonitorsKeyValues := [...]string{data.IpFlowMonitors[i].Name.ValueString(), data.IpFlowMonitors[i].Direction.ValueString()}
 		r := IpFlowMonitorsItems[helpers.CompositeKey(IpFlowMonitorsKeyValues[:]...)]
