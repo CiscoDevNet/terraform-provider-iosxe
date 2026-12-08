@@ -54,7 +54,7 @@ attribute:
   no_delete: bool(required=False)  # Set to true if the attribute should not be deleted
   builtin_keep: bool(required=False)  # Set to true if destroying one of the resource's builtin_objects should leave this attribute as-is, e.g. a status flag whose removal disables the object
   read_filter: str(required=False)  # Name of a Go helper function used to normalize values on read (e.g., community AA:NN normalization); StringList attributes only, "XML" is appended to the name
-  normalize_ipv6: bool(required=False)  # Set to true if the attribute contains an IPv6 address or prefix that should be normalized to prevent case/compression drift
+  normalize: enum("ipv6", "mac", required=False)  # Normalize values the device stores in another form, so they do not show a change: ipv6 (case and compression of IPv6 addresses and prefixes) or mac (case of MAC addresses)
   normalize_asn: bool(required=False)  # Set to true if the attribute contains a BGP AS number that should be normalized to prevent asdot/asplain drift
   test_tags: list(str(), required=False)  # List of test tags, tests are only executed if an environment variable for each of these tags is configured
   attributes: list(include('attribute'), required=False)  # List of attributes in case of a list

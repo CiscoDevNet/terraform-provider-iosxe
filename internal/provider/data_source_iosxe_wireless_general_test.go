@@ -24,6 +24,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -51,7 +52,7 @@ func TestAccDataSourceIosxeWirelessGeneral(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_general.test", "multicast_group_ipv4_address", "239.1.1.1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_general.test", "multicast_non_ip", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_general.test", "broadcast", "true"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_general.test", "exclusionlist.0.mac", "00:00:00:00:00:01"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_wireless_general.test", "exclusionlist.0.mac", "00:00:00:00:0A:01", helpers.NormalizeMACAddress))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_general.test", "exclusionlist.0.description", "NAC-TEST"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
@@ -90,7 +91,7 @@ func testAccDataSourceIosxeWirelessGeneralConfig() string {
 	config += `	multicast_non_ip = true` + "\n"
 	config += `	broadcast = true` + "\n"
 	config += `	exclusionlist = [{` + "\n"
-	config += `		mac = "00:00:00:00:00:01"` + "\n"
+	config += `		mac = "00:00:00:00:0A:01"` + "\n"
 	config += `		description = "NAC-TEST"` + "\n"
 	config += `	}]` + "\n"
 	config += `}` + "\n"

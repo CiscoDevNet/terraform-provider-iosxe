@@ -36,4 +36,5 @@ attributes:
         exclude_test: true
       - yang_name: esi-type-choice/system-mac/system-mac
         xpath: system-mac
-        example: 0011.2233.4455
+        normalize: mac
+        example: 0011.2233.44AA

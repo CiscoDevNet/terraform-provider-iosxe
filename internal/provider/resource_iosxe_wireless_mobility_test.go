@@ -25,6 +25,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -38,12 +39,16 @@ func TestAccIosxeWirelessMobility(t *testing.T) {
 		t.Skip("skipping test, set environment variable C9800")
 	}
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "group_name", "S1-MOBILITY"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "mac_address", "00:00:00:00:0c:01"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "mac_address", "00:00:00:00:0C:01"))
+	importNormalizedChecks["mac_address"] = normalizedCheck{"00:00:00:00:0C:01", helpers.NormalizeMACAddress}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "group_keepalive_interval", "20"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "group_keepalive_count", "5"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "dscp", "46"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "group_members.0.mac_address", "00:00:00:00:0a:20"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "group_members.0.mac_address", "00:00:00:00:0A:20"))
+	importNormalizedChecks["group_members.0.mac_address"] = normalizedCheck{"00:00:00:00:0A:20", helpers.NormalizeMACAddress}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "group_members.0.ip", "192.0.2.20"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "group_members.0.public_ip", "198.51.100.20"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mobility.test", "group_members.0.group", "S1-MOBILITY-PEER"))
@@ -65,7 +70,8 @@ func TestAccIosxeWirelessMobility(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeWirelessMobilityImportStateIdFunc("iosxe_wireless_mobility.test"),
-				ImportStateVerifyIgnore: []string{},
+				ImportStateVerifyIgnore: []string{"mac_address", "group_members.0.mac_address"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_wireless_mobility", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},
@@ -103,12 +109,12 @@ func testAccIosxeWirelessMobilityConfig_minimum() string {
 func testAccIosxeWirelessMobilityConfig_all() string {
 	config := `resource "iosxe_wireless_mobility" "test" {` + "\n"
 	config += `	group_name = "S1-MOBILITY"` + "\n"
-	config += `	mac_address = "00:00:00:00:0c:01"` + "\n"
+	config += `	mac_address = "00:00:00:00:0C:01"` + "\n"
 	config += `	group_keepalive_interval = 20` + "\n"
 	config += `	group_keepalive_count = 5` + "\n"
 	config += `	dscp = 46` + "\n"
 	config += `	group_members = [{` + "\n"
-	config += `		mac_address = "00:00:00:00:0a:20"` + "\n"
+	config += `		mac_address = "00:00:00:00:0A:20"` + "\n"
 	config += `		ip = "192.0.2.20"` + "\n"
 	config += `		public_ip = "198.51.100.20"` + "\n"
 	config += `		group = "S1-MOBILITY-PEER"` + "\n"

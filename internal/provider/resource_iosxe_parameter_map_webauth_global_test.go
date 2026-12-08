@@ -25,6 +25,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -38,8 +39,11 @@ func TestAccIosxeParameterMapWebauthGlobal(t *testing.T) {
 		t.Skip("skipping test, set environment variable C9800_IBNS2")
 	}
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_parameter_map_webauth_global.test", "virtual_ip_ipv4", "192.0.2.1"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_parameter_map_webauth_global.test", "virtual_ip_ipv6", "2001:db8::1"))
+	importNormalizedChecks["virtual_ip_ipv6"] = normalizedCheck{"2001:db8::1", helpers.NormalizeIPv6Address}
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -56,7 +60,8 @@ func TestAccIosxeParameterMapWebauthGlobal(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeParameterMapWebauthGlobalImportStateIdFunc("iosxe_parameter_map_webauth_global.test"),
-				ImportStateVerifyIgnore: []string{},
+				ImportStateVerifyIgnore: []string{"virtual_ip_ipv6"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_parameter_map_webauth_global", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},

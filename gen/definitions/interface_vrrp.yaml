@@ -102,7 +102,7 @@ attributes:
     tf_name: ipv6_primary_address
     description: Virtual primary IPv6 link-local address. Setting it enables the IPv6 address family for the group, and removing it removes the IPv6 address family
     type: String
-    normalize_ipv6: true
+    normalize: ipv6
     example: fe80::1
   - yang_name: address-family/ipv6/address/ipv6-prefix
     tf_name: ipv6_prefixes
@@ -113,7 +113,7 @@ attributes:
         id: true
         type: String
         description: IPv6 prefix
-        normalize_ipv6: true
+        normalize: ipv6
         example: 2001:DB8:FFFF::FFFF/64
   - yang_name: address-family/ipv6/priority
     tf_name: ipv6_priority

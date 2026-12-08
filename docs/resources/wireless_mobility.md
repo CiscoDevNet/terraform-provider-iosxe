@@ -15,13 +15,13 @@ This resource can manage the Wireless Mobility configuration: the local mobility
 ```terraform
 resource "iosxe_wireless_mobility" "example" {
   group_name               = "S1-MOBILITY"
-  mac_address              = "00:00:00:00:0c:01"
+  mac_address              = "00:00:00:00:0C:01"
   group_keepalive_interval = 20
   group_keepalive_count    = 5
   dscp                     = 46
   group_members = [
     {
-      mac_address          = "00:00:00:00:0a:20"
+      mac_address          = "00:00:00:00:0A:20"
       ip                   = "192.0.2.20"
       public_ip            = "198.51.100.20"
       group                = "S1-MOBILITY-PEER"
@@ -46,7 +46,7 @@ resource "iosxe_wireless_mobility" "example" {
   - Range: `1`-`30`
 - `group_members` (Attributes List) Mobility group members (peers), up to 72. Each member `ip` must be unique (see [below for nested schema](#nestedatt--group_members))
 - `group_name` (String) Local mobility group name. The default `default` is not returned on read, so leave the attribute unset for the default; setting `default` shows a change on every plan
-- `mac_address` (String) Mobility local MAC address, in lowercase colon form (the controller stores it in lowercase). The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan
+- `mac_address` (String) Mobility local MAC address, in colon form. The controller stores it in lowercase; either case can be configured. The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan
 
 ### Read-Only
 
@@ -59,7 +59,7 @@ Required:
 
 - `group` (String) Peer group name
 - `ip` (String) Peer IP address. Must be unique across members and in the same address family as `public_ip`. The controller refuses to change it on an existing member.
-- `mac_address` (String) Mobility peer MAC address, in lowercase colon form (the controller stores it in lowercase).
+- `mac_address` (String) Mobility peer MAC address, in colon form. The controller stores it in lowercase; either case can be configured.
 
 Optional:
 

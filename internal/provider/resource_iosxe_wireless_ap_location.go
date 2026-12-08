@@ -123,10 +123,13 @@ func (r *WirelessAPLocationResource) Schema(ctx context.Context, req resource.Sc
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"mac": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("AP Ethernet MAC address in lowercase colon form (for example `00:53:00:03:00:01`), as the device stores and returns it.").String,
+							MarkdownDescription: helpers.NewAttributeDescription("AP Ethernet MAC address in colon form (for example `00:53:00:03:00:01`). The controller stores it in lowercase; either case can be configured.").String,
 							Required:            true,
 							Validators: []validator.String{
-								stringvalidator.RegexMatches(regexp.MustCompile(`[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}`), ""),
+								stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$`), ""),
+							},
+							PlanModifiers: []planmodifier.String{
+								helpers.UseMACNormalization(),
 							},
 						},
 					},

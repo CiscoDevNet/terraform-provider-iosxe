@@ -25,6 +25,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -38,6 +39,8 @@ func TestAccIosxeInterfaceVRRP(t *testing.T) {
 		t.Skip("skipping test, set environment variable C8000V")
 	}
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_interface_vrrp.test", "group_id", "1"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_interface_vrrp.test", "ipv4_primary_address", "192.0.2.254"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_interface_vrrp.test", "ipv4_secondary_addresses.0.address", "192.0.2.253"))
@@ -51,7 +54,9 @@ func TestAccIosxeInterfaceVRRP(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_interface_vrrp.test", "ipv4_tracks.0.shutdown", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_interface_vrrp.test", "ipv4_shutdown", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_interface_vrrp.test", "ipv6_primary_address", "fe80::1"))
+	importNormalizedChecks["ipv6_primary_address"] = normalizedCheck{"fe80::1", helpers.NormalizeIPv6Address}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_interface_vrrp.test", "ipv6_prefixes.0.prefix", "2001:DB8:FFFF::FFFF/64"))
+	importNormalizedChecks["ipv6_prefixes.0.prefix"] = normalizedCheck{"2001:DB8:FFFF::FFFF/64", helpers.NormalizeIPv6Address}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_interface_vrrp.test", "ipv6_priority", "120"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_interface_vrrp.test", "ipv6_preempt_delay_minimum", "30"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_interface_vrrp.test", "ipv6_timers_advertise", "3000"))
@@ -73,7 +78,8 @@ func TestAccIosxeInterfaceVRRP(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeInterfaceVRRPImportStateIdFunc("iosxe_interface_vrrp.test"),
-				ImportStateVerifyIgnore: []string{},
+				ImportStateVerifyIgnore: []string{"ipv6_primary_address", "ipv6_prefixes.0.prefix"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_interface_vrrp", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},
