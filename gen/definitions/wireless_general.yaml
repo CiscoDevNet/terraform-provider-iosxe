@@ -77,8 +77,10 @@ attributes:
     attributes:
       - yang_name: mac-addr
         tf_name: mac
-        description: Client MAC address, in colon format (for example `00:00:00:00:00:01`).
+        description: Client MAC address, in lowercase colon form (for example `00:00:00:00:00:01`). The controller stores it in lowercase, so an uppercase MAC is rejected.
         id: true
+        string_patterns:
+          - '^[0-9a-f]{2}(:[0-9a-f]{2}){5}$'
         example: 00:00:00:00:00:01
       - yang_name: description
         tf_name: description
