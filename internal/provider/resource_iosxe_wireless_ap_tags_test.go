@@ -38,9 +38,9 @@ func TestAccIosxeWirelessAPTags(t *testing.T) {
 		t.Skip("skipping test, set environment variable C9800")
 	}
 	var checks []resource.TestCheckFunc
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tags.test", "items.00:53:00:03:00:01.policy_tag", "S3-PT-TEST"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tags.test", "items.00:53:00:03:00:01.site_tag", "S3-ST-TEST"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tags.test", "items.00:53:00:03:00:01.rf_tag", "S3-RT-TEST"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tags.test", "items.00:53:00:03:00:0A.policy_tag", "S3-PT-TEST"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tags.test", "items.00:53:00:03:00:0A.site_tag", "S3-ST-TEST"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tags.test", "items.00:53:00:03:00:0A.rf_tag", "S3-RT-TEST"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -81,7 +81,7 @@ func iosxeWirelessAPTagsImportStateIdFunc(resourceName string) resource.ImportSt
 func testAccIosxeWirelessAPTagsConfig_minimum() string {
 	config := `resource "iosxe_wireless_ap_tags" "test" {` + "\n"
 	config += `	items = {` + "\n"
-	config += `		"00:53:00:03:00:01" = {` + "\n"
+	config += `		"00:53:00:03:00:0A" = {` + "\n"
 	config += `		}` + "\n"
 	config += `	}` + "\n"
 	config += `}` + "\n"
@@ -95,7 +95,7 @@ func testAccIosxeWirelessAPTagsConfig_minimum() string {
 func testAccIosxeWirelessAPTagsConfig_all() string {
 	config := `resource "iosxe_wireless_ap_tags" "test" {` + "\n"
 	config += `	items = {` + "\n"
-	config += `		"00:53:00:03:00:01" = {` + "\n"
+	config += `		"00:53:00:03:00:0A" = {` + "\n"
 	config += `			policy_tag = "S3-PT-TEST"` + "\n"
 	config += `			site_tag = "S3-ST-TEST"` + "\n"
 	config += `			rf_tag = "S3-RT-TEST"` + "\n"

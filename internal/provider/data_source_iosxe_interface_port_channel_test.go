@@ -24,6 +24,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -61,9 +62,9 @@ func TestAccDataSourceIosxeInterfacePortChannel(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_port_channel.test", "ipv6_enable", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_port_channel.test", "ipv6_mtu", "1300"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_port_channel.test", "ipv6_address_dhcp", "true"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_port_channel.test", "ipv6_link_local_addresses.0.address", "fe80::64"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_interface_port_channel.test", "ipv6_link_local_addresses.0.address", "fe80::64", helpers.NormalizeIPv6Address))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_port_channel.test", "ipv6_link_local_addresses.0.link_local", "true"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_port_channel.test", "ipv6_addresses.0.prefix", "2224:DB8::/32"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_interface_port_channel.test", "ipv6_addresses.0.prefix", "2224:DB8::/32", helpers.NormalizeIPv6Address))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_port_channel.test", "ipv6_addresses.0.eui_64", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_port_channel.test", "arp_timeout", "2147"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_port_channel.test", "ip_arp_inspection_trust", "true"))

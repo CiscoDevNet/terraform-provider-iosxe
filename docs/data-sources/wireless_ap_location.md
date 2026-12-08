@@ -43,4 +43,4 @@ data "iosxe_wireless_ap_location" "example" {
 
 Read-Only:
 
-- `mac` (String) AP Ethernet MAC address in lowercase colon form (for example `00:53:00:03:00:01`), as the device stores and returns it.
+- `mac` (String) AP Ethernet MAC address in colon form (for example `00:53:00:03:00:01`). The controller stores it in lowercase; either case can be configured.

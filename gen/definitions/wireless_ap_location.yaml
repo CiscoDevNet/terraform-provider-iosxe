@@ -35,9 +35,12 @@ attributes:
     attributes:
       - yang_name: ap-mac
         tf_name: mac
-        description: AP Ethernet MAC address in lowercase colon form (for example `00:53:00:03:00:01`), as the device stores and returns it.
+        description: AP Ethernet MAC address in colon form (for example `00:53:00:03:00:01`). The controller stores it in lowercase; either case can be configured.
         id: true
-        example: 00:53:00:03:00:01
+        normalize: mac
+        string_patterns:
+          - '^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$'
+        example: 00:53:00:03:00:0A
 test_prerequisites:
   - path: /Cisco-IOS-XE-wireless-wlan-cfg:wlan-cfg-data/policy-list-entries/policy-list-entry[tag-name=S3-PT-LOC]
     attributes:

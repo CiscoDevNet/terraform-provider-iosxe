@@ -6,7 +6,7 @@ resource "iosxe_wireless_ap_location" "example" {
   tag_rf      = "S3-RT-LOC"
   aps = [
     {
-      mac = "00:53:00:03:00:01"
+      mac = "00:53:00:03:00:0A"
     }
   ]
 }

@@ -61,7 +61,7 @@ func TestAccDataSourceIosxeWirelessAPTag(t *testing.T) {
 func testAccDataSourceIosxeWirelessAPTagConfig() string {
 	config := `resource "iosxe_wireless_ap_tag" "test" {` + "\n"
 	config += `	delete_mode = "attributes"` + "\n"
-	config += `	mac = "00:53:00:03:00:01"` + "\n"
+	config += `	mac = "00:53:00:03:00:0A"` + "\n"
 	config += `	policy_tag = "S3-PT-TEST"` + "\n"
 	config += `	site_tag = "S3-ST-TEST"` + "\n"
 	config += `	rf_tag = "S3-RT-TEST"` + "\n"
@@ -69,7 +69,7 @@ func testAccDataSourceIosxeWirelessAPTagConfig() string {
 
 	config += `
 		data "iosxe_wireless_ap_tag" "test" {
-			mac = "00:53:00:03:00:01"
+			mac = "00:53:00:03:00:0A"
 			depends_on = [iosxe_wireless_ap_tag.test]
 		}
 	`

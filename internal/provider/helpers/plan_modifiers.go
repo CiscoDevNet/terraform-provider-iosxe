@@ -143,17 +143,27 @@ func (m asnNormalizationModifier) PlanModifyString(ctx context.Context, req plan
 	resp.PlanValue = req.ConfigValue
 }
 
-// ipv6NormalizationModifier implements a plan modifier that normalizes IPv6 addresses
-// to prevent false drift caused by case or representation differences.
-type ipv6NormalizationModifier struct{}
+// normalizationModifier implements a plan modifier that compares the configured and the state
+// value in canonical form, to prevent false drift when the device stores a value in another form
+// than the one configured (for example in another case).
+type normalizationModifier struct {
+	normalize   func(string) string
+	description string
+}
+
+// UseNormalization returns a plan modifier that keeps the state value when it is the same as the
+// configured value after normalize, so a value the device stores in another form (for example
+// lowercase) does not show a change. normalize must return its input unchanged for a value it
+// cannot parse.
+func UseNormalization(normalize func(string) string, description string) planmodifier.String {
+	return normalizationModifier{normalize: normalize, description: description}
+}
 
 // UseIPv6Normalization returns a plan modifier that prevents drift caused by
 // IPv6 address representation differences.
 //
 // IOS-XE may return IPv6 addresses in a different case or compression format
 // than what was configured (e.g., "2001:DB8::/32" vs "2001:db8::/32").
-// This plan modifier normalizes both the config value and state value to their
-// canonical form before comparison, preventing unnecessary drift.
 //
 // Usage in schema:
 //
@@ -163,18 +173,25 @@ type ipv6NormalizationModifier struct{}
 //	    },
 //	},
 func UseIPv6Normalization() planmodifier.String {
-	return ipv6NormalizationModifier{}
+	return UseNormalization(NormalizeIPv6Address, "Normalizes IPv6 address representations to prevent drift from case or compression differences.")
 }
 
-func (m ipv6NormalizationModifier) Description(_ context.Context) string {
-	return "Normalizes IPv6 address representations to prevent drift from case or compression differences."
+// UseMACNormalization returns a plan modifier that prevents drift caused by the case of a MAC
+// address. IOS-XE stores MAC addresses in lowercase (e.g., "02:00:00:5e:33:0a" for a configured
+// "02:00:00:5E:33:0A").
+func UseMACNormalization() planmodifier.String {
+	return UseNormalization(NormalizeMACAddress, "Normalizes the case of MAC addresses to prevent drift.")
 }
 
-func (m ipv6NormalizationModifier) MarkdownDescription(_ context.Context) string {
-	return "Normalizes IPv6 address representations to prevent drift from case or compression differences."
+func (m normalizationModifier) Description(_ context.Context) string {
+	return m.description
 }
 
-func (m ipv6NormalizationModifier) PlanModifyString(ctx context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
+func (m normalizationModifier) MarkdownDescription(_ context.Context) string {
+	return m.description
+}
+
+func (m normalizationModifier) PlanModifyString(ctx context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
 	if req.ConfigValue.IsNull() {
 		resp.PlanValue = types.StringNull()
 		return
@@ -188,10 +205,7 @@ func (m ipv6NormalizationModifier) PlanModifyString(ctx context.Context, req pla
 		return
 	}
 
-	configNormalized := NormalizeIPv6Address(req.ConfigValue.ValueString())
-	stateNormalized := NormalizeIPv6Address(req.StateValue.ValueString())
-
-	if configNormalized == stateNormalized {
+	if m.normalize(req.ConfigValue.ValueString()) == m.normalize(req.StateValue.ValueString()) {
 		resp.PlanValue = req.StateValue
 		return
 	}
