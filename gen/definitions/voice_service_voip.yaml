@@ -165,19 +165,6 @@ attributes:
   - yang_name: sip/early-offer/forced
     tf_name: sip_early_offer_forced
     example: true
-  - yang_name: sip/midcall-signaling/passthru
-    xpath: sip/midcall-signaling/passthru
-    tf_name: sip_midcall_signaling_passthru
-    type: Bool
-    type_yang_bool: presence
-    # Individual `no midcall-signaling passthru` works, but during teardown the
-    # device refuses it when batched with `no allow-connections sip to sip` (its
-    # `when` parent): "inconsistent value: Device refused one or more commands"
-    # (seen on 17.18.03a). The provider already places this removal before
-    # allow-connections in the same edit-config, so ordering is not the cause.
-    # Excluded from the lifecycle test until the device behavior is understood.
-    exclude_test: true
-    example: true
   - yang_name: sip/pass-thru/headers/headers-choice/unsupp-case/unsupp
     xpath: sip/pass-thru/headers/unsupp
     tf_name: sip_pass_thru_headers_unsupp

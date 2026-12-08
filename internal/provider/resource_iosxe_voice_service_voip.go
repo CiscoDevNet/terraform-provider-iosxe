@@ -291,10 +291,6 @@ func (r *VoiceServiceVoIPResource) Schema(ctx context.Context, req resource.Sche
 				MarkdownDescription: helpers.NewAttributeDescription("Forcefully Send Early-Offer").String,
 				Optional:            true,
 			},
-			"sip_midcall_signaling_passthru": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Passthrough SIP messages from one IP leg to another IP leg").String,
-				Optional:            true,
-			},
 			"sip_pass_thru_headers_unsupp": schema.BoolAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Pass-through all unsupported headers").String,
 				Optional:            true,

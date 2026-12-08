@@ -94,7 +94,7 @@ func TestAccIosxeVoiceServiceVoIP(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeVoiceServiceVoIPImportStateIdFunc("iosxe_voice_service_voip.test"),
-				ImportStateVerifyIgnore: []string{"ip_address_trusted_call_block", "supplementary_service_sip_refer", "sip_call_service_stop", "sip_midcall_signaling_passthru", "sip_sip_profiles_inbound_enable"},
+				ImportStateVerifyIgnore: []string{"ip_address_trusted_call_block", "supplementary_service_sip_refer", "sip_call_service_stop", "sip_sip_profiles_inbound_enable"},
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},

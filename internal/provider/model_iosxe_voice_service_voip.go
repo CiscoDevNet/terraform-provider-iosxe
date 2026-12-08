@@ -81,7 +81,6 @@ type VoiceServiceVoIP struct {
 	SipAsymmetricPayloadFull                        types.Bool                                 `tfsdk:"sip_asymmetric_payload_full"`
 	SipSrtpNegotiateCisco                           types.Bool                                 `tfsdk:"sip_srtp_negotiate_cisco"`
 	SipEarlyOfferForced                             types.Bool                                 `tfsdk:"sip_early_offer_forced"`
-	SipMidcallSignalingPassthru                     types.Bool                                 `tfsdk:"sip_midcall_signaling_passthru"`
 	SipPassThruHeadersUnsupp                        types.Bool                                 `tfsdk:"sip_pass_thru_headers_unsupp"`
 	SipPassThruContentUnsupp                        types.Bool                                 `tfsdk:"sip_pass_thru_content_unsupp"`
 	SipPassThruContentSdp                           types.String                               `tfsdk:"sip_pass_thru_content_sdp"`
@@ -155,7 +154,6 @@ type VoiceServiceVoIPData struct {
 	SipAsymmetricPayloadFull                        types.Bool                                     `tfsdk:"sip_asymmetric_payload_full"`
 	SipSrtpNegotiateCisco                           types.Bool                                     `tfsdk:"sip_srtp_negotiate_cisco"`
 	SipEarlyOfferForced                             types.Bool                                     `tfsdk:"sip_early_offer_forced"`
-	SipMidcallSignalingPassthru                     types.Bool                                     `tfsdk:"sip_midcall_signaling_passthru"`
 	SipPassThruHeadersUnsupp                        types.Bool                                     `tfsdk:"sip_pass_thru_headers_unsupp"`
 	SipPassThruContentUnsupp                        types.Bool                                     `tfsdk:"sip_pass_thru_content_unsupp"`
 	SipPassThruContentSdp                           types.String                                   `tfsdk:"sip_pass_thru_content_sdp"`
@@ -468,13 +466,6 @@ func (data VoiceServiceVoIP) addToBodyXML(ctx context.Context, config VoiceServi
 			body = helpers.SetFromXPath(body, data.getXPath()+"/sip/early-offer/forced", "")
 		} else {
 			body = helpers.RemoveFromXPath(body, data.getXPath()+"/sip/early-offer/forced")
-		}
-	}
-	if !data.SipMidcallSignalingPassthru.IsNull() && !data.SipMidcallSignalingPassthru.IsUnknown() {
-		if data.SipMidcallSignalingPassthru.ValueBool() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/sip/midcall-signaling/passthru", "")
-		} else {
-			body = helpers.RemoveFromXPath(body, data.getXPath()+"/sip/midcall-signaling/passthru")
 		}
 	}
 	if !data.SipPassThruHeadersUnsupp.IsNull() && !data.SipPassThruHeadersUnsupp.IsUnknown() {
@@ -944,15 +935,6 @@ func (data *VoiceServiceVoIP) updateFromBodyXML(ctx context.Context, res xmldot.
 	} else {
 		data.SipEarlyOfferForced = types.BoolNull()
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/midcall-signaling/passthru"); !data.SipMidcallSignalingPassthru.IsNull() {
-		if value.Exists() {
-			data.SipMidcallSignalingPassthru = types.BoolValue(true)
-		} else {
-			data.SipMidcallSignalingPassthru = types.BoolValue(false)
-		}
-	} else {
-		data.SipMidcallSignalingPassthru = types.BoolNull()
-	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/pass-thru/headers/unsupp"); !data.SipPassThruHeadersUnsupp.IsNull() {
 		if value.Exists() {
 			data.SipPassThruHeadersUnsupp = types.BoolValue(true)
@@ -1308,11 +1290,6 @@ func (data *VoiceServiceVoIP) fromBodyXML(ctx context.Context, res xmldot.Result
 	} else {
 		data.SipEarlyOfferForced = types.BoolValue(false)
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/midcall-signaling/passthru"); value.Exists() {
-		data.SipMidcallSignalingPassthru = types.BoolValue(true)
-	} else {
-		data.SipMidcallSignalingPassthru = types.BoolValue(false)
-	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/pass-thru/headers/unsupp"); value.Exists() {
 		data.SipPassThruHeadersUnsupp = types.BoolValue(true)
 	} else {
@@ -1602,11 +1579,6 @@ func (data *VoiceServiceVoIPData) fromBodyXML(ctx context.Context, res xmldot.Re
 	} else {
 		data.SipEarlyOfferForced = types.BoolValue(false)
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/midcall-signaling/passthru"); value.Exists() {
-		data.SipMidcallSignalingPassthru = types.BoolValue(true)
-	} else {
-		data.SipMidcallSignalingPassthru = types.BoolValue(false)
-	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/pass-thru/headers/unsupp"); value.Exists() {
 		data.SipPassThruHeadersUnsupp = types.BoolValue(true)
 	} else {
@@ -1774,9 +1746,6 @@ func (data *VoiceServiceVoIP) addDeletedItemsXML(ctx context.Context, state Voic
 	}
 	if !state.SipPassThruHeadersUnsupp.IsNull() && data.SipPassThruHeadersUnsupp.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/pass-thru/headers/unsupp")
-	}
-	if !state.SipMidcallSignalingPassthru.IsNull() && data.SipMidcallSignalingPassthru.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/midcall-signaling/passthru")
 	}
 	if !state.SipEarlyOfferForced.IsNull() && data.SipEarlyOfferForced.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/early-offer/forced")
@@ -2004,9 +1973,6 @@ func (data *VoiceServiceVoIP) addDeletePathsXML(ctx context.Context, body string
 	}
 	if !data.SipPassThruHeadersUnsupp.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/pass-thru/headers/unsupp")
-	}
-	if !data.SipMidcallSignalingPassthru.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/midcall-signaling/passthru")
 	}
 	if !data.SipEarlyOfferForced.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/early-offer/forced")
