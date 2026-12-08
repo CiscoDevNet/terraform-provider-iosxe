@@ -94,7 +94,7 @@ func (d *WirelessAPLocationDataSource) Schema(ctx context.Context, req datasourc
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"mac": schema.StringAttribute{
-							MarkdownDescription: "AP Ethernet MAC address in lowercase colon form (for example `00:53:00:03:00:01`), as the device stores and returns it.",
+							MarkdownDescription: "AP Ethernet MAC address in colon form (for example `00:53:00:03:00:01`). The controller stores it in lowercase; either case can be configured.",
 							Computed:            true,
 						},
 					},

@@ -24,6 +24,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -34,10 +35,13 @@ import (
 
 func TestAccIosxeIPv6PrefixList(t *testing.T) {
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_ipv6_prefix_list.test", "prefixes.0.name", "PREFIX_LIST_1"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_ipv6_prefix_list.test", "prefixes.0.seq", "10"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_ipv6_prefix_list.test", "prefixes.0.action", "permit"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_ipv6_prefix_list.test", "prefixes.0.ip", "2001:db8::/32"))
+	importNormalizedChecks["prefixes.0.ip"] = normalizedCheck{"2001:db8::/32", helpers.NormalizeIPv6Address}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_ipv6_prefix_list.test", "prefixes.0.ge", "48"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_ipv6_prefix_list.test", "prefixes.0.le", "128"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_ipv6_prefix_list.test", "prefix_list_description.0.name", "PREFIX_LIST_1"))
@@ -58,7 +62,8 @@ func TestAccIosxeIPv6PrefixList(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeIPv6PrefixListImportStateIdFunc("iosxe_ipv6_prefix_list.test"),
-				ImportStateVerifyIgnore: []string{},
+				ImportStateVerifyIgnore: []string{"prefixes.0.ip"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_ipv6_prefix_list", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},

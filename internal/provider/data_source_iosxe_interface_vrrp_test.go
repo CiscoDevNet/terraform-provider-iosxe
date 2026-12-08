@@ -24,6 +24,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -47,8 +48,8 @@ func TestAccDataSourceIosxeInterfaceVRRP(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv4_tracks.0.decrement", "20"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv4_tracks.0.shutdown", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv4_shutdown", "false"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_primary_address", "fe80::1"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_prefixes.0.prefix", "2001:DB8:FFFF::FFFF/64"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_interface_vrrp.test", "ipv6_primary_address", "fe80::1", helpers.NormalizeIPv6Address))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_interface_vrrp.test", "ipv6_prefixes.0.prefix", "2001:DB8:FFFF::FFFF/64", helpers.NormalizeIPv6Address))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_priority", "120"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_preempt_delay_minimum", "30"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vrrp.test", "ipv6_timers_advertise", "3000"))

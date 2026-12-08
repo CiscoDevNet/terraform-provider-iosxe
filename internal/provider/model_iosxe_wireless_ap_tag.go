@@ -59,23 +59,23 @@ type WirelessAPTagData struct {
 // Section below is generated&owned by "gen/generator.go". //template:begin getPath
 
 func (data WirelessAPTag) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-wireless-ap-cfg:ap-cfg-data/ap-tags/ap-tag=%s", url.QueryEscape(fmt.Sprintf("%v", data.Mac.ValueString())))
+	return fmt.Sprintf("Cisco-IOS-XE-wireless-ap-cfg:ap-cfg-data/ap-tags/ap-tag=%s", url.QueryEscape(helpers.NormalizeMACAddress(data.Mac.ValueString())))
 }
 
 func (data WirelessAPTagData) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-wireless-ap-cfg:ap-cfg-data/ap-tags/ap-tag=%s", url.QueryEscape(fmt.Sprintf("%v", data.Mac.ValueString())))
+	return fmt.Sprintf("Cisco-IOS-XE-wireless-ap-cfg:ap-cfg-data/ap-tags/ap-tag=%s", url.QueryEscape(helpers.NormalizeMACAddress(data.Mac.ValueString())))
 }
 
 // getXPath returns the XPath for NETCONF operations
 func (data WirelessAPTag) getXPath() string {
 	path := "/Cisco-IOS-XE-wireless-ap-cfg:ap-cfg-data/ap-tags/ap-tag[ap-mac=%s]"
-	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Mac.ValueString()))
+	path = fmt.Sprintf(path, helpers.NormalizeMACAddress(data.Mac.ValueString()))
 	return path
 }
 
 func (data WirelessAPTagData) getXPath() string {
 	path := "/Cisco-IOS-XE-wireless-ap-cfg:ap-cfg-data/ap-tags/ap-tag[ap-mac=%s]"
-	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Mac.ValueString()))
+	path = fmt.Sprintf(path, helpers.NormalizeMACAddress(data.Mac.ValueString()))
 	return path
 }
 
@@ -116,7 +116,10 @@ func (data WirelessAPTag) addToBodyXML(ctx context.Context, config WirelessAPTag
 
 func (data *WirelessAPTag) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-mac"); value.Exists() && !data.Mac.IsNull() {
-		data.Mac = types.StringValue(value.String())
+		// Keep the configured form if the device returns the same value in another form (for example another case)
+		if helpers.NormalizeMACAddress(value.String()) != helpers.NormalizeMACAddress(data.Mac.ValueString()) {
+			data.Mac = types.StringValue(value.String())
+		}
 	} else {
 		data.Mac = types.StringNull()
 	}

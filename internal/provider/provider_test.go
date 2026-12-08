@@ -18,11 +18,14 @@
 package provider
 
 import (
+	"fmt"
 	"os"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 // testAccProtoV6ProviderFactories are used to instantiate a provider during
@@ -47,5 +50,53 @@ func testAccPreCheck(t *testing.T) {
 		if v := os.Getenv("IOSXE_URL"); v == "" {
 			t.Fatal("IOSXE_HOST or IOSXE_URL env variable must be set for acceptance tests")
 		}
+	}
+}
+
+// testAccCheckResourceAttrNormalized checks that an attribute holds the expected value, comparing
+// both in the canonical form returned by normalize (used for attributes with a normalize option,
+// which the device can return in another form, for example in another case).
+func testAccCheckResourceAttrNormalized(name, key, expected string, normalize func(string) string) resource.TestCheckFunc {
+	return resource.TestCheckResourceAttrWith(name, key, func(value string) error {
+		if normalize(value) != normalize(expected) {
+			return fmt.Errorf("attribute '%s' expected %q (normalized %q), got %q", key, expected, normalize(expected), value)
+		}
+		return nil
+	})
+}
+
+// normalizedCheck is the expected value of an attribute with a normalize option after import,
+// and the function that returns its canonical form.
+type normalizedCheck struct {
+	want      string
+	normalize func(string) string
+}
+
+// testAccCheckImportStateNormalized returns an ImportStateCheckFunc that verifies the imported
+// attributes with a normalize option of resources of type resourceType against their expected
+// values in canonical form. These attributes are excluded from ImportStateVerify, as import stores
+// the device form of the value.
+func testAccCheckImportStateNormalized(resourceType string, expected map[string]normalizedCheck) resource.ImportStateCheckFunc {
+	return func(states []*terraform.InstanceState) error {
+		found := false
+		for _, s := range states {
+			if s.Ephemeral.Type != resourceType {
+				continue
+			}
+			found = true
+			for key, c := range expected {
+				got, ok := s.Attributes[key]
+				if !ok {
+					return fmt.Errorf("imported %s: attribute '%s' not found", resourceType, key)
+				}
+				if c.normalize(got) != c.normalize(c.want) {
+					return fmt.Errorf("imported %s: attribute '%s' expected %q (normalized %q), got %q", resourceType, key, c.want, c.normalize(c.want), got)
+				}
+			}
+		}
+		if !found {
+			return fmt.Errorf("no imported resource of type %s found", resourceType)
+		}
+		return nil
 	}
 }

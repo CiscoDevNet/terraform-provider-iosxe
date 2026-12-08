@@ -3,18 +3,18 @@
 page_title: "iosxe_wireless_ap_tag (Resource)"
 subcategory: "Wireless"
 description: |-
-  This resource can manage the static tag assignment of a single access point (ap <mac>). The mac must be in lowercase colon form (e.g. 00:53:00:03:00:01), as the device stores and returns it that way. Tags left unset fall back to default-policy-tag, default-site-tag and default-rf-tag; the device does not return a tag that is explicitly set to its default name, so leave such tags unset instead.
+  This resource can manage the static tag assignment of a single access point (ap <mac>). The mac is in colon form (e.g. 00:53:00:03:00:01); the device stores it in lowercase, and either case can be configured. Tags left unset fall back to default-policy-tag, default-site-tag and default-rf-tag; the device does not return a tag that is explicitly set to its default name, so leave such tags unset instead.
 ---
 
 # iosxe_wireless_ap_tag (Resource)
 
-This resource can manage the static tag assignment of a single access point (`ap <mac>`). The `mac` must be in lowercase colon form (e.g. `00:53:00:03:00:01`), as the device stores and returns it that way. Tags left unset fall back to `default-policy-tag`, `default-site-tag` and `default-rf-tag`; the device does not return a tag that is explicitly set to its default name, so leave such tags unset instead.
+This resource can manage the static tag assignment of a single access point (`ap <mac>`). The `mac` is in colon form (e.g. `00:53:00:03:00:01`); the device stores it in lowercase, and either case can be configured. Tags left unset fall back to `default-policy-tag`, `default-site-tag` and `default-rf-tag`; the device does not return a tag that is explicitly set to its default name, so leave such tags unset instead.
 
 ## Example Usage
 
 ```terraform
 resource "iosxe_wireless_ap_tag" "example" {
-  mac        = "00:53:00:03:00:01"
+  mac        = "00:53:00:03:00:0A"
   policy_tag = "S3-PT-TEST"
   site_tag   = "S3-ST-TEST"
   rf_tag     = "S3-RT-TEST"

@@ -24,6 +24,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -37,11 +38,11 @@ func TestAccDataSourceIosxeWirelessMobility(t *testing.T) {
 	}
 	var checks []resource.TestCheckFunc
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_mobility.test", "group_name", "S1-MOBILITY"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_mobility.test", "mac_address", "00:00:00:00:0c:01"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_wireless_mobility.test", "mac_address", "00:00:00:00:0C:01", helpers.NormalizeMACAddress))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_mobility.test", "group_keepalive_interval", "20"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_mobility.test", "group_keepalive_count", "5"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_mobility.test", "dscp", "46"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_mobility.test", "group_members.0.mac_address", "00:00:00:00:0a:20"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_wireless_mobility.test", "group_members.0.mac_address", "00:00:00:00:0A:20", helpers.NormalizeMACAddress))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_mobility.test", "group_members.0.ip", "192.0.2.20"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_mobility.test", "group_members.0.public_ip", "198.51.100.20"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_mobility.test", "group_members.0.group", "S1-MOBILITY-PEER"))
@@ -69,12 +70,12 @@ func TestAccDataSourceIosxeWirelessMobility(t *testing.T) {
 func testAccDataSourceIosxeWirelessMobilityConfig() string {
 	config := `resource "iosxe_wireless_mobility" "test" {` + "\n"
 	config += `	group_name = "S1-MOBILITY"` + "\n"
-	config += `	mac_address = "00:00:00:00:0c:01"` + "\n"
+	config += `	mac_address = "00:00:00:00:0C:01"` + "\n"
 	config += `	group_keepalive_interval = 20` + "\n"
 	config += `	group_keepalive_count = 5` + "\n"
 	config += `	dscp = 46` + "\n"
 	config += `	group_members = [{` + "\n"
-	config += `		mac_address = "00:00:00:00:0a:20"` + "\n"
+	config += `		mac_address = "00:00:00:00:0A:20"` + "\n"
 	config += `		ip = "192.0.2.20"` + "\n"
 	config += `		public_ip = "198.51.100.20"` + "\n"
 	config += `		group = "S1-MOBILITY-PEER"` + "\n"

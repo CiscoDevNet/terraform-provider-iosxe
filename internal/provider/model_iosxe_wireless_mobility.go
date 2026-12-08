@@ -168,7 +168,10 @@ func (data *WirelessMobility) updateFromBodyXML(ctx context.Context, res xmldot.
 		data.GroupName = types.StringNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/mac-address"); value.Exists() && !data.MacAddress.IsNull() {
-		data.MacAddress = types.StringValue(value.String())
+		// Keep the configured form if the device returns the same value in another form (for example another case)
+		if helpers.NormalizeMACAddress(value.String()) != helpers.NormalizeMACAddress(data.MacAddress.ValueString()) {
+			data.MacAddress = types.StringValue(value.String())
+		}
 	} else {
 		data.MacAddress = types.StringNull()
 	}
@@ -187,13 +190,36 @@ func (data *WirelessMobility) updateFromBodyXML(ctx context.Context, res xmldot.
 	} else {
 		data.Dscp = types.Int64Null()
 	}
-	GroupMembersKeys := [...]string{"mac-addr"}
-	GroupMembersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/mobility-peers/mobility-peer"), GroupMembersKeys[:])
 	for i := range data.GroupMembers {
-		GroupMembersKeyValues := [...]string{data.GroupMembers[i].MacAddress.ValueString()}
-		r := GroupMembersItems[helpers.CompositeKey(GroupMembersKeyValues[:]...)]
+		keys := [...]string{"mac-addr"}
+		keyValues := [...]string{data.GroupMembers[i].MacAddress.ValueString()}
+		keyNormalize := [...]func(string) string{helpers.NormalizeMACAddress}
+
+		var r xmldot.Result
+		helpers.GetFromXPath(res, "data"+data.getXPath()+"/mobility-peers/mobility-peer").ForEach(
+			func(_ int, v xmldot.Result) bool {
+				found := false
+				for ik := range keys {
+					// Keys with a normalize option match when they are the same value in another form (for example another case)
+					if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
+						found = true
+						continue
+					}
+					found = false
+					break
+				}
+				if found {
+					r = v
+					return false
+				}
+				return true
+			},
+		)
 		if value := helpers.GetFromXPath(r, "mac-addr"); value.Exists() && !data.GroupMembers[i].MacAddress.IsNull() {
-			data.GroupMembers[i].MacAddress = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeMACAddress(value.String()) != helpers.NormalizeMACAddress(data.GroupMembers[i].MacAddress.ValueString()) {
+				data.GroupMembers[i].MacAddress = types.StringValue(value.String())
+			}
 		} else {
 			data.GroupMembers[i].MacAddress = types.StringNull()
 		}

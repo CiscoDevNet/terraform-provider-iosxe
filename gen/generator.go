@@ -199,7 +199,11 @@ type YamlConfigAttribute struct {
 	NoDelete           bool                  `yaml:"no_delete"`
 	BuiltinKeep        bool                  `yaml:"builtin_keep"`
 	ReadFilter         string                `yaml:"read_filter"`
-	NormalizeIPv6      bool                  `yaml:"normalize_ipv6"`
+	Normalize          string                `yaml:"normalize"`
+	// yangType is the YANG typedef name of the leaf, set by parseAttribute
+	yangType string
+	// definitionPatterns is true when string_patterns comes from the definition, not the YANG model
+	definitionPatterns bool
 	NormalizeASN       bool                  `yaml:"normalize_asn"`
 	TestTags           []string              `yaml:"test_tags"`
 	Attributes         []YamlConfigAttribute `yaml:"attributes"`
@@ -299,6 +303,51 @@ func AsnKeyAttribute(attributes []YamlConfigAttribute) string {
 	return ""
 }
 
+// normalizers maps each value of the `normalize` definition option to the helper function that
+// returns the canonical form of a value and to the plan modifier that compares canonical forms.
+var normalizers = map[string]struct{ Func, PlanModifier string }{
+	"ipv6": {"helpers.NormalizeIPv6Address", "helpers.UseIPv6Normalization()"},
+	"mac":  {"helpers.NormalizeMACAddress", "helpers.UseMACNormalization()"},
+}
+
+// Templating helper function to return the helper function that normalizes values of the given kind
+func Normalizer(kind string) string {
+	n, ok := normalizers[kind]
+	if !ok {
+		panic(fmt.Sprintf("unknown normalize option: %q", kind))
+	}
+	return n.Func
+}
+
+// Templating helper function to return the plan modifier that normalizes values of the given kind
+func NormalizePlanModifier(kind string) string {
+	n, ok := normalizers[kind]
+	if !ok {
+		panic(fmt.Sprintf("unknown normalize option: %q", kind))
+	}
+	return n.PlanModifier
+}
+
+// Templating helper function to return true if any id attribute has a normalize option
+func HasNormalizeId(attributes []YamlConfigAttribute) bool {
+	for _, attr := range attributes {
+		if attr.Id && attr.Normalize != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// Templating helper function to return true if any attribute (recursive) has a normalize option
+func HasNormalize(attributes []YamlConfigAttribute) bool {
+	for _, attr := range attributes {
+		if attr.Normalize != "" || HasNormalize(attr.Attributes) {
+			return true
+		}
+	}
+	return false
+}
+
 // Templating helper function to return true if any id attribute is write-only
 func HasWriteOnlyId(attributes []YamlConfigAttribute) bool {
 	for _, attr := range attributes {
@@ -335,15 +384,41 @@ func Add(a, b int) int {
 	return a + b
 }
 
+// isTestChecked reports whether the generated resource test asserts the value of attr (and, for
+// a List or Set, descends into its children). It mirrors the attribute filter in
+// gen/templates/resource_test.go; at nested levels the template does not filter on reference, so
+// this is at least as strict as the template at every level.
+func isTestChecked(attr YamlConfigAttribute) bool {
+	return !attr.Reference && !attr.WriteOnly && !attr.ExcludeTest && attr.XPath != "" &&
+		attr.Type != "StringSet" && attr.Type != "Int64Set"
+}
+
+// NormalizeImportCheck reports whether attr is verified after import by the normalized
+// ImportStateCheck rather than by ImportStateVerify. Attributes with a normalize option are imported
+// in the device form, which can differ from the configured form (for example in case). Both the
+// importNormalizedChecks entries in gen/templates/resource_test.go and the normalize exclusions in
+// GetImportExcludes are gated on this function, so an attribute is never excluded from
+// ImportStateVerify without also being checked. An attribute for which it returns false stays in
+// ImportStateVerify.
+func NormalizeImportCheck(attr YamlConfigAttribute) bool {
+	return attr.Normalize != "" && isTestChecked(attr)
+}
+
 // GetImportExcludes returns a list of attributes to exclude from import testing
 func GetImportExcludes(attributes []YamlConfigAttribute) []string {
+	return getImportExcludes(attributes, true)
+}
+
+// getImportExcludes implements GetImportExcludes. parentChecked is false below a List or Set the
+// resource test does not check, where no normalized import check is emitted either.
+func getImportExcludes(attributes []YamlConfigAttribute, parentChecked bool) []string {
 	var excludes []string
 	for _, attr := range attributes {
-		if ((attr.TypeYangBool == "empty" || attr.TypeYangBool == "presence") && (attr.ExcludeTest || len(attr.TestTags) > 0)) || attr.AllowImportChanges {
+		if ((attr.TypeYangBool == "empty" || attr.TypeYangBool == "presence") && (attr.ExcludeTest || len(attr.TestTags) > 0)) || attr.AllowImportChanges || (parentChecked && NormalizeImportCheck(attr)) {
 			excludes = append(excludes, attr.TfName)
 		}
 		if len(attr.Attributes) > 0 {
-			ca := GetImportExcludes(attr.Attributes)
+			ca := getImportExcludes(attr.Attributes, parentChecked && isTestChecked(attr))
 			for _, c := range ca {
 				excludes = append(excludes, attr.TfName+".0."+c)
 			}
@@ -647,9 +722,14 @@ var functions = template.FuncMap{
 	"hasId":                    HasId,
 	"asnKeyAttribute":          AsnKeyAttribute,
 	"hasWriteOnlyId":           HasWriteOnlyId,
+	"hasNormalizeId":           HasNormalizeId,
+	"hasNormalize":             HasNormalize,
+	"normalizer":               Normalizer,
+	"normalizePlanModifier":    NormalizePlanModifier,
 	"hasSensitiveAttr":         HasSensitiveAttr,
 	"add":                      Add,
 	"getImportExcludes":        GetImportExcludes,
+	"normalizeImportCheck":     NormalizeImportCheck,
 	"importAttributes":         ImportAttributes,
 	"getDeletePath":            GetDeletePath,
 	"reverseAttributes":        ReverseAttributes,
@@ -767,6 +847,10 @@ func parseAttribute(e *yang.Entry, attr *YamlConfigAttribute) {
 					attr.StringMaxLength = int64(max)
 				}
 			}
+			attr.yangType = leaf.Type.Name
+			if len(attr.StringPatterns) > 0 {
+				attr.definitionPatterns = true
+			}
 			if len(leaf.Type.Pattern) > 0 {
 				if len(attr.StringPatterns) == 0 {
 					attr.StringPatterns = leaf.Type.Pattern
@@ -862,6 +946,45 @@ func parseAttribute(e *yang.Entry, attr *YamlConfigAttribute) {
 			attr.Mandatory = leaf.Mandatory.Value()
 		}
 	}
+}
+
+// macYangTypes are the YANG typedefs of MAC address leaves. IOS-XE stores MAC addresses in
+// lowercase, and their YANG patterns accept either case.
+var macYangTypes = []string{"mac-address", "cisco-mac-address-type"}
+
+// validateNormalize checks the normalize option of every attribute of config, and reports (main fails
+// the generation) a MAC address attribute that neither normalizes its values (normalize: mac) nor
+// restricts them with its own string_patterns. Without either, a value in another case than the
+// device stores is configured but never matches on read, so it shows a change on every plan.
+//
+// The check only sees leaves whose YANG type is one of macYangTypes. It cannot detect MAC addresses
+// in leaves typed plain string, in unions or in leafrefs to a MAC key, and it accepts any
+// string_patterns from the definition, including one that allows uppercase. Bulk map keys are not
+// normalized.
+func validateNormalize(config YamlConfig) []string {
+	var errs []string
+	var walk func(prefix string, attributes []YamlConfigAttribute)
+	walk = func(prefix string, attributes []YamlConfigAttribute) {
+		for _, attr := range attributes {
+			name := prefix + attr.TfName
+			if attr.Normalize != "" {
+				if _, ok := normalizers[attr.Normalize]; !ok {
+					errs = append(errs, fmt.Sprintf("%s: unknown normalize option %q", name, attr.Normalize))
+				} else if attr.Type != "String" {
+					errs = append(errs, fmt.Sprintf("%s: normalize requires a String attribute, not %s", name, attr.Type))
+				}
+			}
+			if helpers.Contains(macYangTypes, attr.yangType) && attr.Normalize != "mac" && !attr.definitionPatterns {
+				errs = append(errs, fmt.Sprintf("%s: MAC address attribute (YANG type %s) needs normalize: mac, or string_patterns that only accept the form the device stores", name, attr.yangType))
+			}
+			walk(name+".", attr.Attributes)
+		}
+	}
+	walk("", config.Attributes)
+	for i := range errs {
+		errs[i] = config.Name + ": " + errs[i]
+	}
+	return errs
 }
 
 func augmentConfig(config *YamlConfig, yangModules *yang.Modules) {
@@ -1098,6 +1221,7 @@ func main() {
 		initBulkNames(&configs[i])
 	}
 
+	var normalizeErrs []string
 	for i := range configs {
 		if resourceName != "" && configs[i].Name != resourceName {
 			continue
@@ -1107,6 +1231,7 @@ func main() {
 			augmentConfig(&configs[i], yangModules)
 		}
 		validateBulkConfig(configs[i])
+		normalizeErrs = append(normalizeErrs, validateNormalize(configs[i])...)
 
 		fmt.Printf("Augmented %d/%d: %v\n", i+1, len(configs), configs[i].Name)
 
@@ -1135,6 +1260,10 @@ func main() {
 				renderTemplate(t.path, t.prefix+SnakeCase(name)+t.suffix, configs[i])
 			}
 		}
+	}
+
+	if len(normalizeErrs) > 0 {
+		log.Fatalf("Invalid normalize configuration:\n  %s", strings.Join(normalizeErrs, "\n  "))
 	}
 
 	if !writeFlag {

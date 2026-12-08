@@ -25,6 +25,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -38,12 +39,15 @@ func TestAccIosxeWirelessAPLocation(t *testing.T) {
 		t.Skip("skipping test, set environment variable C9800")
 	}
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_location.test", "name", "S3-LOC-TEST"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_location.test", "description", "NAC test location"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_location.test", "tag_policy", "S3-PT-LOC"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_location.test", "tag_site", "S3-ST-LOC"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_location.test", "tag_rf", "S3-RT-LOC"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_location.test", "aps.0.mac", "00:53:00:03:00:01"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_location.test", "aps.0.mac", "00:53:00:03:00:0A"))
+	importNormalizedChecks["aps.0.mac"] = normalizedCheck{"00:53:00:03:00:0A", helpers.NormalizeMACAddress}
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -60,7 +64,8 @@ func TestAccIosxeWirelessAPLocation(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeWirelessAPLocationImportStateIdFunc("iosxe_wireless_ap_location.test"),
-				ImportStateVerifyIgnore: []string{},
+				ImportStateVerifyIgnore: []string{"aps.0.mac"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_wireless_ap_location", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},
@@ -131,7 +136,7 @@ func testAccIosxeWirelessAPLocationConfig_all() string {
 	config += `	tag_site = "S3-ST-LOC"` + "\n"
 	config += `	tag_rf = "S3-RT-LOC"` + "\n"
 	config += `	aps = [{` + "\n"
-	config += `		mac = "00:53:00:03:00:01"` + "\n"
+	config += `		mac = "00:53:00:03:00:0A"` + "\n"
 	config += `	}]` + "\n"
 	config += `	depends_on = [iosxe_yang.PreReq0, iosxe_yang.PreReq1, iosxe_yang.PreReq2, ]` + "\n"
 	config += `}` + "\n"

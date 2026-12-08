@@ -73,7 +73,7 @@ func (d *WirelessMobilityDataSource) Schema(ctx context.Context, req datasource.
 				Computed:            true,
 			},
 			"mac_address": schema.StringAttribute{
-				MarkdownDescription: "Mobility local MAC address, in lowercase colon form (the controller stores it in lowercase). The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan",
+				MarkdownDescription: "Mobility local MAC address, in colon form. The controller stores it in lowercase; either case can be configured. The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan",
 				Computed:            true,
 			},
 			"group_keepalive_interval": schema.Int64Attribute{
@@ -94,7 +94,7 @@ func (d *WirelessMobilityDataSource) Schema(ctx context.Context, req datasource.
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"mac_address": schema.StringAttribute{
-							MarkdownDescription: "Mobility peer MAC address, in lowercase colon form (the controller stores it in lowercase).",
+							MarkdownDescription: "Mobility peer MAC address, in colon form. The controller stores it in lowercase; either case can be configured.",
 							Computed:            true,
 						},
 						"ip": schema.StringAttribute{

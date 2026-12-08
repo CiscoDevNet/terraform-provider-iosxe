@@ -134,7 +134,7 @@ func (d *WirelessGeneralDataSource) Schema(ctx context.Context, req datasource.S
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"mac": schema.StringAttribute{
-							MarkdownDescription: "Client MAC address, in colon format (for example `00:00:00:00:00:01`).",
+							MarkdownDescription: "Client MAC address, in colon format (for example `00:00:00:00:00:01`). The controller stores it in lowercase; either case can be configured.",
 							Computed:            true,
 						},
 						"description": schema.StringAttribute{

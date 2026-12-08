@@ -197,7 +197,10 @@ func (data *EVPNEthernetSegment) updateFromBodyXML(ctx context.Context, res xmld
 			data.IdentifierTypes[i].HexString = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "system-mac"); value.Exists() && !data.IdentifierTypes[i].SystemMac.IsNull() {
-			data.IdentifierTypes[i].SystemMac = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeMACAddress(value.String()) != helpers.NormalizeMACAddress(data.IdentifierTypes[i].SystemMac.ValueString()) {
+				data.IdentifierTypes[i].SystemMac = types.StringValue(value.String())
+			}
 		} else {
 			data.IdentifierTypes[i].SystemMac = types.StringNull()
 		}

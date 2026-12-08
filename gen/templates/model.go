@@ -210,7 +210,7 @@ type {{$name}}{{$cname}}{{$ccname}}{{toGoName .TfName}}Data struct {
 
 func (data {{camelCase .Name}}) getPath() string {
 {{- if hasId .Attributes}}
-	return fmt.Sprintf("{{toRestconfPath .Path}}"{{range .Attributes}}{{if or .Id .Reference}}, url.QueryEscape({{if .NormalizeIPv6}}helpers.NormalizeIPv6Address(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}){{end}}{{end}})
+	return fmt.Sprintf("{{toRestconfPath .Path}}"{{range .Attributes}}{{if or .Id .Reference}}, url.QueryEscape({{if .Normalize}}{{normalizer .Normalize}}(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}){{end}}{{end}})
 {{- else}}
 	return "{{toRestconfPath .Path}}"
 {{- end}}
@@ -218,7 +218,7 @@ func (data {{camelCase .Name}}) getPath() string {
 
 func (data {{camelCase .Name}}Data) getPath() string {
 {{- if hasId .Attributes}}
-	return fmt.Sprintf("{{toRestconfPath .Path}}"{{range .Attributes}}{{if or .Id .Reference}}, url.QueryEscape({{if .NormalizeIPv6}}helpers.NormalizeIPv6Address(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}){{end}}{{end}})
+	return fmt.Sprintf("{{toRestconfPath .Path}}"{{range .Attributes}}{{if or .Id .Reference}}, url.QueryEscape({{if .Normalize}}{{normalizer .Normalize}}(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}){{end}}{{end}})
 {{- else}}
 	return "{{toRestconfPath .Path}}"
 {{- end}}
@@ -228,7 +228,7 @@ func (data {{camelCase .Name}}Data) getPath() string {
 func (data {{camelCase .Name}}) getXPath() string {
 	path := "{{.Path}}"
 {{- if hasId .Attributes}}
-	path = fmt.Sprintf(path{{range .Attributes}}{{if or .Id .Reference}}, {{if .NormalizeIPv6}}helpers.NormalizeIPv6Address(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}{{end}}{{end}})
+	path = fmt.Sprintf(path{{range .Attributes}}{{if or .Id .Reference}}, {{if .Normalize}}{{normalizer .Normalize}}(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}{{end}}{{end}})
 {{- end}}
 	return path
 }
@@ -236,7 +236,7 @@ func (data {{camelCase .Name}}) getXPath() string {
 func (data {{camelCase .Name}}Data) getXPath() string {
 	path := "{{.Path}}"
 {{- if hasId .Attributes}}
-	path = fmt.Sprintf(path{{range .Attributes}}{{if or .Id .Reference}}, {{if .NormalizeIPv6}}helpers.NormalizeIPv6Address(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}{{end}}{{end}})
+	path = fmt.Sprintf(path{{range .Attributes}}{{if or .Id .Reference}}, {{if .Normalize}}{{normalizer .Normalize}}(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}{{end}}{{end}})
 {{- end}}
 	return path
 }
@@ -495,7 +495,14 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 	}
 	{{- else if eq .Type "String"}}
 	if value := helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"); value.Exists() && !data.{{toGoName .TfName}}.IsNull() {
+		{{- if .Normalize}}
+		// Keep the configured form if the device returns the same value in another form (for example another case)
+		if {{normalizer .Normalize}}(value.String()) != {{normalizer .Normalize}}(data.{{toGoName .TfName}}.ValueString()) {
+			data.{{toGoName .TfName}} = types.StringValue(value.String())
+		}
+		{{- else}}
 		data.{{toGoName .TfName}} = types.StringValue(value.String())
+		{{- end}}
 	} else {
 		data.{{toGoName .TfName}} = types.StringNull()
 	}
@@ -526,11 +533,46 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 	{{- else if or (eq .Type "List") (eq .Type "Set")}}
 	{{- $list := (toGoName .TfName)}}
 	{{- if not (hasWriteOnlyId .Attributes)}}
+	{{- if not (hasNormalizeId .Attributes)}}
 	{{$list}}Keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
 	{{$list}}Items := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"), {{$list}}Keys[:])
+	{{- end}}
 	for i := range data.{{$list}} {
+		{{- if hasNormalizeId .Attributes}}
+		keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
+		keyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+		{{- if hasNormalizeId .Attributes}}
+		keyNormalize := [...]func(string) string{ {{range .Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
+		{{- end}}
+
+		var r xmldot.Result
+		helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}").ForEach(
+			func(_ int, v xmldot.Result) bool {
+				found := false
+				for ik := range keys {
+					{{- if hasNormalizeId .Attributes}}
+					// Keys with a normalize option match when they are the same value in another form (for example another case)
+					if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
+					{{- else}}
+					if v.Get(keys[ik]).String() == keyValues[ik] {
+					{{- end}}
+						found = true
+						continue
+					}
+					found = false
+					break
+				}
+				if found {
+					r = v
+					return false
+				}
+				return true
+			},
+		)
+		{{- else}}
 		{{$list}}KeyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
 		r := {{$list}}Items[helpers.CompositeKey({{$list}}KeyValues[:]...)]
+		{{- end}}
 
 		{{- range (xpathAttributes .Attributes)}}
 		{{- if not .WriteOnly}}
@@ -564,7 +606,14 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 		}
 		{{- else if eq .Type "String"}}
 		if value := helpers.GetFromXPath(r, "{{.XPath}}"); value.Exists() && !data.{{$list}}[i].{{toGoName .TfName}}.IsNull() {
+			{{- if .Normalize}}
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if {{normalizer .Normalize}}(value.String()) != {{normalizer .Normalize}}(data.{{$list}}[i].{{toGoName .TfName}}.ValueString()) {
+				data.{{$list}}[i].{{toGoName .TfName}} = types.StringValue(value.String())
+			}
+			{{- else}}
 			data.{{$list}}[i].{{toGoName .TfName}} = types.StringValue(value.String())
+			{{- end}}
 		} else {
 			data.{{$list}}[i].{{toGoName .TfName}} = types.StringNull()
 		}
@@ -595,11 +644,46 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 		{{- else if or (eq .Type "List") (eq .Type "Set")}}
 		{{- $clist := (toGoName .TfName)}}
 		{{- if not (hasWriteOnlyId .Attributes)}}
+		{{- if not (hasNormalizeId .Attributes)}}
 		{{$clist}}Keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
 		{{$clist}}Items := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "{{.XPath}}"), {{$clist}}Keys[:])
+		{{- end}}
 		for ci := range data.{{$list}}[i].{{$clist}} {
+			{{- if hasNormalizeId .Attributes}}
+			keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
+			keyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+			{{- if hasNormalizeId .Attributes}}
+			keyNormalize := [...]func(string) string{ {{range .Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
+			{{- end}}
+
+			var cr xmldot.Result
+			helpers.GetFromXPath(r, "{{.XPath}}").ForEach(
+				func(_ int, v xmldot.Result) bool {
+					found := false
+					for ik := range keys {
+						{{- if hasNormalizeId .Attributes}}
+						// Keys with a normalize option match when they are the same value in another form (for example another case)
+						if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
+						{{- else}}
+						if v.Get(keys[ik]).String() == keyValues[ik] {
+						{{- end}}
+							found = true
+							continue
+						}
+						found = false
+						break
+					}
+					if found {
+						cr = v
+						return false
+					}
+					return true
+				},
+			)
+			{{- else}}
 			{{$clist}}KeyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
 			cr := {{$clist}}Items[helpers.CompositeKey({{$clist}}KeyValues[:]...)]
+			{{- end}}
 
 			{{- range (xpathAttributes .Attributes)}}
 			{{- if not .WriteOnly}}
@@ -633,7 +717,14 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 			}
 			{{- else if eq .Type "String"}}
 			if value := helpers.GetFromXPath(cr, "{{.XPath}}"); value.Exists() && !data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.IsNull() {
+				{{- if .Normalize}}
+				// Keep the configured form if the device returns the same value in another form (for example another case)
+				if {{normalizer .Normalize}}(value.String()) != {{normalizer .Normalize}}(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueString()) {
+					data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}} = types.StringValue(value.String())
+				}
+				{{- else}}
 				data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}} = types.StringValue(value.String())
+				{{- end}}
 			} else {
 				data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}} = types.StringNull()
 			}

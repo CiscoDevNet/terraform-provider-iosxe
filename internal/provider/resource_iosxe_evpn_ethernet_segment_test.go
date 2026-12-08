@@ -25,6 +25,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -38,12 +39,15 @@ func TestAccIosxeEVPNEthernetSegment(t *testing.T) {
 		t.Skip("skipping test, set environment variable C9000V")
 	}
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_evpn_ethernet_segment.test", "es_value", "1"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_evpn_ethernet_segment.test", "df_election_wait_time", "3"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_evpn_ethernet_segment.test", "redundancy_all_active", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_evpn_ethernet_segment.test", "redundancy_single_active", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_evpn_ethernet_segment.test", "identifier_types.0.type", "3"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_evpn_ethernet_segment.test", "identifier_types.0.system_mac", "0011.2233.4455"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_evpn_ethernet_segment.test", "identifier_types.0.system_mac", "0011.2233.44AA"))
+	importNormalizedChecks["identifier_types.0.system_mac"] = normalizedCheck{"0011.2233.44AA", helpers.NormalizeMACAddress}
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -60,7 +64,8 @@ func TestAccIosxeEVPNEthernetSegment(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeEVPNEthernetSegmentImportStateIdFunc("iosxe_evpn_ethernet_segment.test"),
-				ImportStateVerifyIgnore: []string{},
+				ImportStateVerifyIgnore: []string{"identifier_types.0.system_mac"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_evpn_ethernet_segment", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},
@@ -106,7 +111,7 @@ func testAccIosxeEVPNEthernetSegmentConfig_all() string {
 	config += `	redundancy_single_active = true` + "\n"
 	config += `	identifier_types = [{` + "\n"
 	config += `		type = 3` + "\n"
-	config += `		system_mac = "0011.2233.4455"` + "\n"
+	config += `		system_mac = "0011.2233.44AA"` + "\n"
 	config += `	}]` + "\n"
 	config += `}` + "\n"
 	return config

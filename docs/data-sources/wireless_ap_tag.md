@@ -14,7 +14,7 @@ This data source can read the Wireless AP Tag configuration.
 
 ```terraform
 data "iosxe_wireless_ap_tag" "example" {
-  mac = "00:53:00:03:00:01"
+  mac = "00:53:00:03:00:0A"
 }
 ```
 
