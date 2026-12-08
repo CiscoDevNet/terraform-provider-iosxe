@@ -171,6 +171,7 @@ func (data WirelessGeneral) addToBodyXML(ctx context.Context, config WirelessGen
 		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-config/is-broadcast-enabled", data.Broadcast.ValueBool())
 	}
 	if len(data.Exclusionlist) > 0 {
+		ExclusionlistFragments := make([]string, 0, len(data.Exclusionlist))
 		for _, item := range data.Exclusionlist {
 			cBody := netconf.Body{}
 			if !item.Mac.IsNull() && !item.Mac.IsUnknown() {
@@ -179,8 +180,9 @@ func (data WirelessGeneral) addToBodyXML(ctx context.Context, config WirelessGen
 			if !item.Description.IsNull() && !item.Description.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "description", item.Description.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record", cBody.Res())
+			ExclusionlistFragments = append(ExclusionlistFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record", ExclusionlistFragments)
 	}
 	return body
 }
@@ -287,31 +289,13 @@ func (data *WirelessGeneral) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Broadcast = types.BoolNull()
 	}
+	ExclusionlistKeys := [...]string{"mac-addr"}
+	// Keys with a normalize option match when they are the same value in another form (for example another case)
+	ExclusionlistKeyNormalize := [...]func(string) string{helpers.NormalizeMACAddress}
+	ExclusionlistItems := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(res, "data"+data.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record"), ExclusionlistKeys[:], ExclusionlistKeyNormalize[:])
 	for i := range data.Exclusionlist {
-		keys := [...]string{"mac-addr"}
-		keyValues := [...]string{data.Exclusionlist[i].Mac.ValueString()}
-		keyNormalize := [...]func(string) string{helpers.NormalizeMACAddress}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					// Keys with a normalize option match when they are the same value in another form (for example another case)
-					if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		ExclusionlistKeyValues := [...]string{data.Exclusionlist[i].Mac.ValueString()}
+		r := ExclusionlistItems[helpers.NormalizedCompositeKey(ExclusionlistKeyNormalize[:], ExclusionlistKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "mac-addr"); value.Exists() && !data.Exclusionlist[i].Mac.IsNull() {
 			// Keep the configured form if the device returns the same value in another form (for example another case)
 			if helpers.NormalizeMACAddress(value.String()) != helpers.NormalizeMACAddress(data.Exclusionlist[i].Mac.ValueString()) {

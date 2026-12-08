@@ -195,22 +195,26 @@ func (data WirelessRFProfileDefault) addToBodyXML(ctx context.Context, config Wi
 		body = helpers.SetFromXPath(body, data.getXPath()+"/rx-sen-sop-custom", strconv.FormatInt(data.RxSopThresholdCustom.ValueInt64(), 10))
 	}
 	if len(data.DcaAllowedChannels) > 0 {
+		DcaAllowedChannelsFragments := make([]string, 0, len(data.DcaAllowedChannels))
 		for _, item := range data.DcaAllowedChannels {
 			cBody := netconf.Body{}
 			if !item.Channel.IsNull() && !item.Channel.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "channel", strconv.FormatInt(item.Channel.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry", cBody.Res())
+			DcaAllowedChannelsFragments = append(DcaAllowedChannelsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry", DcaAllowedChannelsFragments)
 	}
 	if len(data.DcaRemovedChannels) > 0 {
+		DcaRemovedChannelsFragments := make([]string, 0, len(data.DcaRemovedChannels))
 		for _, item := range data.DcaRemovedChannels {
 			cBody := netconf.Body{}
 			if !item.Channel.IsNull() && !item.Channel.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "channel", strconv.FormatInt(item.Channel.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry", cBody.Res())
+			DcaRemovedChannelsFragments = append(DcaRemovedChannelsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry", DcaRemovedChannelsFragments)
 	}
 	if !data.ChannelForeign.IsNull() && !data.ChannelForeign.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/dca-contribution-interference", data.ChannelForeign.ValueBool())
@@ -315,58 +319,22 @@ func (data *WirelessRFProfileDefault) updateFromBodyXML(ctx context.Context, res
 	} else {
 		data.RxSopThresholdCustom = types.Int64Null()
 	}
+	DcaAllowedChannelsKeys := [...]string{"channel"}
+	DcaAllowedChannelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry"), DcaAllowedChannelsKeys[:])
 	for i := range data.DcaAllowedChannels {
-		keys := [...]string{"channel"}
-		keyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		DcaAllowedChannelsKeyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
+		r := DcaAllowedChannelsItems[helpers.CompositeKey(DcaAllowedChannelsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "channel"); value.Exists() && !data.DcaAllowedChannels[i].Channel.IsNull() {
 			data.DcaAllowedChannels[i].Channel = types.Int64Value(value.Int())
 		} else {
 			data.DcaAllowedChannels[i].Channel = types.Int64Null()
 		}
 	}
+	DcaRemovedChannelsKeys := [...]string{"channel"}
+	DcaRemovedChannelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry"), DcaRemovedChannelsKeys[:])
 	for i := range data.DcaRemovedChannels {
-		keys := [...]string{"channel"}
-		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		DcaRemovedChannelsKeyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
+		r := DcaRemovedChannelsItems[helpers.CompositeKey(DcaRemovedChannelsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "channel"); value.Exists() && !data.DcaRemovedChannels[i].Channel.IsNull() {
 			data.DcaRemovedChannels[i].Channel = types.Int64Value(value.Int())
 		} else {

@@ -110,22 +110,26 @@ func (data Privilege) addToBodyXML(ctx context.Context, config Privilege, body n
 		body = helpers.SetFromXPath(body, data.getXPath()+"/name", data.Mode.ValueString())
 	}
 	if len(data.Levels) > 0 {
+		LevelsFragments := make([]string, 0, len(data.Levels))
 		for _, item := range data.Levels {
 			cBody := netconf.Body{}
 			if !item.Level.IsNull() && !item.Level.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "privilege", strconv.FormatInt(item.Level.ValueInt64(), 10))
 			}
 			if len(item.Commands) > 0 {
+				CommandsFragments := make([]string, 0, len(item.Commands))
 				for _, citem := range item.Commands {
 					ccBody := netconf.Body{}
 					if !citem.Command.IsNull() && !citem.Command.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "command", citem.Command.ValueString())
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "command-list", ccBody.Res())
+					CommandsFragments = append(CommandsFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "command-list", CommandsFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/level", cBody.Res())
+			LevelsFragments = append(LevelsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/level", LevelsFragments)
 	}
 	return body
 }
@@ -140,57 +144,21 @@ func (data *Privilege) updateFromBodyXML(ctx context.Context, res xmldot.Result)
 	} else {
 		data.Mode = types.StringNull()
 	}
+	LevelsKeys := [...]string{"privilege"}
+	LevelsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/level"), LevelsKeys[:])
 	for i := range data.Levels {
-		keys := [...]string{"privilege"}
-		keyValues := [...]string{strconv.FormatInt(data.Levels[i].Level.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/level").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		LevelsKeyValues := [...]string{strconv.FormatInt(data.Levels[i].Level.ValueInt64(), 10)}
+		r := LevelsItems[helpers.CompositeKey(LevelsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "privilege"); value.Exists() && !data.Levels[i].Level.IsNull() {
 			data.Levels[i].Level = types.Int64Value(value.Int())
 		} else {
 			data.Levels[i].Level = types.Int64Null()
 		}
+		CommandsKeys := [...]string{"command"}
+		CommandsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "command-list"), CommandsKeys[:])
 		for ci := range data.Levels[i].Commands {
-			keys := [...]string{"command"}
-			keyValues := [...]string{data.Levels[i].Commands[ci].Command.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "command-list").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			CommandsKeyValues := [...]string{data.Levels[i].Commands[ci].Command.ValueString()}
+			cr := CommandsItems[helpers.CompositeKey(CommandsKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "command"); value.Exists() && !data.Levels[i].Commands[ci].Command.IsNull() {
 				data.Levels[i].Commands[ci].Command = types.StringValue(value.String())
 			} else {

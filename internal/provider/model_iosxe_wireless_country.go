@@ -93,13 +93,15 @@ func (data WirelessCountry) toBodyXML(ctx context.Context, config WirelessCountr
 // resources use this to serialize all of their items into a single NETCONF payload.
 func (data WirelessCountry) addToBodyXML(ctx context.Context, config WirelessCountry, body netconf.Body) netconf.Body {
 	if len(data.Countries) > 0 {
+		CountriesFragments := make([]string, 0, len(data.Countries))
 		for _, item := range data.Countries {
 			cBody := netconf.Body{}
 			if !item.CountryCode.IsNull() && !item.CountryCode.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "country-code", item.CountryCode.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/configured-country", cBody.Res())
+			CountriesFragments = append(CountriesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/configured-country", CountriesFragments)
 	}
 	return body
 }
@@ -109,29 +111,11 @@ func (data WirelessCountry) addToBodyXML(ctx context.Context, config WirelessCou
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *WirelessCountry) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
+	CountriesKeys := [...]string{"country-code"}
+	CountriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/configured-country"), CountriesKeys[:])
 	for i := range data.Countries {
-		keys := [...]string{"country-code"}
-		keyValues := [...]string{data.Countries[i].CountryCode.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/configured-country").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		CountriesKeyValues := [...]string{data.Countries[i].CountryCode.ValueString()}
+		r := CountriesItems[helpers.CompositeKey(CountriesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "country-code"); value.Exists() && !data.Countries[i].CountryCode.IsNull() {
 			data.Countries[i].CountryCode = types.StringValue(value.String())
 		} else {

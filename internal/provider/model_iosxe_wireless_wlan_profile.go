@@ -331,13 +331,15 @@ func (data WirelessWLANProfile) addToBodyXML(ctx context.Context, config Wireles
 		body = helpers.SetFromXPath(body, data.getXPath()+"/qos-wmm-status", data.Wmm.ValueString())
 	}
 	if len(data.RadioPolicies) > 0 {
+		RadioPoliciesFragments := make([]string, 0, len(data.RadioPolicies))
 		for _, item := range data.RadioPolicies {
 			cBody := netconf.Body{}
 			if !item.Band.IsNull() && !item.Band.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "band", item.Band.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/wlan-radio-policies/wlan-radio-policy", cBody.Res())
+			RadioPoliciesFragments = append(RadioPoliciesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/wlan-radio-policies/wlan-radio-policy", RadioPoliciesFragments)
 	}
 	if !data.BssTransition.IsNull() && !data.BssTransition.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-transition", data.BssTransition.ValueBool())
@@ -632,29 +634,11 @@ func (data *WirelessWLANProfile) updateFromBodyXML(ctx context.Context, res xmld
 	} else {
 		data.Wmm = types.StringNull()
 	}
+	RadioPoliciesKeys := [...]string{"band"}
+	RadioPoliciesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-radio-policies/wlan-radio-policy"), RadioPoliciesKeys[:])
 	for i := range data.RadioPolicies {
-		keys := [...]string{"band"}
-		keyValues := [...]string{data.RadioPolicies[i].Band.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-radio-policies/wlan-radio-policy").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		RadioPoliciesKeyValues := [...]string{data.RadioPolicies[i].Band.ValueString()}
+		r := RadioPoliciesItems[helpers.CompositeKey(RadioPoliciesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "band"); value.Exists() && !data.RadioPolicies[i].Band.IsNull() {
 			data.RadioPolicies[i].Band = types.StringValue(value.String())
 		} else {

@@ -96,6 +96,7 @@ func (data WirelessAPTagSourcePriority) toBodyXML(ctx context.Context, config Wi
 // resources use this to serialize all of their items into a single NETCONF payload.
 func (data WirelessAPTagSourcePriority) addToBodyXML(ctx context.Context, config WirelessAPTagSourcePriority, body netconf.Body) netconf.Body {
 	if len(data.Priorities) > 0 {
+		PrioritiesFragments := make([]string, 0, len(data.Priorities))
 		for _, item := range data.Priorities {
 			cBody := netconf.Body{}
 			if !item.Priority.IsNull() && !item.Priority.IsUnknown() {
@@ -104,8 +105,9 @@ func (data WirelessAPTagSourcePriority) addToBodyXML(ctx context.Context, config
 			if !item.Source.IsNull() && !item.Source.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "tag-src", item.Source.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/tag-source-priority-config", cBody.Res())
+			PrioritiesFragments = append(PrioritiesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/tag-source-priority-config", PrioritiesFragments)
 	}
 	return body
 }
@@ -115,29 +117,11 @@ func (data WirelessAPTagSourcePriority) addToBodyXML(ctx context.Context, config
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *WirelessAPTagSourcePriority) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
+	PrioritiesKeys := [...]string{"priority"}
+	PrioritiesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/tag-source-priority-config"), PrioritiesKeys[:])
 	for i := range data.Priorities {
-		keys := [...]string{"priority"}
-		keyValues := [...]string{strconv.FormatInt(data.Priorities[i].Priority.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/tag-source-priority-config").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		PrioritiesKeyValues := [...]string{strconv.FormatInt(data.Priorities[i].Priority.ValueInt64(), 10)}
+		r := PrioritiesItems[helpers.CompositeKey(PrioritiesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "priority"); value.Exists() && !data.Priorities[i].Priority.IsNull() {
 			data.Priorities[i].Priority = types.Int64Value(value.Int())
 		} else {

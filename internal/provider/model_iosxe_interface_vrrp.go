@@ -167,6 +167,7 @@ func (data InterfaceVRRP) addToBodyXML(ctx context.Context, config InterfaceVRRP
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv4/address/primary[primary='']/address", data.Ipv4PrimaryAddress.ValueString())
 	}
 	if len(data.Ipv4SecondaryAddresses) > 0 {
+		Ipv4SecondaryAddressesFragments := make([]string, 0, len(data.Ipv4SecondaryAddresses))
 		for _, item := range data.Ipv4SecondaryAddresses {
 			cBody := netconf.Body{}
 			if !item.Address.IsNull() && !item.Address.IsUnknown() {
@@ -179,8 +180,9 @@ func (data InterfaceVRRP) addToBodyXML(ctx context.Context, config InterfaceVRRP
 					cBody = helpers.RemoveFromXPath(cBody, "secondary")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv4/address/secondary", cBody.Res())
+			Ipv4SecondaryAddressesFragments = append(Ipv4SecondaryAddressesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv4/address/secondary", Ipv4SecondaryAddressesFragments)
 	}
 	if !data.Ipv4Priority.IsNull() && !data.Ipv4Priority.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv4/priority", strconv.FormatInt(data.Ipv4Priority.ValueInt64(), 10))
@@ -195,6 +197,7 @@ func (data InterfaceVRRP) addToBodyXML(ctx context.Context, config InterfaceVRRP
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv4/description", data.Ipv4Description.ValueString())
 	}
 	if len(data.Ipv4Tracks) > 0 {
+		Ipv4TracksFragments := make([]string, 0, len(data.Ipv4Tracks))
 		for _, item := range data.Ipv4Tracks {
 			cBody := netconf.Body{}
 			if !item.ObjectId.IsNull() && !item.ObjectId.IsUnknown() {
@@ -210,8 +213,9 @@ func (data InterfaceVRRP) addToBodyXML(ctx context.Context, config InterfaceVRRP
 					cBody = helpers.RemoveFromXPath(cBody, "shutdown")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv4/track/event", cBody.Res())
+			Ipv4TracksFragments = append(Ipv4TracksFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv4/track/event", Ipv4TracksFragments)
 	}
 	if !data.Ipv4Shutdown.IsNull() && !data.Ipv4Shutdown.IsUnknown() {
 		if data.Ipv4Shutdown.ValueBool() {
@@ -224,13 +228,15 @@ func (data InterfaceVRRP) addToBodyXML(ctx context.Context, config InterfaceVRRP
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv6/address/primary[primary='']/ipv6-link-local", data.Ipv6PrimaryAddress.ValueString())
 	}
 	if len(data.Ipv6Prefixes) > 0 {
+		Ipv6PrefixesFragments := make([]string, 0, len(data.Ipv6Prefixes))
 		for _, item := range data.Ipv6Prefixes {
 			cBody := netconf.Body{}
 			if !item.Prefix.IsNull() && !item.Prefix.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "prefix", item.Prefix.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv6/address/ipv6-prefix", cBody.Res())
+			Ipv6PrefixesFragments = append(Ipv6PrefixesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv6/address/ipv6-prefix", Ipv6PrefixesFragments)
 	}
 	if !data.Ipv6Priority.IsNull() && !data.Ipv6Priority.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv6/priority", strconv.FormatInt(data.Ipv6Priority.ValueInt64(), 10))
@@ -245,6 +251,7 @@ func (data InterfaceVRRP) addToBodyXML(ctx context.Context, config InterfaceVRRP
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv6/description", data.Ipv6Description.ValueString())
 	}
 	if len(data.Ipv6Tracks) > 0 {
+		Ipv6TracksFragments := make([]string, 0, len(data.Ipv6Tracks))
 		for _, item := range data.Ipv6Tracks {
 			cBody := netconf.Body{}
 			if !item.ObjectId.IsNull() && !item.ObjectId.IsUnknown() {
@@ -260,8 +267,9 @@ func (data InterfaceVRRP) addToBodyXML(ctx context.Context, config InterfaceVRRP
 					cBody = helpers.RemoveFromXPath(cBody, "shutdown")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv6/track/event", cBody.Res())
+			Ipv6TracksFragments = append(Ipv6TracksFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv6/track/event", Ipv6TracksFragments)
 	}
 	if !data.Ipv6Shutdown.IsNull() && !data.Ipv6Shutdown.IsUnknown() {
 		if data.Ipv6Shutdown.ValueBool() {
@@ -288,29 +296,11 @@ func (data *InterfaceVRRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Ipv4PrimaryAddress = types.StringNull()
 	}
+	Ipv4SecondaryAddressesKeys := [...]string{"address"}
+	Ipv4SecondaryAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/address/secondary"), Ipv4SecondaryAddressesKeys[:])
 	for i := range data.Ipv4SecondaryAddresses {
-		keys := [...]string{"address"}
-		keyValues := [...]string{data.Ipv4SecondaryAddresses[i].Address.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/address/secondary").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv4SecondaryAddressesKeyValues := [...]string{data.Ipv4SecondaryAddresses[i].Address.ValueString()}
+		r := Ipv4SecondaryAddressesItems[helpers.CompositeKey(Ipv4SecondaryAddressesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "address"); value.Exists() && !data.Ipv4SecondaryAddresses[i].Address.IsNull() {
 			data.Ipv4SecondaryAddresses[i].Address = types.StringValue(value.String())
 		} else {
@@ -346,29 +336,11 @@ func (data *InterfaceVRRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Ipv4Description = types.StringNull()
 	}
+	Ipv4TracksKeys := [...]string{"object-id"}
+	Ipv4TracksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/track/event"), Ipv4TracksKeys[:])
 	for i := range data.Ipv4Tracks {
-		keys := [...]string{"object-id"}
-		keyValues := [...]string{data.Ipv4Tracks[i].ObjectId.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/track/event").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv4TracksKeyValues := [...]string{data.Ipv4Tracks[i].ObjectId.ValueString()}
+		r := Ipv4TracksItems[helpers.CompositeKey(Ipv4TracksKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "object-id"); value.Exists() && !data.Ipv4Tracks[i].ObjectId.IsNull() {
 			data.Ipv4Tracks[i].ObjectId = types.StringValue(value.String())
 		} else {
@@ -406,31 +378,13 @@ func (data *InterfaceVRRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Ipv6PrimaryAddress = types.StringNull()
 	}
+	Ipv6PrefixesKeys := [...]string{"prefix"}
+	// Keys with a normalize option match when they are the same value in another form (for example another case)
+	Ipv6PrefixesKeyNormalize := [...]func(string) string{helpers.NormalizeIPv6Address}
+	Ipv6PrefixesItems := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/address/ipv6-prefix"), Ipv6PrefixesKeys[:], Ipv6PrefixesKeyNormalize[:])
 	for i := range data.Ipv6Prefixes {
-		keys := [...]string{"prefix"}
-		keyValues := [...]string{data.Ipv6Prefixes[i].Prefix.ValueString()}
-		keyNormalize := [...]func(string) string{helpers.NormalizeIPv6Address}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/address/ipv6-prefix").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					// Keys with a normalize option match when they are the same value in another form (for example another case)
-					if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6PrefixesKeyValues := [...]string{data.Ipv6Prefixes[i].Prefix.ValueString()}
+		r := Ipv6PrefixesItems[helpers.NormalizedCompositeKey(Ipv6PrefixesKeyNormalize[:], Ipv6PrefixesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "prefix"); value.Exists() && !data.Ipv6Prefixes[i].Prefix.IsNull() {
 			// Keep the configured form if the device returns the same value in another form (for example another case)
 			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Ipv6Prefixes[i].Prefix.ValueString()) {
@@ -460,29 +414,11 @@ func (data *InterfaceVRRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Ipv6Description = types.StringNull()
 	}
+	Ipv6TracksKeys := [...]string{"object-id"}
+	Ipv6TracksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/track/event"), Ipv6TracksKeys[:])
 	for i := range data.Ipv6Tracks {
-		keys := [...]string{"object-id"}
-		keyValues := [...]string{data.Ipv6Tracks[i].ObjectId.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/track/event").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6TracksKeyValues := [...]string{data.Ipv6Tracks[i].ObjectId.ValueString()}
+		r := Ipv6TracksItems[helpers.CompositeKey(Ipv6TracksKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "object-id"); value.Exists() && !data.Ipv6Tracks[i].ObjectId.IsNull() {
 			data.Ipv6Tracks[i].ObjectId = types.StringValue(value.String())
 		} else {

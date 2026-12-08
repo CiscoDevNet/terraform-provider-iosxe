@@ -129,6 +129,7 @@ func (data WirelessMobility) addToBodyXML(ctx context.Context, config WirelessMo
 		body = helpers.SetFromXPath(body, data.getXPath()+"/mobility-dscp", strconv.FormatInt(data.Dscp.ValueInt64(), 10))
 	}
 	if len(data.GroupMembers) > 0 {
+		GroupMembersFragments := make([]string, 0, len(data.GroupMembers))
 		for _, item := range data.GroupMembers {
 			cBody := netconf.Body{}
 			if !item.MacAddress.IsNull() && !item.MacAddress.IsUnknown() {
@@ -149,8 +150,9 @@ func (data WirelessMobility) addToBodyXML(ctx context.Context, config WirelessMo
 			if !item.DataLinkEncryption.IsNull() && !item.DataLinkEncryption.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "data-link-encryption", item.DataLinkEncryption.ValueBool())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/mobility-peers/mobility-peer", cBody.Res())
+			GroupMembersFragments = append(GroupMembersFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/mobility-peers/mobility-peer", GroupMembersFragments)
 	}
 	return body
 }
@@ -188,31 +190,13 @@ func (data *WirelessMobility) updateFromBodyXML(ctx context.Context, res xmldot.
 	} else {
 		data.Dscp = types.Int64Null()
 	}
+	GroupMembersKeys := [...]string{"mac-addr"}
+	// Keys with a normalize option match when they are the same value in another form (for example another case)
+	GroupMembersKeyNormalize := [...]func(string) string{helpers.NormalizeMACAddress}
+	GroupMembersItems := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(res, "data"+data.getXPath()+"/mobility-peers/mobility-peer"), GroupMembersKeys[:], GroupMembersKeyNormalize[:])
 	for i := range data.GroupMembers {
-		keys := [...]string{"mac-addr"}
-		keyValues := [...]string{data.GroupMembers[i].MacAddress.ValueString()}
-		keyNormalize := [...]func(string) string{helpers.NormalizeMACAddress}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/mobility-peers/mobility-peer").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					// Keys with a normalize option match when they are the same value in another form (for example another case)
-					if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		GroupMembersKeyValues := [...]string{data.GroupMembers[i].MacAddress.ValueString()}
+		r := GroupMembersItems[helpers.NormalizedCompositeKey(GroupMembersKeyNormalize[:], GroupMembersKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "mac-addr"); value.Exists() && !data.GroupMembers[i].MacAddress.IsNull() {
 			// Keep the configured form if the device returns the same value in another form (for example another case)
 			if helpers.NormalizeMACAddress(value.String()) != helpers.NormalizeMACAddress(data.GroupMembers[i].MacAddress.ValueString()) {

@@ -440,6 +440,7 @@ func (data WirelessAPJoinProfile) addToBodyXML(ctx context.Context, config Wirel
 		body = helpers.SetFromXPath(body, data.getXPath()+"/grpc-enable", data.CiscoDnaGrpc.ValueBool())
 	}
 	if len(data.SensorEnvironments) > 0 {
+		SensorEnvironmentsFragments := make([]string, 0, len(data.SensorEnvironments))
 		for _, item := range data.SensorEnvironments {
 			cBody := netconf.Body{}
 			if !item.SensorType.IsNull() && !item.SensorType.IsUnknown() {
@@ -448,8 +449,9 @@ func (data WirelessAPJoinProfile) addToBodyXML(ctx context.Context, config Wirel
 			if !item.ConfigState.IsNull() && !item.ConfigState.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "config-state", item.ConfigState.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg", cBody.Res())
+			SensorEnvironmentsFragments = append(SensorEnvironmentsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg", SensorEnvironmentsFragments)
 	}
 	if !data.PreferredMode.IsNull() && !data.PreferredMode.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/tunnel/preferred-mode", data.PreferredMode.ValueString())
@@ -792,29 +794,11 @@ func (data *WirelessAPJoinProfile) updateFromBodyXML(ctx context.Context, res xm
 	} else {
 		data.CiscoDnaGrpc = types.BoolNull()
 	}
+	SensorEnvironmentsKeys := [...]string{"sensor-type"}
+	SensorEnvironmentsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg"), SensorEnvironmentsKeys[:])
 	for i := range data.SensorEnvironments {
-		keys := [...]string{"sensor-type"}
-		keyValues := [...]string{data.SensorEnvironments[i].SensorType.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		SensorEnvironmentsKeyValues := [...]string{data.SensorEnvironments[i].SensorType.ValueString()}
+		r := SensorEnvironmentsItems[helpers.CompositeKey(SensorEnvironmentsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "sensor-type"); value.Exists() && !data.SensorEnvironments[i].SensorType.IsNull() {
 			data.SensorEnvironments[i].SensorType = types.StringValue(value.String())
 		} else {
