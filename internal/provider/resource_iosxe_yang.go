@@ -125,11 +125,10 @@ func (r *YangResource) ValidateConfig(ctx context.Context, req resource.Validate
 	}
 
 	for l := range data.Lists {
-		key := data.Lists[l].Key.ValueString()
 		for i := range data.Lists[l].Items {
 			var m map[string]string
 			data.Lists[l].Items[i].ElementsAs(ctx, &m, false)
-			if _, ok := m[key]; !ok {
+			for _, key := range missingYangListKeys(data.Lists[l].Key.ValueString(), m) {
 				resp.Diagnostics.AddAttributeError(
 					path.Root("lists"),
 					"Invalid List Configuration",

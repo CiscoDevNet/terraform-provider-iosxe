@@ -8,6 +8,7 @@ attributes:
   - yang_name: Cisco-IOS-XE-snmp:contact
     example: Contact1
   - yang_name: Cisco-IOS-XE-snmp:ifindex/persist
+    description: "Persist interface indices (`snmp-server ifindex persist`). On IOS-XE 17.15 the device accepts this command but stores nothing, so the attribute shows a change on every plan. Use `ifindex_persist` of `iosxe_snmp` (`snmp ifmib ifindex persist`) instead."
     example: true
     test_tags: [IOSXE1712]
   - yang_name: Cisco-IOS-XE-snmp:location
@@ -880,25 +881,28 @@ attributes:
         tf_name: name
         id: true
         example: GROUP1
-      - yang_name: security-model/v3/v3/security-level-list
-        xpath: v3/security-level-list
+      - yang_name: security-model/v3/v3/security-level-list-config
+        xpath: v3/security-level-list-config
         tf_name: v3_security
         type: List
+        description: SNMPv3 security levels of the group without a context (`snmp-server group <name> v3 <level> ...`). Use `v3_security_context` for security levels with a context.
         attributes:
           - yang_name: security-level
             example: priv
             id: true
-          - yang_name: context-node
-            example: CON1
-          - yang_name: match-node
+          - yang_name: match
+            tf_name: match_node
             example: exact
             exclude_test: true
             allow_import_changes: true
-          - yang_name: read-node
+          - yang_name: read
+            tf_name: read_node
             example: VIEW1
-          - yang_name: write-node
+          - yang_name: write
+            tf_name: write_node
             example: VIEW2
-          - yang_name: notify-node
+          - yang_name: notify
+            tf_name: notify_node
             example: VIEW3
           - yang_name: access-config/ipv6-acl
             tf_name: access_ipv6_acl
@@ -911,8 +915,45 @@ attributes:
           - yang_name: access-config/access-option/acl-name/acl-name
             xpath: access-config/acl-name
             tf_name: access_acl_name
-            example: ACL1
+            example: SNMP-GROUP-ACL1
+      - yang_name: security-model/v3/v3/security-level-list-context
+        xpath: v3/security-level-list-context
+        tf_name: v3_security_context
+        type: List
+        description: SNMPv3 security levels of the group with a context (`snmp-server group <name> v3 <level> context <context> ...`).
+        attributes:
+          - yang_name: security-level
+            example: priv
+            id: true
+          - yang_name: context
+            example: CON1
+            id: true
+          - yang_name: match
+            tf_name: match_node
+            example: exact
             exclude_test: true
+            allow_import_changes: true
+          - yang_name: read
+            tf_name: read_node
+            example: VIEW1
+          - yang_name: write
+            tf_name: write_node
+            example: VIEW2
+          - yang_name: notify
+            tf_name: notify_node
+            example: VIEW3
+          - yang_name: access-config/ipv6-acl
+            tf_name: access_ipv6_acl
+            example: V6ACL1
+          - yang_name: access-config/access-option/standard-acl/standard-acl
+            xpath: access-config/standard-acl
+            tf_name: access_standard_acl
+            example: 1
+            exclude_test: true
+          - yang_name: access-config/access-option/acl-name/acl-name
+            xpath: access-config/acl-name
+            tf_name: access_acl_name
+            example: SNMP-GROUP-ACL1
   - yang_name: Cisco-IOS-XE-snmp:user/names
     tf_name: users
     type: List

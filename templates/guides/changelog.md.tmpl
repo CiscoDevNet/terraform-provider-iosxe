@@ -1,5 +1,5 @@
 ---
-subcategory: "Guides"
+subcategory: ""
 page_title: "Changelog"
 description: |-
     Changelog
@@ -9,9 +9,67 @@ description: |-
 
 ## Unreleased
 
+- BREAKING CHANGE: `groups.v3_security` of `iosxe_snmp_server` resource and data source now uses the `security-level-list-config` YANG list, and the new `groups.v3_security_context` list uses `security-level-list-context`. `v3_security.context_node` is removed; configure security levels with a context in `v3_security_context` (`security_level` and `context`). IOS-XE 17.15 deprecates the `security-level-list` YANG list the attribute used, and the device no longer returns `access-config` there, so `access_acl_name`, `access_standard_acl` and `access_ipv6_acl` showed a change on every plan
+- Add `iosxe_snmp` resource and data source for the global `snmp` configuration, with the `ifindex_persist` attribute (`snmp ifmib ifindex persist`). On IOS-XE 17.15, `ifindex_persist` of `iosxe_snmp_server` (`snmp-server ifindex persist`) is accepted by the device but not stored, so it shows a change on every plan; use the new attribute instead
+- BREAKING CHANGE: Change `console.transport_output`, `vty.transport_input` and `vty.transport_output` of `iosxe_line` resource and data source from Lists to Sets. IOS-XE stores the protocols in its own order (for example `transport output telnet ssh`), although the YANG leaf-lists are `ordered-by user`, so a list in any other order planned a change on every run
+- Add `mcs_rates` and `band_select_client_mid_rssi` attributes to `iosxe_wireless_rf_profile` resource and data source
+- Fix the upper bound of `band_select_client_rssi`, `coverage_data_rssi_threshold`, `coverage_voice_rssi_threshold` and `tx_power_v1_threshold` of `iosxe_wireless_rf_profile`, which accepted positive values
+- Document on `iosxe_wireless_wlan_profile` that the C9800 CLI refuses the FT PSK and FT 802.1X AKMs with FT adaptive, which NETCONF accepts
+- Add `iosxe_wireless_ap_location` resource and data source for C9800 AP locations (`ap location name`): description, policy, site and RF tags, and the APs of the location
+- Add `tag_persistency` attribute to `iosxe_wireless_apf` resource and data source
+- Add `iosxe_wireless_rrm` resource and data source for the global RRM settings of a C9800 band (`ap dot11 { 24ghz | 5ghz | 6ghz } rrm`): DCA anchor time, interval, sensitivity and maximum width, load and noise inputs, TPC mode, Coverage Hole Detection and monitor measurement interval
+- Add `iosxe_wireless_rrm_group` resource and data source for the RF grouping mode of a C9800 band (`rrm group-mode`)
+- Add `dca_allowed_channels`, `dca_removed_channels`, `channel_foreign`, `channel_chan_width`, `channel_zero_wait_dfs`, `tx_power_max` and `tx_power_min` attributes to `iosxe_wireless_rf_profile_default` resource and data source
+- Add `rrm_tpc_tpcv1_chan_aware` and `rrm_channel_cleanair_event` attributes to `iosxe_wireless_dot11_band` resource and data source
+- Add `iosxe_wireless_media_stream` resource and data source for the global C9800 Media Stream setting (`wireless media-stream multicast-direct`)
+- Add `iosxe_wireless_media_stream_group` resource and data source for C9800 Media Stream groups (`wireless media-stream group`); changing the address range of a group recreates it, because the controller does not allow it to be changed
+- Add `multicast`, `multicast_mode`, `multicast_group_ipv4_address`, `multicast_non_ip` and `broadcast` attributes to `iosxe_wireless_general` resource and data source
+- Add `cac_media_stream_acm`, `cac_media_stream_max_bandwidth`, `media_stream_multicast_direct`, `media_stream_multicast_direct_admission_besteffort` and `media_stream_video_redirect` attributes to `iosxe_wireless_dot11_band` resource and data source
+- Add `iosxe_interface_bdis`, `iosxe_interface_loopbacks`, `iosxe_interface_port_channels`, `iosxe_interface_port_channel_subinterfaces`, `iosxe_interface_tunnels`, `iosxe_interface_vlans`, `iosxe_static_routes`, `iosxe_static_routes_vrfs`, `iosxe_vlans`, `iosxe_vlan_configurations` and `iosxe_vrfs` bulk resources
+- Add `iosxe_wireless_general` resource and data source for the controller-wide C9800 settings in `general-cfg-data`: management frame protection, staggered AP upgrade, client IPv6, feature usage, network assurance and the static client exclusion list
+- Add `iosxe_wireless_apf` resource and data source for the controller-wide C9800 client and AP settings: RF network name, probe limit, AP load balancing, client onboarding events, management via wireless, 802.1X EAPOL timers, FRA interval and priming controller
+- Add `iosxe_wireless_country` resource and data source for the countries a C9800 is configured for (`wireless country`)
+- Add `iosxe_wireless_location` resource and data source for the C9800 NMSP settings (`nmsp enable`, `nmsp notification interval rssi rfid`)
+- Add `iosxe_wireless_rogue` resource and data source for the C9800 network assurance rogue events (`wireless wps rogue network-assurance enable`)
+- Add `iosxe_wireless_rfid` resource and data source for the C9800 RFID tag RSSI expiry (`location expiry tags`)
+- Add `iosxe_wireless_dot11_band` resource and data source for the controller-wide 802.11 settings of a C9800 band (`ap dot11 { 24ghz | 5ghz | 6ghz }`): EDCA profile, voice admission control, Traffic Stream Metrics, DTPC and CleanAir reporting and alarms
+- Add `iosxe_wireless_rf_profile_default` resource and data source for the global 802.11 data rates and RX-SOP threshold of a C9800 band, stored in the controller's default RF profile; destroying it keeps the data rates as configured
+- Add `chd`, `channel_scan_defer_priority_0` to `channel_scan_defer_priority_7`, `dot11ax_target_waketime`, `dot11ax_twt_broadcast_support`, `media_stream_multicast_direct`, `multicast_buffer_enable` and `multicast_buffer_value` attributes to `iosxe_wireless_wlan_profile` resource and data source
+- Add `method_authentication` and `method_authorization` attributes to `iosxe_wireless_mesh_profile` resource and data source
+- Add `ipv6_flow_monitors_input`, `ipv6_flow_monitors_output`, `autoqos_mode`, `ipv4_dhcp_required`, `ipv4_arp_proxy`, `radius_profiling`, `accounting_interim`, `exclusionlist`, `multicast_vlan`, `service_policy_client_input` and `service_policy_client_output` attributes to `iosxe_wireless_policy_profile` resource and data source
+- Add `cisco_dna_grpc`, `sensor_environments`, `preferred_mode` and `packet_capture` attributes to `iosxe_wireless_ap_join_profile` resource and data source
+- Add `iosxe_wireless_ap_packet_capture_profile` resource and data source for C9800 AP packet capture profiles (`wireless profile ap packet-capture`)
+- Add `high_density_rx_sop_threshold`, `high_density_rx_sop_threshold_custom`, `dca_removed_channels`, `channel_foreign`, `channel_chan_width`, `channel_zero_wait_dfs`, `channel_chan_width_minimum`, `channel_chan_width_maximum`, `channel_psc`, `dot11ax_multi_bssid_profile`, `dot11ax_6ghz_feature` and `dot11ax_bcast_probe_response_interval` attributes to `iosxe_wireless_rf_profile` resource and data source
+- Update `rd` of `iosxe_vrf` in place instead of replacing the VRF, as IOS-XE changes, adds and removes a route distinguisher on an existing VRF over NETCONF
+- Fix `iosxe_yang` resource and data source reading nothing back when `path` has no leading `/` (for example `Cisco-IOS-XE-native:native/banner/login`). The write succeeded, but every plan showed a diff
+- Fix `iosxe_yang` rejecting lists with a composite key (`key = "prefix,mask"`) with "Key 'prefix,mask' is missing in list item". Each comma-separated key is now checked on its own
+- Add `crypto_map` attribute (`crypto map <tag>`) to `iosxe_interface_ethernet`, `iosxe_interface_ethernets`, `iosxe_interface_tunnel`, `iosxe_interface_port_channel` and `iosxe_interface_vlan` resources and data sources. Tunnel and Port-channel interfaces accept only GDOI crypto maps
+- Add `iosxe_privilege` resource and data source for `privilege <mode> level <level> <command>`, one resource per mode. IOS-XE refuses a NETCONF delete of a single command or level, so destroying the resource deletes the whole mode and any change to `levels` recreates it. Each command then returns to its default level, and the device keeps an explicit default-level line (for example `privilege exec level 1 ping`). After `terraform import`, the first plan replaces the mode unless `levels` lists every entry on the device, including the parent commands IOS-XE adds (for example `show` for `show interfaces`)
+- Fix documentation links to work on both the Terraform and OpenTofu registries
+- Improve documentation page titles and descriptions
+- Add `iosxe_interface_vrrp` resource and data source for VRRPv3 interface-level configuration (`vrrp <group> address-family ipv4|ipv6`). One resource manages both address families of a group: IPv4 primary and secondary virtual addresses, IPv6 link-local primary address and prefixes, and per-family priority, preempt delay, advertisement timer, description, object tracking with priority decrement or shutdown, and shutdown. Setting or removing a family's primary address adds or removes that family, and destroying the resource removes the group
+- Add `iosxe_fhrp` resource and data source for global FHRP version configuration (`fhrp version vrrp v3`). Destroying it returns the device to `v2`, which deletes every VRRPv3 group, so make `iosxe_interface_vrrp` resources depend on it
+- Add `stub_receive_only`, `stub_static` and `stub_redistributed` attributes (`eigrp stub receive-only`, `eigrp stub static`, `eigrp stub redistributed`) to `iosxe_eigrp` and `iosxe_eigrp_vrf` resources and data sources
+- Add `security_wpa_akm_dot1x_sha256`, `security_wpa_akm_owe`, `security_wpa_wpa2`, `security_wpa`, `security_pmf`, `radio_policies`, `bss_transition`, `bss_max_idle`, `dms`, `assisted_roaming_neighbor_list` and `okc` attributes to `iosxe_wireless_wlan_profile` resource and data source
+- Add `load` attribute to `iosxe_wireless_site_tag` resource and data source (`load <0-1000>` site load estimate)
+- Add `iosxe_wireless_multi_bssid_profile` resource and data source for `wireless profile multi-bssid` (802.11ax and 802.11be Multi-BSSID profiles)
+- Add `ip_ssh_server_algorithm_encryption`, `ip_ssh_server_algorithm_mac`, `ip_ssh_server_algorithm_kex`, and `ip_ssh_server_algorithm_authentication` attributes to `iosxe_system` resource and data source for SSH server algorithm selection (`ip ssh server algorithm ...`). Requires IOS-XE 17.16.1 or later
+- Add `iosxe_wireless_mobility` resource and data source for C9800 mobility: local group name (`wireless mobility group name`), mobility MAC address, keepalive interval and count, DSCP, and the mobility group members (`wireless mobility group member`, with public IP, SSC hash and data link encryption). Destroying it returns the settings to their defaults and deletes the managed members
+- Enable the `mobility_anchors` acceptance test of `iosxe_wireless_policy_profile`, which now configures a mobility peer as a test prerequisite
+- Add `iosxe_wireless_ap_tag` resource and data source, and the bulk `iosxe_wireless_ap_tags` resource, for C9800 static per-AP tag assignment (`ap <mac>` with `policy-tag`, `site-tag` and `rf-tag`). `iosxe_wireless_ap_tags` is the first bulk resource outside `native`: it manages only the AP MAC addresses in `items` and leaves entries configured outside Terraform untouched
+- Add `iosxe_wireless_ap_filter` resource and data source for C9800 AP filters (`ap filter name` with `ap name-regex` and `tag policy|site|rf`)
+- Add `iosxe_wireless_ap_filter_priority` resource and data source for C9800 AP filter priorities (`ap filter priority <0-1023> filter-name <name>`), backed by `ap-rule-priority-cfg-entries`. Destroy removes only the managed priorities
+- Add `iosxe_wireless_ap_tag_source_priority` resource and data source for the configurable C9800 AP tag source priorities 2 and 3 (`ap tag-source-priority <2-3> source <filter|ap>`). Priorities 0, 1 and 4 are fixed by the device and not exposed. Because the controller rejects any single edit that assigns one source to two priorities, swapping the two sources is applied in two edit-config operations (with a best-effort restore of the previous table if the second one fails), a duplicate priority or source is rejected at plan time, and destroy restores the factory order
+- Add `trap_threshold_utilization` attribute (`trap-threshold utilization`) to `iosxe_wireless_rf_profile` resource and data source
+- Add `security_wpa_akm_suite_b`, `security_wpa_akm_suite_b_192`, `security_wpa_akm_sae_ext_key` and `security_wpa_akm_ft_sae_ext_key` attributes to `iosxe_wireless_wlan_profile` resource and data source, the AKMs that the GCMP128 and GCMP256 ciphers require
+- Fix malformed NETCONF for lists whose entry element and key leaf share a name when two or more entries are configured, such as `ip_hosts_vrf.hosts` in `iosxe_system` with several hosts in one VRF. The leaves after the first entry's key were emitted outside the entry, and the device rejected the edit-config with `unknown-element`
+
+## 1.2.0
+
+- Bump `go-netconf` dependency to v0.7.0 and `xmldot` to v0.6.0. NETCONF replies with lists longer than 1000 elements are no longer truncated, the document size limit rises from 10 MB to 100 MB, and a reply or edit-config that exceeds a limit now fails with an error instead of silently returning or sending incomplete data. `scrapligo` is back on v1.4.3, which fixes the intermittent connection errors on the first operation of a new NETCONF session that led to the v0.6.2 downgrade
 - Add `iosxe_eap_profile` resource and data source for `eap profile` (description, allowed EAP methods and PKI trustpoint). `method_fast` maps to `method/fast-config`, not the obsolete `method/fast` leaf
 - Add `iosxe_parameter_map_webauth_global` resource and data source for the global web authentication parameter map (`parameter-map type webauth global`) and its `virtual-ip ipv4` / `virtual-ip ipv6` addresses. Configuring it converts the device to IBNS 2.0 session management, which cannot be undone from the CLI
-- Add `iosxe_voice_dspfarm_profile` resource and data source for `dspfarm profile`.
+- Add `iosxe_voice_dspfarm_profile` resource and data source for `dspfarm profile`. Destroying it always removes the whole profile, because the mandatory `type` cannot be removed on its own.
 - Add `iosxe_sccp` resource and data source for `sccp` (DSPfarm control protocol).
 - Add `iosxe_voice_card` resource and data source for `voice-card`.
 - Add `iosxe_voice_port` resource and data source for `voice-port`.
@@ -73,6 +131,7 @@ description: |-
 - Add `re_originate_route_type5` attribute to `profiles` list in `iosxe_evpn` resource and data source for L2VPN EVPN profile `re-originate route-type5` configuration
 - Add `stub_connected` and `stub_summary` attributes to `iosxe_eigrp` and `iosxe_eigrp_vrf` resources and data sources for EIGRP stub routing advertisement control (`eigrp stub connected summary`)
 - Fix BGP resources triggering spurious destroy-recreate on import when the device uses `bgp asnotation dot` (asdot ASN format). A new `normalize_asn` plan modifier normalizes asdot and asplain representations to the same value before comparison
+- Document that destroying `iosxe_eigrp` or `iosxe_eigrp_vrf` removes only the address family and leaves the `router eigrp <name>` instance on the device, since address families can share it. Their acceptance tests now remove the instance afterwards
 
 ## 1.1.1
 

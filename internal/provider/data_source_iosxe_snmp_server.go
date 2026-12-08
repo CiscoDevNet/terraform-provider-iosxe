@@ -77,7 +77,7 @@ func (d *SNMPServerDataSource) Schema(ctx context.Context, req datasource.Schema
 				Computed:            true,
 			},
 			"ifindex_persist": schema.BoolAttribute{
-				MarkdownDescription: "Persist interface indices",
+				MarkdownDescription: "Persist interface indices (`snmp-server ifindex persist`). On IOS-XE 17.15 the device accepts this command but stores nothing, so the attribute shows a change on every plan. Use `ifindex_persist` of `iosxe_snmp` (`snmp ifmib ifindex persist`) instead.",
 				Computed:            true,
 			},
 			"location": schema.StringAttribute{
@@ -1046,32 +1046,72 @@ func (d *SNMPServerDataSource) Schema(ctx context.Context, req datasource.Schema
 							Computed:            true,
 						},
 						"v3_security": schema.ListNestedAttribute{
-							MarkdownDescription: "DEPRECATED group using security Level",
+							MarkdownDescription: "SNMPv3 security levels of the group without a context (`snmp-server group <name> v3 <level> ...`). Use `v3_security_context` for security levels with a context.",
 							Computed:            true,
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"security_level": schema.StringAttribute{
-										MarkdownDescription: "DEPRECATED security level type",
-										Computed:            true,
-									},
-									"context_node": schema.StringAttribute{
-										MarkdownDescription: "DEPRECATED specify a context to associate these views for the group",
+										MarkdownDescription: "security level type",
 										Computed:            true,
 									},
 									"match_node": schema.StringAttribute{
-										MarkdownDescription: "DEPRECATED context name match criteria",
+										MarkdownDescription: "context name match criteria",
 										Computed:            true,
 									},
 									"read_node": schema.StringAttribute{
-										MarkdownDescription: "DEPRECATED specify a read view for the group",
+										MarkdownDescription: "specify a read view for the group",
 										Computed:            true,
 									},
 									"write_node": schema.StringAttribute{
-										MarkdownDescription: "DEPRECATED specify a write view for the group",
+										MarkdownDescription: "specify a write view for the group",
 										Computed:            true,
 									},
 									"notify_node": schema.StringAttribute{
-										MarkdownDescription: "DEPRECATED specify a notify view for the group",
+										MarkdownDescription: "specify a notify view for the group",
+										Computed:            true,
+									},
+									"access_ipv6_acl": schema.StringAttribute{
+										MarkdownDescription: "Specify IPv6 Named Access-List",
+										Computed:            true,
+									},
+									"access_standard_acl": schema.Int64Attribute{
+										MarkdownDescription: "Standard IP Access-list allowing access with this community string",
+										Computed:            true,
+									},
+									"access_acl_name": schema.StringAttribute{
+										MarkdownDescription: "Access-list name",
+										Computed:            true,
+									},
+								},
+							},
+						},
+						"v3_security_context": schema.ListNestedAttribute{
+							MarkdownDescription: "SNMPv3 security levels of the group with a context (`snmp-server group <name> v3 <level> context <context> ...`).",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"security_level": schema.StringAttribute{
+										MarkdownDescription: "security level type",
+										Computed:            true,
+									},
+									"context": schema.StringAttribute{
+										MarkdownDescription: "specify a context to associate these views for the group",
+										Computed:            true,
+									},
+									"match_node": schema.StringAttribute{
+										MarkdownDescription: "context name match criteria",
+										Computed:            true,
+									},
+									"read_node": schema.StringAttribute{
+										MarkdownDescription: "specify a read view for the group",
+										Computed:            true,
+									},
+									"write_node": schema.StringAttribute{
+										MarkdownDescription: "specify a write view for the group",
+										Computed:            true,
+									},
+									"notify_node": schema.StringAttribute{
+										MarkdownDescription: "specify a notify view for the group",
 										Computed:            true,
 									},
 									"access_ipv6_acl": schema.StringAttribute{

@@ -51,10 +51,13 @@ func TestAccDataSourceIosxeWirelessRFProfile(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "data_rate_48m", "apf-tx-rate-basic"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "data_rate_54m", "apf-tx-rate-basic"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "band_select_client_rssi", "-85"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "band_select_client_mid_rssi", "-75"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "band_select_cycle_count", "3"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "band_select_cycle_threshold", "300"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "band_select_expire_dual_band", "80"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "band_select_expire_suppression", "30"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "mcs_rates.0.index", "15"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "mcs_rates.0.enable", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "dca_allowed_channels.0.channel", "36"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "coverage_data_rssi_threshold", "-75"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "coverage_voice_rssi_threshold", "-75"))
@@ -68,6 +71,13 @@ func TestAccDataSourceIosxeWirelessRFProfile(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "trap_threshold_clients", "20"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "trap_threshold_interference", "15"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "trap_threshold_noise", "-60"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "trap_threshold_utilization", "70"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "high_density_rx_sop_threshold", "rrm-ewlc-rxsensop-threshold-custom"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "high_density_rx_sop_threshold_custom", "-79"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "dca_removed_channels.0.channel", "100"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "channel_foreign", "false"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "channel_chan_width", "rf-dca-chan-width-20-mhz"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_wireless_rf_profile.test", "channel_zero_wait_dfs", "true"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -105,10 +115,15 @@ func testAccDataSourceIosxeWirelessRFProfileConfig() string {
 	config += `	data_rate_48m = "apf-tx-rate-basic"` + "\n"
 	config += `	data_rate_54m = "apf-tx-rate-basic"` + "\n"
 	config += `	band_select_client_rssi = -85` + "\n"
+	config += `	band_select_client_mid_rssi = -75` + "\n"
 	config += `	band_select_cycle_count = 3` + "\n"
 	config += `	band_select_cycle_threshold = 300` + "\n"
 	config += `	band_select_expire_dual_band = 80` + "\n"
 	config += `	band_select_expire_suppression = 30` + "\n"
+	config += `	mcs_rates = [{` + "\n"
+	config += `		index = 15` + "\n"
+	config += `		enable = false` + "\n"
+	config += `	}]` + "\n"
 	config += `	dca_allowed_channels = [{` + "\n"
 	config += `		channel = 36` + "\n"
 	config += `	}]` + "\n"
@@ -124,6 +139,15 @@ func testAccDataSourceIosxeWirelessRFProfileConfig() string {
 	config += `	trap_threshold_clients = 20` + "\n"
 	config += `	trap_threshold_interference = 15` + "\n"
 	config += `	trap_threshold_noise = -60` + "\n"
+	config += `	trap_threshold_utilization = 70` + "\n"
+	config += `	high_density_rx_sop_threshold = "rrm-ewlc-rxsensop-threshold-custom"` + "\n"
+	config += `	high_density_rx_sop_threshold_custom = -79` + "\n"
+	config += `	dca_removed_channels = [{` + "\n"
+	config += `		channel = 100` + "\n"
+	config += `	}]` + "\n"
+	config += `	channel_foreign = false` + "\n"
+	config += `	channel_chan_width = "rf-dca-chan-width-20-mhz"` + "\n"
+	config += `	channel_zero_wait_dfs = true` + "\n"
 	config += `}` + "\n"
 
 	config += `

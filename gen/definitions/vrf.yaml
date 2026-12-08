@@ -1,6 +1,7 @@
 ---
 name: VRF
 path: /Cisco-IOS-XE-native:native/vrf/definition[name=%s]
+bulk_resource: true
 doc_category: VRF
 attributes:
   - yang_name: name
@@ -11,7 +12,6 @@ attributes:
     example: true
     exclude_test: true
   - yang_name: rd
-    requires_replace: true
     example: 22:22
   - yang_name: address-family/ipv4
     example: true

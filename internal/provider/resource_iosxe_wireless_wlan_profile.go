@@ -128,7 +128,7 @@ func (r *WirelessWLANProfileResource) Schema(ctx context.Context, req resource.S
 				Optional:            true,
 			},
 			"security_wpa_akm_ft_dot1x": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Authentication key management type 802.11r dot1x").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the FT 802.1X AKM (`security wpa akm ft dot1x`). The controller CLI refuses it while FT is adaptive (the device default), so set `security_ft` to `dot11r-enabled`; NETCONF accepts the combination, but CLI users cannot recreate it").String,
 				Optional:            true,
 			},
 			"security_wpa_akm_psk": schema.BoolAttribute{
@@ -136,7 +136,7 @@ func (r *WirelessWLANProfileResource) Schema(ctx context.Context, req resource.S
 				Optional:            true,
 			},
 			"security_wpa_akm_ft_psk": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Authentication key management type 802.11r PSK").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the FT PSK AKM (`security wpa akm ft psk`). The controller CLI refuses it while FT is adaptive (the device default), so set `security_ft` to `dot11r-enabled`; NETCONF accepts the combination, but CLI users cannot recreate it").String,
 				Optional:            true,
 			},
 			"security_wpa_akm_sae": schema.BoolAttribute{
@@ -145,6 +145,30 @@ func (r *WirelessWLANProfileResource) Schema(ctx context.Context, req resource.S
 			},
 			"security_wpa_akm_ft_sae": schema.BoolAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Authentication key management type FT-SAE").String,
+				Optional:            true,
+			},
+			"security_wpa_akm_dot1x_sha256": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the 802.1X SHA256 AKM (`security wpa akm dot1x-sha256`). With OWE and SAE, one of the AKMs a 6 GHz WLAN can use").String,
+				Optional:            true,
+			},
+			"security_wpa_akm_owe": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable OWE (`security wpa akm owe`). The controller refuses it while `security_wpa_wpa2` is true").String,
+				Optional:            true,
+			},
+			"security_wpa_akm_suite_b": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the SuiteB AKM (`security wpa akm suiteb`). The controller requires `security_wpa_wpa2_ciphers_gcmp128` with it, refuses it together with the PSK, SAE and SAE-EXT-KEY AKMs, and refuses FT, so set `security_ft` to `dot11r-disabled` (the device default is adaptive)").String,
+				Optional:            true,
+			},
+			"security_wpa_akm_suite_b_192": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the SuiteB-192 AKM (`security wpa akm suiteb-192`). The controller requires `security_wpa_wpa2_ciphers_gcmp256` with it, refuses it together with the PSK, SAE and SAE-EXT-KEY AKMs, and refuses FT, so set `security_ft` to `dot11r-disabled` (the device default is adaptive)").String,
+				Optional:            true,
+			},
+			"security_wpa_akm_sae_ext_key": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the SAE-EXT-KEY AKM (`security wpa akm sae ext-key`). It needs a PSK (`security_wpa_psk_key`) and allows `security_wpa_wpa2_ciphers_gcmp256`. On a WPA3-only WLAN the controller refuses FT adaptive, so set `security_ft` to `dot11r-disabled`").String,
+				Optional:            true,
+			},
+			"security_wpa_akm_ft_sae_ext_key": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the FT-SAE-EXT-KEY AKM (`security wpa akm ft sae ext-key`). It needs a PSK (`security_wpa_psk_key`) and `security_ft` set to `dot11r-enabled`, and the controller refuses it together with FT-802.1X").String,
 				Optional:            true,
 			},
 			"security_wpa_wpa2_ciphers_aes": schema.BoolAttribute{
@@ -162,6 +186,21 @@ func (r *WirelessWLANProfileResource) Schema(ctx context.Context, req resource.S
 			"security_wpa_wpa3": schema.BoolAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Configures WPA3 support").String,
 				Optional:            true,
+			},
+			"security_wpa_wpa2": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable WPA2 (`security wpa wpa2`). Set to false for OWE, and for a WLAN broadcast only on 6 GHz").String,
+				Optional:            true,
+			},
+			"security_wpa": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable WPA security on the WLAN (`security wpa`). Set to false for an open WLAN").String,
+				Optional:            true,
+			},
+			"security_pmf": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Protected Management Frames, 802.11w (`security pmf optional|mandatory`). `apf-vap-pmf-required` is `mandatory`. The controller default is disabled and is not returned on read, so leave the attribute unset for PMF disabled; setting `apf-vap-pmf-disabled` shows a change on every plan. A WLAN broadcast only on 6 GHz requires `apf-vap-pmf-required`").AddStringEnumDescription("apf-vap-pmf-disabled", "apf-vap-pmf-optional", "apf-vap-pmf-required").String,
+				Optional:            true,
+				Validators: []validator.String{
+					stringvalidator.OneOf("apf-vap-pmf-disabled", "apf-vap-pmf-optional", "apf-vap-pmf-required"),
+				},
 			},
 			"security_wpa_psk_key_format": schema.StringAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Authentication pre-shared key type ascii/hex").AddStringEnumDescription("key-ascii", "key-hex").String,
@@ -208,7 +247,7 @@ func (r *WirelessWLANProfileResource) Schema(ctx context.Context, req resource.S
 				Optional:            true,
 			},
 			"security_ft": schema.StringAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Configures Fast Transition Adaptive support").AddStringEnumDescription("dot11r-disabled", "dot11r-enabled", "dot11r-adaptive-enabled").String,
+				MarkdownDescription: helpers.NewAttributeDescription("802.11r Fast Transition mode; `dot11r-enabled` is `security ft`. The device default is `dot11r-adaptive-enabled`. The FT-SAE AKM requires `dot11r-enabled`, and the CLI also refuses the FT PSK and FT 802.1X AKMs with adaptive").AddStringEnumDescription("dot11r-disabled", "dot11r-enabled", "dot11r-adaptive-enabled").String,
 				Optional:            true,
 				Validators: []validator.String{
 					stringvalidator.OneOf("dot11r-disabled", "dot11r-enabled", "dot11r-adaptive-enabled"),
@@ -231,6 +270,100 @@ func (r *WirelessWLANProfileResource) Schema(ctx context.Context, req resource.S
 				Optional:            true,
 				Validators: []validator.String{
 					stringvalidator.OneOf("apf-vap-wme-disabled", "apf-vap-wme-allowed", "apf-vap-wme-required"),
+				},
+			},
+			"radio_policies": schema.ListNestedAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Bands the WLAN is broadcast on (`radio policy dot11 24ghz|5ghz|6ghz`). With no entries the controller uses all bands, and 6 GHz comes up only when WPA3 and 802.11ax are enabled. A WLAN broadcast only on 6 GHz requires `security_wpa_wpa2` false, `security_wpa_wpa3` true and `security_pmf` `apf-vap-pmf-required`").String,
+				Optional:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"band": schema.StringAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Broadcast WLAN on band").AddStringEnumDescription("dot11-2-dot-4-ghz-band", "dot11-5-ghz-band", "dot11-6-ghz-band").String,
+							Required:            true,
+							Validators: []validator.String{
+								stringvalidator.OneOf("dot11-2-dot-4-ghz-band", "dot11-5-ghz-band", "dot11-6-ghz-band"),
+							},
+						},
+					},
+				},
+			},
+			"bss_transition": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Configure BSS transition per WLAN").String,
+				Optional:            true,
+			},
+			"bss_max_idle": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Configure BSS max idle processing per WLAN").String,
+				Optional:            true,
+			},
+			"dms": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Configure DMS processing per WLAN").String,
+				Optional:            true,
+			},
+			"assisted_roaming_neighbor_list": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the 802.11k neighbor list (`assisted-roaming neighbor-list`). Enabled by default").String,
+				Optional:            true,
+			},
+			"okc": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable/disable opportunistic key caching").String,
+				Optional:            true,
+			},
+			"chd": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable Coverage Hole Detection (`chd`). Enabled by default").String,
+				Optional:            true,
+			},
+			"channel_scan_defer_priority_0": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Defer off-channel scanning for user priority 0 (`channel-scan defer-priority 0`). Disabled by default").String,
+				Optional:            true,
+			},
+			"channel_scan_defer_priority_1": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Defer off-channel scanning for user priority 1 (`channel-scan defer-priority 1`). Disabled by default").String,
+				Optional:            true,
+			},
+			"channel_scan_defer_priority_2": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Defer off-channel scanning for user priority 2 (`channel-scan defer-priority 2`). Disabled by default").String,
+				Optional:            true,
+			},
+			"channel_scan_defer_priority_3": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Defer off-channel scanning for user priority 3 (`channel-scan defer-priority 3`). Disabled by default").String,
+				Optional:            true,
+			},
+			"channel_scan_defer_priority_4": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Defer off-channel scanning for user priority 4 (`channel-scan defer-priority 4`). Disabled by default").String,
+				Optional:            true,
+			},
+			"channel_scan_defer_priority_5": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Defer off-channel scanning for user priority 5 (`channel-scan defer-priority 5`). Enabled by default").String,
+				Optional:            true,
+			},
+			"channel_scan_defer_priority_6": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Defer off-channel scanning for user priority 6 (`channel-scan defer-priority 6`). Enabled by default").String,
+				Optional:            true,
+			},
+			"channel_scan_defer_priority_7": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Defer off-channel scanning for user priority 7 (`channel-scan defer-priority 7`). Disabled by default").String,
+				Optional:            true,
+			},
+			"dot11ax_target_waketime": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable 802.11ax Target Wake Time (`dot11ax target-waketime`)").String,
+				Optional:            true,
+			},
+			"dot11ax_twt_broadcast_support": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable 802.11ax broadcast Target Wake Time (`dot11ax twt-broadcast-support`)").String,
+				Optional:            true,
+			},
+			"media_stream_multicast_direct": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable media-stream multicast-direct (`media-stream multicast-direct`)").String,
+				Optional:            true,
+			},
+			"multicast_buffer_enable": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the AP multicast buffer (`multicast buffer`). Required by `multicast_buffer_value`").String,
+				Optional:            true,
+			},
+			"multicast_buffer_value": schema.Int64Attribute{
+				MarkdownDescription: helpers.NewAttributeDescription("AP multicast buffer size in packets (`multicast buffer <30-60>`). Requires `multicast_buffer_enable`").AddIntegerRangeDescription(30, 60).String,
+				Optional:            true,
+				Validators: []validator.Int64{
+					int64validator.Between(30, 60),
 				},
 			},
 		},

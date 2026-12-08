@@ -301,11 +301,18 @@ func TestAccDataSourceIosxeSNMPServer(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "views.0.inc_exl", "included"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.name", "GROUP1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security.0.security_level", "priv"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security.0.context_node", "CON1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security.0.read_node", "VIEW1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security.0.write_node", "VIEW2"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security.0.notify_node", "VIEW3"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security.0.access_ipv6_acl", "V6ACL1"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security.0.access_acl_name", "SNMP-GROUP-ACL1"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security_context.0.security_level", "priv"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security_context.0.context", "CON1"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security_context.0.read_node", "VIEW1"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security_context.0.write_node", "VIEW2"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security_context.0.notify_node", "VIEW3"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security_context.0.access_ipv6_acl", "V6ACL1"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_snmp_server.test", "groups.0.v3_security_context.0.access_acl_name", "SNMP-GROUP-ACL1"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -632,11 +639,20 @@ func testAccDataSourceIosxeSNMPServerConfig() string {
 	config += `		name = "GROUP1"` + "\n"
 	config += `		v3_security = [{` + "\n"
 	config += `			security_level = "priv"` + "\n"
-	config += `			context_node = "CON1"` + "\n"
 	config += `			read_node = "VIEW1"` + "\n"
 	config += `			write_node = "VIEW2"` + "\n"
 	config += `			notify_node = "VIEW3"` + "\n"
 	config += `			access_ipv6_acl = "V6ACL1"` + "\n"
+	config += `			access_acl_name = "SNMP-GROUP-ACL1"` + "\n"
+	config += `		}]` + "\n"
+	config += `		v3_security_context = [{` + "\n"
+	config += `			security_level = "priv"` + "\n"
+	config += `			context = "CON1"` + "\n"
+	config += `			read_node = "VIEW1"` + "\n"
+	config += `			write_node = "VIEW2"` + "\n"
+	config += `			notify_node = "VIEW3"` + "\n"
+	config += `			access_ipv6_acl = "V6ACL1"` + "\n"
+	config += `			access_acl_name = "SNMP-GROUP-ACL1"` + "\n"
 	config += `		}]` + "\n"
 	config += `	}]` + "\n"
 	config += `	users = [{` + "\n"

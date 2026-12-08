@@ -24,6 +24,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"reflect"
 	"strconv"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
@@ -37,73 +38,137 @@ import (
 
 // Section below is generated&owned by "gen/generator.go". //template:begin types
 type WirelessWLANProfile struct {
-	Device                            types.String `tfsdk:"device"`
-	Id                                types.String `tfsdk:"id"`
-	ProfileName                       types.String `tfsdk:"profile_name"`
-	WlanId                            types.Int64  `tfsdk:"wlan_id"`
-	Ssid                              types.String `tfsdk:"ssid"`
-	WlanStatus                        types.Bool   `tfsdk:"wlan_status"`
-	BroadcastSsid                     types.Bool   `tfsdk:"broadcast_ssid"`
-	CcxAironetIe                      types.Bool   `tfsdk:"ccx_aironet_ie"`
-	PeerBlocking                      types.String `tfsdk:"peer_blocking"`
-	SecurityWpaAkmDot1x               types.Bool   `tfsdk:"security_wpa_akm_dot1x"`
-	SecurityWpaAkmFtDot1x             types.Bool   `tfsdk:"security_wpa_akm_ft_dot1x"`
-	SecurityWpaAkmPsk                 types.Bool   `tfsdk:"security_wpa_akm_psk"`
-	SecurityWpaAkmFtPsk               types.Bool   `tfsdk:"security_wpa_akm_ft_psk"`
-	SecurityWpaAkmSae                 types.Bool   `tfsdk:"security_wpa_akm_sae"`
-	SecurityWpaAkmFtSae               types.Bool   `tfsdk:"security_wpa_akm_ft_sae"`
-	SecurityWpaWpa2CiphersAes         types.Bool   `tfsdk:"security_wpa_wpa2_ciphers_aes"`
-	SecurityWpaWpa2CiphersGcmp128     types.Bool   `tfsdk:"security_wpa_wpa2_ciphers_gcmp128"`
-	SecurityWpaWpa2CiphersGcmp256     types.Bool   `tfsdk:"security_wpa_wpa2_ciphers_gcmp256"`
-	SecurityWpaWpa3                   types.Bool   `tfsdk:"security_wpa_wpa3"`
-	SecurityWpaPskKeyFormat           types.String `tfsdk:"security_wpa_psk_key_format"`
-	SecurityWpaPskKeyEncryption       types.String `tfsdk:"security_wpa_psk_key_encryption"`
-	SecurityWpaPskKey                 types.String `tfsdk:"security_wpa_psk_key"`
-	SecurityWpaPskKeyWO               types.String `tfsdk:"security_wpa_psk_key_wo"`
-	SecurityWpaPskKeyWOVersion        types.Int64  `tfsdk:"security_wpa_psk_key_wo_version"`
-	SecurityDot1xAuthenticationList   types.String `tfsdk:"security_dot1x_authentication_list"`
-	SecurityWebAuth                   types.Bool   `tfsdk:"security_web_auth"`
-	SecurityWebAuthAuthenticationList types.String `tfsdk:"security_web_auth_authentication_list"`
-	SecurityWebAuthParameterMap       types.String `tfsdk:"security_web_auth_parameter_map"`
-	SecurityFt                        types.String `tfsdk:"security_ft"`
-	SecurityFtOverTheDs               types.Bool   `tfsdk:"security_ft_over_the_ds"`
-	MacFiltering                      types.String `tfsdk:"mac_filtering"`
-	LoadBalance                       types.Bool   `tfsdk:"load_balance"`
-	Wmm                               types.String `tfsdk:"wmm"`
+	Device                            types.String                       `tfsdk:"device"`
+	Id                                types.String                       `tfsdk:"id"`
+	ProfileName                       types.String                       `tfsdk:"profile_name"`
+	WlanId                            types.Int64                        `tfsdk:"wlan_id"`
+	Ssid                              types.String                       `tfsdk:"ssid"`
+	WlanStatus                        types.Bool                         `tfsdk:"wlan_status"`
+	BroadcastSsid                     types.Bool                         `tfsdk:"broadcast_ssid"`
+	CcxAironetIe                      types.Bool                         `tfsdk:"ccx_aironet_ie"`
+	PeerBlocking                      types.String                       `tfsdk:"peer_blocking"`
+	SecurityWpaAkmDot1x               types.Bool                         `tfsdk:"security_wpa_akm_dot1x"`
+	SecurityWpaAkmFtDot1x             types.Bool                         `tfsdk:"security_wpa_akm_ft_dot1x"`
+	SecurityWpaAkmPsk                 types.Bool                         `tfsdk:"security_wpa_akm_psk"`
+	SecurityWpaAkmFtPsk               types.Bool                         `tfsdk:"security_wpa_akm_ft_psk"`
+	SecurityWpaAkmSae                 types.Bool                         `tfsdk:"security_wpa_akm_sae"`
+	SecurityWpaAkmFtSae               types.Bool                         `tfsdk:"security_wpa_akm_ft_sae"`
+	SecurityWpaAkmDot1xSha256         types.Bool                         `tfsdk:"security_wpa_akm_dot1x_sha256"`
+	SecurityWpaAkmOwe                 types.Bool                         `tfsdk:"security_wpa_akm_owe"`
+	SecurityWpaAkmSuiteB              types.Bool                         `tfsdk:"security_wpa_akm_suite_b"`
+	SecurityWpaAkmSuiteB192           types.Bool                         `tfsdk:"security_wpa_akm_suite_b_192"`
+	SecurityWpaAkmSaeExtKey           types.Bool                         `tfsdk:"security_wpa_akm_sae_ext_key"`
+	SecurityWpaAkmFtSaeExtKey         types.Bool                         `tfsdk:"security_wpa_akm_ft_sae_ext_key"`
+	SecurityWpaWpa2CiphersAes         types.Bool                         `tfsdk:"security_wpa_wpa2_ciphers_aes"`
+	SecurityWpaWpa2CiphersGcmp128     types.Bool                         `tfsdk:"security_wpa_wpa2_ciphers_gcmp128"`
+	SecurityWpaWpa2CiphersGcmp256     types.Bool                         `tfsdk:"security_wpa_wpa2_ciphers_gcmp256"`
+	SecurityWpaWpa3                   types.Bool                         `tfsdk:"security_wpa_wpa3"`
+	SecurityWpaWpa2                   types.Bool                         `tfsdk:"security_wpa_wpa2"`
+	SecurityWpa                       types.Bool                         `tfsdk:"security_wpa"`
+	SecurityPmf                       types.String                       `tfsdk:"security_pmf"`
+	SecurityWpaPskKeyFormat           types.String                       `tfsdk:"security_wpa_psk_key_format"`
+	SecurityWpaPskKeyEncryption       types.String                       `tfsdk:"security_wpa_psk_key_encryption"`
+	SecurityWpaPskKey                 types.String                       `tfsdk:"security_wpa_psk_key"`
+	SecurityWpaPskKeyWO               types.String                       `tfsdk:"security_wpa_psk_key_wo"`
+	SecurityWpaPskKeyWOVersion        types.Int64                        `tfsdk:"security_wpa_psk_key_wo_version"`
+	SecurityDot1xAuthenticationList   types.String                       `tfsdk:"security_dot1x_authentication_list"`
+	SecurityWebAuth                   types.Bool                         `tfsdk:"security_web_auth"`
+	SecurityWebAuthAuthenticationList types.String                       `tfsdk:"security_web_auth_authentication_list"`
+	SecurityWebAuthParameterMap       types.String                       `tfsdk:"security_web_auth_parameter_map"`
+	SecurityFt                        types.String                       `tfsdk:"security_ft"`
+	SecurityFtOverTheDs               types.Bool                         `tfsdk:"security_ft_over_the_ds"`
+	MacFiltering                      types.String                       `tfsdk:"mac_filtering"`
+	LoadBalance                       types.Bool                         `tfsdk:"load_balance"`
+	Wmm                               types.String                       `tfsdk:"wmm"`
+	RadioPolicies                     []WirelessWLANProfileRadioPolicies `tfsdk:"radio_policies"`
+	BssTransition                     types.Bool                         `tfsdk:"bss_transition"`
+	BssMaxIdle                        types.Bool                         `tfsdk:"bss_max_idle"`
+	Dms                               types.Bool                         `tfsdk:"dms"`
+	AssistedRoamingNeighborList       types.Bool                         `tfsdk:"assisted_roaming_neighbor_list"`
+	Okc                               types.Bool                         `tfsdk:"okc"`
+	Chd                               types.Bool                         `tfsdk:"chd"`
+	ChannelScanDeferPriority0         types.Bool                         `tfsdk:"channel_scan_defer_priority_0"`
+	ChannelScanDeferPriority1         types.Bool                         `tfsdk:"channel_scan_defer_priority_1"`
+	ChannelScanDeferPriority2         types.Bool                         `tfsdk:"channel_scan_defer_priority_2"`
+	ChannelScanDeferPriority3         types.Bool                         `tfsdk:"channel_scan_defer_priority_3"`
+	ChannelScanDeferPriority4         types.Bool                         `tfsdk:"channel_scan_defer_priority_4"`
+	ChannelScanDeferPriority5         types.Bool                         `tfsdk:"channel_scan_defer_priority_5"`
+	ChannelScanDeferPriority6         types.Bool                         `tfsdk:"channel_scan_defer_priority_6"`
+	ChannelScanDeferPriority7         types.Bool                         `tfsdk:"channel_scan_defer_priority_7"`
+	Dot11axTargetWaketime             types.Bool                         `tfsdk:"dot11ax_target_waketime"`
+	Dot11axTwtBroadcastSupport        types.Bool                         `tfsdk:"dot11ax_twt_broadcast_support"`
+	MediaStreamMulticastDirect        types.Bool                         `tfsdk:"media_stream_multicast_direct"`
+	MulticastBufferEnable             types.Bool                         `tfsdk:"multicast_buffer_enable"`
+	MulticastBufferValue              types.Int64                        `tfsdk:"multicast_buffer_value"`
+}
+type WirelessWLANProfileRadioPolicies struct {
+	Band types.String `tfsdk:"band"`
 }
 
 type WirelessWLANProfileData struct {
-	Device                            types.String `tfsdk:"device"`
-	Id                                types.String `tfsdk:"id"`
-	ProfileName                       types.String `tfsdk:"profile_name"`
-	WlanId                            types.Int64  `tfsdk:"wlan_id"`
-	Ssid                              types.String `tfsdk:"ssid"`
-	WlanStatus                        types.Bool   `tfsdk:"wlan_status"`
-	BroadcastSsid                     types.Bool   `tfsdk:"broadcast_ssid"`
-	CcxAironetIe                      types.Bool   `tfsdk:"ccx_aironet_ie"`
-	PeerBlocking                      types.String `tfsdk:"peer_blocking"`
-	SecurityWpaAkmDot1x               types.Bool   `tfsdk:"security_wpa_akm_dot1x"`
-	SecurityWpaAkmFtDot1x             types.Bool   `tfsdk:"security_wpa_akm_ft_dot1x"`
-	SecurityWpaAkmPsk                 types.Bool   `tfsdk:"security_wpa_akm_psk"`
-	SecurityWpaAkmFtPsk               types.Bool   `tfsdk:"security_wpa_akm_ft_psk"`
-	SecurityWpaAkmSae                 types.Bool   `tfsdk:"security_wpa_akm_sae"`
-	SecurityWpaAkmFtSae               types.Bool   `tfsdk:"security_wpa_akm_ft_sae"`
-	SecurityWpaWpa2CiphersAes         types.Bool   `tfsdk:"security_wpa_wpa2_ciphers_aes"`
-	SecurityWpaWpa2CiphersGcmp128     types.Bool   `tfsdk:"security_wpa_wpa2_ciphers_gcmp128"`
-	SecurityWpaWpa2CiphersGcmp256     types.Bool   `tfsdk:"security_wpa_wpa2_ciphers_gcmp256"`
-	SecurityWpaWpa3                   types.Bool   `tfsdk:"security_wpa_wpa3"`
-	SecurityWpaPskKeyFormat           types.String `tfsdk:"security_wpa_psk_key_format"`
-	SecurityWpaPskKeyEncryption       types.String `tfsdk:"security_wpa_psk_key_encryption"`
-	SecurityWpaPskKey                 types.String `tfsdk:"security_wpa_psk_key"`
-	SecurityDot1xAuthenticationList   types.String `tfsdk:"security_dot1x_authentication_list"`
-	SecurityWebAuth                   types.Bool   `tfsdk:"security_web_auth"`
-	SecurityWebAuthAuthenticationList types.String `tfsdk:"security_web_auth_authentication_list"`
-	SecurityWebAuthParameterMap       types.String `tfsdk:"security_web_auth_parameter_map"`
-	SecurityFt                        types.String `tfsdk:"security_ft"`
-	SecurityFtOverTheDs               types.Bool   `tfsdk:"security_ft_over_the_ds"`
-	MacFiltering                      types.String `tfsdk:"mac_filtering"`
-	LoadBalance                       types.Bool   `tfsdk:"load_balance"`
-	Wmm                               types.String `tfsdk:"wmm"`
+	Device                            types.String                           `tfsdk:"device"`
+	Id                                types.String                           `tfsdk:"id"`
+	ProfileName                       types.String                           `tfsdk:"profile_name"`
+	WlanId                            types.Int64                            `tfsdk:"wlan_id"`
+	Ssid                              types.String                           `tfsdk:"ssid"`
+	WlanStatus                        types.Bool                             `tfsdk:"wlan_status"`
+	BroadcastSsid                     types.Bool                             `tfsdk:"broadcast_ssid"`
+	CcxAironetIe                      types.Bool                             `tfsdk:"ccx_aironet_ie"`
+	PeerBlocking                      types.String                           `tfsdk:"peer_blocking"`
+	SecurityWpaAkmDot1x               types.Bool                             `tfsdk:"security_wpa_akm_dot1x"`
+	SecurityWpaAkmFtDot1x             types.Bool                             `tfsdk:"security_wpa_akm_ft_dot1x"`
+	SecurityWpaAkmPsk                 types.Bool                             `tfsdk:"security_wpa_akm_psk"`
+	SecurityWpaAkmFtPsk               types.Bool                             `tfsdk:"security_wpa_akm_ft_psk"`
+	SecurityWpaAkmSae                 types.Bool                             `tfsdk:"security_wpa_akm_sae"`
+	SecurityWpaAkmFtSae               types.Bool                             `tfsdk:"security_wpa_akm_ft_sae"`
+	SecurityWpaAkmDot1xSha256         types.Bool                             `tfsdk:"security_wpa_akm_dot1x_sha256"`
+	SecurityWpaAkmOwe                 types.Bool                             `tfsdk:"security_wpa_akm_owe"`
+	SecurityWpaAkmSuiteB              types.Bool                             `tfsdk:"security_wpa_akm_suite_b"`
+	SecurityWpaAkmSuiteB192           types.Bool                             `tfsdk:"security_wpa_akm_suite_b_192"`
+	SecurityWpaAkmSaeExtKey           types.Bool                             `tfsdk:"security_wpa_akm_sae_ext_key"`
+	SecurityWpaAkmFtSaeExtKey         types.Bool                             `tfsdk:"security_wpa_akm_ft_sae_ext_key"`
+	SecurityWpaWpa2CiphersAes         types.Bool                             `tfsdk:"security_wpa_wpa2_ciphers_aes"`
+	SecurityWpaWpa2CiphersGcmp128     types.Bool                             `tfsdk:"security_wpa_wpa2_ciphers_gcmp128"`
+	SecurityWpaWpa2CiphersGcmp256     types.Bool                             `tfsdk:"security_wpa_wpa2_ciphers_gcmp256"`
+	SecurityWpaWpa3                   types.Bool                             `tfsdk:"security_wpa_wpa3"`
+	SecurityWpaWpa2                   types.Bool                             `tfsdk:"security_wpa_wpa2"`
+	SecurityWpa                       types.Bool                             `tfsdk:"security_wpa"`
+	SecurityPmf                       types.String                           `tfsdk:"security_pmf"`
+	SecurityWpaPskKeyFormat           types.String                           `tfsdk:"security_wpa_psk_key_format"`
+	SecurityWpaPskKeyEncryption       types.String                           `tfsdk:"security_wpa_psk_key_encryption"`
+	SecurityWpaPskKey                 types.String                           `tfsdk:"security_wpa_psk_key"`
+	SecurityDot1xAuthenticationList   types.String                           `tfsdk:"security_dot1x_authentication_list"`
+	SecurityWebAuth                   types.Bool                             `tfsdk:"security_web_auth"`
+	SecurityWebAuthAuthenticationList types.String                           `tfsdk:"security_web_auth_authentication_list"`
+	SecurityWebAuthParameterMap       types.String                           `tfsdk:"security_web_auth_parameter_map"`
+	SecurityFt                        types.String                           `tfsdk:"security_ft"`
+	SecurityFtOverTheDs               types.Bool                             `tfsdk:"security_ft_over_the_ds"`
+	MacFiltering                      types.String                           `tfsdk:"mac_filtering"`
+	LoadBalance                       types.Bool                             `tfsdk:"load_balance"`
+	Wmm                               types.String                           `tfsdk:"wmm"`
+	RadioPolicies                     []WirelessWLANProfileRadioPoliciesData `tfsdk:"radio_policies"`
+	BssTransition                     types.Bool                             `tfsdk:"bss_transition"`
+	BssMaxIdle                        types.Bool                             `tfsdk:"bss_max_idle"`
+	Dms                               types.Bool                             `tfsdk:"dms"`
+	AssistedRoamingNeighborList       types.Bool                             `tfsdk:"assisted_roaming_neighbor_list"`
+	Okc                               types.Bool                             `tfsdk:"okc"`
+	Chd                               types.Bool                             `tfsdk:"chd"`
+	ChannelScanDeferPriority0         types.Bool                             `tfsdk:"channel_scan_defer_priority_0"`
+	ChannelScanDeferPriority1         types.Bool                             `tfsdk:"channel_scan_defer_priority_1"`
+	ChannelScanDeferPriority2         types.Bool                             `tfsdk:"channel_scan_defer_priority_2"`
+	ChannelScanDeferPriority3         types.Bool                             `tfsdk:"channel_scan_defer_priority_3"`
+	ChannelScanDeferPriority4         types.Bool                             `tfsdk:"channel_scan_defer_priority_4"`
+	ChannelScanDeferPriority5         types.Bool                             `tfsdk:"channel_scan_defer_priority_5"`
+	ChannelScanDeferPriority6         types.Bool                             `tfsdk:"channel_scan_defer_priority_6"`
+	ChannelScanDeferPriority7         types.Bool                             `tfsdk:"channel_scan_defer_priority_7"`
+	Dot11axTargetWaketime             types.Bool                             `tfsdk:"dot11ax_target_waketime"`
+	Dot11axTwtBroadcastSupport        types.Bool                             `tfsdk:"dot11ax_twt_broadcast_support"`
+	MediaStreamMulticastDirect        types.Bool                             `tfsdk:"media_stream_multicast_direct"`
+	MulticastBufferEnable             types.Bool                             `tfsdk:"multicast_buffer_enable"`
+	MulticastBufferValue              types.Int64                            `tfsdk:"multicast_buffer_value"`
+}
+type WirelessWLANProfileRadioPoliciesData struct {
+	Band types.String `tfsdk:"band"`
 }
 
 // End of section. //template:end types
@@ -186,6 +251,24 @@ func (data WirelessWLANProfile) addToBodyXML(ctx context.Context, config Wireles
 	if !data.SecurityWpaAkmFtSae.IsNull() && !data.SecurityWpaAkmFtSae.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/auth-key-mgmt-ft-sae", data.SecurityWpaAkmFtSae.ValueBool())
 	}
+	if !data.SecurityWpaAkmDot1xSha256.IsNull() && !data.SecurityWpaAkmDot1xSha256.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/auth-key-mgmt-dot1x-sha256", data.SecurityWpaAkmDot1xSha256.ValueBool())
+	}
+	if !data.SecurityWpaAkmOwe.IsNull() && !data.SecurityWpaAkmOwe.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/akm-owe", data.SecurityWpaAkmOwe.ValueBool())
+	}
+	if !data.SecurityWpaAkmSuiteB.IsNull() && !data.SecurityWpaAkmSuiteB.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/auth-key-mgmt-suite-b", data.SecurityWpaAkmSuiteB.ValueBool())
+	}
+	if !data.SecurityWpaAkmSuiteB192.IsNull() && !data.SecurityWpaAkmSuiteB192.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/auth-key-mgmt-suite-b-192", data.SecurityWpaAkmSuiteB192.ValueBool())
+	}
+	if !data.SecurityWpaAkmSaeExtKey.IsNull() && !data.SecurityWpaAkmSaeExtKey.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/akm-sae-ext-key", data.SecurityWpaAkmSaeExtKey.ValueBool())
+	}
+	if !data.SecurityWpaAkmFtSaeExtKey.IsNull() && !data.SecurityWpaAkmFtSaeExtKey.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/akm-ft-sae-ext-key", data.SecurityWpaAkmFtSaeExtKey.ValueBool())
+	}
 	if !data.SecurityWpaWpa2CiphersAes.IsNull() && !data.SecurityWpaWpa2CiphersAes.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/wpa2-aes", data.SecurityWpaWpa2CiphersAes.ValueBool())
 	}
@@ -197,6 +280,15 @@ func (data WirelessWLANProfile) addToBodyXML(ctx context.Context, config Wireles
 	}
 	if !data.SecurityWpaWpa3.IsNull() && !data.SecurityWpaWpa3.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/wpa3-enabled", data.SecurityWpaWpa3.ValueBool())
+	}
+	if !data.SecurityWpaWpa2.IsNull() && !data.SecurityWpaWpa2.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/wpa2-enabled", data.SecurityWpaWpa2.ValueBool())
+	}
+	if !data.SecurityWpa.IsNull() && !data.SecurityWpa.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/security-wpa", data.SecurityWpa.ValueBool())
+	}
+	if !data.SecurityPmf.IsNull() && !data.SecurityPmf.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/pmf-options", data.SecurityPmf.ValueString())
 	}
 	if !data.SecurityWpaPskKeyFormat.IsNull() && !data.SecurityWpaPskKeyFormat.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/psk-key-type", data.SecurityWpaPskKeyFormat.ValueString())
@@ -237,6 +329,74 @@ func (data WirelessWLANProfile) addToBodyXML(ctx context.Context, config Wireles
 	}
 	if !data.Wmm.IsNull() && !data.Wmm.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/qos-wmm-status", data.Wmm.ValueString())
+	}
+	if len(data.RadioPolicies) > 0 {
+		RadioPoliciesFragments := make([]string, 0, len(data.RadioPolicies))
+		for _, item := range data.RadioPolicies {
+			cBody := netconf.Body{}
+			if !item.Band.IsNull() && !item.Band.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "band", item.Band.ValueString())
+			}
+			RadioPoliciesFragments = append(RadioPoliciesFragments, cBody.Res())
+		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/wlan-radio-policies/wlan-radio-policy", RadioPoliciesFragments)
+	}
+	if !data.BssTransition.IsNull() && !data.BssTransition.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-transition", data.BssTransition.ValueBool())
+	}
+	if !data.BssMaxIdle.IsNull() && !data.BssMaxIdle.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-max-idle", data.BssMaxIdle.ValueBool())
+	}
+	if !data.Dms.IsNull() && !data.Dms.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/apf-vap-802-11v-data/dot11v-dms", data.Dms.ValueBool())
+	}
+	if !data.AssistedRoamingNeighborList.IsNull() && !data.AssistedRoamingNeighborList.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/wlan-11k-neigh-list", data.AssistedRoamingNeighborList.ValueBool())
+	}
+	if !data.Okc.IsNull() && !data.Okc.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/okc", data.Okc.ValueBool())
+	}
+	if !data.Chd.IsNull() && !data.Chd.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/apf-vap-id-data/chd", data.Chd.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority0.IsNull() && !data.ChannelScanDeferPriority0.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority0", data.ChannelScanDeferPriority0.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority1.IsNull() && !data.ChannelScanDeferPriority1.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority1", data.ChannelScanDeferPriority1.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority2.IsNull() && !data.ChannelScanDeferPriority2.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority2", data.ChannelScanDeferPriority2.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority3.IsNull() && !data.ChannelScanDeferPriority3.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority3", data.ChannelScanDeferPriority3.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority4.IsNull() && !data.ChannelScanDeferPriority4.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority4", data.ChannelScanDeferPriority4.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority5.IsNull() && !data.ChannelScanDeferPriority5.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority5", data.ChannelScanDeferPriority5.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority6.IsNull() && !data.ChannelScanDeferPriority6.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority6", data.ChannelScanDeferPriority6.ValueBool())
+	}
+	if !data.ChannelScanDeferPriority7.IsNull() && !data.ChannelScanDeferPriority7.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/defer-priority7", data.ChannelScanDeferPriority7.ValueBool())
+	}
+	if !data.Dot11axTargetWaketime.IsNull() && !data.Dot11axTargetWaketime.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/vap-dot11ax-cfg/he-twt-enable", data.Dot11axTargetWaketime.ValueBool())
+	}
+	if !data.Dot11axTwtBroadcastSupport.IsNull() && !data.Dot11axTwtBroadcastSupport.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support", data.Dot11axTwtBroadcastSupport.ValueBool())
+	}
+	if !data.MediaStreamMulticastDirect.IsNull() && !data.MediaStreamMulticastDirect.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-mc-direct", data.MediaStreamMulticastDirect.ValueBool())
+	}
+	if !data.MulticastBufferEnable.IsNull() && !data.MulticastBufferEnable.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-buffer-enable", data.MulticastBufferEnable.ValueBool())
+	}
+	if !data.MulticastBufferValue.IsNull() && !data.MulticastBufferValue.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/multicast-buffer-value", strconv.FormatInt(data.MulticastBufferValue.ValueInt64(), 10))
 	}
 	return body
 }
@@ -329,6 +489,48 @@ func (data *WirelessWLANProfile) updateFromBodyXML(ctx context.Context, res xmld
 	} else {
 		data.SecurityWpaAkmFtSae = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/auth-key-mgmt-dot1x-sha256"); !data.SecurityWpaAkmDot1xSha256.IsNull() {
+		if value.Exists() {
+			data.SecurityWpaAkmDot1xSha256 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.SecurityWpaAkmDot1xSha256 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/akm-owe"); !data.SecurityWpaAkmOwe.IsNull() {
+		if value.Exists() {
+			data.SecurityWpaAkmOwe = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.SecurityWpaAkmOwe = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/auth-key-mgmt-suite-b"); !data.SecurityWpaAkmSuiteB.IsNull() {
+		if value.Exists() {
+			data.SecurityWpaAkmSuiteB = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.SecurityWpaAkmSuiteB = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/auth-key-mgmt-suite-b-192"); !data.SecurityWpaAkmSuiteB192.IsNull() {
+		if value.Exists() {
+			data.SecurityWpaAkmSuiteB192 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.SecurityWpaAkmSuiteB192 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/akm-sae-ext-key"); !data.SecurityWpaAkmSaeExtKey.IsNull() {
+		if value.Exists() {
+			data.SecurityWpaAkmSaeExtKey = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.SecurityWpaAkmSaeExtKey = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/akm-ft-sae-ext-key"); !data.SecurityWpaAkmFtSaeExtKey.IsNull() {
+		if value.Exists() {
+			data.SecurityWpaAkmFtSaeExtKey = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.SecurityWpaAkmFtSaeExtKey = types.BoolNull()
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wpa2-aes"); !data.SecurityWpaWpa2CiphersAes.IsNull() {
 		if value.Exists() {
 			data.SecurityWpaWpa2CiphersAes = types.BoolValue(value.Bool())
@@ -356,6 +558,25 @@ func (data *WirelessWLANProfile) updateFromBodyXML(ctx context.Context, res xmld
 		}
 	} else {
 		data.SecurityWpaWpa3 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wpa2-enabled"); !data.SecurityWpaWpa2.IsNull() {
+		if value.Exists() {
+			data.SecurityWpaWpa2 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.SecurityWpaWpa2 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/security-wpa"); !data.SecurityWpa.IsNull() {
+		if value.Exists() {
+			data.SecurityWpa = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.SecurityWpa = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/pmf-options"); value.Exists() && !data.SecurityPmf.IsNull() {
+		data.SecurityPmf = types.StringValue(value.String())
+	} else {
+		data.SecurityPmf = types.StringNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/psk-key-type"); value.Exists() && !data.SecurityWpaPskKeyFormat.IsNull() {
 		data.SecurityWpaPskKeyFormat = types.StringValue(value.String())
@@ -412,6 +633,149 @@ func (data *WirelessWLANProfile) updateFromBodyXML(ctx context.Context, res xmld
 		data.Wmm = types.StringValue(value.String())
 	} else {
 		data.Wmm = types.StringNull()
+	}
+	RadioPoliciesParentScope := helpers.GetFromXPath(res, "data"+data.getXPath())
+	RadioPoliciesKeys := [...]string{"band"}
+	RadioPoliciesItems := helpers.CollectListItemsXML(RadioPoliciesParentScope.Raw, "wlan-radio-policies/wlan-radio-policy", RadioPoliciesKeys[:])
+	for i := range data.RadioPolicies {
+		RadioPoliciesKeyValues := [...]string{data.RadioPolicies[i].Band.ValueString()}
+		r := RadioPoliciesItems[helpers.CompositeKey(RadioPoliciesKeyValues[:]...)]
+		if value := helpers.GetFromXPath(r, "band"); value.Exists() && !data.RadioPolicies[i].Band.IsNull() {
+			data.RadioPolicies[i].Band = types.StringValue(value.String())
+		} else {
+			data.RadioPolicies[i].Band = types.StringNull()
+		}
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-transition"); !data.BssTransition.IsNull() {
+		if value.Exists() {
+			data.BssTransition = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.BssTransition = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-max-idle"); !data.BssMaxIdle.IsNull() {
+		if value.Exists() {
+			data.BssMaxIdle = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.BssMaxIdle = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-802-11v-data/dot11v-dms"); !data.Dms.IsNull() {
+		if value.Exists() {
+			data.Dms = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Dms = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-11k-neigh-list"); !data.AssistedRoamingNeighborList.IsNull() {
+		if value.Exists() {
+			data.AssistedRoamingNeighborList = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.AssistedRoamingNeighborList = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/okc"); !data.Okc.IsNull() {
+		if value.Exists() {
+			data.Okc = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Okc = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-id-data/chd"); !data.Chd.IsNull() {
+		if value.Exists() {
+			data.Chd = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Chd = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority0"); !data.ChannelScanDeferPriority0.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority0 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority0 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority1"); !data.ChannelScanDeferPriority1.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority1 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority1 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority2"); !data.ChannelScanDeferPriority2.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority2 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority2 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority3"); !data.ChannelScanDeferPriority3.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority3 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority3 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority4"); !data.ChannelScanDeferPriority4.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority4 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority4 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority5"); !data.ChannelScanDeferPriority5.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority5 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority5 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority6"); !data.ChannelScanDeferPriority6.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority6 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority6 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority7"); !data.ChannelScanDeferPriority7.IsNull() {
+		if value.Exists() {
+			data.ChannelScanDeferPriority7 = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.ChannelScanDeferPriority7 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-enable"); !data.Dot11axTargetWaketime.IsNull() {
+		if value.Exists() {
+			data.Dot11axTargetWaketime = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Dot11axTargetWaketime = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support"); !data.Dot11axTwtBroadcastSupport.IsNull() {
+		if value.Exists() {
+			data.Dot11axTwtBroadcastSupport = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.Dot11axTwtBroadcastSupport = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-mc-direct"); !data.MediaStreamMulticastDirect.IsNull() {
+		if value.Exists() {
+			data.MediaStreamMulticastDirect = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.MediaStreamMulticastDirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-enable"); !data.MulticastBufferEnable.IsNull() {
+		if value.Exists() {
+			data.MulticastBufferEnable = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.MulticastBufferEnable = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-value"); value.Exists() && !data.MulticastBufferValue.IsNull() {
+		data.MulticastBufferValue = types.Int64Value(value.Int())
+	} else {
+		data.MulticastBufferValue = types.Int64Null()
 	}
 }
 
@@ -474,6 +838,36 @@ func (data *WirelessWLANProfile) fromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.SecurityWpaAkmFtSae = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/auth-key-mgmt-dot1x-sha256"); value.Exists() {
+		data.SecurityWpaAkmDot1xSha256 = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmDot1xSha256 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/akm-owe"); value.Exists() {
+		data.SecurityWpaAkmOwe = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmOwe = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/auth-key-mgmt-suite-b"); value.Exists() {
+		data.SecurityWpaAkmSuiteB = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmSuiteB = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/auth-key-mgmt-suite-b-192"); value.Exists() {
+		data.SecurityWpaAkmSuiteB192 = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmSuiteB192 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/akm-sae-ext-key"); value.Exists() {
+		data.SecurityWpaAkmSaeExtKey = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmSaeExtKey = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/akm-ft-sae-ext-key"); value.Exists() {
+		data.SecurityWpaAkmFtSaeExtKey = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmFtSaeExtKey = types.BoolNull()
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wpa2-aes"); value.Exists() {
 		data.SecurityWpaWpa2CiphersAes = types.BoolValue(value.Bool())
 	} else {
@@ -493,6 +887,19 @@ func (data *WirelessWLANProfile) fromBodyXML(ctx context.Context, res xmldot.Res
 		data.SecurityWpaWpa3 = types.BoolValue(value.Bool())
 	} else {
 		data.SecurityWpaWpa3 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wpa2-enabled"); value.Exists() {
+		data.SecurityWpaWpa2 = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaWpa2 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/security-wpa"); value.Exists() {
+		data.SecurityWpa = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpa = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/pmf-options"); value.Exists() {
+		data.SecurityPmf = types.StringValue(value.String())
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/psk-key-type"); value.Exists() {
 		data.SecurityWpaPskKeyFormat = types.StringValue(value.String())
@@ -535,6 +942,110 @@ func (data *WirelessWLANProfile) fromBodyXML(ctx context.Context, res xmldot.Res
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/qos-wmm-status"); value.Exists() {
 		data.Wmm = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-radio-policies/wlan-radio-policy"); value.Exists() {
+		data.RadioPolicies = make([]WirelessWLANProfileRadioPolicies, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessWLANProfileRadioPolicies{}
+			if cValue := helpers.GetFromXPath(v, "band"); cValue.Exists() {
+				item.Band = types.StringValue(cValue.String())
+			}
+			data.RadioPolicies = append(data.RadioPolicies, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-transition"); value.Exists() {
+		data.BssTransition = types.BoolValue(value.Bool())
+	} else {
+		data.BssTransition = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-max-idle"); value.Exists() {
+		data.BssMaxIdle = types.BoolValue(value.Bool())
+	} else {
+		data.BssMaxIdle = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-802-11v-data/dot11v-dms"); value.Exists() {
+		data.Dms = types.BoolValue(value.Bool())
+	} else {
+		data.Dms = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-11k-neigh-list"); value.Exists() {
+		data.AssistedRoamingNeighborList = types.BoolValue(value.Bool())
+	} else {
+		data.AssistedRoamingNeighborList = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/okc"); value.Exists() {
+		data.Okc = types.BoolValue(value.Bool())
+	} else {
+		data.Okc = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-id-data/chd"); value.Exists() {
+		data.Chd = types.BoolValue(value.Bool())
+	} else {
+		data.Chd = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority0"); value.Exists() {
+		data.ChannelScanDeferPriority0 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority0 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority1"); value.Exists() {
+		data.ChannelScanDeferPriority1 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority1 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority2"); value.Exists() {
+		data.ChannelScanDeferPriority2 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority2 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority3"); value.Exists() {
+		data.ChannelScanDeferPriority3 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority3 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority4"); value.Exists() {
+		data.ChannelScanDeferPriority4 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority4 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority5"); value.Exists() {
+		data.ChannelScanDeferPriority5 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority5 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority6"); value.Exists() {
+		data.ChannelScanDeferPriority6 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority6 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority7"); value.Exists() {
+		data.ChannelScanDeferPriority7 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority7 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-enable"); value.Exists() {
+		data.Dot11axTargetWaketime = types.BoolValue(value.Bool())
+	} else {
+		data.Dot11axTargetWaketime = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support"); value.Exists() {
+		data.Dot11axTwtBroadcastSupport = types.BoolValue(value.Bool())
+	} else {
+		data.Dot11axTwtBroadcastSupport = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-mc-direct"); value.Exists() {
+		data.MediaStreamMulticastDirect = types.BoolValue(value.Bool())
+	} else {
+		data.MediaStreamMulticastDirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-enable"); value.Exists() {
+		data.MulticastBufferEnable = types.BoolValue(value.Bool())
+	} else {
+		data.MulticastBufferEnable = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-value"); value.Exists() {
+		data.MulticastBufferValue = types.Int64Value(value.Int())
 	}
 }
 
@@ -597,6 +1108,36 @@ func (data *WirelessWLANProfileData) fromBodyXML(ctx context.Context, res xmldot
 	} else {
 		data.SecurityWpaAkmFtSae = types.BoolNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/auth-key-mgmt-dot1x-sha256"); value.Exists() {
+		data.SecurityWpaAkmDot1xSha256 = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmDot1xSha256 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/akm-owe"); value.Exists() {
+		data.SecurityWpaAkmOwe = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmOwe = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/auth-key-mgmt-suite-b"); value.Exists() {
+		data.SecurityWpaAkmSuiteB = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmSuiteB = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/auth-key-mgmt-suite-b-192"); value.Exists() {
+		data.SecurityWpaAkmSuiteB192 = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmSuiteB192 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/akm-sae-ext-key"); value.Exists() {
+		data.SecurityWpaAkmSaeExtKey = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmSaeExtKey = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/akm-ft-sae-ext-key"); value.Exists() {
+		data.SecurityWpaAkmFtSaeExtKey = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaAkmFtSaeExtKey = types.BoolNull()
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wpa2-aes"); value.Exists() {
 		data.SecurityWpaWpa2CiphersAes = types.BoolValue(value.Bool())
 	} else {
@@ -616,6 +1157,19 @@ func (data *WirelessWLANProfileData) fromBodyXML(ctx context.Context, res xmldot
 		data.SecurityWpaWpa3 = types.BoolValue(value.Bool())
 	} else {
 		data.SecurityWpaWpa3 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wpa2-enabled"); value.Exists() {
+		data.SecurityWpaWpa2 = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpaWpa2 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/security-wpa"); value.Exists() {
+		data.SecurityWpa = types.BoolValue(value.Bool())
+	} else {
+		data.SecurityWpa = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/pmf-options"); value.Exists() {
+		data.SecurityPmf = types.StringValue(value.String())
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/psk-key-type"); value.Exists() {
 		data.SecurityWpaPskKeyFormat = types.StringValue(value.String())
@@ -659,6 +1213,110 @@ func (data *WirelessWLANProfileData) fromBodyXML(ctx context.Context, res xmldot
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/qos-wmm-status"); value.Exists() {
 		data.Wmm = types.StringValue(value.String())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-radio-policies/wlan-radio-policy"); value.Exists() {
+		data.RadioPolicies = make([]WirelessWLANProfileRadioPoliciesData, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := WirelessWLANProfileRadioPoliciesData{}
+			if cValue := helpers.GetFromXPath(v, "band"); cValue.Exists() {
+				item.Band = types.StringValue(cValue.String())
+			}
+			data.RadioPolicies = append(data.RadioPolicies, item)
+			return true
+		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-transition"); value.Exists() {
+		data.BssTransition = types.BoolValue(value.Bool())
+	} else {
+		data.BssTransition = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-max-idle"); value.Exists() {
+		data.BssMaxIdle = types.BoolValue(value.Bool())
+	} else {
+		data.BssMaxIdle = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-802-11v-data/dot11v-dms"); value.Exists() {
+		data.Dms = types.BoolValue(value.Bool())
+	} else {
+		data.Dms = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/wlan-11k-neigh-list"); value.Exists() {
+		data.AssistedRoamingNeighborList = types.BoolValue(value.Bool())
+	} else {
+		data.AssistedRoamingNeighborList = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/okc"); value.Exists() {
+		data.Okc = types.BoolValue(value.Bool())
+	} else {
+		data.Okc = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/apf-vap-id-data/chd"); value.Exists() {
+		data.Chd = types.BoolValue(value.Bool())
+	} else {
+		data.Chd = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority0"); value.Exists() {
+		data.ChannelScanDeferPriority0 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority0 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority1"); value.Exists() {
+		data.ChannelScanDeferPriority1 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority1 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority2"); value.Exists() {
+		data.ChannelScanDeferPriority2 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority2 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority3"); value.Exists() {
+		data.ChannelScanDeferPriority3 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority3 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority4"); value.Exists() {
+		data.ChannelScanDeferPriority4 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority4 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority5"); value.Exists() {
+		data.ChannelScanDeferPriority5 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority5 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority6"); value.Exists() {
+		data.ChannelScanDeferPriority6 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority6 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/defer-priority7"); value.Exists() {
+		data.ChannelScanDeferPriority7 = types.BoolValue(value.Bool())
+	} else {
+		data.ChannelScanDeferPriority7 = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-enable"); value.Exists() {
+		data.Dot11axTargetWaketime = types.BoolValue(value.Bool())
+	} else {
+		data.Dot11axTargetWaketime = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support"); value.Exists() {
+		data.Dot11axTwtBroadcastSupport = types.BoolValue(value.Bool())
+	} else {
+		data.Dot11axTwtBroadcastSupport = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-mc-direct"); value.Exists() {
+		data.MediaStreamMulticastDirect = types.BoolValue(value.Bool())
+	} else {
+		data.MediaStreamMulticastDirect = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-enable"); value.Exists() {
+		data.MulticastBufferEnable = types.BoolValue(value.Bool())
+	} else {
+		data.MulticastBufferEnable = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/multicast-buffer-value"); value.Exists() {
+		data.MulticastBufferValue = types.Int64Value(value.Int())
+	}
 }
 
 // End of section. //template:end fromBodyDataXML
@@ -667,6 +1325,93 @@ func (data *WirelessWLANProfileData) fromBodyXML(ctx context.Context, res xmldot
 
 func (data *WirelessWLANProfile) addDeletedItemsXML(ctx context.Context, state WirelessWLANProfile, body string) string {
 	b := netconf.NewBody(body)
+	if !state.MulticastBufferValue.IsNull() && data.MulticastBufferValue.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-buffer-value")
+	}
+	if !state.MulticastBufferEnable.IsNull() && data.MulticastBufferEnable.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-buffer-enable")
+	}
+	if !state.MediaStreamMulticastDirect.IsNull() && data.MediaStreamMulticastDirect.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-mc-direct")
+	}
+	if !state.Dot11axTwtBroadcastSupport.IsNull() && data.Dot11axTwtBroadcastSupport.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support")
+	}
+	if !state.Dot11axTargetWaketime.IsNull() && data.Dot11axTargetWaketime.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/vap-dot11ax-cfg/he-twt-enable")
+	}
+	if !state.ChannelScanDeferPriority7.IsNull() && data.ChannelScanDeferPriority7.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority7")
+	}
+	if !state.ChannelScanDeferPriority6.IsNull() && data.ChannelScanDeferPriority6.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority6")
+	}
+	if !state.ChannelScanDeferPriority5.IsNull() && data.ChannelScanDeferPriority5.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority5")
+	}
+	if !state.ChannelScanDeferPriority4.IsNull() && data.ChannelScanDeferPriority4.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority4")
+	}
+	if !state.ChannelScanDeferPriority3.IsNull() && data.ChannelScanDeferPriority3.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority3")
+	}
+	if !state.ChannelScanDeferPriority2.IsNull() && data.ChannelScanDeferPriority2.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority2")
+	}
+	if !state.ChannelScanDeferPriority1.IsNull() && data.ChannelScanDeferPriority1.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority1")
+	}
+	if !state.ChannelScanDeferPriority0.IsNull() && data.ChannelScanDeferPriority0.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/defer-priority0")
+	}
+	if !state.Chd.IsNull() && data.Chd.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/apf-vap-id-data/chd")
+	}
+	if !state.Okc.IsNull() && data.Okc.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/okc")
+	}
+	if !state.AssistedRoamingNeighborList.IsNull() && data.AssistedRoamingNeighborList.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/wlan-11k-neigh-list")
+	}
+	if !state.Dms.IsNull() && data.Dms.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/apf-vap-802-11v-data/dot11v-dms")
+	}
+	if !state.BssMaxIdle.IsNull() && data.BssMaxIdle.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-max-idle")
+	}
+	if !state.BssTransition.IsNull() && data.BssTransition.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-transition")
+	}
+	for i := range state.RadioPolicies {
+		stateKeys := [...]string{"band"}
+		stateKeyValues := [...]string{state.RadioPolicies[i].Band.ValueString()}
+		predicates := ""
+		for i := range stateKeys {
+			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
+		}
+
+		emptyKeys := true
+		if !reflect.ValueOf(state.RadioPolicies[i].Band.ValueString()).IsZero() {
+			emptyKeys = false
+		}
+		if emptyKeys {
+			continue
+		}
+
+		found := false
+		for j := range data.RadioPolicies {
+			found = true
+			if state.RadioPolicies[i].Band.ValueString() != data.RadioPolicies[j].Band.ValueString() {
+				found = false
+			}
+			if found {
+				break
+			}
+		}
+		if !found {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/wlan-radio-policies/wlan-radio-policy%v", predicates))
+		}
+	}
 	if !state.Wmm.IsNull() && data.Wmm.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/qos-wmm-status")
 	}
@@ -703,6 +1448,15 @@ func (data *WirelessWLANProfile) addDeletedItemsXML(ctx context.Context, state W
 	if !state.SecurityWpaPskKeyFormat.IsNull() && data.SecurityWpaPskKeyFormat.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/psk-key-type")
 	}
+	if !state.SecurityPmf.IsNull() && data.SecurityPmf.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/pmf-options")
+	}
+	if !state.SecurityWpa.IsNull() && data.SecurityWpa.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/security-wpa")
+	}
+	if !state.SecurityWpaWpa2.IsNull() && data.SecurityWpaWpa2.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/wpa2-enabled")
+	}
 	if !state.SecurityWpaWpa3.IsNull() && data.SecurityWpaWpa3.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/wpa3-enabled")
 	}
@@ -714,6 +1468,24 @@ func (data *WirelessWLANProfile) addDeletedItemsXML(ctx context.Context, state W
 	}
 	if !state.SecurityWpaWpa2CiphersAes.IsNull() && data.SecurityWpaWpa2CiphersAes.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/wpa2-aes")
+	}
+	if !state.SecurityWpaAkmFtSaeExtKey.IsNull() && data.SecurityWpaAkmFtSaeExtKey.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/akm-ft-sae-ext-key")
+	}
+	if !state.SecurityWpaAkmSaeExtKey.IsNull() && data.SecurityWpaAkmSaeExtKey.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/akm-sae-ext-key")
+	}
+	if !state.SecurityWpaAkmSuiteB192.IsNull() && data.SecurityWpaAkmSuiteB192.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/auth-key-mgmt-suite-b-192")
+	}
+	if !state.SecurityWpaAkmSuiteB.IsNull() && data.SecurityWpaAkmSuiteB.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/auth-key-mgmt-suite-b")
+	}
+	if !state.SecurityWpaAkmOwe.IsNull() && data.SecurityWpaAkmOwe.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/akm-owe")
+	}
+	if !state.SecurityWpaAkmDot1xSha256.IsNull() && data.SecurityWpaAkmDot1xSha256.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/auth-key-mgmt-dot1x-sha256")
 	}
 	if !state.SecurityWpaAkmFtSae.IsNull() && data.SecurityWpaAkmFtSae.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/auth-key-mgmt-ft-sae")
@@ -762,6 +1534,73 @@ func (data *WirelessWLANProfile) addDeletedItemsXML(ctx context.Context, state W
 
 func (data *WirelessWLANProfile) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.MulticastBufferValue.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-buffer-value")
+	}
+	if !data.MulticastBufferEnable.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-buffer-enable")
+	}
+	if !data.MediaStreamMulticastDirect.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-mc-direct")
+	}
+	if !data.Dot11axTwtBroadcastSupport.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/vap-dot11ax-cfg/he-twt-broadcast-support")
+	}
+	if !data.Dot11axTargetWaketime.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/vap-dot11ax-cfg/he-twt-enable")
+	}
+	if !data.ChannelScanDeferPriority7.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority7")
+	}
+	if !data.ChannelScanDeferPriority6.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority6")
+	}
+	if !data.ChannelScanDeferPriority5.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority5")
+	}
+	if !data.ChannelScanDeferPriority4.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority4")
+	}
+	if !data.ChannelScanDeferPriority3.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority3")
+	}
+	if !data.ChannelScanDeferPriority2.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority2")
+	}
+	if !data.ChannelScanDeferPriority1.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority1")
+	}
+	if !data.ChannelScanDeferPriority0.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/defer-priority0")
+	}
+	if !data.Chd.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/apf-vap-id-data/chd")
+	}
+	if !data.Okc.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/okc")
+	}
+	if !data.AssistedRoamingNeighborList.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/wlan-11k-neigh-list")
+	}
+	if !data.Dms.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/apf-vap-802-11v-data/dot11v-dms")
+	}
+	if !data.BssMaxIdle.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-max-idle")
+	}
+	if !data.BssTransition.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-transition")
+	}
+	for i := range data.RadioPolicies {
+		keys := [...]string{"band"}
+		keyValues := [...]string{data.RadioPolicies[i].Band.ValueString()}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/wlan-radio-policies/wlan-radio-policy%v", predicates))
+	}
 	if !data.Wmm.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/qos-wmm-status")
 	}
@@ -798,6 +1637,15 @@ func (data *WirelessWLANProfile) addDeletePathsXML(ctx context.Context, body str
 	if !data.SecurityWpaPskKeyFormat.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/psk-key-type")
 	}
+	if !data.SecurityPmf.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/pmf-options")
+	}
+	if !data.SecurityWpa.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/security-wpa")
+	}
+	if !data.SecurityWpaWpa2.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/wpa2-enabled")
+	}
 	if !data.SecurityWpaWpa3.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/wpa3-enabled")
 	}
@@ -809,6 +1657,24 @@ func (data *WirelessWLANProfile) addDeletePathsXML(ctx context.Context, body str
 	}
 	if !data.SecurityWpaWpa2CiphersAes.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/wpa2-aes")
+	}
+	if !data.SecurityWpaAkmFtSaeExtKey.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/akm-ft-sae-ext-key")
+	}
+	if !data.SecurityWpaAkmSaeExtKey.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/akm-sae-ext-key")
+	}
+	if !data.SecurityWpaAkmSuiteB192.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/auth-key-mgmt-suite-b-192")
+	}
+	if !data.SecurityWpaAkmSuiteB.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/auth-key-mgmt-suite-b")
+	}
+	if !data.SecurityWpaAkmOwe.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/akm-owe")
+	}
+	if !data.SecurityWpaAkmDot1xSha256.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/auth-key-mgmt-dot1x-sha256")
 	}
 	if !data.SecurityWpaAkmFtSae.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/auth-key-mgmt-ft-sae")

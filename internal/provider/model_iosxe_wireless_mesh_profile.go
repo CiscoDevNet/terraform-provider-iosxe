@@ -37,25 +37,29 @@ import (
 
 // Section below is generated&owned by "gen/generator.go". //template:begin types
 type WirelessMeshProfile struct {
-	Device            types.String `tfsdk:"device"`
-	Id                types.String `tfsdk:"id"`
-	ProfileName       types.String `tfsdk:"profile_name"`
-	Description       types.String `tfsdk:"description"`
-	ConvergenceMethod types.String `tfsdk:"convergence_method"`
-	MulticastMode     types.String `tfsdk:"multicast_mode"`
-	Range             types.Int64  `tfsdk:"range"`
-	SecurityMode      types.String `tfsdk:"security_mode"`
+	Device               types.String `tfsdk:"device"`
+	Id                   types.String `tfsdk:"id"`
+	ProfileName          types.String `tfsdk:"profile_name"`
+	Description          types.String `tfsdk:"description"`
+	ConvergenceMethod    types.String `tfsdk:"convergence_method"`
+	MulticastMode        types.String `tfsdk:"multicast_mode"`
+	Range                types.Int64  `tfsdk:"range"`
+	SecurityMode         types.String `tfsdk:"security_mode"`
+	MethodAuthentication types.String `tfsdk:"method_authentication"`
+	MethodAuthorization  types.String `tfsdk:"method_authorization"`
 }
 
 type WirelessMeshProfileData struct {
-	Device            types.String `tfsdk:"device"`
-	Id                types.String `tfsdk:"id"`
-	ProfileName       types.String `tfsdk:"profile_name"`
-	Description       types.String `tfsdk:"description"`
-	ConvergenceMethod types.String `tfsdk:"convergence_method"`
-	MulticastMode     types.String `tfsdk:"multicast_mode"`
-	Range             types.Int64  `tfsdk:"range"`
-	SecurityMode      types.String `tfsdk:"security_mode"`
+	Device               types.String `tfsdk:"device"`
+	Id                   types.String `tfsdk:"id"`
+	ProfileName          types.String `tfsdk:"profile_name"`
+	Description          types.String `tfsdk:"description"`
+	ConvergenceMethod    types.String `tfsdk:"convergence_method"`
+	MulticastMode        types.String `tfsdk:"multicast_mode"`
+	Range                types.Int64  `tfsdk:"range"`
+	SecurityMode         types.String `tfsdk:"security_mode"`
+	MethodAuthentication types.String `tfsdk:"method_authentication"`
+	MethodAuthorization  types.String `tfsdk:"method_authorization"`
 }
 
 // End of section. //template:end types
@@ -117,6 +121,12 @@ func (data WirelessMeshProfile) addToBodyXML(ctx context.Context, config Wireles
 	if !data.SecurityMode.IsNull() && !data.SecurityMode.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/security-mode", data.SecurityMode.ValueString())
 	}
+	if !data.MethodAuthentication.IsNull() && !data.MethodAuthentication.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication-method", data.MethodAuthentication.ValueString())
+	}
+	if !data.MethodAuthorization.IsNull() && !data.MethodAuthorization.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/authorization-method", data.MethodAuthorization.ValueString())
+	}
 	return body
 }
 
@@ -155,6 +165,16 @@ func (data *WirelessMeshProfile) updateFromBodyXML(ctx context.Context, res xmld
 	} else {
 		data.SecurityMode = types.StringNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/authentication-method"); value.Exists() && !data.MethodAuthentication.IsNull() {
+		data.MethodAuthentication = types.StringValue(value.String())
+	} else {
+		data.MethodAuthentication = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/authorization-method"); value.Exists() && !data.MethodAuthorization.IsNull() {
+		data.MethodAuthorization = types.StringValue(value.String())
+	} else {
+		data.MethodAuthorization = types.StringNull()
+	}
 }
 
 // End of section. //template:end updateFromBodyXML
@@ -176,6 +196,12 @@ func (data *WirelessMeshProfile) fromBodyXML(ctx context.Context, res xmldot.Res
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/security-mode"); value.Exists() {
 		data.SecurityMode = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/authentication-method"); value.Exists() {
+		data.MethodAuthentication = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/authorization-method"); value.Exists() {
+		data.MethodAuthorization = types.StringValue(value.String())
 	}
 }
 
@@ -199,6 +225,12 @@ func (data *WirelessMeshProfileData) fromBodyXML(ctx context.Context, res xmldot
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/security-mode"); value.Exists() {
 		data.SecurityMode = types.StringValue(value.String())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/authentication-method"); value.Exists() {
+		data.MethodAuthentication = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/authorization-method"); value.Exists() {
+		data.MethodAuthorization = types.StringValue(value.String())
+	}
 }
 
 // End of section. //template:end fromBodyDataXML
@@ -207,6 +239,12 @@ func (data *WirelessMeshProfileData) fromBodyXML(ctx context.Context, res xmldot
 
 func (data *WirelessMeshProfile) addDeletedItemsXML(ctx context.Context, state WirelessMeshProfile, body string) string {
 	b := netconf.NewBody(body)
+	if !state.MethodAuthorization.IsNull() && data.MethodAuthorization.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authorization-method")
+	}
+	if !state.MethodAuthentication.IsNull() && data.MethodAuthentication.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication-method")
+	}
 	if !state.SecurityMode.IsNull() && data.SecurityMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/security-mode")
 	}
@@ -233,6 +271,12 @@ func (data *WirelessMeshProfile) addDeletedItemsXML(ctx context.Context, state W
 
 func (data *WirelessMeshProfile) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.MethodAuthorization.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/authorization-method")
+	}
+	if !data.MethodAuthentication.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/authentication-method")
+	}
 	if !data.SecurityMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/security-mode")
 	}
@@ -257,6 +301,12 @@ func (data *WirelessMeshProfile) addDeletePathsXML(ctx context.Context, body str
 // deleted: it skips attributes marked builtin_keep so destroying one never disables it.
 func (data *WirelessMeshProfile) addBuiltinDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.MethodAuthorization.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/authorization-method")
+	}
+	if !data.MethodAuthentication.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/authentication-method")
+	}
 	if !data.SecurityMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/security-mode")
 	}

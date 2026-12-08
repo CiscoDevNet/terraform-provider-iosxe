@@ -1,0 +1,13 @@
+---
+name: Wireless Media Stream
+path: /Cisco-IOS-XE-wireless-mstream-cfg:mstream-cfg-data/mstream-glob
+no_delete: true
+# C9800_GLOBAL: controller-wide settings, so the test only runs against a dedicated controller.
+test_tags: [C9800_GLOBAL]
+doc_category: Wireless
+res_description: This resource can manage the global Media Stream (reliable multicast) settings of a C9800 (`wireless media-stream multicast-direct`). Media Stream groups are managed with `iosxe_wireless_media_stream_group`. The controller does not allow the global Media Stream record to be deleted, so destroying the resource only removes the attributes it configured, which returns them to their defaults.
+attributes:
+  - yang_name: multicast-direct-state
+    tf_name: multicast_direct
+    description: Enable multicast-direct globally (`wireless media-stream multicast-direct`). Default `false`.
+    example: true

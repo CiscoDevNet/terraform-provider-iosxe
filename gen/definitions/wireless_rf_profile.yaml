@@ -100,7 +100,15 @@ attributes:
   - yang_name: band-select-client-rssi
     tf_name: band_select_client_rssi
     type: Int64
+    min_int: -90
+    max_int: -20
     example: -85
+  - yang_name: band-select-client-mid-rssi
+    tf_name: band_select_client_mid_rssi
+    type: Int64
+    min_int: -90
+    max_int: -20
+    example: -75
   - yang_name: band-select-cycle-count
     tf_name: band_select_cycle_count
     type: Int64
@@ -117,6 +125,20 @@ attributes:
     tf_name: band_select_expire_suppression
     type: Int64
     example: 30
+  - yang_name: rf-mcs-entries/rf-mcs-entry
+    tf_name: mcs_rates
+    type: List
+    description: 802.11n MCS data rates of a 2.4 or 5 GHz profile. On 17.18 an enabled 2.4 or 5 GHz profile needs at least one entry.
+    attributes:
+      - yang_name: rf-index
+        tf_name: index
+        id: true
+        type: Int64
+        example: 15
+      - yang_name: rf-80211n-mcs-enable
+        tf_name: enable
+        type: Bool
+        example: false
   - yang_name: rf-dca-allowed-channels/rf-dca-allowed-channel
     tf_name: dca_allowed_channels
     type: List
@@ -129,10 +151,14 @@ attributes:
   - yang_name: coverage-data-packet-rssi-threshold
     tf_name: coverage_data_rssi_threshold
     type: Int64
+    min_int: -90
+    max_int: -60
     example: -75
   - yang_name: coverage-voice-packet-rssi-threshold
     tf_name: coverage_voice_rssi_threshold
     type: Int64
+    min_int: -90
+    max_int: -60
     example: -75
   - yang_name: min-num-clients
     tf_name: coverage_level_global
@@ -153,6 +179,8 @@ attributes:
   - yang_name: tx-power-v1-threshold
     tf_name: tx_power_v1_threshold
     type: Int64
+    min_int: -80
+    max_int: -50
     example: -65
   - yang_name: tx-power-max
     tf_name: tx_power_max
@@ -174,3 +202,79 @@ attributes:
     tf_name: trap_threshold_noise
     type: Int64
     example: -60
+  - yang_name: trap-threshold-utilization
+    tf_name: trap_threshold_utilization
+    type: Int64
+    example: 70
+  - yang_name: rx-sen-sop-threshold
+    tf_name: high_density_rx_sop_threshold
+    type: String
+    enum_values: [rrm-ewlc-rxsensop-threshold-auto, rrm-ewlc-rxsensop-threshold-low, rrm-ewlc-rxsensop-threshold-medium, rrm-ewlc-rxsensop-threshold-high, rrm-ewlc-rxsensop-threshold-custom]
+    example: rrm-ewlc-rxsensop-threshold-custom
+  - yang_name: rx-sen-sop-custom
+    tf_name: high_density_rx_sop_threshold_custom
+    type: Int64
+    # YANG range is -85 .. -60; set explicitly because the generator drops
+    # the sign of a negative upper bound.
+    min_int: -85
+    max_int: -60
+    example: -79
+  - yang_name: rfdca-removed-channels/rfdca-removed-channel
+    tf_name: dca_removed_channels
+    type: List
+    attributes:
+      - yang_name: channel
+        tf_name: channel
+        id: true
+        type: Int64
+        example: 100
+  - yang_name: dca-contribution-interference
+    tf_name: channel_foreign
+    type: Bool
+    # YANG default is true ("channel foreign"); the example disables it so the
+    # test proves the value is written.
+    example: false
+  - yang_name: rf-dca-chan-width
+    tf_name: channel_chan_width
+    type: String
+    enum_values: [rf-dca-chan-width-20-mhz, rf-dca-chan-width-40-mhz, rf-dca-chan-width-80-mhz, rf-dca-chan-width-best, rf-dca-chan-width-160-mhz, rf-dca-chan-width-8080-mhz]
+    example: rf-dca-chan-width-20-mhz
+  - yang_name: zerowt-dfs
+    tf_name: channel_zero_wait_dfs
+    type: Bool
+    example: true
+  # The following attributes apply to 6 GHz RF profiles. The acceptance test
+  # uses a 5 GHz profile, so they are excluded from it.
+  - yang_name: channel-width-min
+    tf_name: channel_chan_width_minimum
+    type: String
+    enum_values: [dca-ewlc-chan-width-cap-max, dca-ewlc-chan-width-cap-20-mhz, dca-ewlc-chan-width-cap-40-mhz, dca-ewlc-chan-width-cap-80-mhz, dca-ewlc-chan-width-cap-160-mhz, dca-ewlc-chan-width-cap-320-mhz]
+    example: dca-ewlc-chan-width-cap-40-mhz
+    exclude_test: true
+  - yang_name: channel-width-max
+    tf_name: channel_chan_width_maximum
+    type: String
+    enum_values: [dca-ewlc-chan-width-cap-max, dca-ewlc-chan-width-cap-20-mhz, dca-ewlc-chan-width-cap-40-mhz, dca-ewlc-chan-width-cap-80-mhz, dca-ewlc-chan-width-cap-160-mhz, dca-ewlc-chan-width-cap-320-mhz]
+    example: dca-ewlc-chan-width-cap-80-mhz
+    exclude_test: true
+  - yang_name: psc-bias
+    tf_name: channel_psc
+    type: Bool
+    example: true
+    exclude_test: true
+  - yang_name: mbssid-prof-name
+    tf_name: dot11ax_multi_bssid_profile
+    type: String
+    example: MBSSID-6GHZ
+    exclude_test: true
+  - yang_name: dot11ax-6ghz-feature
+    tf_name: dot11ax_6ghz_feature
+    type: String
+    enum_values: [he-6ghz-none, he-6ghz-ubpr, he-6ghz-fils-discovery]
+    example: he-6ghz-fils-discovery
+    exclude_test: true
+  - yang_name: he-bcast-probe-resp-intvl
+    tf_name: dot11ax_bcast_probe_response_interval
+    type: Int64
+    example: 15
+    exclude_test: true

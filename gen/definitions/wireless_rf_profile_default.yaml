@@ -1,0 +1,137 @@
+---
+name: Wireless RF Profile Default
+path: /Cisco-IOS-XE-wireless-rf-cfg:rf-cfg-data/rf-profile-default-entries/rf-profile-default-entry[band=%s]
+no_delete_attributes: true
+# C9800_GLOBAL: the test changes the controller's global (default) RF profile, so it only runs against a dedicated
+# controller (never the shared lab controllers).
+test_tags: [C9800_GLOBAL]
+# The controller has default entries for 2.4 GHz (default_rf_24gh) and 5 GHz (default_rf_5gh) only.
+builtin_objects:
+  - dot11-2-dot-4-ghz-band
+  - dot11-5-ghz-band
+doc_category: Wireless
+res_description: This resource can manage the global 802.11 data rates and RX-SOP threshold of the 2.4 GHz or 5 GHz band of a C9800 (`ap dot11 { 24ghz | 5ghz } rate` and `rx-sop threshold`), stored in the controller's default RF profile for that band (`default_rf_24gh` / `default_rf_5gh`). Unlike the CLI, NETCONF changes a global rate without shutting the band down first. Destroying the resource keeps the profile name and the data rates as configured (deleting them would remove the factory basic rates of 5 GHz) and returns the RX-SOP threshold and the DCA and transmit power settings to their defaults.
+attributes:
+  - yang_name: band
+    tf_name: band
+    id: true
+    example: dot11-2-dot-4-ghz-band
+  - yang_name: name
+    tf_name: name
+    description: Name of the default RF profile of the band (`default_rf_24gh` or `default_rf_5gh`). Leave it unset or use the existing name; another value renames the controller's default profile, and destroying the resource keeps the name.
+    builtin_keep: true
+    example: default_rf_24gh
+  - yang_name: data-rate-1m
+    tf_name: data_rate_1m
+    description: Global 1 Mbps rate state (`rate RATE_1M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
+    builtin_keep: true
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-2m
+    tf_name: data_rate_2m
+    description: Global 2 Mbps rate state (`rate RATE_2M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
+    builtin_keep: true
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-5-5m
+    tf_name: data_rate_5_5m
+    description: Global 5.5 Mbps rate state (`rate RATE_5_5M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
+    builtin_keep: true
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-11m
+    tf_name: data_rate_11m
+    description: Global 11 Mbps rate state (`rate RATE_11M`). 2.4 GHz only. `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
+    builtin_keep: true
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-6m
+    tf_name: data_rate_6m
+    description: Global 6 Mbps rate state (`rate RATE_6M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value. On 5 GHz the factory value is `apf-tx-rate-basic`, and removing this attribute sets the rate to `apf-tx-rate-not-applicable`; set `apf-tx-rate-basic` to return to the factory value.
+    builtin_keep: true
+    example: apf-tx-rate-supported
+  - yang_name: data-rate-9m
+    tf_name: data_rate_9m
+    description: Global 9 Mbps rate state (`rate RATE_9M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
+    builtin_keep: true
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-12m
+    tf_name: data_rate_12m
+    description: Global 12 Mbps rate state (`rate RATE_12M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value. On 5 GHz the factory value is `apf-tx-rate-basic`, and removing this attribute sets the rate to `apf-tx-rate-not-applicable`; set `apf-tx-rate-basic` to return to the factory value.
+    builtin_keep: true
+    example: apf-tx-rate-basic
+  - yang_name: data-rate-18m
+    tf_name: data_rate_18m
+    description: Global 18 Mbps rate state (`rate RATE_18M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
+    builtin_keep: true
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-24m
+    tf_name: data_rate_24m
+    description: Global 24 Mbps rate state (`rate RATE_24M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value. On 5 GHz the factory value is `apf-tx-rate-basic`, and removing this attribute sets the rate to `apf-tx-rate-not-applicable`; set `apf-tx-rate-basic` to return to the factory value.
+    builtin_keep: true
+    example: apf-tx-rate-basic
+  - yang_name: data-rate-36m
+    tf_name: data_rate_36m
+    description: Global 36 Mbps rate state (`rate RATE_36M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
+    builtin_keep: true
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-48m
+    tf_name: data_rate_48m
+    description: Global 48 Mbps rate state (`rate RATE_48M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
+    builtin_keep: true
+    example: apf-tx-rate-unsupported
+  - yang_name: data-rate-54m
+    tf_name: data_rate_54m
+    description: Global 54 Mbps rate state (`rate RATE_54M`). `apf-tx-rate-basic` is `mandatory`, `apf-tx-rate-supported` is `supported` and `apf-tx-rate-unsupported` is `disable`; `apf-tx-rate-not-applicable` (the YANG default of 6, 12 and 24 Mbps) means the rate is not set explicitly. At least one rate of the band must stay `apf-tx-rate-basic`. Destroying the resource keeps the configured value.
+    builtin_keep: true
+    example: apf-tx-rate-unsupported
+  - yang_name: rx-sen-sop-threshold
+    tf_name: rx_sop_threshold
+    description: Global RX Start-of-Packet threshold (`rx-sop threshold`). `rrm-ewlc-rxsensop-threshold-auto` is `auto` (default), and `-low`, `-medium`, `-high` and `-custom` are `low`, `medium`, `high` and `custom`.
+    example: rrm-ewlc-rxsensop-threshold-custom
+  - yang_name: rx-sen-sop-custom
+    tf_name: rx_sop_threshold_custom
+    description: Custom RX-SOP threshold in dBm (`rx-sop threshold custom`), used when `rx_sop_threshold` is `rrm-ewlc-rxsensop-threshold-custom`. Default `-85`.
+    min_int: -85
+    max_int: -60
+    example: -79
+  - yang_name: rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry
+    tf_name: dca_allowed_channels
+    description: Channels added to the global DCA channel list (`rrm channel dca add`).
+    type: List
+    attributes:
+      - yang_name: channel
+        tf_name: channel
+        id: true
+        type: Int64
+        example: 2
+  - yang_name: rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry
+    tf_name: dca_removed_channels
+    description: Channels removed from the global DCA channel list (`rrm channel dca remove`).
+    type: List
+    attributes:
+      - yang_name: channel
+        tf_name: channel
+        id: true
+        type: Int64
+        example: 11
+  - yang_name: dca-contribution-interference
+    tf_name: channel_foreign
+    description: Use foreign (co-channel) interference in DCA (`rrm channel foreign`). Default `true`.
+    example: false
+  - yang_name: rf-dca-chan-width
+    tf_name: channel_chan_width
+    description: Global DCA channel width (`rrm channel dca chan-width`). 5 GHz only. `rf-dca-chan-width-20-mhz`, `-40-mhz`, `-80-mhz`, `-160-mhz`, `-8080-mhz` (`80+80`) or `rf-dca-chan-width-best` (default).
+    example: rf-dca-chan-width-20-mhz
+    # 5 GHz only; the acceptance test uses the 2.4 GHz entry.
+    exclude_test: true
+  - yang_name: zerowt-dfs
+    tf_name: channel_zero_wait_dfs
+    description: Zero-Wait DFS (`rrm channel zero-wait-dfs`). 5 GHz only. Default `false`.
+    example: true
+    # 5 GHz only; the acceptance test uses the 2.4 GHz entry.
+    exclude_test: true
+  - yang_name: tx-power-max
+    tf_name: tx_power_max
+    description: Maximum transmit power in dBm assigned by TPC (`rrm txpower max`). Default `30`. Must not be less than `tx_power_min`.
+    example: 11
+  - yang_name: tx-power-min
+    tf_name: tx_power_min
+    description: Minimum transmit power in dBm assigned by TPC (`rrm txpower min`). Default `-10`.
+    example: 8

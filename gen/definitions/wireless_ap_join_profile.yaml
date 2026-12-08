@@ -209,3 +209,35 @@ attributes:
   - yang_name: ble/scan-state
     tf_name: ble_scan
     example: true
+  - yang_name: grpc-enable
+    tf_name: cisco_dna_grpc
+    description: Enable the gRPC server on the AP for Cisco DNA Center telemetry (`cisco-dna grpc`).
+    example: true
+  - yang_name: ap-sensor-cfgs/ap-sensor-cfg
+    tf_name: sensor_environments
+    type: List
+    description: AP environmental sensor configuration (`sensor environment <type>`).
+    attributes:
+      - yang_name: sensor-type
+        tf_name: sensor_type
+        id: true
+        description: Type of the sensor. `ap-sensor-air-quality` is `air-quality`, `ap-sensor-temp` is `temperature`, `ap-sensor-pressure` is `pressure` and `ap-sensor-accelerometer` is `accelerometer`.
+        example: ap-sensor-air-quality
+      - yang_name: config-state
+        tf_name: config_state
+        description: Sensor configuration state. `sensor-enabled` is `no shutdown`. The default `sensor-disabled` (`shutdown`) is not returned on read, so leave the attribute unset for a disabled sensor; setting `sensor-disabled` shows a change on every plan.
+        example: sensor-enabled
+  - yang_name: tunnel/preferred-mode
+    tf_name: preferred_mode
+    description: CAPWAP preferred mode (`preferred-mode { ipv4 | ipv6 | disable }`). `preferred-mode-unconfig` is `disable`.
+    example: preferred-mode-ipv4
+  - yang_name: ap-packet-capture-profile
+    tf_name: packet_capture
+    description: Name of the AP packet capture profile (`packet-capture <name>`).
+    example: S3-PCAP-1
+
+test_prerequisites:
+  - path: /Cisco-IOS-XE-wireless-site-cfg:site-cfg-data/ap-packet-capture-profiles/ap-packet-capture-profile[profile-name=S3-PCAP-1]
+    attributes:
+      - name: profile-name
+        value: S3-PCAP-1

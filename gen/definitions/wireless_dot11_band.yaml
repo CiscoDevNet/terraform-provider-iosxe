@@ -1,0 +1,270 @@
+---
+name: Wireless Dot11 Band
+path: /Cisco-IOS-XE-wireless-dot11-cfg:dot11-cfg-data/dot11-entries/dot11-entry[band=%s]
+no_delete_attributes: true
+# C9800_GLOBAL: the test changes controller-wide 802.11 band settings, so it only runs against a dedicated
+# controller (never the shared lab controllers).
+test_tags: [C9800_GLOBAL]
+builtin_objects:
+  - dot11-2-dot-4-ghz-band
+  - dot11-5-ghz-band
+  - dot11-6-ghz-band
+doc_category: Wireless
+res_description: This resource can manage the controller-wide 802.11 settings of one band of a C9800 (`ap dot11 { 24ghz | 5ghz | 6ghz } ...`).
+attributes:
+  - yang_name: band
+    tf_name: band
+    id: true
+    example: dot11-2-dot-4-ghz-band
+  - yang_name: g-edca
+    tf_name: edca_parameters
+    description: EDCA profile (`edca-parameters`). `edca-wmm` is `wmm-default`, `edca-spectralink-voice-priority` is `svp-voice`, `edca-voice-optimized` is `optimized-voice`, `edca-video-voice-optimized` is `optimized-video-voice`, `edca-custom-voice` is `custom-voice`, `edca-fastlane` is `fastlane` and `edca-iot-low-latency` is `iot-low-latency`. `edca-custom` and `edca-invalid` have no CLI equivalent; do not use them.
+    example: edca-fastlane
+  - yang_name: edca-client-load-based
+    tf_name: edca_parameters_client_load_based
+    description: Client-load-based EDCA (`edca-parameters client-load-based`). Enabled by default.
+    example: false
+  - yang_name: voice-adm-ctrl-support
+    tf_name: cac_voice_acm
+    description: Voice admission control (`cac voice acm`).
+    example: true
+  - yang_name: cac-voice-max-bandwidth
+    tf_name: cac_voice_max_bandwidth
+    description: Maximum voice bandwidth in percent (`cac voice max-bandwidth`). On 17.18 the voice and video maximum bandwidths together may not exceed 85.
+    example: 50
+  - yang_name: cac-voice-sip
+    tf_name: cac_voice_sip
+    description: SIP-based voice admission control (`cac voice sip`).
+    example: true
+  - yang_name: video-adm-ctrl-support
+    tf_name: cac_media_stream_acm
+    description: Video admission control (`cac media-stream acm`).
+    example: true
+  - yang_name: cac-video-max-bandwidth
+    tf_name: cac_media_stream_max_bandwidth
+    description: Maximum video bandwidth in percent (`cac media-stream max-bandwidth`). Default `5`. On 17.18 the voice and video maximum bandwidths together may not exceed 85.
+    example: 10
+  - yang_name: media-stream-band-info-cfg/multicast-direct
+    tf_name: media_stream_multicast_direct
+    description: Allow multicast-direct streams on the band (`media-stream multicast-direct`).
+    example: true
+  - yang_name: media-stream-band-info-cfg/multicast-direct-adm-best-effort
+    tf_name: media_stream_multicast_direct_admission_besteffort
+    description: Admit a media stream to the best-effort queue (`media-stream multicast-direct admission-besteffort`).
+    example: true
+  - yang_name: media-stream-band-info-cfg/video-redirect
+    tf_name: media_stream_video_redirect
+    description: Redirect unicast and multicast video streams to best effort (`media-stream video-redirect`).
+    example: true
+  - yang_name: channel-aware-tpc
+    tf_name: rrm_tpc_tpcv1_chan_aware
+    description: Channel-aware TPC (`rrm tpc tpcv1-chan-aware`). Default `false`.
+    example: true
+  - yang_name: spectrum-cfg/rrm-ed-enable
+    tf_name: rrm_channel_cleanair_event
+    description: Event-driven RRM on CleanAir events (`rrm channel cleanair-event`). Default `false`.
+    example: true
+  - yang_name: tsm-enable
+    tf_name: tsm
+    description: Traffic Stream Metrics (`tsm`). The CLI offers it for 2.4 GHz and 5 GHz only.
+    example: true
+  - yang_name: apf-dtpc
+    tf_name: dtpc
+    description: Dynamic Transmit Power Control (`dtpc`). Enabled by default.
+    example: false
+  - yang_name: spectrum-cfg/dev-report-state-set
+    tf_name: cleanair_device
+    description: CleanAir interferer reporting (`cleanair device`). Enabled by default.
+    example: false
+  - yang_name: spectrum-cfg/aq-alarm-mode
+    tf_name: cleanair_alarm_air_quality
+    description: CleanAir air-quality alarm (`cleanair alarm air-quality`).
+    example: true
+  - yang_name: spectrum-cfg/dev-alarm-mode
+    tf_name: cleanair_alarm_device
+    description: CleanAir interferer alarm (`cleanair alarm device`).
+    example: true
+  - yang_name: spectrum-cfg/cleanair-device-ble-beacon-mode
+    tf_name: cleanair_device_ble_beacon
+    description: Report this CleanAir interferer type (`cleanair device ble-beacon`). Disabled by default.
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-ble-beacon-mode
+    tf_name: cleanair_alarm_device_ble_beacon
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device ble-beacon`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-bt-discovery-mode
+    tf_name: cleanair_device_bt_discovery
+    description: Report this CleanAir interferer type (`cleanair device bt-discovery`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-bt-discovery-mode
+    tf_name: cleanair_alarm_device_bt_discovery
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device bt-discovery`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-bt-link-mode
+    tf_name: cleanair_device_bt_link
+    description: Report this CleanAir interferer type (`cleanair device bt-link`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-bt-link-mode
+    tf_name: cleanair_alarm_device_bt_link
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device bt-link`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-canopy-mode
+    tf_name: cleanair_device_canopy
+    description: Report this CleanAir interferer type (`cleanair device canopy`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-canopy-mode
+    tf_name: cleanair_alarm_device_canopy
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device canopy`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-conttx-mode
+    tf_name: cleanair_device_cont_tx
+    description: Report this CleanAir interferer type (`cleanair device cont-tx`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-conttx-mode
+    tf_name: cleanair_alarm_device_cont_tx
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device cont-tx`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-dect-like-mode
+    tf_name: cleanair_device_dect_like
+    description: Report this CleanAir interferer type (`cleanair device dect-like`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-dect-like-mode
+    tf_name: cleanair_alarm_device_dect_like
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device dect-like`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-dev802fh-mode
+    tf_name: cleanair_device_fh
+    description: Report this CleanAir interferer type (`cleanair device fh`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/dev802fh-mode
+    tf_name: cleanair_alarm_device_fh
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device fh`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-inv-mode
+    tf_name: cleanair_device_inv
+    description: Report this CleanAir interferer type (`cleanair device inv`). Enabled by default.
+    example: false
+  - yang_name: spectrum-cfg/device-inv-mode
+    tf_name: cleanair_alarm_device_inv
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device inv`).
+    example: true
+  - yang_name: spectrum-cfg/cleanair-device-jammer-mode
+    tf_name: cleanair_device_jammer
+    description: Report this CleanAir interferer type (`cleanair device jammer`). Enabled by default.
+    example: false
+  - yang_name: spectrum-cfg/device-jammer-mode
+    tf_name: cleanair_alarm_device_jammer
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device jammer`).
+    example: true
+  - yang_name: spectrum-cfg/cleanair-device-mw-oven-mode
+    tf_name: cleanair_device_mw_oven
+    description: Report this CleanAir interferer type (`cleanair device mw-oven`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-mw-oven-mode
+    tf_name: cleanair_alarm_device_mw_oven
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device mw-oven`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-nonstd-mode
+    tf_name: cleanair_device_nonstd
+    description: Report this CleanAir interferer type (`cleanair device nonstd`). Enabled by default.
+    example: false
+  - yang_name: spectrum-cfg/device-nonstd-mode
+    tf_name: cleanair_alarm_device_nonstd
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device nonstd`).
+    example: true
+  - yang_name: spectrum-cfg/si-device-fhss-mode
+    tf_name: cleanair_device_si_fhss
+    description: Report this CleanAir interferer type (`cleanair device si-fhss`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-fhss-mode
+    tf_name: cleanair_alarm_device_si_fhss
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device si-fhss`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-superag-mode
+    tf_name: cleanair_device_superag
+    description: Report this CleanAir interferer type (`cleanair device superag`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-superag-mode
+    tf_name: cleanair_alarm_device_superag
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device superag`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-tddtx-mode
+    tf_name: cleanair_device_tdd_tx
+    description: Report this CleanAir interferer type (`cleanair device tdd-tx`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-tddtx-mode
+    tf_name: cleanair_alarm_device_tdd_tx
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device tdd-tx`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-video-mode
+    tf_name: cleanair_device_video
+    description: Report this CleanAir interferer type (`cleanair device video`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-video-mode
+    tf_name: cleanair_alarm_device_video
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device video`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-wimax-fixed-mode
+    tf_name: cleanair_device_wimax_fixed
+    description: Report this CleanAir interferer type (`cleanair device wimax-fixed`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-wimax-fixed-mode
+    tf_name: cleanair_alarm_device_wimax_fixed
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device wimax-fixed`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-wimax-mobile-mode
+    tf_name: cleanair_device_wimax_mobile
+    description: Report this CleanAir interferer type (`cleanair device wimax-mobile`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-wimax-mobile-mode
+    tf_name: cleanair_alarm_device_wimax_mobile
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device wimax-mobile`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-xbox-mode
+    tf_name: cleanair_device_xbox
+    description: Report this CleanAir interferer type (`cleanair device xbox`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-xbox-mode
+    tf_name: cleanair_alarm_device_xbox
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device xbox`).
+    example: true
+    exclude_test: true
+  - yang_name: spectrum-cfg/cleanair-device-zig-bee-mode
+    tf_name: cleanair_device_zigbee
+    description: Report this CleanAir interferer type (`cleanair device zigbee`). Enabled by default.
+    example: false
+    exclude_test: true
+  - yang_name: spectrum-cfg/device-zig-bee-mode
+    tf_name: cleanair_alarm_device_zigbee
+    description: Alarm on this CleanAir interferer type (`cleanair alarm device zigbee`).
+    example: true
+    exclude_test: true

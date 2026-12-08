@@ -454,6 +454,43 @@ func (r *WirelessAPJoinProfileResource) Schema(ctx context.Context, req resource
 				MarkdownDescription: helpers.NewAttributeDescription("Set the BLE scan state").String,
 				Optional:            true,
 			},
+			"cisco_dna_grpc": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Enable the gRPC server on the AP for Cisco DNA Center telemetry (`cisco-dna grpc`).").String,
+				Optional:            true,
+			},
+			"sensor_environments": schema.ListNestedAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("AP environmental sensor configuration (`sensor environment <type>`).").String,
+				Optional:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"sensor_type": schema.StringAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Type of the sensor. `ap-sensor-air-quality` is `air-quality`, `ap-sensor-temp` is `temperature`, `ap-sensor-pressure` is `pressure` and `ap-sensor-accelerometer` is `accelerometer`.").AddStringEnumDescription("ap-sensor-accelerometer", "ap-sensor-air-quality", "ap-sensor-pressure", "ap-sensor-temp").String,
+							Required:            true,
+							Validators: []validator.String{
+								stringvalidator.OneOf("ap-sensor-accelerometer", "ap-sensor-air-quality", "ap-sensor-pressure", "ap-sensor-temp"),
+							},
+						},
+						"config_state": schema.StringAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Sensor configuration state. `sensor-enabled` is `no shutdown`. The default `sensor-disabled` (`shutdown`) is not returned on read, so leave the attribute unset for a disabled sensor; setting `sensor-disabled` shows a change on every plan.").AddStringEnumDescription("sensor-disabled", "sensor-enabled").String,
+							Optional:            true,
+							Validators: []validator.String{
+								stringvalidator.OneOf("sensor-disabled", "sensor-enabled"),
+							},
+						},
+					},
+				},
+			},
+			"preferred_mode": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("CAPWAP preferred mode (`preferred-mode { ipv4 | ipv6 | disable }`). `preferred-mode-unconfig` is `disable`.").AddStringEnumDescription("preferred-mode-ipv4", "preferred-mode-ipv6", "preferred-mode-unconfig").String,
+				Optional:            true,
+				Validators: []validator.String{
+					stringvalidator.OneOf("preferred-mode-ipv4", "preferred-mode-ipv6", "preferred-mode-unconfig"),
+				},
+			},
+			"packet_capture": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Name of the AP packet capture profile (`packet-capture <name>`).").String,
+				Optional:            true,
+			},
 		},
 	}
 }
