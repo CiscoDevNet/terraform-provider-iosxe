@@ -307,14 +307,14 @@ func TestAccIosxeSNMPServer(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security.0.write_node", "VIEW2"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security.0.notify_node", "VIEW3"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security.0.access_ipv6_acl", "V6ACL1"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security.0.access_acl_name", "ACL1"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security.0.access_acl_name", "SNMP-GROUP-ACL1"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security_context.0.security_level", "priv"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security_context.0.context", "CON1"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security_context.0.read_node", "VIEW1"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security_context.0.write_node", "VIEW2"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security_context.0.notify_node", "VIEW3"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security_context.0.access_ipv6_acl", "V6ACL1"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security_context.0.access_acl_name", "ACL1"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_snmp_server.test", "groups.0.v3_security_context.0.access_acl_name", "SNMP-GROUP-ACL1"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -677,7 +677,7 @@ func testAccIosxeSNMPServerConfig_all() string {
 	config += `			write_node = "VIEW2"` + "\n"
 	config += `			notify_node = "VIEW3"` + "\n"
 	config += `			access_ipv6_acl = "V6ACL1"` + "\n"
-	config += `			access_acl_name = "ACL1"` + "\n"
+	config += `			access_acl_name = "SNMP-GROUP-ACL1"` + "\n"
 	config += `		}]` + "\n"
 	config += `		v3_security_context = [{` + "\n"
 	config += `			security_level = "priv"` + "\n"
@@ -686,7 +686,7 @@ func testAccIosxeSNMPServerConfig_all() string {
 	config += `			write_node = "VIEW2"` + "\n"
 	config += `			notify_node = "VIEW3"` + "\n"
 	config += `			access_ipv6_acl = "V6ACL1"` + "\n"
-	config += `			access_acl_name = "ACL1"` + "\n"
+	config += `			access_acl_name = "SNMP-GROUP-ACL1"` + "\n"
 	config += `		}]` + "\n"
 	config += `	}]` + "\n"
 	config += `	users = [{` + "\n"

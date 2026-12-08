@@ -915,7 +915,7 @@ attributes:
           - yang_name: access-config/access-option/acl-name/acl-name
             xpath: access-config/acl-name
             tf_name: access_acl_name
-            example: ACL1
+            example: SNMP-GROUP-ACL1
       - yang_name: security-model/v3/v3/security-level-list-context
         xpath: v3/security-level-list-context
         tf_name: v3_security_context
@@ -953,7 +953,7 @@ attributes:
           - yang_name: access-config/access-option/acl-name/acl-name
             xpath: access-config/acl-name
             tf_name: access_acl_name
-            example: ACL1
+            example: SNMP-GROUP-ACL1
   - yang_name: Cisco-IOS-XE-snmp:user/names
     tf_name: users
     type: List

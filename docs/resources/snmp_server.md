@@ -141,7 +141,7 @@ resource "iosxe_snmp_server" "example" {
           write_node      = "VIEW2"
           notify_node     = "VIEW3"
           access_ipv6_acl = "V6ACL1"
-          access_acl_name = "ACL1"
+          access_acl_name = "SNMP-GROUP-ACL1"
         }
       ]
       v3_security_context = [
@@ -152,7 +152,7 @@ resource "iosxe_snmp_server" "example" {
           write_node      = "VIEW2"
           notify_node     = "VIEW3"
           access_ipv6_acl = "V6ACL1"
-          access_acl_name = "ACL1"
+          access_acl_name = "SNMP-GROUP-ACL1"
         }
       ]
     }
