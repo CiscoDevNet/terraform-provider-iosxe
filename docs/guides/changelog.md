@@ -9,6 +9,7 @@ description: |-
 
 ## Unreleased
 
+- Add `iosxe_snmp` resource and data source for the global `snmp` configuration, with the `ifindex_persist` attribute (`snmp ifmib ifindex persist`). On IOS-XE 17.15, `ifindex_persist` of `iosxe_snmp_server` (`snmp-server ifindex persist`) is accepted by the device but not stored, so it shows a change on every plan; use the new attribute instead
 - BREAKING CHANGE: Change `console.transport_output`, `vty.transport_input` and `vty.transport_output` of `iosxe_line` resource and data source from Lists to Sets. IOS-XE stores the protocols in its own order (for example `transport output telnet ssh`), although the YANG leaf-lists are `ordered-by user`, so a list in any other order planned a change on every run
 - Add `mcs_rates` and `band_select_client_mid_rssi` attributes to `iosxe_wireless_rf_profile` resource and data source
 - Fix the upper bound of `band_select_client_rssi`, `coverage_data_rssi_threshold`, `coverage_voice_rssi_threshold` and `tx_power_v1_threshold` of `iosxe_wireless_rf_profile`, which accepted positive values

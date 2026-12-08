@@ -94,7 +94,7 @@ func (r *SNMPServerResource) Schema(ctx context.Context, req resource.SchemaRequ
 				Optional:            true,
 			},
 			"ifindex_persist": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Persist interface indices").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Persist interface indices (`snmp-server ifindex persist`). On IOS-XE 17.15 the device accepts this command but stores nothing, so the attribute shows a change on every plan. Use `ifindex_persist` of `iosxe_snmp` (`snmp ifmib ifindex persist`) instead.").String,
 				Optional:            true,
 			},
 			"location": schema.StringAttribute{

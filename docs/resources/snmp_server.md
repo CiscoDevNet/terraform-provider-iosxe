@@ -356,7 +356,7 @@ resource "iosxe_snmp_server" "example" {
 - `enable_traps_vtp` (Boolean)
 - `groups` (Attributes List) Define a User Security Model group (see [below for nested schema](#nestedatt--groups))
 - `hosts` (Attributes List) Specify hosts keyed by (ip-address, community-or-user) (see [below for nested schema](#nestedatt--hosts))
-- `ifindex_persist` (Boolean) Persist interface indices
+- `ifindex_persist` (Boolean) Persist interface indices (`snmp-server ifindex persist`). On IOS-XE 17.15 the device accepts this command but stores nothing, so the attribute shows a change on every plan. Use `ifindex_persist` of `iosxe_snmp` (`snmp ifmib ifindex persist`) instead.
 - `location` (String) Text for mib object sysLocation
 - `packetsize` (Number) Largest SNMP packet size
   - Range: `484`-`17892`

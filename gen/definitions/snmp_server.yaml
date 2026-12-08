@@ -8,6 +8,7 @@ attributes:
   - yang_name: Cisco-IOS-XE-snmp:contact
     example: Contact1
   - yang_name: Cisco-IOS-XE-snmp:ifindex/persist
+    description: "Persist interface indices (`snmp-server ifindex persist`). On IOS-XE 17.15 the device accepts this command but stores nothing, so the attribute shows a change on every plan. Use `ifindex_persist` of `iosxe_snmp` (`snmp ifmib ifindex persist`) instead."
     example: true
     test_tags: [IOSXE1712]
   - yang_name: Cisco-IOS-XE-snmp:location
