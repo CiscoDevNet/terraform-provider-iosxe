@@ -949,31 +949,13 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Ipv6DhcpRelayOptionVpn = types.BoolNull()
 	}
+	Ipv6LinkLocalAddressesKeys := [...]string{"address"}
+	// Keys with a normalize option match when they are the same value in another form (for example another case)
+	Ipv6LinkLocalAddressesKeyNormalize := [...]func(string) string{helpers.NormalizeIPv6Address}
+	Ipv6LinkLocalAddressesItems := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/link-local-address"), Ipv6LinkLocalAddressesKeys[:], Ipv6LinkLocalAddressesKeyNormalize[:])
 	for i := range data.Ipv6LinkLocalAddresses {
-		keys := [...]string{"address"}
-		keyValues := [...]string{data.Ipv6LinkLocalAddresses[i].Address.ValueString()}
-		keyNormalize := [...]func(string) string{helpers.NormalizeIPv6Address}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/link-local-address").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					// Keys with a normalize option match when they are the same value in another form (for example another case)
-					if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6LinkLocalAddressesKeyValues := [...]string{data.Ipv6LinkLocalAddresses[i].Address.ValueString()}
+		r := Ipv6LinkLocalAddressesItems[helpers.NormalizedCompositeKey(Ipv6LinkLocalAddressesKeyNormalize[:], Ipv6LinkLocalAddressesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "address"); value.Exists() && !data.Ipv6LinkLocalAddresses[i].Address.IsNull() {
 			// Keep the configured form if the device returns the same value in another form (for example another case)
 			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Ipv6LinkLocalAddresses[i].Address.ValueString()) {
@@ -992,31 +974,13 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 			data.Ipv6LinkLocalAddresses[i].LinkLocal = types.BoolNull()
 		}
 	}
+	Ipv6AddressesKeys := [...]string{"prefix"}
+	// Keys with a normalize option match when they are the same value in another form (for example another case)
+	Ipv6AddressesKeyNormalize := [...]func(string) string{helpers.NormalizeIPv6Address}
+	Ipv6AddressesItems := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/prefix-list"), Ipv6AddressesKeys[:], Ipv6AddressesKeyNormalize[:])
 	for i := range data.Ipv6Addresses {
-		keys := [...]string{"prefix"}
-		keyValues := [...]string{data.Ipv6Addresses[i].Prefix.ValueString()}
-		keyNormalize := [...]func(string) string{helpers.NormalizeIPv6Address}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/prefix-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					// Keys with a normalize option match when they are the same value in another form (for example another case)
-					if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6AddressesKeyValues := [...]string{data.Ipv6Addresses[i].Prefix.ValueString()}
+		r := Ipv6AddressesItems[helpers.NormalizedCompositeKey(Ipv6AddressesKeyNormalize[:], Ipv6AddressesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "prefix"); value.Exists() && !data.Ipv6Addresses[i].Prefix.IsNull() {
 			// Keep the configured form if the device returns the same value in another form (for example another case)
 			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Ipv6Addresses[i].Prefix.ValueString()) {

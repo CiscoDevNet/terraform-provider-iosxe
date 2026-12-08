@@ -2206,16 +2206,42 @@ func CompositeKey(values ...string) string {
 // queries at 1000 elements, so every item past the 1000th was silently
 // dropped (#619).
 func CollectListItemsXML(list xmldot.Result, keyNames []string) map[string]xmldot.Result {
+	return CollectListItemsXMLNormalized(list, keyNames, nil)
+}
+
+// CollectListItemsXMLNormalized is CollectListItemsXML for lists whose keys
+// have a normalize option. normalize holds one function per key name (nil for
+// a key that is compared as is), and each key value is normalized before it
+// becomes part of the map key, so a device value in another form (for example
+// another case) still matches. Look items up with NormalizedCompositeKey and
+// the same normalize slice.
+func CollectListItemsXMLNormalized(list xmldot.Result, keyNames []string, normalize []func(string) string) map[string]xmldot.Result {
 	result := make(map[string]xmldot.Result)
 	list.ForEach(func(_ int, match xmldot.Result) bool {
 		keyParts := make([]string, len(keyNames))
 		for i, kn := range keyNames {
 			keyParts[i] = match.Get(removeNamespacePrefix(kn)).String()
 		}
-		result[CompositeKey(keyParts...)] = match
+		result[NormalizedCompositeKey(normalize, keyParts...)] = match
 		return true
 	})
 	return result
+}
+
+// NormalizedCompositeKey is CompositeKey after applying normalize[i], when it
+// is set, to values[i].
+func NormalizedCompositeKey(normalize []func(string) string, values ...string) string {
+	if len(normalize) == 0 {
+		return CompositeKey(values...)
+	}
+	parts := make([]string, len(values))
+	for i, v := range values {
+		if i < len(normalize) && normalize[i] != nil {
+			v = normalize[i](v)
+		}
+		parts[i] = v
+	}
+	return CompositeKey(parts...)
 }
 
 // IsListPath checks if an XPath represents a list item (ends with a predicate).

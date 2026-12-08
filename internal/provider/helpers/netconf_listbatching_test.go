@@ -486,3 +486,39 @@ func TestCollectListItemsXML_Missing(t *testing.T) {
 		t.Errorf("collected %d items for a missing instance, want 0", len(items))
 	}
 }
+
+// TestCollectListItemsXMLNormalized checks that keys with a normalize option
+// match a device value in another form, on both the collect side and the
+// lookup side, and that keys without one are still compared as is.
+func TestCollectListItemsXMLNormalized(t *testing.T) {
+	raw := `<prefix-list><prefix>2001:DB8::1/64</prefix><anycast/></prefix-list>` +
+		`<prefix-list><prefix>2001:db8:0:1::1/64</prefix><eui-64/></prefix-list>`
+	normalize := []func(string) string{NormalizeIPv6Address}
+
+	items := CollectListItemsXMLNormalized(listIn(raw, "prefix-list"), []string{"prefix"}, normalize)
+	if len(items) != 2 {
+		t.Fatalf("collected %d items, want 2", len(items))
+	}
+	if !items[NormalizedCompositeKey(normalize, "2001:db8::1/64")].Get("anycast").Exists() {
+		t.Errorf("lowercase lookup missed the uppercase device entry")
+	}
+	if !items[NormalizedCompositeKey(normalize, "2001:DB8:0:1:0:0:0:1/64")].Get("eui-64").Exists() {
+		t.Errorf("uncompressed uppercase lookup missed the compressed device entry")
+	}
+
+	// A nil normalizer leaves that key compared exactly
+	mixed := []func(string) string{nil, NormalizeMACAddress}
+	raw = `<entry><name>A</name><mac>00:53:00:00:00:AA</mac><x>1</x></entry>`
+	items = CollectListItemsXMLNormalized(listIn(raw, "entry"), []string{"name", "mac"}, mixed)
+	if !items[NormalizedCompositeKey(mixed, "A", "00:53:00:00:00:aa")].Get("x").Exists() {
+		t.Errorf("normalized MAC lookup missed the entry")
+	}
+	if items[NormalizedCompositeKey(mixed, "a", "00:53:00:00:00:aa")].Exists() {
+		t.Errorf("key without a normalizer matched in another case")
+	}
+
+	// No normalizers is the same as CompositeKey
+	if NormalizedCompositeKey(nil, "a", "b") != CompositeKey("a", "b") {
+		t.Errorf("NormalizedCompositeKey(nil, ...) differs from CompositeKey")
+	}
+}

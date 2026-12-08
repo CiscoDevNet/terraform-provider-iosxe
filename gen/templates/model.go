@@ -533,44 +533,19 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 	{{- else if or (eq .Type "List") (eq .Type "Set")}}
 	{{- $list := (toGoName .TfName)}}
 	{{- if not (hasWriteOnlyId .Attributes)}}
-	{{- if not (hasNormalizeId .Attributes)}}
 	{{$list}}Keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
+	{{- if hasNormalizeId .Attributes}}
+	// Keys with a normalize option match when they are the same value in another form (for example another case)
+	{{$list}}KeyNormalize := [...]func(string) string{ {{range .Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
+	{{$list}}Items := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"), {{$list}}Keys[:], {{$list}}KeyNormalize[:])
+	{{- else}}
 	{{$list}}Items := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"), {{$list}}Keys[:])
 	{{- end}}
 	for i := range data.{{$list}} {
-		{{- if hasNormalizeId .Attributes}}
-		keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
-		keyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
-		{{- if hasNormalizeId .Attributes}}
-		keyNormalize := [...]func(string) string{ {{range .Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
-		{{- end}}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					{{- if hasNormalizeId .Attributes}}
-					// Keys with a normalize option match when they are the same value in another form (for example another case)
-					if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
-					{{- else}}
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-					{{- end}}
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
-		{{- else}}
 		{{$list}}KeyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+		{{- if hasNormalizeId .Attributes}}
+		r := {{$list}}Items[helpers.NormalizedCompositeKey({{$list}}KeyNormalize[:], {{$list}}KeyValues[:]...)]
+		{{- else}}
 		r := {{$list}}Items[helpers.CompositeKey({{$list}}KeyValues[:]...)]
 		{{- end}}
 
@@ -644,44 +619,19 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 		{{- else if or (eq .Type "List") (eq .Type "Set")}}
 		{{- $clist := (toGoName .TfName)}}
 		{{- if not (hasWriteOnlyId .Attributes)}}
-		{{- if not (hasNormalizeId .Attributes)}}
 		{{$clist}}Keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
+		{{- if hasNormalizeId .Attributes}}
+		// Keys with a normalize option match when they are the same value in another form (for example another case)
+		{{$clist}}KeyNormalize := [...]func(string) string{ {{range .Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
+		{{$clist}}Items := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(r, "{{.XPath}}"), {{$clist}}Keys[:], {{$clist}}KeyNormalize[:])
+		{{- else}}
 		{{$clist}}Items := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "{{.XPath}}"), {{$clist}}Keys[:])
 		{{- end}}
 		for ci := range data.{{$list}}[i].{{$clist}} {
-			{{- if hasNormalizeId .Attributes}}
-			keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
-			keyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
-			{{- if hasNormalizeId .Attributes}}
-			keyNormalize := [...]func(string) string{ {{range .Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
-			{{- end}}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "{{.XPath}}").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						{{- if hasNormalizeId .Attributes}}
-						// Keys with a normalize option match when they are the same value in another form (for example another case)
-						if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
-						{{- else}}
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-						{{- end}}
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
-			{{- else}}
 			{{$clist}}KeyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+			{{- if hasNormalizeId .Attributes}}
+			cr := {{$clist}}Items[helpers.NormalizedCompositeKey({{$clist}}KeyNormalize[:], {{$clist}}KeyValues[:]...)]
+			{{- else}}
 			cr := {{$clist}}Items[helpers.CompositeKey({{$clist}}KeyValues[:]...)]
 			{{- end}}
 

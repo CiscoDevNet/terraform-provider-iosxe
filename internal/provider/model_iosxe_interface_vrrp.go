@@ -378,31 +378,13 @@ func (data *InterfaceVRRP) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Ipv6PrimaryAddress = types.StringNull()
 	}
+	Ipv6PrefixesKeys := [...]string{"prefix"}
+	// Keys with a normalize option match when they are the same value in another form (for example another case)
+	Ipv6PrefixesKeyNormalize := [...]func(string) string{helpers.NormalizeIPv6Address}
+	Ipv6PrefixesItems := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/address/ipv6-prefix"), Ipv6PrefixesKeys[:], Ipv6PrefixesKeyNormalize[:])
 	for i := range data.Ipv6Prefixes {
-		keys := [...]string{"prefix"}
-		keyValues := [...]string{data.Ipv6Prefixes[i].Prefix.ValueString()}
-		keyNormalize := [...]func(string) string{helpers.NormalizeIPv6Address}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/address/ipv6-prefix").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					// Keys with a normalize option match when they are the same value in another form (for example another case)
-					if v.Get(keys[ik]).String() == keyValues[ik] || (keyNormalize[ik] != nil && keyNormalize[ik](v.Get(keys[ik]).String()) == keyNormalize[ik](keyValues[ik])) {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6PrefixesKeyValues := [...]string{data.Ipv6Prefixes[i].Prefix.ValueString()}
+		r := Ipv6PrefixesItems[helpers.NormalizedCompositeKey(Ipv6PrefixesKeyNormalize[:], Ipv6PrefixesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "prefix"); value.Exists() && !data.Ipv6Prefixes[i].Prefix.IsNull() {
 			// Keep the configured form if the device returns the same value in another form (for example another case)
 			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Ipv6Prefixes[i].Prefix.ValueString()) {
