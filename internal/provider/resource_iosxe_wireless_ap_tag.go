@@ -64,7 +64,7 @@ func (r *WirelessAPTagResource) Metadata(_ context.Context, req resource.Metadat
 func (r *WirelessAPTagResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "This resource can manage the static tag assignment of a single access point (`ap <mac>`). The `mac` must be in lowercase colon form (e.g. `00:53:00:03:00:01`), as the device stores and returns it that way. Tags left unset fall back to `default-policy-tag`, `default-site-tag` and `default-rf-tag`; the device does not return a tag that is explicitly set to its default name, so leave such tags unset instead.",
+		MarkdownDescription: "This resource can manage the static tag assignment of a single access point (`ap <mac>`). The `mac` is in colon form (e.g. `00:53:00:03:00:01`); the device stores it in lowercase, and either case can be configured. Tags left unset fall back to `default-policy-tag`, `default-site-tag` and `default-rf-tag`; the device does not return a tag that is explicitly set to its default name, so leave such tags unset instead.",
 
 		Attributes: map[string]schema.Attribute{
 			"device": schema.StringAttribute{
@@ -93,6 +93,7 @@ func (r *WirelessAPTagResource) Schema(ctx context.Context, req resource.SchemaR
 				},
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
+					helpers.UseMACNormalization(),
 				},
 			},
 			"policy_tag": schema.StringAttribute{
@@ -374,7 +375,7 @@ func (r *WirelessAPTagResource) ImportState(ctx context.Context, req resource.Im
 		)
 		return
 	}
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("mac"), idParts[0])...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("mac"), helpers.NormalizeMACAddress(idParts[0]))...)
 	if len(idParts) == 2 {
 		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("device"), idParts[len(idParts)-1])...)
 	}

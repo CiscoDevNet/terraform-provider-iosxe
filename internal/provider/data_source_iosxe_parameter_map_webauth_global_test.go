@@ -24,6 +24,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -37,7 +38,7 @@ func TestAccDataSourceIosxeParameterMapWebauthGlobal(t *testing.T) {
 	}
 	var checks []resource.TestCheckFunc
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_parameter_map_webauth_global.test", "virtual_ip_ipv4", "192.0.2.1"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_parameter_map_webauth_global.test", "virtual_ip_ipv6", "2001:db8::1"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_parameter_map_webauth_global.test", "virtual_ip_ipv6", "2001:db8::1", helpers.NormalizeIPv6Address))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,

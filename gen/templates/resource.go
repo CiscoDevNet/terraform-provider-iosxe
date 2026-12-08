@@ -147,16 +147,16 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 				{{- if or .Id .Reference .RequiresReplace}}
 				PlanModifiers: []planmodifier.{{.Type}}{
 					{{snakeCase .Type}}planmodifier.RequiresReplace(),
-					{{- if .NormalizeIPv6}}
-					helpers.UseIPv6Normalization(),
+					{{- if .Normalize}}
+					{{normalizePlanModifier .Normalize}},
 					{{- end}}
 					{{- if .NormalizeASN}}
 					helpers.UseAsnNormalization(),
 					{{- end}}
 				},
-				{{- else if .NormalizeIPv6}}
+				{{- else if .Normalize}}
 				PlanModifiers: []planmodifier.String{
-					helpers.UseIPv6Normalization(),
+					{{normalizePlanModifier .Normalize}},
 				},
 				{{- else if .NormalizeASN}}
 				PlanModifiers: []planmodifier.String{
@@ -223,9 +223,9 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 								int64validator.Between({{.MinInt}}, {{.MaxInt}}),
 							},
 							{{- end}}
-							{{- if .NormalizeIPv6}}
+							{{- if .Normalize}}
 							PlanModifiers: []planmodifier.String{
-								helpers.UseIPv6Normalization(),
+								{{normalizePlanModifier .Normalize}},
 							},
 							{{- end}}
 							{{- if .NormalizeASN}}
@@ -293,9 +293,9 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 											int64validator.Between({{.MinInt}}, {{.MaxInt}}),
 										},
 										{{- end}}
-										{{- if .NormalizeIPv6}}
+										{{- if .Normalize}}
 										PlanModifiers: []planmodifier.String{
-											helpers.UseIPv6Normalization(),
+											{{normalizePlanModifier .Normalize}},
 										},
 										{{- end}}
 										{{- if .NormalizeASN}}
@@ -779,7 +779,7 @@ func (r *{{camelCase .Name}}Resource) ImportState(ctx context.Context, req resou
 	}
 
 	{{- range $index, $attr := (importAttributes .)}}
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("{{.TfName}}"), {{if eq .Type "Bool"}}helpers.Must(strconv.ParseBool(idParts[{{$index}}])){{else if eq .Type "Int64"}}helpers.Must(strconv.ParseInt(idParts[{{$index}}], 10, 64)){{else if eq .Type "Float64"}}helpers.Must(strconv.ParseFloat(idParts[{{$index}}])){{else if .NormalizeIPv6}}helpers.NormalizeIPv6Address(idParts[{{$index}}]){{else}}idParts[{{$index}}]{{end}})...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("{{.TfName}}"), {{if eq .Type "Bool"}}helpers.Must(strconv.ParseBool(idParts[{{$index}}])){{else if eq .Type "Int64"}}helpers.Must(strconv.ParseInt(idParts[{{$index}}], 10, 64)){{else if eq .Type "Float64"}}helpers.Must(strconv.ParseFloat(idParts[{{$index}}])){{else if .Normalize}}{{normalizer .Normalize}}(idParts[{{$index}}]){{else}}idParts[{{$index}}]{{end}})...)
 	{{- end}}
 	if len(idParts) == {{add (len (importAttributes .)) 1}} {
 		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("device"), idParts[len(idParts)-1])...)

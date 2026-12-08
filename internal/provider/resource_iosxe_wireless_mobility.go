@@ -87,10 +87,13 @@ func (r *WirelessMobilityResource) Schema(ctx context.Context, req resource.Sche
 				},
 			},
 			"mac_address": schema.StringAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Mobility local MAC address, in lowercase colon form (the controller stores it in lowercase). The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Mobility local MAC address, in colon form. The controller stores it in lowercase; either case can be configured. The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan").String,
 				Optional:            true,
 				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-f]{2}(:[0-9a-f]{2}){5}$`), ""),
+					stringvalidator.RegexMatches(regexp.MustCompile(`[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}`), ""),
+				},
+				PlanModifiers: []planmodifier.String{
+					helpers.UseMACNormalization(),
 				},
 			},
 			"group_keepalive_interval": schema.Int64Attribute{
@@ -120,10 +123,13 @@ func (r *WirelessMobilityResource) Schema(ctx context.Context, req resource.Sche
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"mac_address": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Mobility peer MAC address, in lowercase colon form (the controller stores it in lowercase).").String,
+							MarkdownDescription: helpers.NewAttributeDescription("Mobility peer MAC address, in colon form. The controller stores it in lowercase; either case can be configured.").String,
 							Required:            true,
 							Validators: []validator.String{
-								stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-f]{2}(:[0-9a-f]{2}){5}$`), ""),
+								stringvalidator.RegexMatches(regexp.MustCompile(`[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}`), ""),
+							},
+							PlanModifiers: []planmodifier.String{
+								helpers.UseMACNormalization(),
 							},
 						},
 						"ip": schema.StringAttribute{

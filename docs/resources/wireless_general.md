@@ -31,7 +31,7 @@ resource "iosxe_wireless_general" "example" {
   broadcast                            = true
   exclusionlist = [
     {
-      mac         = "00:00:00:00:00:01"
+      mac         = "00:00:00:00:0A:01"
       description = "NAC-TEST"
     }
   ]
@@ -72,7 +72,7 @@ resource "iosxe_wireless_general" "example" {
 
 Required:
 
-- `mac` (String) Client MAC address, in colon format (for example `00:00:00:00:00:01`).
+- `mac` (String) Client MAC address, in colon format (for example `00:00:00:00:00:01`). The controller stores it in lowercase; either case can be configured.
 
 Optional:
 

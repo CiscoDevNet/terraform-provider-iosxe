@@ -12,10 +12,9 @@ attributes:
     example: S1-MOBILITY
   - yang_name: mac-address
     tf_name: mac_address
-    description: Mobility local MAC address, in lowercase colon form (the controller stores it in lowercase). The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan
-    string_patterns:
-      - '^[0-9a-f]{2}(:[0-9a-f]{2}){5}$'
-    example: 00:00:00:00:0c:01
+    description: Mobility local MAC address, in colon form. The controller stores it in lowercase; either case can be configured. The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan
+    normalize: mac
+    example: 00:00:00:00:0C:01
   - yang_name: mobility-keepalive-interval
     tf_name: group_keepalive_interval
     description: Mobility group keepalive interval in seconds. The default 10 is not returned on read, so leave the attribute unset for the default; setting 10 shows a change on every plan
@@ -36,10 +35,9 @@ attributes:
       - yang_name: mac-addr
         tf_name: mac_address
         id: true
-        description: Mobility peer MAC address, in lowercase colon form (the controller stores it in lowercase).
-        string_patterns:
-          - '^[0-9a-f]{2}(:[0-9a-f]{2}){5}$'
-        example: 00:00:00:00:0a:20
+        description: Mobility peer MAC address, in colon form. The controller stores it in lowercase; either case can be configured.
+        normalize: mac
+        example: 00:00:00:00:0A:20
       - yang_name: ip-address
         tf_name: ip
         mandatory: true

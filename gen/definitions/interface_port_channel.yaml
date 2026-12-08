@@ -227,7 +227,7 @@ attributes:
     attributes:
       - yang_name: address
         id: true
-        normalize_ipv6: true
+        normalize: ipv6
         example: fe80::64
       - yang_name: link-local
         example: true
@@ -237,7 +237,7 @@ attributes:
     attributes:
       - yang_name: prefix
         id: true
-        normalize_ipv6: true
+        normalize: ipv6
         example: 2224:DB8::/32
       - yang_name: eui-64
         example: true

@@ -77,9 +77,10 @@ attributes:
     attributes:
       - yang_name: mac-addr
         tf_name: mac
-        description: Client MAC address, in colon format (for example `00:00:00:00:00:01`).
+        description: Client MAC address, in colon format (for example `00:00:00:00:00:01`). The controller stores it in lowercase; either case can be configured.
         id: true
-        example: 00:00:00:00:00:01
+        normalize: mac
+        example: 00:00:00:00:0A:01
       - yang_name: description
         tf_name: description
         description: Description of the excluded client (`wireless exclusionlist <mac> description`).

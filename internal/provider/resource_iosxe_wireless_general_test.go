@@ -25,6 +25,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -38,6 +39,8 @@ func TestAccIosxeWirelessGeneral(t *testing.T) {
 		t.Skip("skipping test, set environment variable C9800_GLOBAL")
 	}
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "mfp", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "mfp_ap_impersonation", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "ap_upgrade_staggered", "ap-staggered-upgrade-percent-5"))
@@ -53,7 +56,8 @@ func TestAccIosxeWirelessGeneral(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "multicast_group_ipv4_address", "239.1.1.1"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "multicast_non_ip", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "broadcast", "true"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "exclusionlist.0.mac", "00:00:00:00:00:01"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "exclusionlist.0.mac", "00:00:00:00:0A:01"))
+	importNormalizedChecks["exclusionlist.0.mac"] = normalizedCheck{"00:00:00:00:0A:01", helpers.NormalizeMACAddress}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_general.test", "exclusionlist.0.description", "NAC-TEST"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
@@ -71,7 +75,8 @@ func TestAccIosxeWirelessGeneral(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeWirelessGeneralImportStateIdFunc("iosxe_wireless_general.test"),
-				ImportStateVerifyIgnore: []string{},
+				ImportStateVerifyIgnore: []string{"exclusionlist.0.mac"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_wireless_general", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},
@@ -124,7 +129,7 @@ func testAccIosxeWirelessGeneralConfig_all() string {
 	config += `	multicast_non_ip = true` + "\n"
 	config += `	broadcast = true` + "\n"
 	config += `	exclusionlist = [{` + "\n"
-	config += `		mac = "00:00:00:00:00:01"` + "\n"
+	config += `		mac = "00:00:00:00:0A:01"` + "\n"
 	config += `		description = "NAC-TEST"` + "\n"
 	config += `	}]` + "\n"
 	config += `}` + "\n"

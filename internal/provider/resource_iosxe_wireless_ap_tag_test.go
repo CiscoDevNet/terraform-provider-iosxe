@@ -25,6 +25,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -38,7 +39,10 @@ func TestAccIosxeWirelessAPTag(t *testing.T) {
 		t.Skip("skipping test, set environment variable C9800")
 	}
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tag.test", "mac", "00:53:00:03:00:01"))
+	importNormalizedChecks["mac"] = normalizedCheck{"00:53:00:03:00:01", helpers.NormalizeMACAddress}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tag.test", "policy_tag", "S3-PT-TEST"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tag.test", "site_tag", "S3-ST-TEST"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tag.test", "rf_tag", "S3-RT-TEST"))
@@ -58,7 +62,8 @@ func TestAccIosxeWirelessAPTag(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeWirelessAPTagImportStateIdFunc("iosxe_wireless_ap_tag.test"),
-				ImportStateVerifyIgnore: []string{},
+				ImportStateVerifyIgnore: []string{"mac"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_wireless_ap_tag", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},

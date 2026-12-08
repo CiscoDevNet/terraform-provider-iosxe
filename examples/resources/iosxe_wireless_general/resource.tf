@@ -16,7 +16,7 @@ resource "iosxe_wireless_general" "example" {
   broadcast                            = true
   exclusionlist = [
     {
-      mac         = "00:00:00:00:00:01"
+      mac         = "00:00:00:00:0A:01"
       description = "NAC-TEST"
     }
   ]

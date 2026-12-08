@@ -22,7 +22,6 @@ import (
 	"os"
 	"testing"
 
-	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -54,22 +53,30 @@ func testAccPreCheck(t *testing.T) {
 	}
 }
 
-// testAccCheckResourceAttrIPv6 checks that an attribute holds the expected IPv6 address or prefix,
-// ignoring differences in case or compression (used for attributes with normalize_ipv6).
-func testAccCheckResourceAttrIPv6(name, key, expected string) resource.TestCheckFunc {
+// testAccCheckResourceAttrNormalized checks that an attribute holds the expected value, comparing
+// both in the canonical form returned by normalize (used for attributes with a normalize option,
+// which the device can return in another form, for example in another case).
+func testAccCheckResourceAttrNormalized(name, key, expected string, normalize func(string) string) resource.TestCheckFunc {
 	return resource.TestCheckResourceAttrWith(name, key, func(value string) error {
-		if helpers.NormalizeIPv6Address(value) != helpers.NormalizeIPv6Address(expected) {
-			return fmt.Errorf("attribute '%s' expected %q (normalized %q), got %q", key, expected, helpers.NormalizeIPv6Address(expected), value)
+		if normalize(value) != normalize(expected) {
+			return fmt.Errorf("attribute '%s' expected %q (normalized %q), got %q", key, expected, normalize(expected), value)
 		}
 		return nil
 	})
 }
 
-// testAccCheckImportStateIPv6 returns an ImportStateCheckFunc that verifies the imported
-// normalize_ipv6 attributes of resources of type resourceType against their expected values,
-// ignoring differences in case or compression. These attributes are excluded from
-// ImportStateVerify, as import stores the device form of the value.
-func testAccCheckImportStateIPv6(resourceType string, expected map[string]string) resource.ImportStateCheckFunc {
+// normalizedCheck is the expected value of an attribute with a normalize option after import,
+// and the function that returns its canonical form.
+type normalizedCheck struct {
+	want      string
+	normalize func(string) string
+}
+
+// testAccCheckImportStateNormalized returns an ImportStateCheckFunc that verifies the imported
+// attributes with a normalize option of resources of type resourceType against their expected
+// values in canonical form. These attributes are excluded from ImportStateVerify, as import stores
+// the device form of the value.
+func testAccCheckImportStateNormalized(resourceType string, expected map[string]normalizedCheck) resource.ImportStateCheckFunc {
 	return func(states []*terraform.InstanceState) error {
 		found := false
 		for _, s := range states {
@@ -77,13 +84,13 @@ func testAccCheckImportStateIPv6(resourceType string, expected map[string]string
 				continue
 			}
 			found = true
-			for key, want := range expected {
+			for key, c := range expected {
 				got, ok := s.Attributes[key]
 				if !ok {
 					return fmt.Errorf("imported %s: attribute '%s' not found", resourceType, key)
 				}
-				if helpers.NormalizeIPv6Address(got) != helpers.NormalizeIPv6Address(want) {
-					return fmt.Errorf("imported %s: attribute '%s' expected %q (normalized %q), got %q", resourceType, key, want, helpers.NormalizeIPv6Address(want), got)
+				if c.normalize(got) != c.normalize(c.want) {
+					return fmt.Errorf("imported %s: attribute '%s' expected %q (normalized %q), got %q", resourceType, key, c.want, c.normalize(c.want), got)
 				}
 			}
 		}

@@ -32,7 +32,7 @@ data "iosxe_wireless_mobility" "example" {
 - `group_members` (Attributes List) Mobility group members (peers), up to 72. Each member `ip` must be unique (see [below for nested schema](#nestedatt--group_members))
 - `group_name` (String) Local mobility group name. The default `default` is not returned on read, so leave the attribute unset for the default; setting `default` shows a change on every plan
 - `id` (String) The path of the retrieved object.
-- `mac_address` (String) Mobility local MAC address, in lowercase colon form (the controller stores it in lowercase). The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan
+- `mac_address` (String) Mobility local MAC address, in colon form. The controller stores it in lowercase; either case can be configured. The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan
 
 <a id="nestedatt--group_members"></a>
 ### Nested Schema for `group_members`
@@ -42,6 +42,6 @@ Read-Only:
 - `data_link_encryption` (Boolean) Peer data link encryption status
 - `group` (String) Peer group name
 - `ip` (String) Peer IP address. Must be unique across members and in the same address family as `public_ip`. The controller refuses to change it on an existing member.
-- `mac_address` (String) Mobility peer MAC address, in lowercase colon form (the controller stores it in lowercase).
+- `mac_address` (String) Mobility peer MAC address, in colon form. The controller stores it in lowercase; either case can be configured.
 - `public_ip` (String) Peer public IP address. If omitted, a member configured through this resource is stored with public IP `0.0.0.0`, unlike the `wireless mobility group member` CLI, where it defaults to `ip`. Set it equal to `ip` to match the CLI behaviour. Do not set `0.0.0.0`, which is not returned on read and shows a change on every plan. The controller refuses to change it on an existing member.
 - `ssc_hash` (String) Peer SSC hash, the SHA-1 hash of the peer's self-signed certificate (40 hexadecimal characters). Needed only when the peer uses a self-signed certificate, such as a Catalyst 9800-CL. The controller requires exactly 40 characters and stores the value in the case given.
