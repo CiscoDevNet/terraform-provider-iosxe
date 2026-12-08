@@ -72,7 +72,7 @@ resource "iosxe_wireless_general" "example" {
 
 Required:
 
-- `mac` (String) Client MAC address, in lowercase colon form (for example `00:00:00:00:00:01`). The controller stores it in lowercase, so an uppercase MAC would show a change on every plan.
+- `mac` (String) Client MAC address, in lowercase colon form (for example `00:00:00:00:00:01`). The controller stores it in lowercase, so an uppercase MAC is rejected.
 
 Optional:
 
