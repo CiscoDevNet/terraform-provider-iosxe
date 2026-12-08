@@ -116,7 +116,7 @@ Optional:
 - `ip_secondary_addresses` (Attributes List) Secondary virtual IPv4 addresses (see [below for nested schema](#nestedatt--standby_list--ip_secondary_addresses))
 - `ipv6_addresses` (Attributes List) IPv6 global unicast prefix addresses (see [below for nested schema](#nestedatt--standby_list--ipv6_addresses))
 - `ipv6_link_local` (String) IPv6 link-local address or autoconfig
-- `mac_address` (String) Virtual MAC address
+- `mac_address` (String) Virtual MAC address. The device refuses it together with `use_bia`.
 - `name` (String) Redundancy name string
 - `preempt` (Boolean) Overthrow lower priority Active routers
 - `preempt_delay_minimum` (Number) Minimum preempt delay in seconds

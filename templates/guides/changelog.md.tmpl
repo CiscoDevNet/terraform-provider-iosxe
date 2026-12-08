@@ -9,6 +9,7 @@ description: |-
 
 ## Unreleased
 
+- Fix the example of `standby_list.mac_address` of `iosxe_interface_hsrp`, which was a reserved HSRP virtual MAC address that the device refuses, and document that it cannot be combined with `use_bia`
 - Require a lowercase MAC address in `exclusionlist.mac` of `iosxe_wireless_general` resource. The controller stores exclusion-list MACs in lowercase, so an uppercase MAC never matched on read and planned a create on every run; a configuration with an uppercase MAC now fails validation, so write it in lowercase
 - BREAKING CHANGE: `groups.v3_security` of `iosxe_snmp_server` resource and data source now uses the `security-level-list-config` YANG list, and the new `groups.v3_security_context` list uses `security-level-list-context`. `v3_security.context_node` is removed; configure security levels with a context in `v3_security_context` (`security_level` and `context`). IOS-XE 17.15 deprecates the `security-level-list` YANG list the attribute used, and the device no longer returns `access-config` there, so `access_acl_name`, `access_standard_acl` and `access_ipv6_acl` showed a change on every plan
 - Add `iosxe_snmp` resource and data source for the global `snmp` configuration, with the `ifindex_persist` attribute (`snmp ifmib ifindex persist`). On IOS-XE 17.15, `ifindex_persist` of `iosxe_snmp_server` (`snmp-server ifindex persist`) is accepted by the device but not stored, so it shows a change on every plan; use the new attribute instead

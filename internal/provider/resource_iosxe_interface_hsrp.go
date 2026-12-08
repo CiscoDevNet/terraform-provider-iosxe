@@ -272,7 +272,7 @@ func (r *InterfaceHSRPResource) Schema(ctx context.Context, req resource.SchemaR
 							},
 						},
 						"mac_address": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Virtual MAC address").String,
+							MarkdownDescription: helpers.NewAttributeDescription("Virtual MAC address. The device refuses it together with `use_bia`.").String,
 							Optional:            true,
 						},
 						"name": schema.StringAttribute{
