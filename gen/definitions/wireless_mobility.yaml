@@ -14,6 +14,8 @@ attributes:
     tf_name: mac_address
     description: Mobility local MAC address, in colon form. The controller stores it in lowercase; either case can be configured. The default `00:00:00:00:00:00` is not returned on read, so leave the attribute unset for the default; setting it shows a change on every plan
     normalize: mac
+    string_patterns:
+      - '^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$'
     example: 00:00:00:00:0C:01
   - yang_name: mobility-keepalive-interval
     tf_name: group_keepalive_interval
@@ -37,6 +39,8 @@ attributes:
         id: true
         description: Mobility peer MAC address, in colon form. The controller stores it in lowercase; either case can be configured.
         normalize: mac
+        string_patterns:
+          - '^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$'
         example: 00:00:00:00:0A:20
       - yang_name: ip-address
         tf_name: ip

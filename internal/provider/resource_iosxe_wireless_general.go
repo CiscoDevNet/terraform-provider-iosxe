@@ -157,7 +157,7 @@ func (r *WirelessGeneralResource) Schema(ctx context.Context, req resource.Schem
 							MarkdownDescription: helpers.NewAttributeDescription("Client MAC address, in colon format (for example `00:00:00:00:00:01`). The controller stores it in lowercase; either case can be configured.").String,
 							Required:            true,
 							Validators: []validator.String{
-								stringvalidator.RegexMatches(regexp.MustCompile(`[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}`), ""),
+								stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$`), ""),
 							},
 							PlanModifiers: []planmodifier.String{
 								helpers.UseMACNormalization(),

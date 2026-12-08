@@ -41,8 +41,8 @@ func TestAccIosxeWirelessAPTag(t *testing.T) {
 	var checks []resource.TestCheckFunc
 	// Attributes with a normalize option are imported in the device form, so they are compared normalized
 	importNormalizedChecks := map[string]normalizedCheck{}
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tag.test", "mac", "00:53:00:03:00:01"))
-	importNormalizedChecks["mac"] = normalizedCheck{"00:53:00:03:00:01", helpers.NormalizeMACAddress}
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tag.test", "mac", "00:53:00:03:00:0A"))
+	importNormalizedChecks["mac"] = normalizedCheck{"00:53:00:03:00:0A", helpers.NormalizeMACAddress}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tag.test", "policy_tag", "S3-PT-TEST"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tag.test", "site_tag", "S3-ST-TEST"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_ap_tag.test", "rf_tag", "S3-RT-TEST"))
@@ -92,7 +92,7 @@ func iosxeWirelessAPTagImportStateIdFunc(resourceName string) resource.ImportSta
 
 func testAccIosxeWirelessAPTagConfig_minimum() string {
 	config := `resource "iosxe_wireless_ap_tag" "test" {` + "\n"
-	config += `	mac = "00:53:00:03:00:01"` + "\n"
+	config += `	mac = "00:53:00:03:00:0A"` + "\n"
 	config += `}` + "\n"
 	return config
 }
@@ -103,7 +103,7 @@ func testAccIosxeWirelessAPTagConfig_minimum() string {
 
 func testAccIosxeWirelessAPTagConfig_all() string {
 	config := `resource "iosxe_wireless_ap_tag" "test" {` + "\n"
-	config += `	mac = "00:53:00:03:00:01"` + "\n"
+	config += `	mac = "00:53:00:03:00:0A"` + "\n"
 	config += `	policy_tag = "S3-PT-TEST"` + "\n"
 	config += `	site_tag = "S3-ST-TEST"` + "\n"
 	config += `	rf_tag = "S3-RT-TEST"` + "\n"

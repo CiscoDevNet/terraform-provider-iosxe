@@ -126,7 +126,7 @@ func (r *WirelessAPLocationResource) Schema(ctx context.Context, req resource.Sc
 							MarkdownDescription: helpers.NewAttributeDescription("AP Ethernet MAC address in colon form (for example `00:53:00:03:00:01`). The controller stores it in lowercase; either case can be configured.").String,
 							Required:            true,
 							Validators: []validator.String{
-								stringvalidator.RegexMatches(regexp.MustCompile(`[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}`), ""),
+								stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$`), ""),
 							},
 							PlanModifiers: []planmodifier.String{
 								helpers.UseMACNormalization(),

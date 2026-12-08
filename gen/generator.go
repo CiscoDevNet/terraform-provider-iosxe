@@ -952,10 +952,15 @@ func parseAttribute(e *yang.Entry, attr *YamlConfigAttribute) {
 // lowercase, and their YANG patterns accept either case.
 var macYangTypes = []string{"mac-address", "cisco-mac-address-type"}
 
-// validateNormalize checks the normalize option of every attribute of config, and fails the
-// generation for a MAC address attribute that neither normalizes its values (normalize: mac) nor
+// validateNormalize checks the normalize option of every attribute of config, and reports (main fails
+// the generation) a MAC address attribute that neither normalizes its values (normalize: mac) nor
 // restricts them with its own string_patterns. Without either, a value in another case than the
 // device stores is configured but never matches on read, so it shows a change on every plan.
+//
+// The check only sees leaves whose YANG type is one of macYangTypes. It cannot detect MAC addresses
+// in leaves typed plain string, in unions or in leafrefs to a MAC key, and it accepts any
+// string_patterns from the definition, including one that allows uppercase. Bulk map keys are not
+// normalized.
 func validateNormalize(config YamlConfig) []string {
 	var errs []string
 	var walk func(prefix string, attributes []YamlConfigAttribute)
