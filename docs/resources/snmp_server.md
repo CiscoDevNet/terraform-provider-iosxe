@@ -137,11 +137,22 @@ resource "iosxe_snmp_server" "example" {
       v3_security = [
         {
           security_level  = "priv"
-          context_node    = "CON1"
           read_node       = "VIEW1"
           write_node      = "VIEW2"
           notify_node     = "VIEW3"
           access_ipv6_acl = "V6ACL1"
+          access_acl_name = "SNMP-GROUP-ACL1"
+        }
+      ]
+      v3_security_context = [
+        {
+          security_level  = "priv"
+          context         = "CON1"
+          read_node       = "VIEW1"
+          write_node      = "VIEW2"
+          notify_node     = "VIEW3"
+          access_ipv6_acl = "V6ACL1"
+          access_acl_name = "SNMP-GROUP-ACL1"
         }
       ]
     }
@@ -422,14 +433,15 @@ Required:
 
 Optional:
 
-- `v3_security` (Attributes List) DEPRECATED group using security Level (see [below for nested schema](#nestedatt--groups--v3_security))
+- `v3_security` (Attributes List) SNMPv3 security levels of the group without a context (`snmp-server group <name> v3 <level> ...`). Use `v3_security_context` for security levels with a context. (see [below for nested schema](#nestedatt--groups--v3_security))
+- `v3_security_context` (Attributes List) SNMPv3 security levels of the group with a context (`snmp-server group <name> v3 <level> context <context> ...`). (see [below for nested schema](#nestedatt--groups--v3_security_context))
 
 <a id="nestedatt--groups--v3_security"></a>
 ### Nested Schema for `groups.v3_security`
 
 Required:
 
-- `security_level` (String) DEPRECATED security level type
+- `security_level` (String) security level type
   - Choices: `auth`, `noauth`, `priv`
 
 Optional:
@@ -438,12 +450,33 @@ Optional:
 - `access_ipv6_acl` (String) Specify IPv6 Named Access-List
 - `access_standard_acl` (Number) Standard IP Access-list allowing access with this community string
   - Range: `1`-`99`
-- `context_node` (String) DEPRECATED specify a context to associate these views for the group
-- `match_node` (String) DEPRECATED context name match criteria
+- `match_node` (String) context name match criteria
   - Choices: `exact`, `prefix`
-- `notify_node` (String) DEPRECATED specify a notify view for the group
-- `read_node` (String) DEPRECATED specify a read view for the group
-- `write_node` (String) DEPRECATED specify a write view for the group
+- `notify_node` (String) specify a notify view for the group
+- `read_node` (String) specify a read view for the group
+- `write_node` (String) specify a write view for the group
+
+
+<a id="nestedatt--groups--v3_security_context"></a>
+### Nested Schema for `groups.v3_security_context`
+
+Required:
+
+- `context` (String) specify a context to associate these views for the group
+- `security_level` (String) security level type
+  - Choices: `auth`, `noauth`, `priv`
+
+Optional:
+
+- `access_acl_name` (String) Access-list name
+- `access_ipv6_acl` (String) Specify IPv6 Named Access-List
+- `access_standard_acl` (Number) Standard IP Access-list allowing access with this community string
+  - Range: `1`-`99`
+- `match_node` (String) context name match criteria
+  - Choices: `exact`, `prefix`
+- `notify_node` (String) specify a notify view for the group
+- `read_node` (String) specify a read view for the group
+- `write_node` (String) specify a write view for the group
 
 
 

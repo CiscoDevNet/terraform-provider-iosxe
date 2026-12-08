@@ -1159,38 +1159,93 @@ func (r *SNMPServerResource) Schema(ctx context.Context, req resource.SchemaRequ
 							Required:            true,
 						},
 						"v3_security": schema.ListNestedAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("DEPRECATED group using security Level").String,
+							MarkdownDescription: helpers.NewAttributeDescription("SNMPv3 security levels of the group without a context (`snmp-server group <name> v3 <level> ...`). Use `v3_security_context` for security levels with a context.").String,
 							Optional:            true,
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"security_level": schema.StringAttribute{
-										MarkdownDescription: helpers.NewAttributeDescription("DEPRECATED security level type").AddStringEnumDescription("auth", "noauth", "priv").String,
+										MarkdownDescription: helpers.NewAttributeDescription("security level type").AddStringEnumDescription("auth", "noauth", "priv").String,
 										Required:            true,
 										Validators: []validator.String{
 											stringvalidator.OneOf("auth", "noauth", "priv"),
 										},
 									},
-									"context_node": schema.StringAttribute{
-										MarkdownDescription: helpers.NewAttributeDescription("DEPRECATED specify a context to associate these views for the group").String,
-										Optional:            true,
-									},
 									"match_node": schema.StringAttribute{
-										MarkdownDescription: helpers.NewAttributeDescription("DEPRECATED context name match criteria").AddStringEnumDescription("exact", "prefix").String,
+										MarkdownDescription: helpers.NewAttributeDescription("context name match criteria").AddStringEnumDescription("exact", "prefix").String,
 										Optional:            true,
 										Validators: []validator.String{
 											stringvalidator.OneOf("exact", "prefix"),
 										},
 									},
 									"read_node": schema.StringAttribute{
-										MarkdownDescription: helpers.NewAttributeDescription("DEPRECATED specify a read view for the group").String,
+										MarkdownDescription: helpers.NewAttributeDescription("specify a read view for the group").String,
 										Optional:            true,
 									},
 									"write_node": schema.StringAttribute{
-										MarkdownDescription: helpers.NewAttributeDescription("DEPRECATED specify a write view for the group").String,
+										MarkdownDescription: helpers.NewAttributeDescription("specify a write view for the group").String,
 										Optional:            true,
 									},
 									"notify_node": schema.StringAttribute{
-										MarkdownDescription: helpers.NewAttributeDescription("DEPRECATED specify a notify view for the group").String,
+										MarkdownDescription: helpers.NewAttributeDescription("specify a notify view for the group").String,
+										Optional:            true,
+									},
+									"access_ipv6_acl": schema.StringAttribute{
+										MarkdownDescription: helpers.NewAttributeDescription("Specify IPv6 Named Access-List").String,
+										Optional:            true,
+										Validators: []validator.String{
+											stringvalidator.LengthBetween(1, 194),
+										},
+									},
+									"access_standard_acl": schema.Int64Attribute{
+										MarkdownDescription: helpers.NewAttributeDescription("Standard IP Access-list allowing access with this community string").AddIntegerRangeDescription(1, 99).String,
+										Optional:            true,
+										Validators: []validator.Int64{
+											int64validator.Between(1, 99),
+										},
+									},
+									"access_acl_name": schema.StringAttribute{
+										MarkdownDescription: helpers.NewAttributeDescription("Access-list name").String,
+										Optional:            true,
+										Validators: []validator.String{
+											stringvalidator.LengthBetween(1, 183),
+										},
+									},
+								},
+							},
+						},
+						"v3_security_context": schema.ListNestedAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("SNMPv3 security levels of the group with a context (`snmp-server group <name> v3 <level> context <context> ...`).").String,
+							Optional:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"security_level": schema.StringAttribute{
+										MarkdownDescription: helpers.NewAttributeDescription("security level type").AddStringEnumDescription("auth", "noauth", "priv").String,
+										Required:            true,
+										Validators: []validator.String{
+											stringvalidator.OneOf("auth", "noauth", "priv"),
+										},
+									},
+									"context": schema.StringAttribute{
+										MarkdownDescription: helpers.NewAttributeDescription("specify a context to associate these views for the group").String,
+										Required:            true,
+									},
+									"match_node": schema.StringAttribute{
+										MarkdownDescription: helpers.NewAttributeDescription("context name match criteria").AddStringEnumDescription("exact", "prefix").String,
+										Optional:            true,
+										Validators: []validator.String{
+											stringvalidator.OneOf("exact", "prefix"),
+										},
+									},
+									"read_node": schema.StringAttribute{
+										MarkdownDescription: helpers.NewAttributeDescription("specify a read view for the group").String,
+										Optional:            true,
+									},
+									"write_node": schema.StringAttribute{
+										MarkdownDescription: helpers.NewAttributeDescription("specify a write view for the group").String,
+										Optional:            true,
+									},
+									"notify_node": schema.StringAttribute{
+										MarkdownDescription: helpers.NewAttributeDescription("specify a notify view for the group").String,
 										Optional:            true,
 									},
 									"access_ipv6_acl": schema.StringAttribute{
