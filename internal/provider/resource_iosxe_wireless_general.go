@@ -154,10 +154,10 @@ func (r *WirelessGeneralResource) Schema(ctx context.Context, req resource.Schem
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"mac": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Client MAC address, in colon format (for example `00:00:00:00:00:01`).").String,
+							MarkdownDescription: helpers.NewAttributeDescription("Client MAC address, in lowercase colon form (for example `00:00:00:00:00:01`). The controller stores it in lowercase, so an uppercase MAC would show a change on every plan.").String,
 							Required:            true,
 							Validators: []validator.String{
-								stringvalidator.RegexMatches(regexp.MustCompile(`[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}`), ""),
+								stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9a-f]{2}(:[0-9a-f]{2}){5}$`), ""),
 							},
 						},
 						"description": schema.StringAttribute{
