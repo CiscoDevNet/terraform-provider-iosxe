@@ -296,8 +296,9 @@ type SNMPServerViews struct {
 	IncExl types.String `tfsdk:"inc_exl"`
 }
 type SNMPServerGroups struct {
-	Name       types.String                 `tfsdk:"name"`
-	V3Security []SNMPServerGroupsV3Security `tfsdk:"v3_security"`
+	Name              types.String                        `tfsdk:"name"`
+	V3Security        []SNMPServerGroupsV3Security        `tfsdk:"v3_security"`
+	V3SecurityContext []SNMPServerGroupsV3SecurityContext `tfsdk:"v3_security_context"`
 }
 type SNMPServerUsers struct {
 	Username                        types.String `tfsdk:"username"`
@@ -332,7 +333,17 @@ type SNMPServerUsers struct {
 }
 type SNMPServerGroupsV3Security struct {
 	SecurityLevel     types.String `tfsdk:"security_level"`
-	ContextNode       types.String `tfsdk:"context_node"`
+	MatchNode         types.String `tfsdk:"match_node"`
+	ReadNode          types.String `tfsdk:"read_node"`
+	WriteNode         types.String `tfsdk:"write_node"`
+	NotifyNode        types.String `tfsdk:"notify_node"`
+	AccessIpv6Acl     types.String `tfsdk:"access_ipv6_acl"`
+	AccessStandardAcl types.Int64  `tfsdk:"access_standard_acl"`
+	AccessAclName     types.String `tfsdk:"access_acl_name"`
+}
+type SNMPServerGroupsV3SecurityContext struct {
+	SecurityLevel     types.String `tfsdk:"security_level"`
+	Context           types.String `tfsdk:"context"`
 	MatchNode         types.String `tfsdk:"match_node"`
 	ReadNode          types.String `tfsdk:"read_node"`
 	WriteNode         types.String `tfsdk:"write_node"`
@@ -595,8 +606,9 @@ type SNMPServerViewsData struct {
 	IncExl types.String `tfsdk:"inc_exl"`
 }
 type SNMPServerGroupsData struct {
-	Name       types.String                     `tfsdk:"name"`
-	V3Security []SNMPServerGroupsV3SecurityData `tfsdk:"v3_security"`
+	Name              types.String                            `tfsdk:"name"`
+	V3Security        []SNMPServerGroupsV3SecurityData        `tfsdk:"v3_security"`
+	V3SecurityContext []SNMPServerGroupsV3SecurityContextData `tfsdk:"v3_security_context"`
 }
 type SNMPServerUsersData struct {
 	Username                        types.String `tfsdk:"username"`
@@ -623,7 +635,17 @@ type SNMPServerUsersData struct {
 }
 type SNMPServerGroupsV3SecurityData struct {
 	SecurityLevel     types.String `tfsdk:"security_level"`
-	ContextNode       types.String `tfsdk:"context_node"`
+	MatchNode         types.String `tfsdk:"match_node"`
+	ReadNode          types.String `tfsdk:"read_node"`
+	WriteNode         types.String `tfsdk:"write_node"`
+	NotifyNode        types.String `tfsdk:"notify_node"`
+	AccessIpv6Acl     types.String `tfsdk:"access_ipv6_acl"`
+	AccessStandardAcl types.Int64  `tfsdk:"access_standard_acl"`
+	AccessAclName     types.String `tfsdk:"access_acl_name"`
+}
+type SNMPServerGroupsV3SecurityContextData struct {
+	SecurityLevel     types.String `tfsdk:"security_level"`
+	Context           types.String `tfsdk:"context"`
 	MatchNode         types.String `tfsdk:"match_node"`
 	ReadNode          types.String `tfsdk:"read_node"`
 	WriteNode         types.String `tfsdk:"write_node"`
@@ -2156,20 +2178,17 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 					if !citem.SecurityLevel.IsNull() && !citem.SecurityLevel.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "security-level", citem.SecurityLevel.ValueString())
 					}
-					if !citem.ContextNode.IsNull() && !citem.ContextNode.IsUnknown() {
-						ccBody = helpers.SetFromXPath(ccBody, "context-node", citem.ContextNode.ValueString())
-					}
 					if !citem.MatchNode.IsNull() && !citem.MatchNode.IsUnknown() {
-						ccBody = helpers.SetFromXPath(ccBody, "match-node", citem.MatchNode.ValueString())
+						ccBody = helpers.SetFromXPath(ccBody, "match", citem.MatchNode.ValueString())
 					}
 					if !citem.ReadNode.IsNull() && !citem.ReadNode.IsUnknown() {
-						ccBody = helpers.SetFromXPath(ccBody, "read-node", citem.ReadNode.ValueString())
+						ccBody = helpers.SetFromXPath(ccBody, "read", citem.ReadNode.ValueString())
 					}
 					if !citem.WriteNode.IsNull() && !citem.WriteNode.IsUnknown() {
-						ccBody = helpers.SetFromXPath(ccBody, "write-node", citem.WriteNode.ValueString())
+						ccBody = helpers.SetFromXPath(ccBody, "write", citem.WriteNode.ValueString())
 					}
 					if !citem.NotifyNode.IsNull() && !citem.NotifyNode.IsUnknown() {
-						ccBody = helpers.SetFromXPath(ccBody, "notify-node", citem.NotifyNode.ValueString())
+						ccBody = helpers.SetFromXPath(ccBody, "notify", citem.NotifyNode.ValueString())
 					}
 					if !citem.AccessIpv6Acl.IsNull() && !citem.AccessIpv6Acl.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "access-config/ipv6-acl", citem.AccessIpv6Acl.ValueString())
@@ -2180,7 +2199,40 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 					if !citem.AccessAclName.IsNull() && !citem.AccessAclName.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "access-config/acl-name", citem.AccessAclName.ValueString())
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "v3/security-level-list", ccBody.Res())
+					cBody = helpers.SetRawFromXPath(cBody, "v3/security-level-list-config", ccBody.Res())
+				}
+			}
+			if len(item.V3SecurityContext) > 0 {
+				for _, citem := range item.V3SecurityContext {
+					ccBody := netconf.Body{}
+					if !citem.SecurityLevel.IsNull() && !citem.SecurityLevel.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "security-level", citem.SecurityLevel.ValueString())
+					}
+					if !citem.Context.IsNull() && !citem.Context.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "context", citem.Context.ValueString())
+					}
+					if !citem.MatchNode.IsNull() && !citem.MatchNode.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "match", citem.MatchNode.ValueString())
+					}
+					if !citem.ReadNode.IsNull() && !citem.ReadNode.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "read", citem.ReadNode.ValueString())
+					}
+					if !citem.WriteNode.IsNull() && !citem.WriteNode.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "write", citem.WriteNode.ValueString())
+					}
+					if !citem.NotifyNode.IsNull() && !citem.NotifyNode.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "notify", citem.NotifyNode.ValueString())
+					}
+					if !citem.AccessIpv6Acl.IsNull() && !citem.AccessIpv6Acl.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "access-config/ipv6-acl", citem.AccessIpv6Acl.ValueString())
+					}
+					if !citem.AccessStandardAcl.IsNull() && !citem.AccessStandardAcl.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "access-config/standard-acl", strconv.FormatInt(citem.AccessStandardAcl.ValueInt64(), 10))
+					}
+					if !citem.AccessAclName.IsNull() && !citem.AccessAclName.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "access-config/acl-name", citem.AccessAclName.ValueString())
+					}
+					cBody = helpers.SetRawFromXPath(cBody, "v3/security-level-list-context", ccBody.Res())
 				}
 			}
 			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:group", cBody.Res())
@@ -4150,7 +4202,7 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 			keyValues := [...]string{data.Groups[i].V3Security[ci].SecurityLevel.ValueString()}
 
 			var cr xmldot.Result
-			helpers.GetFromXPath(r, "v3/security-level-list").ForEach(
+			helpers.GetFromXPath(r, "v3/security-level-list-config").ForEach(
 				func(_ int, v xmldot.Result) bool {
 					found := false
 					for ik := range keys {
@@ -4173,27 +4225,22 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 			} else {
 				data.Groups[i].V3Security[ci].SecurityLevel = types.StringNull()
 			}
-			if value := helpers.GetFromXPath(cr, "context-node"); value.Exists() && !data.Groups[i].V3Security[ci].ContextNode.IsNull() {
-				data.Groups[i].V3Security[ci].ContextNode = types.StringValue(value.String())
-			} else {
-				data.Groups[i].V3Security[ci].ContextNode = types.StringNull()
-			}
-			if value := helpers.GetFromXPath(cr, "match-node"); value.Exists() && !data.Groups[i].V3Security[ci].MatchNode.IsNull() {
+			if value := helpers.GetFromXPath(cr, "match"); value.Exists() && !data.Groups[i].V3Security[ci].MatchNode.IsNull() {
 				data.Groups[i].V3Security[ci].MatchNode = types.StringValue(value.String())
 			} else {
 				data.Groups[i].V3Security[ci].MatchNode = types.StringNull()
 			}
-			if value := helpers.GetFromXPath(cr, "read-node"); value.Exists() && !data.Groups[i].V3Security[ci].ReadNode.IsNull() {
+			if value := helpers.GetFromXPath(cr, "read"); value.Exists() && !data.Groups[i].V3Security[ci].ReadNode.IsNull() {
 				data.Groups[i].V3Security[ci].ReadNode = types.StringValue(value.String())
 			} else {
 				data.Groups[i].V3Security[ci].ReadNode = types.StringNull()
 			}
-			if value := helpers.GetFromXPath(cr, "write-node"); value.Exists() && !data.Groups[i].V3Security[ci].WriteNode.IsNull() {
+			if value := helpers.GetFromXPath(cr, "write"); value.Exists() && !data.Groups[i].V3Security[ci].WriteNode.IsNull() {
 				data.Groups[i].V3Security[ci].WriteNode = types.StringValue(value.String())
 			} else {
 				data.Groups[i].V3Security[ci].WriteNode = types.StringNull()
 			}
-			if value := helpers.GetFromXPath(cr, "notify-node"); value.Exists() && !data.Groups[i].V3Security[ci].NotifyNode.IsNull() {
+			if value := helpers.GetFromXPath(cr, "notify"); value.Exists() && !data.Groups[i].V3Security[ci].NotifyNode.IsNull() {
 				data.Groups[i].V3Security[ci].NotifyNode = types.StringValue(value.String())
 			} else {
 				data.Groups[i].V3Security[ci].NotifyNode = types.StringNull()
@@ -4212,6 +4259,75 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 				data.Groups[i].V3Security[ci].AccessAclName = types.StringValue(value.String())
 			} else {
 				data.Groups[i].V3Security[ci].AccessAclName = types.StringNull()
+			}
+		}
+		for ci := range data.Groups[i].V3SecurityContext {
+			keys := [...]string{"security-level", "context"}
+			keyValues := [...]string{data.Groups[i].V3SecurityContext[ci].SecurityLevel.ValueString(), data.Groups[i].V3SecurityContext[ci].Context.ValueString()}
+
+			var cr xmldot.Result
+			helpers.GetFromXPath(r, "v3/security-level-list-context").ForEach(
+				func(_ int, v xmldot.Result) bool {
+					found := false
+					for ik := range keys {
+						if v.Get(keys[ik]).String() == keyValues[ik] {
+							found = true
+							continue
+						}
+						found = false
+						break
+					}
+					if found {
+						cr = v
+						return false
+					}
+					return true
+				},
+			)
+			if value := helpers.GetFromXPath(cr, "security-level"); value.Exists() && !data.Groups[i].V3SecurityContext[ci].SecurityLevel.IsNull() {
+				data.Groups[i].V3SecurityContext[ci].SecurityLevel = types.StringValue(value.String())
+			} else {
+				data.Groups[i].V3SecurityContext[ci].SecurityLevel = types.StringNull()
+			}
+			if value := helpers.GetFromXPath(cr, "context"); value.Exists() && !data.Groups[i].V3SecurityContext[ci].Context.IsNull() {
+				data.Groups[i].V3SecurityContext[ci].Context = types.StringValue(value.String())
+			} else {
+				data.Groups[i].V3SecurityContext[ci].Context = types.StringNull()
+			}
+			if value := helpers.GetFromXPath(cr, "match"); value.Exists() && !data.Groups[i].V3SecurityContext[ci].MatchNode.IsNull() {
+				data.Groups[i].V3SecurityContext[ci].MatchNode = types.StringValue(value.String())
+			} else {
+				data.Groups[i].V3SecurityContext[ci].MatchNode = types.StringNull()
+			}
+			if value := helpers.GetFromXPath(cr, "read"); value.Exists() && !data.Groups[i].V3SecurityContext[ci].ReadNode.IsNull() {
+				data.Groups[i].V3SecurityContext[ci].ReadNode = types.StringValue(value.String())
+			} else {
+				data.Groups[i].V3SecurityContext[ci].ReadNode = types.StringNull()
+			}
+			if value := helpers.GetFromXPath(cr, "write"); value.Exists() && !data.Groups[i].V3SecurityContext[ci].WriteNode.IsNull() {
+				data.Groups[i].V3SecurityContext[ci].WriteNode = types.StringValue(value.String())
+			} else {
+				data.Groups[i].V3SecurityContext[ci].WriteNode = types.StringNull()
+			}
+			if value := helpers.GetFromXPath(cr, "notify"); value.Exists() && !data.Groups[i].V3SecurityContext[ci].NotifyNode.IsNull() {
+				data.Groups[i].V3SecurityContext[ci].NotifyNode = types.StringValue(value.String())
+			} else {
+				data.Groups[i].V3SecurityContext[ci].NotifyNode = types.StringNull()
+			}
+			if value := helpers.GetFromXPath(cr, "access-config/ipv6-acl"); value.Exists() && !data.Groups[i].V3SecurityContext[ci].AccessIpv6Acl.IsNull() {
+				data.Groups[i].V3SecurityContext[ci].AccessIpv6Acl = types.StringValue(value.String())
+			} else {
+				data.Groups[i].V3SecurityContext[ci].AccessIpv6Acl = types.StringNull()
+			}
+			if value := helpers.GetFromXPath(cr, "access-config/standard-acl"); value.Exists() && !data.Groups[i].V3SecurityContext[ci].AccessStandardAcl.IsNull() {
+				data.Groups[i].V3SecurityContext[ci].AccessStandardAcl = types.Int64Value(value.Int())
+			} else {
+				data.Groups[i].V3SecurityContext[ci].AccessStandardAcl = types.Int64Null()
+			}
+			if value := helpers.GetFromXPath(cr, "access-config/acl-name"); value.Exists() && !data.Groups[i].V3SecurityContext[ci].AccessAclName.IsNull() {
+				data.Groups[i].V3SecurityContext[ci].AccessAclName = types.StringValue(value.String())
+			} else {
+				data.Groups[i].V3SecurityContext[ci].AccessAclName = types.StringNull()
 			}
 		}
 	}
@@ -5318,26 +5434,23 @@ func (data *SNMPServer) fromBodyXML(ctx context.Context, res xmldot.Result) {
 			if cValue := helpers.GetFromXPath(v, "id"); cValue.Exists() {
 				item.Name = types.StringValue(cValue.String())
 			}
-			if cValue := helpers.GetFromXPath(v, "v3/security-level-list"); cValue.Exists() {
+			if cValue := helpers.GetFromXPath(v, "v3/security-level-list-config"); cValue.Exists() {
 				item.V3Security = make([]SNMPServerGroupsV3Security, 0)
 				cValue.ForEach(func(_ int, cv xmldot.Result) bool {
 					cItem := SNMPServerGroupsV3Security{}
 					if ccValue := helpers.GetFromXPath(cv, "security-level"); ccValue.Exists() {
 						cItem.SecurityLevel = types.StringValue(ccValue.String())
 					}
-					if ccValue := helpers.GetFromXPath(cv, "context-node"); ccValue.Exists() {
-						cItem.ContextNode = types.StringValue(ccValue.String())
-					}
-					if ccValue := helpers.GetFromXPath(cv, "match-node"); ccValue.Exists() {
+					if ccValue := helpers.GetFromXPath(cv, "match"); ccValue.Exists() {
 						cItem.MatchNode = types.StringValue(ccValue.String())
 					}
-					if ccValue := helpers.GetFromXPath(cv, "read-node"); ccValue.Exists() {
+					if ccValue := helpers.GetFromXPath(cv, "read"); ccValue.Exists() {
 						cItem.ReadNode = types.StringValue(ccValue.String())
 					}
-					if ccValue := helpers.GetFromXPath(cv, "write-node"); ccValue.Exists() {
+					if ccValue := helpers.GetFromXPath(cv, "write"); ccValue.Exists() {
 						cItem.WriteNode = types.StringValue(ccValue.String())
 					}
-					if ccValue := helpers.GetFromXPath(cv, "notify-node"); ccValue.Exists() {
+					if ccValue := helpers.GetFromXPath(cv, "notify"); ccValue.Exists() {
 						cItem.NotifyNode = types.StringValue(ccValue.String())
 					}
 					if ccValue := helpers.GetFromXPath(cv, "access-config/ipv6-acl"); ccValue.Exists() {
@@ -5350,6 +5463,41 @@ func (data *SNMPServer) fromBodyXML(ctx context.Context, res xmldot.Result) {
 						cItem.AccessAclName = types.StringValue(ccValue.String())
 					}
 					item.V3Security = append(item.V3Security, cItem)
+					return true
+				})
+			}
+			if cValue := helpers.GetFromXPath(v, "v3/security-level-list-context"); cValue.Exists() {
+				item.V3SecurityContext = make([]SNMPServerGroupsV3SecurityContext, 0)
+				cValue.ForEach(func(_ int, cv xmldot.Result) bool {
+					cItem := SNMPServerGroupsV3SecurityContext{}
+					if ccValue := helpers.GetFromXPath(cv, "security-level"); ccValue.Exists() {
+						cItem.SecurityLevel = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "context"); ccValue.Exists() {
+						cItem.Context = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "match"); ccValue.Exists() {
+						cItem.MatchNode = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "read"); ccValue.Exists() {
+						cItem.ReadNode = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "write"); ccValue.Exists() {
+						cItem.WriteNode = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "notify"); ccValue.Exists() {
+						cItem.NotifyNode = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "access-config/ipv6-acl"); ccValue.Exists() {
+						cItem.AccessIpv6Acl = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "access-config/standard-acl"); ccValue.Exists() {
+						cItem.AccessStandardAcl = types.Int64Value(ccValue.Int())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "access-config/acl-name"); ccValue.Exists() {
+						cItem.AccessAclName = types.StringValue(ccValue.String())
+					}
+					item.V3SecurityContext = append(item.V3SecurityContext, cItem)
 					return true
 				})
 			}
@@ -6531,26 +6679,23 @@ func (data *SNMPServerData) fromBodyXML(ctx context.Context, res xmldot.Result) 
 			if cValue := helpers.GetFromXPath(v, "id"); cValue.Exists() {
 				item.Name = types.StringValue(cValue.String())
 			}
-			if cValue := helpers.GetFromXPath(v, "v3/security-level-list"); cValue.Exists() {
+			if cValue := helpers.GetFromXPath(v, "v3/security-level-list-config"); cValue.Exists() {
 				item.V3Security = make([]SNMPServerGroupsV3SecurityData, 0)
 				cValue.ForEach(func(_ int, cv xmldot.Result) bool {
 					cItem := SNMPServerGroupsV3SecurityData{}
 					if ccValue := helpers.GetFromXPath(cv, "security-level"); ccValue.Exists() {
 						cItem.SecurityLevel = types.StringValue(ccValue.String())
 					}
-					if ccValue := helpers.GetFromXPath(cv, "context-node"); ccValue.Exists() {
-						cItem.ContextNode = types.StringValue(ccValue.String())
-					}
-					if ccValue := helpers.GetFromXPath(cv, "match-node"); ccValue.Exists() {
+					if ccValue := helpers.GetFromXPath(cv, "match"); ccValue.Exists() {
 						cItem.MatchNode = types.StringValue(ccValue.String())
 					}
-					if ccValue := helpers.GetFromXPath(cv, "read-node"); ccValue.Exists() {
+					if ccValue := helpers.GetFromXPath(cv, "read"); ccValue.Exists() {
 						cItem.ReadNode = types.StringValue(ccValue.String())
 					}
-					if ccValue := helpers.GetFromXPath(cv, "write-node"); ccValue.Exists() {
+					if ccValue := helpers.GetFromXPath(cv, "write"); ccValue.Exists() {
 						cItem.WriteNode = types.StringValue(ccValue.String())
 					}
-					if ccValue := helpers.GetFromXPath(cv, "notify-node"); ccValue.Exists() {
+					if ccValue := helpers.GetFromXPath(cv, "notify"); ccValue.Exists() {
 						cItem.NotifyNode = types.StringValue(ccValue.String())
 					}
 					if ccValue := helpers.GetFromXPath(cv, "access-config/ipv6-acl"); ccValue.Exists() {
@@ -6563,6 +6708,41 @@ func (data *SNMPServerData) fromBodyXML(ctx context.Context, res xmldot.Result) 
 						cItem.AccessAclName = types.StringValue(ccValue.String())
 					}
 					item.V3Security = append(item.V3Security, cItem)
+					return true
+				})
+			}
+			if cValue := helpers.GetFromXPath(v, "v3/security-level-list-context"); cValue.Exists() {
+				item.V3SecurityContext = make([]SNMPServerGroupsV3SecurityContextData, 0)
+				cValue.ForEach(func(_ int, cv xmldot.Result) bool {
+					cItem := SNMPServerGroupsV3SecurityContextData{}
+					if ccValue := helpers.GetFromXPath(cv, "security-level"); ccValue.Exists() {
+						cItem.SecurityLevel = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "context"); ccValue.Exists() {
+						cItem.Context = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "match"); ccValue.Exists() {
+						cItem.MatchNode = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "read"); ccValue.Exists() {
+						cItem.ReadNode = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "write"); ccValue.Exists() {
+						cItem.WriteNode = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "notify"); ccValue.Exists() {
+						cItem.NotifyNode = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "access-config/ipv6-acl"); ccValue.Exists() {
+						cItem.AccessIpv6Acl = types.StringValue(ccValue.String())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "access-config/standard-acl"); ccValue.Exists() {
+						cItem.AccessStandardAcl = types.Int64Value(ccValue.Int())
+					}
+					if ccValue := helpers.GetFromXPath(cv, "access-config/acl-name"); ccValue.Exists() {
+						cItem.AccessAclName = types.StringValue(ccValue.String())
+					}
+					item.V3SecurityContext = append(item.V3SecurityContext, cItem)
 					return true
 				})
 			}
@@ -6765,6 +6945,63 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 				found = false
 			}
 			if found {
+				for ci := range state.Groups[i].V3SecurityContext {
+					cstateKeys := [...]string{"security-level", "context"}
+					cstateKeyValues := [...]string{state.Groups[i].V3SecurityContext[ci].SecurityLevel.ValueString(), state.Groups[i].V3SecurityContext[ci].Context.ValueString()}
+					cpredicates := ""
+					for i := range cstateKeys {
+						cpredicates += fmt.Sprintf("[%s='%s']", cstateKeys[i], cstateKeyValues[i])
+					}
+
+					cemptyKeys := true
+					if !reflect.ValueOf(state.Groups[i].V3SecurityContext[ci].SecurityLevel.ValueString()).IsZero() {
+						cemptyKeys = false
+					}
+					if !reflect.ValueOf(state.Groups[i].V3SecurityContext[ci].Context.ValueString()).IsZero() {
+						cemptyKeys = false
+					}
+					if cemptyKeys {
+						continue
+					}
+
+					found := false
+					for cj := range data.Groups[j].V3SecurityContext {
+						found = true
+						if state.Groups[i].V3SecurityContext[ci].SecurityLevel.ValueString() != data.Groups[j].V3SecurityContext[cj].SecurityLevel.ValueString() {
+							found = false
+						}
+						if state.Groups[i].V3SecurityContext[ci].Context.ValueString() != data.Groups[j].V3SecurityContext[cj].Context.ValueString() {
+							found = false
+						}
+						if found {
+							if !state.Groups[i].V3SecurityContext[ci].AccessAclName.IsNull() && data.Groups[j].V3SecurityContext[cj].AccessAclName.IsNull() {
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/access-config/acl-name", predicates, cpredicates))
+							}
+							if !state.Groups[i].V3SecurityContext[ci].AccessStandardAcl.IsNull() && data.Groups[j].V3SecurityContext[cj].AccessStandardAcl.IsNull() {
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/access-config/standard-acl", predicates, cpredicates))
+							}
+							if !state.Groups[i].V3SecurityContext[ci].AccessIpv6Acl.IsNull() && data.Groups[j].V3SecurityContext[cj].AccessIpv6Acl.IsNull() {
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/access-config/ipv6-acl", predicates, cpredicates))
+							}
+							if !state.Groups[i].V3SecurityContext[ci].NotifyNode.IsNull() && data.Groups[j].V3SecurityContext[cj].NotifyNode.IsNull() {
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/notify", predicates, cpredicates))
+							}
+							if !state.Groups[i].V3SecurityContext[ci].WriteNode.IsNull() && data.Groups[j].V3SecurityContext[cj].WriteNode.IsNull() {
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/write", predicates, cpredicates))
+							}
+							if !state.Groups[i].V3SecurityContext[ci].ReadNode.IsNull() && data.Groups[j].V3SecurityContext[cj].ReadNode.IsNull() {
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/read", predicates, cpredicates))
+							}
+							if !state.Groups[i].V3SecurityContext[ci].MatchNode.IsNull() && data.Groups[j].V3SecurityContext[cj].MatchNode.IsNull() {
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/match", predicates, cpredicates))
+							}
+							break
+						}
+					}
+					if !found {
+						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v", predicates, cpredicates))
+					}
+				}
 				for ci := range state.Groups[i].V3Security {
 					cstateKeys := [...]string{"security-level"}
 					cstateKeyValues := [...]string{state.Groups[i].V3Security[ci].SecurityLevel.ValueString()}
@@ -6789,34 +7026,31 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 						}
 						if found {
 							if !state.Groups[i].V3Security[ci].AccessAclName.IsNull() && data.Groups[j].V3Security[cj].AccessAclName.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list%v/access-config/acl-name", predicates, cpredicates))
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/access-config/acl-name", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].AccessStandardAcl.IsNull() && data.Groups[j].V3Security[cj].AccessStandardAcl.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list%v/access-config/standard-acl", predicates, cpredicates))
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/access-config/standard-acl", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].AccessIpv6Acl.IsNull() && data.Groups[j].V3Security[cj].AccessIpv6Acl.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list%v/access-config/ipv6-acl", predicates, cpredicates))
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/access-config/ipv6-acl", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].NotifyNode.IsNull() && data.Groups[j].V3Security[cj].NotifyNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list%v/notify-node", predicates, cpredicates))
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/notify", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].WriteNode.IsNull() && data.Groups[j].V3Security[cj].WriteNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list%v/write-node", predicates, cpredicates))
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/write", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].ReadNode.IsNull() && data.Groups[j].V3Security[cj].ReadNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list%v/read-node", predicates, cpredicates))
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/read", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].MatchNode.IsNull() && data.Groups[j].V3Security[cj].MatchNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list%v/match-node", predicates, cpredicates))
-							}
-							if !state.Groups[i].V3Security[ci].ContextNode.IsNull() && data.Groups[j].V3Security[cj].ContextNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list%v/context-node", predicates, cpredicates))
+								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/match", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list%v", predicates, cpredicates))
+						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v", predicates, cpredicates))
 					}
 				}
 				break

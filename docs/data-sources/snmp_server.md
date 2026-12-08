@@ -260,7 +260,8 @@ Read-Only:
 Read-Only:
 
 - `name` (String)
-- `v3_security` (Attributes List) DEPRECATED group using security Level (see [below for nested schema](#nestedatt--groups--v3_security))
+- `v3_security` (Attributes List) SNMPv3 security levels of the group without a context (`snmp-server group <name> v3 <level> ...`). Use `v3_security_context` for security levels with a context. (see [below for nested schema](#nestedatt--groups--v3_security))
+- `v3_security_context` (Attributes List) SNMPv3 security levels of the group with a context (`snmp-server group <name> v3 <level> context <context> ...`). (see [below for nested schema](#nestedatt--groups--v3_security_context))
 
 <a id="nestedatt--groups--v3_security"></a>
 ### Nested Schema for `groups.v3_security`
@@ -270,12 +271,27 @@ Read-Only:
 - `access_acl_name` (String) Access-list name
 - `access_ipv6_acl` (String) Specify IPv6 Named Access-List
 - `access_standard_acl` (Number) Standard IP Access-list allowing access with this community string
-- `context_node` (String) DEPRECATED specify a context to associate these views for the group
-- `match_node` (String) DEPRECATED context name match criteria
-- `notify_node` (String) DEPRECATED specify a notify view for the group
-- `read_node` (String) DEPRECATED specify a read view for the group
-- `security_level` (String) DEPRECATED security level type
-- `write_node` (String) DEPRECATED specify a write view for the group
+- `match_node` (String) context name match criteria
+- `notify_node` (String) specify a notify view for the group
+- `read_node` (String) specify a read view for the group
+- `security_level` (String) security level type
+- `write_node` (String) specify a write view for the group
+
+
+<a id="nestedatt--groups--v3_security_context"></a>
+### Nested Schema for `groups.v3_security_context`
+
+Read-Only:
+
+- `access_acl_name` (String) Access-list name
+- `access_ipv6_acl` (String) Specify IPv6 Named Access-List
+- `access_standard_acl` (Number) Standard IP Access-list allowing access with this community string
+- `context` (String) specify a context to associate these views for the group
+- `match_node` (String) context name match criteria
+- `notify_node` (String) specify a notify view for the group
+- `read_node` (String) specify a read view for the group
+- `security_level` (String) security level type
+- `write_node` (String) specify a write view for the group
 
 
 

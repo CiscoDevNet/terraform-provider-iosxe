@@ -9,6 +9,7 @@ description: |-
 
 ## Unreleased
 
+- BREAKING CHANGE: `groups.v3_security` of `iosxe_snmp_server` resource and data source now uses the `security-level-list-config` YANG list, and the new `groups.v3_security_context` list uses `security-level-list-context`. `v3_security.context_node` is removed; configure security levels with a context in `v3_security_context` (`security_level` and `context`). IOS-XE 17.15 deprecates the `security-level-list` YANG list the attribute used, and the device no longer returns `access-config` there, so `access_acl_name`, `access_standard_acl` and `access_ipv6_acl` showed a change on every plan
 - Add `iosxe_snmp` resource and data source for the global `snmp` configuration, with the `ifindex_persist` attribute (`snmp ifmib ifindex persist`). On IOS-XE 17.15, `ifindex_persist` of `iosxe_snmp_server` (`snmp-server ifindex persist`) is accepted by the device but not stored, so it shows a change on every plan; use the new attribute instead
 - BREAKING CHANGE: Change `console.transport_output`, `vty.transport_input` and `vty.transport_output` of `iosxe_line` resource and data source from Lists to Sets. IOS-XE stores the protocols in its own order (for example `transport output telnet ssh`), although the YANG leaf-lists are `ordered-by user`, so a list in any other order planned a change on every run
 - Add `mcs_rates` and `band_select_client_mid_rssi` attributes to `iosxe_wireless_rf_profile` resource and data source
