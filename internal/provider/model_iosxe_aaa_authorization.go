@@ -1799,6 +1799,7 @@ func (data *AAAAuthorization) addDeletedItemsXML(ctx context.Context, state AAAA
 	if !state.Console.IsNull() && data.Console.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/console")
 	}
+	var removePathsConfigLists []string
 	for i := range state.ConfigLists {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.ConfigLists[i].Name.ValueString()}
@@ -1823,27 +1824,29 @@ func (data *AAAAuthorization) addDeletedItemsXML(ctx context.Context, state AAAA
 			}
 			if found {
 				if !state.ConfigLists[i].Group1Tacacs.IsNull() && data.ConfigLists[j].Group1Tacacs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/configuration/config-list%v/group1/tacacs", predicates))
+					removePathsConfigLists = append(removePathsConfigLists, fmt.Sprintf(state.getXPath()+"/configuration/config-list%v/group1/tacacs", predicates))
 				}
 				if !state.ConfigLists[i].Group1Radius.IsNull() && data.ConfigLists[j].Group1Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/configuration/config-list%v/group1/radius", predicates))
+					removePathsConfigLists = append(removePathsConfigLists, fmt.Sprintf(state.getXPath()+"/configuration/config-list%v/group1/radius", predicates))
 				}
 				if !state.ConfigLists[i].Group1Group.IsNull() && data.ConfigLists[j].Group1Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/configuration/config-list%v/group1/group", predicates))
+					removePathsConfigLists = append(removePathsConfigLists, fmt.Sprintf(state.getXPath()+"/configuration/config-list%v/group1/group", predicates))
 				}
 				if !state.ConfigLists[i].Group1Cache.IsNull() && data.ConfigLists[j].Group1Cache.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/configuration/config-list%v/group1/cache", predicates))
+					removePathsConfigLists = append(removePathsConfigLists, fmt.Sprintf(state.getXPath()+"/configuration/config-list%v/group1/cache", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/configuration/config-list%v", predicates))
+			removePathsConfigLists = append(removePathsConfigLists, fmt.Sprintf(state.getXPath()+"/configuration/config-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsConfigLists)
 	if !state.ConfigCommands.IsNull() && data.ConfigCommands.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/config-commands")
 	}
+	var removePathsCommands []string
 	for i := range state.Commands {
 		stateKeys := [...]string{"level", "list-name"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Commands[i].Level.ValueInt64(), 10), state.Commands[i].ListName.ValueString()}
@@ -1874,84 +1877,86 @@ func (data *AAAAuthorization) addDeletedItemsXML(ctx context.Context, state AAAA
 			}
 			if found {
 				if !state.Commands[i].A4Tacacs.IsNull() && data.Commands[j].A4Tacacs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a4/tacacs", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a4/tacacs", predicates))
 				}
 				if !state.Commands[i].A4Radius.IsNull() && data.Commands[j].A4Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a4/radius", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a4/radius", predicates))
 				}
 				if !state.Commands[i].A4None.IsNull() && data.Commands[j].A4None.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a4/none", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a4/none", predicates))
 				}
 				if !state.Commands[i].A4IfAuthenticated.IsNull() && data.Commands[j].A4IfAuthenticated.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a4/if-authenticated", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a4/if-authenticated", predicates))
 				}
 				if !state.Commands[i].A4Local.IsNull() && data.Commands[j].A4Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a4/local", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a4/local", predicates))
 				}
 				if !state.Commands[i].A4Group.IsNull() && data.Commands[j].A4Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a4/group", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a4/group", predicates))
 				}
 				if !state.Commands[i].A3Tacacs.IsNull() && data.Commands[j].A3Tacacs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a3/tacacs", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a3/tacacs", predicates))
 				}
 				if !state.Commands[i].A3Radius.IsNull() && data.Commands[j].A3Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a3/radius", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a3/radius", predicates))
 				}
 				if !state.Commands[i].A3None.IsNull() && data.Commands[j].A3None.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a3/none", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a3/none", predicates))
 				}
 				if !state.Commands[i].A3IfAuthenticated.IsNull() && data.Commands[j].A3IfAuthenticated.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a3/if-authenticated", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a3/if-authenticated", predicates))
 				}
 				if !state.Commands[i].A3Local.IsNull() && data.Commands[j].A3Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a3/local", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a3/local", predicates))
 				}
 				if !state.Commands[i].A3Group.IsNull() && data.Commands[j].A3Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a3/group", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a3/group", predicates))
 				}
 				if !state.Commands[i].A2Tacacs.IsNull() && data.Commands[j].A2Tacacs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a2/tacacs", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a2/tacacs", predicates))
 				}
 				if !state.Commands[i].A2Radius.IsNull() && data.Commands[j].A2Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a2/radius", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a2/radius", predicates))
 				}
 				if !state.Commands[i].A2None.IsNull() && data.Commands[j].A2None.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a2/none", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a2/none", predicates))
 				}
 				if !state.Commands[i].A2IfAuthenticated.IsNull() && data.Commands[j].A2IfAuthenticated.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a2/if-authenticated", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a2/if-authenticated", predicates))
 				}
 				if !state.Commands[i].A2Local.IsNull() && data.Commands[j].A2Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a2/local", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a2/local", predicates))
 				}
 				if !state.Commands[i].A2Group.IsNull() && data.Commands[j].A2Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a2/group", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a2/group", predicates))
 				}
 				if !state.Commands[i].A1Tacacs.IsNull() && data.Commands[j].A1Tacacs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a1/tacacs", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a1/tacacs", predicates))
 				}
 				if !state.Commands[i].A1Radius.IsNull() && data.Commands[j].A1Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a1/radius", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a1/radius", predicates))
 				}
 				if !state.Commands[i].A1None.IsNull() && data.Commands[j].A1None.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a1/none", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a1/none", predicates))
 				}
 				if !state.Commands[i].A1IfAuthenticated.IsNull() && data.Commands[j].A1IfAuthenticated.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a1/if-authenticated", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a1/if-authenticated", predicates))
 				}
 				if !state.Commands[i].A1Local.IsNull() && data.Commands[j].A1Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a1/local", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a1/local", predicates))
 				}
 				if !state.Commands[i].A1Group.IsNull() && data.Commands[j].A1Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/a1/group", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/a1/group", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v", predicates))
+			removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCommands)
+	var removePathsNetworks []string
 	for i := range state.Networks {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.Networks[i].Id.ValueString()}
@@ -1976,36 +1981,38 @@ func (data *AAAAuthorization) addDeletedItemsXML(ctx context.Context, state AAAA
 			}
 			if found {
 				if !state.Networks[i].A4Group.IsNull() && data.Networks[j].A4Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/a4/group", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/a4/group", predicates))
 				}
 				if !state.Networks[i].A4Local.IsNull() && data.Networks[j].A4Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/a4/local", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/a4/local", predicates))
 				}
 				if !state.Networks[i].A3Group.IsNull() && data.Networks[j].A3Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/a3/group", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/a3/group", predicates))
 				}
 				if !state.Networks[i].A3Local.IsNull() && data.Networks[j].A3Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/a3/local", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/a3/local", predicates))
 				}
 				if !state.Networks[i].A2Group.IsNull() && data.Networks[j].A2Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/a2/group", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/a2/group", predicates))
 				}
 				if !state.Networks[i].A2Local.IsNull() && data.Networks[j].A2Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/a2/local", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/a2/local", predicates))
 				}
 				if !state.Networks[i].A1Group.IsNull() && data.Networks[j].A1Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/a1/group", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/a1/group", predicates))
 				}
 				if !state.Networks[i].A1Local.IsNull() && data.Networks[j].A1Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/a1/local", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/a1/local", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v", predicates))
+			removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNetworks)
+	var removePathsExecs []string
 	for i := range state.Execs {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Execs[i].Name.ValueString()}
@@ -2030,72 +2037,73 @@ func (data *AAAAuthorization) addDeletedItemsXML(ctx context.Context, state AAAA
 			}
 			if found {
 				if !state.Execs[i].A4IfAuthenticated.IsNull() && data.Execs[j].A4IfAuthenticated.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a4/if-authenticated", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a4/if-authenticated", predicates))
 				}
 				if !state.Execs[i].A4Tacacs.IsNull() && data.Execs[j].A4Tacacs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a4/tacacs", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a4/tacacs", predicates))
 				}
 				if !state.Execs[i].A4Radius.IsNull() && data.Execs[j].A4Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a4/radius", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a4/radius", predicates))
 				}
 				if !state.Execs[i].A4Group.IsNull() && data.Execs[j].A4Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a4/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a4/group", predicates))
 				}
 				if !state.Execs[i].A4Local.IsNull() && data.Execs[j].A4Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a4/local", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a4/local", predicates))
 				}
 				if !state.Execs[i].A3IfAuthenticated.IsNull() && data.Execs[j].A3IfAuthenticated.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a3/if-authenticated", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a3/if-authenticated", predicates))
 				}
 				if !state.Execs[i].A3Tacacs.IsNull() && data.Execs[j].A3Tacacs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a3/tacacs", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a3/tacacs", predicates))
 				}
 				if !state.Execs[i].A3Radius.IsNull() && data.Execs[j].A3Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a3/radius", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a3/radius", predicates))
 				}
 				if !state.Execs[i].A3Group.IsNull() && data.Execs[j].A3Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a3/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a3/group", predicates))
 				}
 				if !state.Execs[i].A3Local.IsNull() && data.Execs[j].A3Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a3/local", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a3/local", predicates))
 				}
 				if !state.Execs[i].A2IfAuthenticated.IsNull() && data.Execs[j].A2IfAuthenticated.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a2/if-authenticated", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a2/if-authenticated", predicates))
 				}
 				if !state.Execs[i].A2Tacacs.IsNull() && data.Execs[j].A2Tacacs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a2/tacacs", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a2/tacacs", predicates))
 				}
 				if !state.Execs[i].A2Radius.IsNull() && data.Execs[j].A2Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a2/radius", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a2/radius", predicates))
 				}
 				if !state.Execs[i].A2Group.IsNull() && data.Execs[j].A2Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a2/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a2/group", predicates))
 				}
 				if !state.Execs[i].A2Local.IsNull() && data.Execs[j].A2Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a2/local", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a2/local", predicates))
 				}
 				if !state.Execs[i].A1IfAuthenticated.IsNull() && data.Execs[j].A1IfAuthenticated.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a1/if-authenticated", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a1/if-authenticated", predicates))
 				}
 				if !state.Execs[i].A1Tacacs.IsNull() && data.Execs[j].A1Tacacs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a1/tacacs", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a1/tacacs", predicates))
 				}
 				if !state.Execs[i].A1Radius.IsNull() && data.Execs[j].A1Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a1/radius", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a1/radius", predicates))
 				}
 				if !state.Execs[i].A1Group.IsNull() && data.Execs[j].A1Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a1/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a1/group", predicates))
 				}
 				if !state.Execs[i].A1Local.IsNull() && data.Execs[j].A1Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/a1/local", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/a1/local", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v", predicates))
+			removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsExecs)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -2110,6 +2118,7 @@ func (data *AAAAuthorization) addDeletePathsXML(ctx context.Context, body string
 	if !data.Console.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/console")
 	}
+	removePathsConfigLists := make([]string, 0, len(data.ConfigLists))
 	for i := range data.ConfigLists {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.ConfigLists[i].Name.ValueString()}
@@ -2118,11 +2127,13 @@ func (data *AAAAuthorization) addDeletePathsXML(ctx context.Context, body string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/configuration/config-list%v", predicates))
+		removePathsConfigLists = append(removePathsConfigLists, fmt.Sprintf(data.getXPath()+"/configuration/config-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsConfigLists)
 	if !data.ConfigCommands.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/config-commands")
 	}
+	removePathsCommands := make([]string, 0, len(data.Commands))
 	for i := range data.Commands {
 		keys := [...]string{"level", "list-name"}
 		keyValues := [...]string{strconv.FormatInt(data.Commands[i].Level.ValueInt64(), 10), data.Commands[i].ListName.ValueString()}
@@ -2131,8 +2142,10 @@ func (data *AAAAuthorization) addDeletePathsXML(ctx context.Context, body string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/commands%v", predicates))
+		removePathsCommands = append(removePathsCommands, fmt.Sprintf(data.getXPath()+"/commands%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCommands)
+	removePathsNetworks := make([]string, 0, len(data.Networks))
 	for i := range data.Networks {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.Networks[i].Id.ValueString()}
@@ -2141,8 +2154,10 @@ func (data *AAAAuthorization) addDeletePathsXML(ctx context.Context, body string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/network%v", predicates))
+		removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(data.getXPath()+"/network%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNetworks)
+	removePathsExecs := make([]string, 0, len(data.Execs))
 	for i := range data.Execs {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Execs[i].Name.ValueString()}
@@ -2151,8 +2166,9 @@ func (data *AAAAuthorization) addDeletePathsXML(ctx context.Context, body string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/exec%v", predicates))
+		removePathsExecs = append(removePathsExecs, fmt.Sprintf(data.getXPath()+"/exec%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsExecs)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

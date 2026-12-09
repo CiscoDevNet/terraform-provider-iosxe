@@ -860,6 +860,7 @@ func (data *AAA) addDeletedItemsXML(ctx context.Context, state AAA, body string)
 	if !state.LocalAuthenticationType.IsNull() && data.LocalAuthenticationType.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-aaa:local/authentication/authorization/authen-type")
 	}
+	var removePathsGroupServerTacacsplus []string
 	for i := range state.GroupServerTacacsplus {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.GroupServerTacacsplus[i].Name.ValueString()}
@@ -884,34 +885,34 @@ func (data *AAA) addDeletedItemsXML(ctx context.Context, state AAA, body string)
 			}
 			if found {
 				if !state.GroupServerTacacsplus[i].Vrf.IsNull() && data.GroupServerTacacsplus[j].Vrf.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/vrf/forwarding", predicates))
+					removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/vrf/forwarding", predicates))
 				}
 				if !state.GroupServerTacacsplus[i].IpTacacsSourceInterfaceHundredGigabitEthernet.IsNull() && data.GroupServerTacacsplus[j].IpTacacsSourceInterfaceHundredGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/HundredGigE", predicates))
+					removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/HundredGigE", predicates))
 				}
 				if !state.GroupServerTacacsplus[i].IpTacacsSourceInterfaceFortyGigabitEthernet.IsNull() && data.GroupServerTacacsplus[j].IpTacacsSourceInterfaceFortyGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/FortyGigabitEthernet", predicates))
+					removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/FortyGigabitEthernet", predicates))
 				}
 				if !state.GroupServerTacacsplus[i].IpTacacsSourceInterfaceTwentyFiveGigabitEthernet.IsNull() && data.GroupServerTacacsplus[j].IpTacacsSourceInterfaceTwentyFiveGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/TwentyFiveGigE", predicates))
+					removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/TwentyFiveGigE", predicates))
 				}
 				if !state.GroupServerTacacsplus[i].IpTacacsSourceInterfaceTenGigabitEthernet.IsNull() && data.GroupServerTacacsplus[j].IpTacacsSourceInterfaceTenGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/TenGigabitEthernet", predicates))
+					removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/TenGigabitEthernet", predicates))
 				}
 				if !state.GroupServerTacacsplus[i].IpTacacsSourceInterfaceFiveGigabitEthernet.IsNull() && data.GroupServerTacacsplus[j].IpTacacsSourceInterfaceFiveGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/FiveGigabitEthernet", predicates))
+					removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/FiveGigabitEthernet", predicates))
 				}
 				if !state.GroupServerTacacsplus[i].IpTacacsSourceInterfaceTwoGigabitEthernet.IsNull() && data.GroupServerTacacsplus[j].IpTacacsSourceInterfaceTwoGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/TwoGigabitEthernet", predicates))
+					removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/TwoGigabitEthernet", predicates))
 				}
 				if !state.GroupServerTacacsplus[i].IpTacacsSourceInterfaceGigabitEthernet.IsNull() && data.GroupServerTacacsplus[j].IpTacacsSourceInterfaceGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/GigabitEthernet", predicates))
+					removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/GigabitEthernet", predicates))
 				}
 				if !state.GroupServerTacacsplus[i].IpTacacsSourceInterfaceVlan.IsNull() && data.GroupServerTacacsplus[j].IpTacacsSourceInterfaceVlan.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/Vlan", predicates))
+					removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/Vlan", predicates))
 				}
 				if !state.GroupServerTacacsplus[i].IpTacacsSourceInterfaceLoopback.IsNull() && data.GroupServerTacacsplus[j].IpTacacsSourceInterfaceLoopback.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/Loopback", predicates))
+					removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/ip/tacacs/source-interface/Loopback", predicates))
 				}
 				for ci := range state.GroupServerTacacsplus[i].ServerNames {
 					cstateKeys := [...]string{"name"}
@@ -940,16 +941,18 @@ func (data *AAA) addDeletedItemsXML(ctx context.Context, state AAA, body string)
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/server/name%v", predicates, cpredicates))
+						removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v/server/name%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v", predicates))
+			removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsGroupServerTacacsplus)
+	var removePathsGroupServerRadius []string
 	for i := range state.GroupServerRadius {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.GroupServerRadius[i].Name.ValueString()}
@@ -974,31 +977,31 @@ func (data *AAA) addDeletedItemsXML(ctx context.Context, state AAA, body string)
 			}
 			if found {
 				if !state.GroupServerRadius[i].IpRadiusSourceInterfaceHundredGigabitEthernet.IsNull() && data.GroupServerRadius[j].IpRadiusSourceInterfaceHundredGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/HundredGigE", predicates))
+					removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/HundredGigE", predicates))
 				}
 				if !state.GroupServerRadius[i].IpRadiusSourceInterfaceFortyGigabitEthernet.IsNull() && data.GroupServerRadius[j].IpRadiusSourceInterfaceFortyGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/FortyGigabitEthernet", predicates))
+					removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/FortyGigabitEthernet", predicates))
 				}
 				if !state.GroupServerRadius[i].IpRadiusSourceInterfaceTwentyFiveGigabitEthernet.IsNull() && data.GroupServerRadius[j].IpRadiusSourceInterfaceTwentyFiveGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/TwentyFiveGigE", predicates))
+					removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/TwentyFiveGigE", predicates))
 				}
 				if !state.GroupServerRadius[i].IpRadiusSourceInterfaceTenGigabitEthernet.IsNull() && data.GroupServerRadius[j].IpRadiusSourceInterfaceTenGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/TenGigabitEthernet", predicates))
+					removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/TenGigabitEthernet", predicates))
 				}
 				if !state.GroupServerRadius[i].IpRadiusSourceInterfaceFiveGigabitEthernet.IsNull() && data.GroupServerRadius[j].IpRadiusSourceInterfaceFiveGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/FiveGigabitEthernet", predicates))
+					removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/FiveGigabitEthernet", predicates))
 				}
 				if !state.GroupServerRadius[i].IpRadiusSourceInterfaceTwoGigabitEthernet.IsNull() && data.GroupServerRadius[j].IpRadiusSourceInterfaceTwoGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/TwoGigabitEthernet", predicates))
+					removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/TwoGigabitEthernet", predicates))
 				}
 				if !state.GroupServerRadius[i].IpRadiusSourceInterfaceGigabitEthernet.IsNull() && data.GroupServerRadius[j].IpRadiusSourceInterfaceGigabitEthernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/GigabitEthernet", predicates))
+					removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/GigabitEthernet", predicates))
 				}
 				if !state.GroupServerRadius[i].IpRadiusSourceInterfaceVlan.IsNull() && data.GroupServerRadius[j].IpRadiusSourceInterfaceVlan.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/Vlan", predicates))
+					removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/Vlan", predicates))
 				}
 				if !state.GroupServerRadius[i].IpRadiusSourceInterfaceLoopback.IsNull() && data.GroupServerRadius[j].IpRadiusSourceInterfaceLoopback.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/Loopback", predicates))
+					removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/ip/radius/source-interface/Loopback", predicates))
 				}
 				for ci := range state.GroupServerRadius[i].ServerNames {
 					cstateKeys := [...]string{"name"}
@@ -1027,19 +1030,21 @@ func (data *AAA) addDeletedItemsXML(ctx context.Context, state AAA, body string)
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/server/name%v", predicates, cpredicates))
+						removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/server/name%v", predicates, cpredicates))
 					}
 				}
 				if !state.GroupServerRadius[i].Deadtime.IsNull() && data.GroupServerRadius[j].Deadtime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/deadtime", predicates))
+					removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v/deadtime", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v", predicates))
+			removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsGroupServerRadius)
+	var removePathsServerRadiusDynamicAuthorClients []string
 	for i := range state.ServerRadiusDynamicAuthorClients {
 		stateKeys := [...]string{"ip"}
 		stateKeyValues := [...]string{state.ServerRadiusDynamicAuthorClients[i].Ip.ValueString()}
@@ -1064,18 +1069,19 @@ func (data *AAA) addDeletedItemsXML(ctx context.Context, state AAA, body string)
 			}
 			if found {
 				if !state.ServerRadiusDynamicAuthorClients[i].ServerKey.IsNull() && data.ServerRadiusDynamicAuthorClients[j].ServerKey.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client%v/server-key/string", predicates))
+					removePathsServerRadiusDynamicAuthorClients = append(removePathsServerRadiusDynamicAuthorClients, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client%v/server-key/string", predicates))
 				}
 				if !state.ServerRadiusDynamicAuthorClients[i].ServerKeyType.IsNull() && data.ServerRadiusDynamicAuthorClients[j].ServerKeyType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client%v/server-key/key", predicates))
+					removePathsServerRadiusDynamicAuthorClients = append(removePathsServerRadiusDynamicAuthorClients, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client%v/server-key/key", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client%v", predicates))
+			removePathsServerRadiusDynamicAuthorClients = append(removePathsServerRadiusDynamicAuthorClients, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsServerRadiusDynamicAuthorClients)
 	if !state.SessionId.IsNull() && data.SessionId.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-aaa:session-id")
 	}
@@ -1102,6 +1108,7 @@ func (data *AAA) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.LocalAuthenticationType.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-aaa:local/authentication/authorization/authen-type")
 	}
+	removePathsGroupServerTacacsplus := make([]string, 0, len(data.GroupServerTacacsplus))
 	for i := range data.GroupServerTacacsplus {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.GroupServerTacacsplus[i].Name.ValueString()}
@@ -1110,8 +1117,10 @@ func (data *AAA) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v", predicates))
+		removePathsGroupServerTacacsplus = append(removePathsGroupServerTacacsplus, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-aaa:group/server/tacacsplus%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsGroupServerTacacsplus)
+	removePathsGroupServerRadius := make([]string, 0, len(data.GroupServerRadius))
 	for i := range data.GroupServerRadius {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.GroupServerRadius[i].Name.ValueString()}
@@ -1120,8 +1129,10 @@ func (data *AAA) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v", predicates))
+		removePathsGroupServerRadius = append(removePathsGroupServerRadius, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-aaa:group/server/radius%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsGroupServerRadius)
+	removePathsServerRadiusDynamicAuthorClients := make([]string, 0, len(data.ServerRadiusDynamicAuthorClients))
 	for i := range data.ServerRadiusDynamicAuthorClients {
 		keys := [...]string{"ip"}
 		keyValues := [...]string{data.ServerRadiusDynamicAuthorClients[i].Ip.ValueString()}
@@ -1130,8 +1141,9 @@ func (data *AAA) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client%v", predicates))
+		removePathsServerRadiusDynamicAuthorClients = append(removePathsServerRadiusDynamicAuthorClients, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsServerRadiusDynamicAuthorClients)
 	if !data.SessionId.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-aaa:session-id")
 	}

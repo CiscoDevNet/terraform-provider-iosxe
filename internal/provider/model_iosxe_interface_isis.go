@@ -213,6 +213,7 @@ func (data *InterfaceISISData) fromBodyXML(ctx context.Context, res xmldot.Resul
 
 func (data *InterfaceISIS) addDeletedItemsXML(ctx context.Context, state InterfaceISIS, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsIpv4MetricLevels []string
 	for i := range state.Ipv4MetricLevels {
 		stateKeys := [...]string{"levels"}
 		stateKeyValues := [...]string{state.Ipv4MetricLevels[i].Level.ValueString()}
@@ -237,15 +238,16 @@ func (data *InterfaceISIS) addDeletedItemsXML(ctx context.Context, state Interfa
 			}
 			if found {
 				if !state.Ipv4MetricLevels[i].Value.IsNull() && data.Ipv4MetricLevels[j].Value.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-isis:metric/metric-list%v/value", predicates))
+					removePathsIpv4MetricLevels = append(removePathsIpv4MetricLevels, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-isis:metric/metric-list%v/value", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-isis:metric/metric-list%v", predicates))
+			removePathsIpv4MetricLevels = append(removePathsIpv4MetricLevels, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-isis:metric/metric-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4MetricLevels)
 	if !state.NetworkPointToPoint.IsNull() && data.NetworkPointToPoint.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-isis:network/point-to-point")
 	}
@@ -260,6 +262,7 @@ func (data *InterfaceISIS) addDeletedItemsXML(ctx context.Context, state Interfa
 
 func (data *InterfaceISIS) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsIpv4MetricLevels := make([]string, 0, len(data.Ipv4MetricLevels))
 	for i := range data.Ipv4MetricLevels {
 		keys := [...]string{"levels"}
 		keyValues := [...]string{data.Ipv4MetricLevels[i].Level.ValueString()}
@@ -268,8 +271,9 @@ func (data *InterfaceISIS) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-isis:metric/metric-list%v", predicates))
+		removePathsIpv4MetricLevels = append(removePathsIpv4MetricLevels, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-isis:metric/metric-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4MetricLevels)
 	if !data.NetworkPointToPoint.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-isis:network/point-to-point")
 	}

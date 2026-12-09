@@ -205,11 +205,12 @@ func (data *VLANAccessMap) addDeletedItemsXML(ctx context.Context, state VLANAcc
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/action")
 	}
 	if !state.MatchIpAddress.IsNull() {
+		var removePaths []string
 		if data.MatchIpAddress.IsNull() {
 			var values []string
 			state.MatchIpAddress.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/ip/address[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/ip/address[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -224,17 +225,19 @@ func (data *VLANAccessMap) addDeletedItemsXML(ctx context.Context, state VLANAcc
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/ip/address[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/ip/address[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.MatchIpv6Address.IsNull() {
+		var removePaths []string
 		if data.MatchIpv6Address.IsNull() {
 			var values []string
 			state.MatchIpv6Address.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/ipv6/address[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/ipv6/address[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -249,10 +252,11 @@ func (data *VLANAccessMap) addDeletedItemsXML(ctx context.Context, state VLANAcc
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/ipv6/address[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/ipv6/address[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
@@ -271,16 +275,20 @@ func (data *VLANAccessMap) addDeletePathsXML(ctx context.Context, body string) s
 	if !data.MatchIpAddress.IsNull() {
 		var values []string
 		data.MatchIpAddress.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/ip/address[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/ip/address[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.MatchIpv6Address.IsNull() {
 		var values []string
 		data.MatchIpv6Address.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/ipv6/address[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/ipv6/address[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)

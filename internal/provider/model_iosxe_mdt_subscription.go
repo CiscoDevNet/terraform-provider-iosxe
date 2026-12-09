@@ -330,6 +330,7 @@ func (data *MDTSubscriptionData) fromBodyXML(ctx context.Context, res xmldot.Res
 
 func (data *MDTSubscription) addDeletedItemsXML(ctx context.Context, state MDTSubscription, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsReceivers []string
 	for i := range state.Receivers {
 		stateKeys := [...]string{"address", "port"}
 		stateKeyValues := [...]string{state.Receivers[i].Address.ValueString(), strconv.FormatInt(state.Receivers[i].Port.ValueInt64(), 10)}
@@ -360,15 +361,16 @@ func (data *MDTSubscription) addDeletedItemsXML(ctx context.Context, state MDTSu
 			}
 			if found {
 				if !state.Receivers[i].Protocol.IsNull() && data.Receivers[j].Protocol.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mdt-receivers%v/protocol", predicates))
+					removePathsReceivers = append(removePathsReceivers, fmt.Sprintf(state.getXPath()+"/mdt-receivers%v/protocol", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mdt-receivers%v", predicates))
+			removePathsReceivers = append(removePathsReceivers, fmt.Sprintf(state.getXPath()+"/mdt-receivers%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsReceivers)
 	if !state.FilterXpath.IsNull() && data.FilterXpath.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/base/xpath")
 	}
@@ -401,6 +403,7 @@ func (data *MDTSubscription) addDeletedItemsXML(ctx context.Context, state MDTSu
 
 func (data *MDTSubscription) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsReceivers := make([]string, 0, len(data.Receivers))
 	for i := range data.Receivers {
 		keys := [...]string{"address", "port"}
 		keyValues := [...]string{data.Receivers[i].Address.ValueString(), strconv.FormatInt(data.Receivers[i].Port.ValueInt64(), 10)}
@@ -409,8 +412,9 @@ func (data *MDTSubscription) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/mdt-receivers%v", predicates))
+		removePathsReceivers = append(removePathsReceivers, fmt.Sprintf(data.getXPath()+"/mdt-receivers%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsReceivers)
 	if !data.FilterXpath.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/base/xpath")
 	}

@@ -241,11 +241,12 @@ func (data *VoiceClassURI) addDeletedItemsXML(ctx context.Context, state VoiceCl
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/user-id")
 	}
 	if !state.Hosts.IsNull() {
+		var removePaths []string
 		if data.Hosts.IsNull() {
 			var values []string
 			state.Hosts.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/host[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -260,10 +261,11 @@ func (data *VoiceClassURI) addDeletedItemsXML(ctx context.Context, state VoiceCl
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/host[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.Pattern.IsNull() && data.Pattern.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/pattern")
@@ -294,9 +296,11 @@ func (data *VoiceClassURI) addDeletePathsXML(ctx context.Context, body string) s
 	if !data.Hosts.IsNull() {
 		var values []string
 		data.Hosts.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/host[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/host[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.Pattern.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/pattern")

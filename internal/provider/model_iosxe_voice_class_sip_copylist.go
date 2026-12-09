@@ -209,11 +209,12 @@ func (data *VoiceClassSIPCopylistData) fromBodyXML(ctx context.Context, res xmld
 func (data *VoiceClassSIPCopylist) addDeletedItemsXML(ctx context.Context, state VoiceClassSIPCopylist, body string) string {
 	b := netconf.NewBody(body)
 	if !state.Headers.IsNull() {
+		var removePaths []string
 		if data.Headers.IsNull() {
 			var values []string
 			state.Headers.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sip-header/header[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/sip-header/header[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -228,10 +229,11 @@ func (data *VoiceClassSIPCopylist) addDeletedItemsXML(ctx context.Context, state
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sip-header/header[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/sip-header/header[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.SipHeaderStatusLine.IsNull() && data.SipHeaderStatusLine.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip-header/SIP-StatusLine")
@@ -253,9 +255,11 @@ func (data *VoiceClassSIPCopylist) addDeletePathsXML(ctx context.Context, body s
 	if !data.Headers.IsNull() {
 		var values []string
 		data.Headers.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/sip-header/header[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/sip-header/header[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.SipHeaderStatusLine.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip-header/SIP-StatusLine")

@@ -633,11 +633,13 @@ func (data *InterfaceEthernets) addDeletePathsXML(ctx context.Context, body stri
 
 // deleteAllXML removes every managed item entirely.
 func (data *InterfaceEthernets) deleteAllXML(ctx context.Context, body string) string {
-	b := netconf.NewBody(body)
-	for _, key := range data.itemKeys() {
-		b = helpers.RemoveFromXPath(b, data.getItemXPath(key))
+	keys := data.itemKeys()
+	removePaths := make([]string, 0, len(keys))
+	for _, key := range keys {
+		removePaths = append(removePaths, data.getItemXPath(key))
 	}
-	return b.Res()
+	b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
+	return helpers.CleanupRedundantRemoveOperations(b).Res()
 }
 
 // End of section. //template:end addDeletePathsXML

@@ -796,11 +796,12 @@ func (data *ClassMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, body string) string {
 	b := netconf.NewBody(body)
 	if !state.MatchClassMap.IsNull() {
+		var removePaths []string
 		if data.MatchClassMap.IsNull() {
 			var values []string
 			state.MatchClassMap.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/class-map[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/class-map[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -815,11 +816,13 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/class-map[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/class-map[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
+	var removePathsMatchProtocol []string
 	for i := range state.MatchProtocol {
 		stateKeys := [...]string{"protocols"}
 		stateKeyValues := [...]string{state.MatchProtocol[i].Protocols.ValueString()}
@@ -847,15 +850,17 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/protocol/protocols-list%v", predicates))
+			removePathsMatchProtocol = append(removePathsMatchProtocol, fmt.Sprintf(state.getXPath()+"/match/protocol/protocols-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMatchProtocol)
 	if !state.MatchIpPrecedence.IsNull() {
+		var removePaths []string
 		if data.MatchIpPrecedence.IsNull() {
 			var values []string
 			state.MatchIpPrecedence.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/ip/precedence[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/ip/precedence[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -870,17 +875,19 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/ip/precedence[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/ip/precedence[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.MatchIpDscp.IsNull() {
+		var removePaths []string
 		if data.MatchIpDscp.IsNull() {
 			var values []string
 			state.MatchIpDscp.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/ip/dscp[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/ip/dscp[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -895,17 +902,19 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/ip/dscp[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/ip/dscp[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.MatchAccessGroupName.IsNull() {
+		var removePaths []string
 		if data.MatchAccessGroupName.IsNull() {
 			var values []string
 			state.MatchAccessGroupName.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/access-group/name[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/access-group/name[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -920,17 +929,19 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/access-group/name[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/access-group/name[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.MatchAccessGroupIndexList.IsNull() {
+		var removePaths []string
 		if data.MatchAccessGroupIndexList.IsNull() {
 			var values []string
 			state.MatchAccessGroupIndexList.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/access-group/index_list[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/access-group/index_list[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -945,10 +956,11 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/access-group/index_list[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/access-group/index_list[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.MatchAccessGroupIndexLegacy.IsNull() && data.MatchAccessGroupIndexLegacy.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/match/access-group/index")
@@ -957,11 +969,12 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/description")
 	}
 	if !state.MatchCos.IsNull() {
+		var removePaths []string
 		if data.MatchCos.IsNull() {
 			var values []string
 			state.MatchCos.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/cos[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/cos[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []int
@@ -976,17 +989,19 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/cos[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/cos[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.MatchDscp.IsNull() {
+		var removePaths []string
 		if data.MatchDscp.IsNull() {
 			var values []string
 			state.MatchDscp.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/dscp[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/dscp[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -1001,10 +1016,11 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/dscp[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/dscp[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.MatchResultTypeMethodMabAuthoritative.IsNull() && data.MatchResultTypeMethodMabAuthoritative.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/match/result-type/method/mab/authoritative")
@@ -1025,11 +1041,12 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/match/method/dot1x")
 	}
 	if !state.MatchAuthorizingMethodPriorityGreaterThan.IsNull() {
+		var removePaths []string
 		if data.MatchAuthorizingMethodPriorityGreaterThan.IsNull() {
 			var values []string
 			state.MatchAuthorizingMethodPriorityGreaterThan.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/authorizing-method-priority/greater-than[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/authorizing-method-priority/greater-than[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []int
@@ -1044,11 +1061,13 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/authorizing-method-priority/greater-than[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/authorizing-method-priority/greater-than[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
+	var removePathsMatchActivatedServiceTemplates []string
 	for i := range state.MatchActivatedServiceTemplates {
 		stateKeys := [...]string{"service-name"}
 		stateKeyValues := [...]string{state.MatchActivatedServiceTemplates[i].ServiceName.ValueString()}
@@ -1076,9 +1095,10 @@ func (data *ClassMap) addDeletedItemsXML(ctx context.Context, state ClassMap, bo
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/activated-service-template%v", predicates))
+			removePathsMatchActivatedServiceTemplates = append(removePathsMatchActivatedServiceTemplates, fmt.Sprintf(state.getXPath()+"/match/activated-service-template%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMatchActivatedServiceTemplates)
 	if !state.MatchAuthorizationStatusUnauthorized.IsNull() && data.MatchAuthorizationStatusUnauthorized.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/match/authorization-status/unauthorized")
 	}
@@ -1114,10 +1134,13 @@ func (data *ClassMap) addDeletePathsXML(ctx context.Context, body string) string
 	if !data.MatchClassMap.IsNull() {
 		var values []string
 		data.MatchClassMap.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/class-map[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/class-map[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
+	removePathsMatchProtocol := make([]string, 0, len(data.MatchProtocol))
 	for i := range data.MatchProtocol {
 		keys := [...]string{"protocols"}
 		keyValues := [...]string{data.MatchProtocol[i].Protocols.ValueString()}
@@ -1126,35 +1149,44 @@ func (data *ClassMap) addDeletePathsXML(ctx context.Context, body string) string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/protocol/protocols-list%v", predicates))
+		removePathsMatchProtocol = append(removePathsMatchProtocol, fmt.Sprintf(data.getXPath()+"/match/protocol/protocols-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMatchProtocol)
 	if !data.MatchIpPrecedence.IsNull() {
 		var values []string
 		data.MatchIpPrecedence.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/ip/precedence[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/ip/precedence[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.MatchIpDscp.IsNull() {
 		var values []string
 		data.MatchIpDscp.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/ip/dscp[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/ip/dscp[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.MatchAccessGroupName.IsNull() {
 		var values []string
 		data.MatchAccessGroupName.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/access-group/name[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/access-group/name[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.MatchAccessGroupIndexList.IsNull() {
 		var values []string
 		data.MatchAccessGroupIndexList.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/access-group/index_list[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/access-group/index_list[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.MatchAccessGroupIndexLegacy.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/match/access-group/index")
@@ -1165,16 +1197,20 @@ func (data *ClassMap) addDeletePathsXML(ctx context.Context, body string) string
 	if !data.MatchCos.IsNull() {
 		var values []int64
 		data.MatchCos.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/cos[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/cos[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.MatchDscp.IsNull() {
 		var values []string
 		data.MatchDscp.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/dscp[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/dscp[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.MatchResultTypeMethodMabAuthoritative.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/match/result-type/method/mab/authoritative")
@@ -1197,10 +1233,13 @@ func (data *ClassMap) addDeletePathsXML(ctx context.Context, body string) string
 	if !data.MatchAuthorizingMethodPriorityGreaterThan.IsNull() {
 		var values []int64
 		data.MatchAuthorizingMethodPriorityGreaterThan.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/authorizing-method-priority/greater-than[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/authorizing-method-priority/greater-than[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
+	removePathsMatchActivatedServiceTemplates := make([]string, 0, len(data.MatchActivatedServiceTemplates))
 	for i := range data.MatchActivatedServiceTemplates {
 		keys := [...]string{"service-name"}
 		keyValues := [...]string{data.MatchActivatedServiceTemplates[i].ServiceName.ValueString()}
@@ -1209,8 +1248,9 @@ func (data *ClassMap) addDeletePathsXML(ctx context.Context, body string) string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/activated-service-template%v", predicates))
+		removePathsMatchActivatedServiceTemplates = append(removePathsMatchActivatedServiceTemplates, fmt.Sprintf(data.getXPath()+"/match/activated-service-template%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMatchActivatedServiceTemplates)
 	if !data.MatchAuthorizationStatusUnauthorized.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/match/authorization-status/unauthorized")
 	}

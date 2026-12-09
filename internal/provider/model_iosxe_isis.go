@@ -329,6 +329,7 @@ func (data *ISIS) addDeletedItemsXML(ctx context.Context, state ISIS, body strin
 	if !state.MetricStyleWide.IsNull() && data.MetricStyleWide.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/metric-style/wide")
 	}
+	var removePathsNets []string
 	for i := range state.Nets {
 		stateKeys := [...]string{"tag"}
 		stateKeyValues := [...]string{state.Nets[i].Tag.ValueString()}
@@ -356,9 +357,10 @@ func (data *ISIS) addDeletedItemsXML(ctx context.Context, state ISIS, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/net%v", predicates))
+			removePathsNets = append(removePathsNets, fmt.Sprintf(state.getXPath()+"/net%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNets)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -385,6 +387,7 @@ func (data *ISIS) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.MetricStyleWide.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/metric-style/wide")
 	}
+	removePathsNets := make([]string, 0, len(data.Nets))
 	for i := range data.Nets {
 		keys := [...]string{"tag"}
 		keyValues := [...]string{data.Nets[i].Tag.ValueString()}
@@ -393,8 +396,9 @@ func (data *ISIS) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/net%v", predicates))
+		removePathsNets = append(removePathsNets, fmt.Sprintf(data.getXPath()+"/net%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNets)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

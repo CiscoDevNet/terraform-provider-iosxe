@@ -703,6 +703,7 @@ func (data *BGPAddressFamilyIPv6VRFData) fromBodyXML(ctx context.Context, res xm
 
 func (data *BGPAddressFamilyIPv6VRF) addDeletedItemsXML(ctx context.Context, state BGPAddressFamilyIPv6VRF, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsVrfs []string
 	for i := range state.Vrfs {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Vrfs[i].Name.ValueString()}
@@ -727,19 +728,19 @@ func (data *BGPAddressFamilyIPv6VRF) addDeletedItemsXML(ctx context.Context, sta
 			}
 			if found {
 				if !state.Vrfs[i].Ipv6UnicastMaximumPathsIbgp.IsNull() && data.Vrfs[j].Ipv6UnicastMaximumPathsIbgp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/maximum-paths/ibgp/max", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/maximum-paths/ibgp/max", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastMaximumPathsEbgp.IsNull() && data.Vrfs[j].Ipv6UnicastMaximumPathsEbgp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/maximum-paths/ebgp", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/maximum-paths/ebgp", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastDistanceBgpLocal.IsNull() && data.Vrfs[j].Ipv6UnicastDistanceBgpLocal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/distance/bgp/local", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/distance/bgp/local", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastDistanceBgpInternal.IsNull() && data.Vrfs[j].Ipv6UnicastDistanceBgpInternal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/distance/bgp/internal-as", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/distance/bgp/internal-as", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastDistanceBgpExternal.IsNull() && data.Vrfs[j].Ipv6UnicastDistanceBgpExternal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/distance/bgp/extern-as", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/distance/bgp/extern-as", predicates))
 				}
 				for ci := range state.Vrfs[i].Ipv6UnicastAdminDistances {
 					cstateKeys := [...]string{"distance", "src-ipv6-address"}
@@ -771,13 +772,13 @@ func (data *BGPAddressFamilyIPv6VRF) addDeletedItemsXML(ctx context.Context, sta
 						}
 						if found {
 							if !state.Vrfs[i].Ipv6UnicastAdminDistances[ci].PrefixListName.IsNull() && data.Vrfs[j].Ipv6UnicastAdminDistances[cj].PrefixListName.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/distance/adm-distance%v/prefix-list-name", predicates, cpredicates))
+								removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/distance/adm-distance%v/prefix-list-name", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/distance/adm-distance%v", predicates, cpredicates))
+						removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/distance/adm-distance%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Vrfs[i].Ipv6UnicastNetworks {
@@ -804,19 +805,19 @@ func (data *BGPAddressFamilyIPv6VRF) addDeletedItemsXML(ctx context.Context, sta
 						}
 						if found {
 							if !state.Vrfs[i].Ipv6UnicastNetworks[ci].Evpn.IsNull() && data.Vrfs[j].Ipv6UnicastNetworks[cj].Evpn.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/network%v/evpn", predicates, cpredicates))
+								removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/network%v/evpn", predicates, cpredicates))
 							}
 							if !state.Vrfs[i].Ipv6UnicastNetworks[ci].Backdoor.IsNull() && data.Vrfs[j].Ipv6UnicastNetworks[cj].Backdoor.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/network%v/backdoor", predicates, cpredicates))
+								removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/network%v/backdoor", predicates, cpredicates))
 							}
 							if !state.Vrfs[i].Ipv6UnicastNetworks[ci].RouteMap.IsNull() && data.Vrfs[j].Ipv6UnicastNetworks[cj].RouteMap.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/network%v/route-map", predicates, cpredicates))
+								removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/network%v/route-map", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/network%v", predicates, cpredicates))
+						removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/network%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Vrfs[i].Ipv6UnicastAggregateAddresses {
@@ -846,43 +847,44 @@ func (data *BGPAddressFamilyIPv6VRF) addDeletedItemsXML(ctx context.Context, sta
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/aggregate-address%v", predicates, cpredicates))
+						removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/aggregate-address%v", predicates, cpredicates))
 					}
 				}
 				if !state.Vrfs[i].Ipv6UnicastRouterIdIp.IsNull() && data.Vrfs[j].Ipv6UnicastRouterIdIp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/bgp/router-id/ip-id", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/bgp/router-id/ip-id", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastRouterIdLoopback.IsNull() && data.Vrfs[j].Ipv6UnicastRouterIdLoopback.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/bgp/router-id/interface/Loopback", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/bgp/router-id/interface/Loopback", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastRedistributeStaticMetric.IsNull() && data.Vrfs[j].Ipv6UnicastRedistributeStaticMetric.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/static/metric", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/static/metric", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastRedistributeStaticRouteMap.IsNull() && data.Vrfs[j].Ipv6UnicastRedistributeStaticRouteMap.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/static/route-map", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/static/route-map", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastRedistributeStatic.IsNull() && data.Vrfs[j].Ipv6UnicastRedistributeStatic.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/static", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/static", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastRedistributeConnectedMetric.IsNull() && data.Vrfs[j].Ipv6UnicastRedistributeConnectedMetric.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/connected/metric", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/connected/metric", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastRedistributeConnectedRouteMap.IsNull() && data.Vrfs[j].Ipv6UnicastRedistributeConnectedRouteMap.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/connected/route-map", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/connected/route-map", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastRedistributeConnected.IsNull() && data.Vrfs[j].Ipv6UnicastRedistributeConnected.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/connected", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/redistribute-v6/connected", predicates))
 				}
 				if !state.Vrfs[i].Ipv6UnicastAdvertiseL2vpnEvpn.IsNull() && data.Vrfs[j].Ipv6UnicastAdvertiseL2vpnEvpn.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/advertise/l2vpn/evpn", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/ipv6-unicast/advertise/l2vpn/evpn", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v", predicates))
+			removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVrfs)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -894,6 +896,7 @@ func (data *BGPAddressFamilyIPv6VRF) addDeletedItemsXML(ctx context.Context, sta
 
 func (data *BGPAddressFamilyIPv6VRF) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsVrfs := make([]string, 0, len(data.Vrfs))
 	for i := range data.Vrfs {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Vrfs[i].Name.ValueString()}
@@ -902,8 +905,9 @@ func (data *BGPAddressFamilyIPv6VRF) addDeletePathsXML(ctx context.Context, body
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/vrf%v", predicates))
+		removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(data.getXPath()+"/vrf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVrfs)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

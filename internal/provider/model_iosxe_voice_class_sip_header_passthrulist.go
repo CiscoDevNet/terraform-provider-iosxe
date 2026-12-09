@@ -184,11 +184,12 @@ func (data *VoiceClassSIPHeaderPassthrulist) addDeletedItemsXML(ctx context.Cont
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/passthru-hdr-unsupp")
 	}
 	if !state.PassthruHeaders.IsNull() {
+		var removePaths []string
 		if data.PassthruHeaders.IsNull() {
 			var values []string
 			state.PassthruHeaders.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passthru-hdr[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/passthru-hdr[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -203,10 +204,11 @@ func (data *VoiceClassSIPHeaderPassthrulist) addDeletedItemsXML(ctx context.Cont
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passthru-hdr[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/passthru-hdr[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
@@ -225,9 +227,11 @@ func (data *VoiceClassSIPHeaderPassthrulist) addDeletePathsXML(ctx context.Conte
 	if !data.PassthruHeaders.IsNull() {
 		var values []string
 		data.PassthruHeaders.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passthru-hdr[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/passthru-hdr[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)

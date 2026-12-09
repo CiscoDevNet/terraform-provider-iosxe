@@ -1350,6 +1350,7 @@ func (data *DialPeerVoiceData) fromBodyXML(ctx context.Context, res xmldot.Resul
 
 func (data *DialPeerVoice) addDeletedItemsXML(ctx context.Context, state DialPeerVoice, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsTrunkGroups []string
 	for i := range state.TrunkGroups {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.TrunkGroups[i].Name.ValueString()}
@@ -1374,15 +1375,16 @@ func (data *DialPeerVoice) addDeletedItemsXML(ctx context.Context, state DialPee
 			}
 			if found {
 				if !state.TrunkGroups[i].Preference.IsNull() && data.TrunkGroups[j].Preference.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trunkgroup%v/trunk-group-preference", predicates))
+					removePathsTrunkGroups = append(removePathsTrunkGroups, fmt.Sprintf(state.getXPath()+"/trunkgroup%v/trunk-group-preference", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trunkgroup%v", predicates))
+			removePathsTrunkGroups = append(removePathsTrunkGroups, fmt.Sprintf(state.getXPath()+"/trunkgroup%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTrunkGroups)
 	if !state.Prefix.IsNull() && data.Prefix.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/prefix")
 	}
@@ -1571,6 +1573,7 @@ func (data *DialPeerVoice) addDeletedItemsXML(ctx context.Context, state DialPee
 
 func (data *DialPeerVoice) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsTrunkGroups := make([]string, 0, len(data.TrunkGroups))
 	for i := range data.TrunkGroups {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.TrunkGroups[i].Name.ValueString()}
@@ -1579,8 +1582,9 @@ func (data *DialPeerVoice) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/trunkgroup%v", predicates))
+		removePathsTrunkGroups = append(removePathsTrunkGroups, fmt.Sprintf(data.getXPath()+"/trunkgroup%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTrunkGroups)
 	if !data.Prefix.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/prefix")
 	}

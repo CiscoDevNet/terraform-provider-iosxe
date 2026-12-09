@@ -181,6 +181,7 @@ func (data *CommunityListStandardData) fromBodyXML(ctx context.Context, res xmld
 
 func (data *CommunityListStandard) addDeletedItemsXML(ctx context.Context, state CommunityListStandard, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsEntries []string
 	for i := range state.Entries {
 		stateKeys := [...]string{"action-community-list"}
 		stateKeyValues := [...]string{state.Entries[i].Entry.ValueString()}
@@ -208,9 +209,10 @@ func (data *CommunityListStandard) addDeletedItemsXML(ctx context.Context, state
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/action-community-list%v", predicates))
+			removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/action-community-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -222,6 +224,7 @@ func (data *CommunityListStandard) addDeletedItemsXML(ctx context.Context, state
 
 func (data *CommunityListStandard) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsEntries := make([]string, 0, len(data.Entries))
 	for i := range data.Entries {
 		keys := [...]string{"action-community-list"}
 		keyValues := [...]string{data.Entries[i].Entry.ValueString()}
@@ -230,8 +233,9 @@ func (data *CommunityListStandard) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/action-community-list%v", predicates))
+		removePathsEntries = append(removePathsEntries, fmt.Sprintf(data.getXPath()+"/action-community-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

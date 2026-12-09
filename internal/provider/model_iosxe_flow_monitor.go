@@ -254,6 +254,7 @@ func (data *FlowMonitor) addDeletedItemsXML(ctx context.Context, state FlowMonit
 	if !state.CacheTimeoutActive.IsNull() && data.CacheTimeoutActive.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/cache/timeout/active")
 	}
+	var removePathsExporters []string
 	for i := range state.Exporters {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Exporters[i].Name.ValueString()}
@@ -281,9 +282,10 @@ func (data *FlowMonitor) addDeletedItemsXML(ctx context.Context, state FlowMonit
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exporter%v", predicates))
+			removePathsExporters = append(removePathsExporters, fmt.Sprintf(state.getXPath()+"/exporter%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsExporters)
 	if !state.Description.IsNull() && data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/description")
 	}
@@ -307,6 +309,7 @@ func (data *FlowMonitor) addDeletePathsXML(ctx context.Context, body string) str
 	if !data.CacheTimeoutActive.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/cache/timeout/active")
 	}
+	removePathsExporters := make([]string, 0, len(data.Exporters))
 	for i := range data.Exporters {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Exporters[i].Name.ValueString()}
@@ -315,8 +318,9 @@ func (data *FlowMonitor) addDeletePathsXML(ctx context.Context, body string) str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/exporter%v", predicates))
+		removePathsExporters = append(removePathsExporters, fmt.Sprintf(data.getXPath()+"/exporter%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsExporters)
 	if !data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/description")
 	}

@@ -4322,6 +4322,7 @@ func (data *InterfaceEthernetData) fromBodyXML(ctx context.Context, res xmldot.R
 
 func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state InterfaceEthernet, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsRedundancyGroups []string
 	for i := range state.RedundancyGroups {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.RedundancyGroups[i].GroupId.ValueInt64(), 10)}
@@ -4369,25 +4370,26 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 						}
 						if found {
 							if !state.RedundancyGroups[i].VirtualIps[ci].Exclusive.IsNull() && data.RedundancyGroups[j].VirtualIps[cj].Exclusive.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redundancy/group%v/virtual-ip%v/ipv4-address/exclusive", predicates, cpredicates))
+								removePathsRedundancyGroups = append(removePathsRedundancyGroups, fmt.Sprintf(state.getXPath()+"/redundancy/group%v/virtual-ip%v/ipv4-address/exclusive", predicates, cpredicates))
 							}
 							if !state.RedundancyGroups[i].VirtualIps[ci].Ipv4Address.IsNull() && data.RedundancyGroups[j].VirtualIps[cj].Ipv4Address.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redundancy/group%v/virtual-ip%v/ipv4-address/ip", predicates, cpredicates))
+								removePathsRedundancyGroups = append(removePathsRedundancyGroups, fmt.Sprintf(state.getXPath()+"/redundancy/group%v/virtual-ip%v/ipv4-address/ip", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redundancy/group%v/virtual-ip%v", predicates, cpredicates))
+						removePathsRedundancyGroups = append(removePathsRedundancyGroups, fmt.Sprintf(state.getXPath()+"/redundancy/group%v/virtual-ip%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redundancy/group%v", predicates))
+			removePathsRedundancyGroups = append(removePathsRedundancyGroups, fmt.Sprintf(state.getXPath()+"/redundancy/group%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRedundancyGroups)
 	if !state.RedundancyRiiId.IsNull() && data.RedundancyRiiId.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/redundancy/rii/id")
 	}
@@ -4400,6 +4402,7 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 	if !state.IpIgmpVersion.IsNull() && data.IpIgmpVersion.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/Cisco-IOS-XE-igmp:igmp/version")
 	}
+	var removePathsHoldQueues []string
 	for i := range state.HoldQueues {
 		stateKeys := [...]string{"direction"}
 		stateKeyValues := [...]string{state.HoldQueues[i].Direction.ValueString()}
@@ -4424,18 +4427,20 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 			if found {
 				if !state.HoldQueues[i].QueueLength.IsNull() && data.HoldQueues[j].QueueLength.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/hold-queue%v/queue-length", predicates))
+					removePathsHoldQueues = append(removePathsHoldQueues, fmt.Sprintf(state.getXPath()+"/hold-queue%v/queue-length", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/hold-queue%v", predicates))
+			removePathsHoldQueues = append(removePathsHoldQueues, fmt.Sprintf(state.getXPath()+"/hold-queue%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsHoldQueues)
 	if !state.CarrierDelayMsec.IsNull() && data.CarrierDelayMsec.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-ethernet:carrier-delay/msec")
 	}
+	var removePathsEvpnEthernetSegments []string
 	for i := range state.EvpnEthernetSegments {
 		stateKeys := [...]string{"es-value"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.EvpnEthernetSegments[i].EsValue.ValueInt64(), 10)}
@@ -4463,9 +4468,10 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-l2vpn:evpn/ethernet-segment%v", predicates))
+			removePathsEvpnEthernetSegments = append(removePathsEvpnEthernetSegments, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-l2vpn:evpn/ethernet-segment%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEvpnEthernetSegments)
 	if !state.IpVerifyUnicastSourceAllowDefault.IsNull() && data.IpVerifyUnicastSourceAllowDefault.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/verify/unicast/source/allow-default")
 	}
@@ -4493,6 +4499,7 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 	if !state.CdpEnable.IsNull() && data.CdpEnable.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-cdp:cdp/enable")
 	}
+	var removePathsDeviceTrackingAttachedPolicies []string
 	for i := range state.DeviceTrackingAttachedPolicies {
 		stateKeys := [...]string{"attach-policy"}
 		stateKeyValues := [...]string{state.DeviceTrackingAttachedPolicies[i].Name.ValueString()}
@@ -4520,9 +4527,10 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-switch:device-tracking/attached-policies%v", predicates))
+			removePathsDeviceTrackingAttachedPolicies = append(removePathsDeviceTrackingAttachedPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-switch:device-tracking/attached-policies%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDeviceTrackingAttachedPolicies)
 	if !state.DeviceTracking.IsNull() && data.DeviceTracking.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-switch:device-tracking")
 	}
@@ -4538,6 +4546,7 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 	if !state.LoadInterval.IsNull() && data.LoadInterval.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/load-interval")
 	}
+	var removePathsIpFlowMonitors []string
 	for i := range state.IpFlowMonitors {
 		stateKeys := [...]string{"name", "direction"}
 		stateKeyValues := [...]string{state.IpFlowMonitors[i].Name.ValueString(), state.IpFlowMonitors[i].Direction.ValueString()}
@@ -4571,9 +4580,10 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
+			removePathsIpFlowMonitors = append(removePathsIpFlowMonitors, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpFlowMonitors)
 	if !state.ServicePolicyOutput.IsNull() && data.ServicePolicyOutput.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-policy:service-policy/output")
 	}
@@ -4703,6 +4713,7 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 	if !state.AuthenticationHostMode.IsNull() && data.AuthenticationHostMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-sanet:authentication/host-mode")
 	}
+	var removePathsServiceInstances []string
 	for i := range state.ServiceInstances {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.ServiceInstances[i].Id.ValueInt64(), 10)}
@@ -4727,18 +4738,19 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 			if found {
 				if !state.ServiceInstances[i].EncapsulationUntagged.IsNull() && data.ServiceInstances[j].EncapsulationUntagged.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ethernet:service/instance%v/encapsulation/untagged", predicates))
+					removePathsServiceInstances = append(removePathsServiceInstances, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ethernet:service/instance%v/encapsulation/untagged", predicates))
 				}
 				if !state.ServiceInstances[i].Ethernet.IsNull() && data.ServiceInstances[j].Ethernet.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ethernet:service/instance%v/ethernet", predicates))
+					removePathsServiceInstances = append(removePathsServiceInstances, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ethernet:service/instance%v/ethernet", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ethernet:service/instance%v", predicates))
+			removePathsServiceInstances = append(removePathsServiceInstances, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ethernet:service/instance%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsServiceInstances)
 	if !state.SpeedNonegotiate.IsNull() && data.SpeedNonegotiate.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-ethernet:speed/nonegotiate")
 	}
@@ -4808,6 +4820,7 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 	if !state.CryptoMap.IsNull() && data.CryptoMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-crypto:crypto/map/tag")
 	}
+	var removePathsIpv6FlowMonitors []string
 	for i := range state.Ipv6FlowMonitors {
 		stateKeys := [...]string{"name", "direction"}
 		stateKeyValues := [...]string{state.Ipv6FlowMonitors[i].Name.ValueString(), state.Ipv6FlowMonitors[i].Direction.ValueString()}
@@ -4841,9 +4854,11 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
+			removePathsIpv6FlowMonitors = append(removePathsIpv6FlowMonitors, fmt.Sprintf(state.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6FlowMonitors)
+	var removePathsIpv6Addresses []string
 	for i := range state.Ipv6Addresses {
 		stateKeys := [...]string{"prefix"}
 		stateKeyValues := [...]string{state.Ipv6Addresses[i].Prefix.ValueString()}
@@ -4868,15 +4883,17 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 			if found {
 				if !state.Ipv6Addresses[i].Eui64.IsNull() && data.Ipv6Addresses[j].Eui64.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/address/prefix-list%v/eui-64", predicates))
+					removePathsIpv6Addresses = append(removePathsIpv6Addresses, fmt.Sprintf(state.getXPath()+"/ipv6/address/prefix-list%v/eui-64", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/address/prefix-list%v", predicates))
+			removePathsIpv6Addresses = append(removePathsIpv6Addresses, fmt.Sprintf(state.getXPath()+"/ipv6/address/prefix-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Addresses)
+	var removePathsIpv6LinkLocalAddresses []string
 	for i := range state.Ipv6LinkLocalAddresses {
 		stateKeys := [...]string{"address"}
 		stateKeyValues := [...]string{state.Ipv6LinkLocalAddresses[i].Address.ValueString()}
@@ -4901,21 +4918,23 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 			if found {
 				if !state.Ipv6LinkLocalAddresses[i].LinkLocal.IsNull() && data.Ipv6LinkLocalAddresses[j].LinkLocal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/address/link-local-address%v/link-local", predicates))
+					removePathsIpv6LinkLocalAddresses = append(removePathsIpv6LinkLocalAddresses, fmt.Sprintf(state.getXPath()+"/ipv6/address/link-local-address%v/link-local", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/address/link-local-address%v", predicates))
+			removePathsIpv6LinkLocalAddresses = append(removePathsIpv6LinkLocalAddresses, fmt.Sprintf(state.getXPath()+"/ipv6/address/link-local-address%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6LinkLocalAddresses)
 	if !state.Ipv6DhcpRelayOptionVpn.IsNull() && data.Ipv6DhcpRelayOptionVpn.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/option/vpn")
 	}
 	if !state.Ipv6DhcpRelayTrust.IsNull() && data.Ipv6DhcpRelayTrust.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/trust")
 	}
+	var removePathsIpv6DhcpRelayDestinations []string
 	for i := range state.Ipv6DhcpRelayDestinations {
 		stateKeys := [...]string{"ipv6-address"}
 		stateKeyValues := [...]string{state.Ipv6DhcpRelayDestinations[i].Address.ValueString()}
@@ -4944,7 +4963,7 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 						var values []string
 						state.Ipv6DhcpRelayDestinations[i].Interface.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v/interface-list[.=%v]", predicates, v))
+							removePathsIpv6DhcpRelayDestinations = append(removePathsIpv6DhcpRelayDestinations, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v/interface-list[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -4959,7 +4978,7 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v/interface-list[.=%v]", predicates, v))
+								removePathsIpv6DhcpRelayDestinations = append(removePathsIpv6DhcpRelayDestinations, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v/interface-list[.=%v]", predicates, v))
 							}
 						}
 					}
@@ -4968,15 +4987,17 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v", predicates))
+			removePathsIpv6DhcpRelayDestinations = append(removePathsIpv6DhcpRelayDestinations, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6DhcpRelayDestinations)
 	if !state.Ipv6DhcpClientPdRapidCommit.IsNull() && data.Ipv6DhcpClientPdRapidCommit.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:client/pd/pd-prefix/rapid-commit")
 	}
 	if !state.Ipv6DhcpClientPd.IsNull() && data.Ipv6DhcpClientPd.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:client/pd/pd-prefix/prefix-name")
 	}
+	var removePathsIpv6DhcpServers []string
 	for i := range state.Ipv6DhcpServers {
 		stateKeys := [...]string{"word"}
 		stateKeyValues := [...]string{state.Ipv6DhcpServers[i].PoolName.ValueString()}
@@ -5001,21 +5022,22 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 			if found {
 				if !state.Ipv6DhcpServers[i].Preference.IsNull() && data.Ipv6DhcpServers[j].Preference.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/preference", predicates))
+					removePathsIpv6DhcpServers = append(removePathsIpv6DhcpServers, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/preference", predicates))
 				}
 				if !state.Ipv6DhcpServers[i].RapidCommit.IsNull() && data.Ipv6DhcpServers[j].RapidCommit.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/rapid-commit", predicates))
+					removePathsIpv6DhcpServers = append(removePathsIpv6DhcpServers, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/rapid-commit", predicates))
 				}
 				if !state.Ipv6DhcpServers[i].AllowHint.IsNull() && data.Ipv6DhcpServers[j].AllowHint.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/allow-hint", predicates))
+					removePathsIpv6DhcpServers = append(removePathsIpv6DhcpServers, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/allow-hint", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v", predicates))
+			removePathsIpv6DhcpServers = append(removePathsIpv6DhcpServers, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6DhcpServers)
 	if !state.Ipv6AddressDhcp.IsNull() && data.Ipv6AddressDhcp.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv6/address/dhcp")
 	}
@@ -5052,6 +5074,7 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 	if !state.BfdTemplate.IsNull() && data.BfdTemplate.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/bfd/Cisco-IOS-XE-bfd:template")
 	}
+	var removePathsSourceTemplate []string
 	for i := range state.SourceTemplate {
 		stateKeys := [...]string{"template-name"}
 		stateKeyValues := [...]string{state.SourceTemplate[i].TemplateName.ValueString()}
@@ -5076,15 +5099,17 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 			if found {
 				if !state.SourceTemplate[i].Merge.IsNull() && data.SourceTemplate[j].Merge.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/source/template/template-name%v/merge", predicates))
+					removePathsSourceTemplate = append(removePathsSourceTemplate, fmt.Sprintf(state.getXPath()+"/source/template/template-name%v/merge", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/source/template/template-name%v", predicates))
+			removePathsSourceTemplate = append(removePathsSourceTemplate, fmt.Sprintf(state.getXPath()+"/source/template/template-name%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSourceTemplate)
+	var removePathsHelperAddresses []string
 	for i := range state.HelperAddresses {
 		stateKeys := [...]string{"address"}
 		stateKeyValues := [...]string{state.HelperAddresses[i].Address.ValueString()}
@@ -5109,18 +5134,19 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 			}
 			if found {
 				if !state.HelperAddresses[i].Vrf.IsNull() && data.HelperAddresses[j].Vrf.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v/vrf", predicates))
+					removePathsHelperAddresses = append(removePathsHelperAddresses, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v/vrf", predicates))
 				}
 				if !state.HelperAddresses[i].Global.IsNull() && data.HelperAddresses[j].Global.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v/global", predicates))
+					removePathsHelperAddresses = append(removePathsHelperAddresses, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v/global", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v", predicates))
+			removePathsHelperAddresses = append(removePathsHelperAddresses, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsHelperAddresses)
 	if !state.TrustDevice.IsNull() && data.TrustDevice.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/trust/device")
 	}
@@ -5237,6 +5263,7 @@ func (data *InterfaceEthernet) addDeletedItemsXML(ctx context.Context, state Int
 
 func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsRedundancyGroups := make([]string, 0, len(data.RedundancyGroups))
 	for i := range data.RedundancyGroups {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.RedundancyGroups[i].GroupId.ValueInt64(), 10)}
@@ -5245,8 +5272,9 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/redundancy/group%v", predicates))
+		removePathsRedundancyGroups = append(removePathsRedundancyGroups, fmt.Sprintf(data.getXPath()+"/redundancy/group%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRedundancyGroups)
 	if !data.RedundancyRiiId.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/redundancy/rii/id")
 	}
@@ -5259,6 +5287,7 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 	if !data.IpIgmpVersion.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/Cisco-IOS-XE-igmp:igmp/version")
 	}
+	removePathsHoldQueues := make([]string, 0, len(data.HoldQueues))
 	for i := range data.HoldQueues {
 		keys := [...]string{"direction"}
 		keyValues := [...]string{data.HoldQueues[i].Direction.ValueString()}
@@ -5267,11 +5296,13 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/hold-queue%v", predicates))
+		removePathsHoldQueues = append(removePathsHoldQueues, fmt.Sprintf(data.getXPath()+"/hold-queue%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsHoldQueues)
 	if !data.CarrierDelayMsec.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-ethernet:carrier-delay/msec")
 	}
+	removePathsEvpnEthernetSegments := make([]string, 0, len(data.EvpnEthernetSegments))
 	for i := range data.EvpnEthernetSegments {
 		keys := [...]string{"es-value"}
 		keyValues := [...]string{strconv.FormatInt(data.EvpnEthernetSegments[i].EsValue.ValueInt64(), 10)}
@@ -5280,8 +5311,9 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-l2vpn:evpn/ethernet-segment%v", predicates))
+		removePathsEvpnEthernetSegments = append(removePathsEvpnEthernetSegments, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-l2vpn:evpn/ethernet-segment%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEvpnEthernetSegments)
 	if !data.IpVerifyUnicastSourceAllowDefault.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/verify/unicast/source/allow-default")
 	}
@@ -5309,6 +5341,7 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 	if !data.CdpEnable.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-cdp:cdp/enable")
 	}
+	removePathsDeviceTrackingAttachedPolicies := make([]string, 0, len(data.DeviceTrackingAttachedPolicies))
 	for i := range data.DeviceTrackingAttachedPolicies {
 		keys := [...]string{"attach-policy"}
 		keyValues := [...]string{data.DeviceTrackingAttachedPolicies[i].Name.ValueString()}
@@ -5317,8 +5350,9 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-switch:device-tracking/attached-policies%v", predicates))
+		removePathsDeviceTrackingAttachedPolicies = append(removePathsDeviceTrackingAttachedPolicies, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-switch:device-tracking/attached-policies%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDeviceTrackingAttachedPolicies)
 	if !data.DeviceTracking.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-switch:device-tracking")
 	}
@@ -5334,6 +5368,7 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 	if !data.LoadInterval.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/load-interval")
 	}
+	removePathsIpFlowMonitors := make([]string, 0, len(data.IpFlowMonitors))
 	for i := range data.IpFlowMonitors {
 		keys := [...]string{"name", "direction"}
 		keyValues := [...]string{data.IpFlowMonitors[i].Name.ValueString(), data.IpFlowMonitors[i].Direction.ValueString()}
@@ -5342,8 +5377,9 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
+		removePathsIpFlowMonitors = append(removePathsIpFlowMonitors, fmt.Sprintf(data.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpFlowMonitors)
 	if !data.ServicePolicyOutput.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-policy:service-policy/output")
 	}
@@ -5473,6 +5509,7 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 	if !data.AuthenticationHostMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-sanet:authentication/host-mode")
 	}
+	removePathsServiceInstances := make([]string, 0, len(data.ServiceInstances))
 	for i := range data.ServiceInstances {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.ServiceInstances[i].Id.ValueInt64(), 10)}
@@ -5481,8 +5518,9 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ethernet:service/instance%v", predicates))
+		removePathsServiceInstances = append(removePathsServiceInstances, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ethernet:service/instance%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsServiceInstances)
 	if !data.SpeedNonegotiate.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-ethernet:speed/nonegotiate")
 	}
@@ -5552,6 +5590,7 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 	if !data.CryptoMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-crypto:crypto/map/tag")
 	}
+	removePathsIpv6FlowMonitors := make([]string, 0, len(data.Ipv6FlowMonitors))
 	for i := range data.Ipv6FlowMonitors {
 		keys := [...]string{"name", "direction"}
 		keyValues := [...]string{data.Ipv6FlowMonitors[i].Name.ValueString(), data.Ipv6FlowMonitors[i].Direction.ValueString()}
@@ -5560,8 +5599,10 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
+		removePathsIpv6FlowMonitors = append(removePathsIpv6FlowMonitors, fmt.Sprintf(data.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6FlowMonitors)
+	removePathsIpv6Addresses := make([]string, 0, len(data.Ipv6Addresses))
 	for i := range data.Ipv6Addresses {
 		keys := [...]string{"prefix"}
 		keyValues := [...]string{data.Ipv6Addresses[i].Prefix.ValueString()}
@@ -5570,8 +5611,10 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/address/prefix-list%v", predicates))
+		removePathsIpv6Addresses = append(removePathsIpv6Addresses, fmt.Sprintf(data.getXPath()+"/ipv6/address/prefix-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Addresses)
+	removePathsIpv6LinkLocalAddresses := make([]string, 0, len(data.Ipv6LinkLocalAddresses))
 	for i := range data.Ipv6LinkLocalAddresses {
 		keys := [...]string{"address"}
 		keyValues := [...]string{data.Ipv6LinkLocalAddresses[i].Address.ValueString()}
@@ -5580,14 +5623,16 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/address/link-local-address%v", predicates))
+		removePathsIpv6LinkLocalAddresses = append(removePathsIpv6LinkLocalAddresses, fmt.Sprintf(data.getXPath()+"/ipv6/address/link-local-address%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6LinkLocalAddresses)
 	if !data.Ipv6DhcpRelayOptionVpn.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/option/vpn")
 	}
 	if !data.Ipv6DhcpRelayTrust.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/trust")
 	}
+	removePathsIpv6DhcpRelayDestinations := make([]string, 0, len(data.Ipv6DhcpRelayDestinations))
 	for i := range data.Ipv6DhcpRelayDestinations {
 		keys := [...]string{"ipv6-address"}
 		keyValues := [...]string{data.Ipv6DhcpRelayDestinations[i].Address.ValueString()}
@@ -5596,14 +5641,16 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v", predicates))
+		removePathsIpv6DhcpRelayDestinations = append(removePathsIpv6DhcpRelayDestinations, fmt.Sprintf(data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6DhcpRelayDestinations)
 	if !data.Ipv6DhcpClientPdRapidCommit.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:client/pd/pd-prefix/rapid-commit")
 	}
 	if !data.Ipv6DhcpClientPd.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:client/pd/pd-prefix/prefix-name")
 	}
+	removePathsIpv6DhcpServers := make([]string, 0, len(data.Ipv6DhcpServers))
 	for i := range data.Ipv6DhcpServers {
 		keys := [...]string{"word"}
 		keyValues := [...]string{data.Ipv6DhcpServers[i].PoolName.ValueString()}
@@ -5612,8 +5659,9 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v", predicates))
+		removePathsIpv6DhcpServers = append(removePathsIpv6DhcpServers, fmt.Sprintf(data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6DhcpServers)
 	if !data.Ipv6AddressDhcp.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv6/address/dhcp")
 	}
@@ -5650,6 +5698,7 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 	if !data.BfdTemplate.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/bfd/Cisco-IOS-XE-bfd:template")
 	}
+	removePathsSourceTemplate := make([]string, 0, len(data.SourceTemplate))
 	for i := range data.SourceTemplate {
 		keys := [...]string{"template-name"}
 		keyValues := [...]string{data.SourceTemplate[i].TemplateName.ValueString()}
@@ -5658,8 +5707,10 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/source/template/template-name%v", predicates))
+		removePathsSourceTemplate = append(removePathsSourceTemplate, fmt.Sprintf(data.getXPath()+"/source/template/template-name%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSourceTemplate)
+	removePathsHelperAddresses := make([]string, 0, len(data.HelperAddresses))
 	for i := range data.HelperAddresses {
 		keys := [...]string{"address"}
 		keyValues := [...]string{data.HelperAddresses[i].Address.ValueString()}
@@ -5668,8 +5719,9 @@ func (data *InterfaceEthernet) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/helper-address%v", predicates))
+		removePathsHelperAddresses = append(removePathsHelperAddresses, fmt.Sprintf(data.getXPath()+"/ip/helper-address%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsHelperAddresses)
 	if !data.TrustDevice.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/trust/device")
 	}

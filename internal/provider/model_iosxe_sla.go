@@ -311,6 +311,7 @@ func (data *SLAData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *SLA) addDeletedItemsXML(ctx context.Context, state SLA, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsSchedules []string
 	for i := range state.Schedules {
 		stateKeys := [...]string{"entry-number"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Schedules[i].EntryNumber.ValueInt64(), 10)}
@@ -335,18 +336,20 @@ func (data *SLA) addDeletedItemsXML(ctx context.Context, state SLA, body string)
 			}
 			if found {
 				if !state.Schedules[i].StartTimeNow.IsNull() && data.Schedules[j].StartTimeNow.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/schedule%v/start-time/now-config", predicates))
+					removePathsSchedules = append(removePathsSchedules, fmt.Sprintf(state.getXPath()+"/schedule%v/start-time/now-config", predicates))
 				}
 				if !state.Schedules[i].Life.IsNull() && data.Schedules[j].Life.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/schedule%v/life", predicates))
+					removePathsSchedules = append(removePathsSchedules, fmt.Sprintf(state.getXPath()+"/schedule%v/life", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/schedule%v", predicates))
+			removePathsSchedules = append(removePathsSchedules, fmt.Sprintf(state.getXPath()+"/schedule%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSchedules)
+	var removePathsEntries []string
 	for i := range state.Entries {
 		stateKeys := [...]string{"number"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Entries[i].Number.ValueInt64(), 10)}
@@ -371,21 +374,22 @@ func (data *SLA) addDeletedItemsXML(ctx context.Context, state SLA, body string)
 			}
 			if found {
 				if !state.Entries[i].IcmpEchoFrequency.IsNull() && data.Entries[j].IcmpEchoFrequency.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/entry%v/icmp-echo/frequency", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/entry%v/icmp-echo/frequency", predicates))
 				}
 				if !state.Entries[i].IcmpEchoSourceIp.IsNull() && data.Entries[j].IcmpEchoSourceIp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/entry%v/icmp-echo/source-ip", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/entry%v/icmp-echo/source-ip", predicates))
 				}
 				if !state.Entries[i].IcmpEchoDestination.IsNull() && data.Entries[j].IcmpEchoDestination.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/entry%v/icmp-echo/destination", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/entry%v/icmp-echo/destination", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/entry%v", predicates))
+			removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/entry%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -397,6 +401,7 @@ func (data *SLA) addDeletedItemsXML(ctx context.Context, state SLA, body string)
 
 func (data *SLA) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsSchedules := make([]string, 0, len(data.Schedules))
 	for i := range data.Schedules {
 		keys := [...]string{"entry-number"}
 		keyValues := [...]string{strconv.FormatInt(data.Schedules[i].EntryNumber.ValueInt64(), 10)}
@@ -405,8 +410,10 @@ func (data *SLA) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/schedule%v", predicates))
+		removePathsSchedules = append(removePathsSchedules, fmt.Sprintf(data.getXPath()+"/schedule%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSchedules)
+	removePathsEntries := make([]string, 0, len(data.Entries))
 	for i := range data.Entries {
 		keys := [...]string{"number"}
 		keyValues := [...]string{strconv.FormatInt(data.Entries[i].Number.ValueInt64(), 10)}
@@ -415,8 +422,9 @@ func (data *SLA) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/entry%v", predicates))
+		removePathsEntries = append(removePathsEntries, fmt.Sprintf(data.getXPath()+"/entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

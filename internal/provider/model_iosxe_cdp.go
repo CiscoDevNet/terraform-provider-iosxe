@@ -377,6 +377,7 @@ func (data *CDPData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *CDP) addDeletedItemsXML(ctx context.Context, state CDP, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsTlvLists []string
 	for i := range state.TlvLists {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.TlvLists[i].Name.ValueString()}
@@ -401,27 +402,28 @@ func (data *CDP) addDeletedItemsXML(ctx context.Context, state CDP, body string)
 			}
 			if found {
 				if !state.TlvLists[i].Version.IsNull() && data.TlvLists[j].Version.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v/version", predicates))
+					removePathsTlvLists = append(removePathsTlvLists, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v/version", predicates))
 				}
 				if !state.TlvLists[i].Trust.IsNull() && data.TlvLists[j].Trust.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v/trust", predicates))
+					removePathsTlvLists = append(removePathsTlvLists, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v/trust", predicates))
 				}
 				if !state.TlvLists[i].Duplex.IsNull() && data.TlvLists[j].Duplex.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v/duplex", predicates))
+					removePathsTlvLists = append(removePathsTlvLists, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v/duplex", predicates))
 				}
 				if !state.TlvLists[i].Cos.IsNull() && data.TlvLists[j].Cos.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v/cos", predicates))
+					removePathsTlvLists = append(removePathsTlvLists, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v/cos", predicates))
 				}
 				if !state.TlvLists[i].VtpMgmtDomain.IsNull() && data.TlvLists[j].VtpMgmtDomain.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v/vtp-mgmt-domain", predicates))
+					removePathsTlvLists = append(removePathsTlvLists, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v/vtp-mgmt-domain", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v", predicates))
+			removePathsTlvLists = append(removePathsTlvLists, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTlvLists)
 	if !state.FilterTlvList.IsNull() && data.FilterTlvList.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-cdp:filter-tlv-list")
 	}
@@ -445,6 +447,7 @@ func (data *CDP) addDeletedItemsXML(ctx context.Context, state CDP, body string)
 
 func (data *CDP) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsTlvLists := make([]string, 0, len(data.TlvLists))
 	for i := range data.TlvLists {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.TlvLists[i].Name.ValueString()}
@@ -453,8 +456,9 @@ func (data *CDP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v", predicates))
+		removePathsTlvLists = append(removePathsTlvLists, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-cdp:tlv-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTlvLists)
 	if !data.FilterTlvList.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-cdp:filter-tlv-list")
 	}
