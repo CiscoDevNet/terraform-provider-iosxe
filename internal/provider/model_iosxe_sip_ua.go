@@ -339,6 +339,7 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 		body = helpers.SetFromXPath(body, data.getXPath()+"/crypto/signaling/default/tls-profile", data.CryptoSignalingDefaultTlsProfile.ValueString())
 	}
 	if len(data.CryptoSignalingRemoteAddrs) > 0 {
+		CryptoSignalingRemoteAddrsFragments := make([]string, 0, len(data.CryptoSignalingRemoteAddrs))
 		for _, item := range data.CryptoSignalingRemoteAddrs {
 			cBody := netconf.Body{}
 			if !item.Ipv4Address.IsNull() && !item.Ipv4Address.IsUnknown() {
@@ -350,8 +351,9 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 			if !item.TlsProfile.IsNull() && !item.TlsProfile.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "tls-profile", item.TlsProfile.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/crypto/signaling/remote-addr", cBody.Res())
+			CryptoSignalingRemoteAddrsFragments = append(CryptoSignalingRemoteAddrsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/crypto/signaling/remote-addr", CryptoSignalingRemoteAddrsFragments)
 	}
 	if !data.AuthenticationUsername.IsNull() && !data.AuthenticationUsername.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/username-password/username", data.AuthenticationUsername.ValueString())
@@ -383,6 +385,7 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/realm", data.AuthenticationRealm.ValueString())
 	}
 	if len(data.CredentialsNumbers) > 0 {
+		CredentialsNumbersFragments := make([]string, 0, len(data.CredentialsNumbers))
 		for _, item := range data.CredentialsNumbers {
 			var configItem SIPUACredentialsNumbers
 			for _, ci := range config.CredentialsNumbers {
@@ -412,10 +415,12 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 			if !item.Realm.IsNull() && !item.Realm.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "realm", item.Realm.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/credentials/number-list", cBody.Res())
+			CredentialsNumbersFragments = append(CredentialsNumbersFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/credentials/number-list", CredentialsNumbersFragments)
 	}
 	if len(data.CredentialsUsernames) > 0 {
+		CredentialsUsernamesFragments := make([]string, 0, len(data.CredentialsUsernames))
 		for _, item := range data.CredentialsUsernames {
 			var configItem SIPUACredentialsUsernames
 			for _, ci := range config.CredentialsUsernames {
@@ -442,8 +447,9 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 			if !item.Realm.IsNull() && !item.Realm.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "realm", item.Realm.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/credentials/username-list", cBody.Res())
+			CredentialsUsernamesFragments = append(CredentialsUsernamesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/credentials/username-list", CredentialsUsernamesFragments)
 	}
 	if !data.CredentialsDhcpPasswordType.IsNull() && !data.CredentialsDhcpPasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/credentials/dhcp/password/encryption", data.CredentialsDhcpPasswordType.ValueString())
@@ -498,6 +504,7 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 		}
 	}
 	if len(data.Registrars) > 0 {
+		RegistrarsFragments := make([]string, 0, len(data.Registrars))
 		for _, item := range data.Registrars {
 			cBody := netconf.Body{}
 			if !item.Id.IsNull() && !item.Id.IsUnknown() {
@@ -512,8 +519,9 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 			if !item.Scheme.IsNull() && !item.Scheme.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "scheme", item.Scheme.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/registrar/multiple-registrars/index", cBody.Res())
+			RegistrarsFragments = append(RegistrarsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/registrar/multiple-registrars/index", RegistrarsFragments)
 	}
 	return body
 }
@@ -680,29 +688,11 @@ func (data *SIPUA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.CryptoSignalingDefaultTlsProfile = types.StringNull()
 	}
+	CryptoSignalingRemoteAddrsKeys := [...]string{"ipv4address", "subnetmask"}
+	CryptoSignalingRemoteAddrsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/crypto/signaling/remote-addr"), CryptoSignalingRemoteAddrsKeys[:])
 	for i := range data.CryptoSignalingRemoteAddrs {
-		keys := [...]string{"ipv4address", "subnetmask"}
-		keyValues := [...]string{data.CryptoSignalingRemoteAddrs[i].Ipv4Address.ValueString(), data.CryptoSignalingRemoteAddrs[i].SubnetMask.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/crypto/signaling/remote-addr").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		CryptoSignalingRemoteAddrsKeyValues := [...]string{data.CryptoSignalingRemoteAddrs[i].Ipv4Address.ValueString(), data.CryptoSignalingRemoteAddrs[i].SubnetMask.ValueString()}
+		r := CryptoSignalingRemoteAddrsItems[helpers.CompositeKey(CryptoSignalingRemoteAddrsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "ipv4address"); value.Exists() && !data.CryptoSignalingRemoteAddrs[i].Ipv4Address.IsNull() {
 			data.CryptoSignalingRemoteAddrs[i].Ipv4Address = types.StringValue(value.String())
 		} else {
@@ -744,29 +734,11 @@ func (data *SIPUA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.AuthenticationRealm = types.StringNull()
 	}
+	CredentialsNumbersKeys := [...]string{"number"}
+	CredentialsNumbersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/credentials/number-list"), CredentialsNumbersKeys[:])
 	for i := range data.CredentialsNumbers {
-		keys := [...]string{"number"}
-		keyValues := [...]string{data.CredentialsNumbers[i].Number.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/credentials/number-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		CredentialsNumbersKeyValues := [...]string{data.CredentialsNumbers[i].Number.ValueString()}
+		r := CredentialsNumbersItems[helpers.CompositeKey(CredentialsNumbersKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "number"); value.Exists() && !data.CredentialsNumbers[i].Number.IsNull() {
 			data.CredentialsNumbers[i].Number = types.StringValue(value.String())
 		} else {
@@ -788,29 +760,11 @@ func (data *SIPUA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.CredentialsNumbers[i].Realm = types.StringNull()
 		}
 	}
+	CredentialsUsernamesKeys := [...]string{"username"}
+	CredentialsUsernamesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/credentials/username-list"), CredentialsUsernamesKeys[:])
 	for i := range data.CredentialsUsernames {
-		keys := [...]string{"username"}
-		keyValues := [...]string{data.CredentialsUsernames[i].Username.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/credentials/username-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		CredentialsUsernamesKeyValues := [...]string{data.CredentialsUsernames[i].Username.ValueString()}
+		r := CredentialsUsernamesItems[helpers.CompositeKey(CredentialsUsernamesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "username"); value.Exists() && !data.CredentialsUsernames[i].Username.IsNull() {
 			data.CredentialsUsernames[i].Username = types.StringValue(value.String())
 		} else {
@@ -894,29 +848,11 @@ func (data *SIPUA) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.RegistrarDhcp = types.BoolNull()
 	}
+	RegistrarsKeys := [...]string{"id"}
+	RegistrarsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/registrar/multiple-registrars/index"), RegistrarsKeys[:])
 	for i := range data.Registrars {
-		keys := [...]string{"id"}
-		keyValues := [...]string{strconv.FormatInt(data.Registrars[i].Id.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/registrar/multiple-registrars/index").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		RegistrarsKeyValues := [...]string{strconv.FormatInt(data.Registrars[i].Id.ValueInt64(), 10)}
+		r := RegistrarsItems[helpers.CompositeKey(RegistrarsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "id"); value.Exists() && !data.Registrars[i].Id.IsNull() {
 			data.Registrars[i].Id = types.Int64Value(value.Int())
 		} else {

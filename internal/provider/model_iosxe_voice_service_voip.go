@@ -324,6 +324,7 @@ func (data VoiceServiceVoIP) addToBodyXML(ctx context.Context, config VoiceServi
 		}
 	}
 	if len(data.IpAddressTrustedListIpv4) > 0 {
+		IpAddressTrustedListIpv4Fragments := make([]string, 0, len(data.IpAddressTrustedListIpv4))
 		for _, item := range data.IpAddressTrustedListIpv4 {
 			cBody := netconf.Body{}
 			if !item.Address.IsNull() && !item.Address.IsUnknown() {
@@ -332,8 +333,9 @@ func (data VoiceServiceVoIP) addToBodyXML(ctx context.Context, config VoiceServi
 			if !item.Mask.IsNull() && !item.Mask.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "mask", item.Mask.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/address/trusted/list/ipv4", cBody.Res())
+			IpAddressTrustedListIpv4Fragments = append(IpAddressTrustedListIpv4Fragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/address/trusted/list/ipv4", IpAddressTrustedListIpv4Fragments)
 	}
 	if !data.SrtpFallback.IsNull() && !data.SrtpFallback.IsUnknown() {
 		if data.SrtpFallback.ValueBool() {
@@ -720,29 +722,11 @@ func (data *VoiceServiceVoIP) updateFromBodyXML(ctx context.Context, res xmldot.
 	} else {
 		data.IpAddressTrustedCallBlock = types.BoolNull()
 	}
+	IpAddressTrustedListIpv4Keys := [...]string{"address"}
+	IpAddressTrustedListIpv4Items := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/address/trusted/list/ipv4"), IpAddressTrustedListIpv4Keys[:])
 	for i := range data.IpAddressTrustedListIpv4 {
-		keys := [...]string{"address"}
-		keyValues := [...]string{data.IpAddressTrustedListIpv4[i].Address.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/address/trusted/list/ipv4").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpAddressTrustedListIpv4KeyValues := [...]string{data.IpAddressTrustedListIpv4[i].Address.ValueString()}
+		r := IpAddressTrustedListIpv4Items[helpers.CompositeKey(IpAddressTrustedListIpv4KeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "address"); value.Exists() && !data.IpAddressTrustedListIpv4[i].Address.IsNull() {
 			data.IpAddressTrustedListIpv4[i].Address = types.StringValue(value.String())
 		} else {
