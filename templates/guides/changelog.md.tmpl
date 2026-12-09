@@ -9,6 +9,7 @@ description: |-
 
 ## Unreleased
 
+- Fix removal of `tunnel_mode_ipsec_ipv4` of `iosxe_interface_tunnel` and `iosxe_interface_tunnels`, which made the NETCONF server stop responding on IOS-XE 17.15 when the attribute was removed or the resource was destroyed with `delete_mode = "attributes"`. The provider now removes the whole IPsec tunnel mode, as the CLI `no tunnel mode ipsec ipv4` does
 - Fix the example of `standby_list.mac_address` of `iosxe_interface_hsrp`, which was a reserved HSRP virtual MAC address that the device refuses, and document that it cannot be combined with `use_bia`
 - Add the `normalize` definition option to the generator (`ipv6` or `mac`), which replaces `normalize_ipv6`. It applies the same normalization on every code path: plan comparison, XPath and import ID construction, resource refresh, list key matching and the generated tests. Code generation now fails for a MAC address attribute that neither sets `normalize: mac` nor restricts the case with `string_patterns`
 - Fix values of `normalize: ipv6` attributes (IPv6 addresses and prefixes) read from the device: the configured form is kept on refresh when the device returns the same address in another case or compression, and list items keyed by such an attribute are matched, so they no longer show a change on every plan

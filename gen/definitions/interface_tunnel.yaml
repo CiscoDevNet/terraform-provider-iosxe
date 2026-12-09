@@ -201,6 +201,9 @@ attributes:
     xpath: Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4
     tf_name: tunnel_mode_ipsec_ipv4
     example: true
+    # IOS-XE 17.15 returns both ipsec/ipv4 and ipsec/ipv4-mode; removing only
+    # ipsec/ipv4 hangs DMI, so remove the ipsec container instead.
+    delete_parent: true
     test_tags: [C8000V]
   - yang_name: bfd/Cisco-IOS-XE-bfd:template
     example: bfd_template1
