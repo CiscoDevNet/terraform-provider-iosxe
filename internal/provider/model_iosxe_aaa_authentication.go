@@ -1919,6 +1919,7 @@ func (data *AAAAuthentication) addDeletedItemsXML(ctx context.Context, state AAA
 	if !state.Dot1xDefaultA1Group.IsNull() && data.Dot1xDefaultA1Group.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/dot1x/default/a1-config/group")
 	}
+	var removePathsDot1x []string
 	for i := range state.Dot1x {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Dot1x[i].Name.ValueString()}
@@ -1943,60 +1944,62 @@ func (data *AAAAuthentication) addDeletedItemsXML(ctx context.Context, state AAA
 			}
 			if found {
 				if !state.Dot1x[i].A4Radius.IsNull() && data.Dot1x[j].A4Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a4-config/radius", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a4-config/radius", predicates))
 				}
 				if !state.Dot1x[i].A4Cache.IsNull() && data.Dot1x[j].A4Cache.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a4-config/cache", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a4-config/cache", predicates))
 				}
 				if !state.Dot1x[i].A4Local.IsNull() && data.Dot1x[j].A4Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a4-config/local", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a4-config/local", predicates))
 				}
 				if !state.Dot1x[i].A4Group.IsNull() && data.Dot1x[j].A4Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a4-config/group", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a4-config/group", predicates))
 				}
 				if !state.Dot1x[i].A3Radius.IsNull() && data.Dot1x[j].A3Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a3-config/radius", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a3-config/radius", predicates))
 				}
 				if !state.Dot1x[i].A3Cache.IsNull() && data.Dot1x[j].A3Cache.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a3-config/cache", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a3-config/cache", predicates))
 				}
 				if !state.Dot1x[i].A3Local.IsNull() && data.Dot1x[j].A3Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a3-config/local", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a3-config/local", predicates))
 				}
 				if !state.Dot1x[i].A3Group.IsNull() && data.Dot1x[j].A3Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a3-config/group", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a3-config/group", predicates))
 				}
 				if !state.Dot1x[i].A2Radius.IsNull() && data.Dot1x[j].A2Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a2-config/radius", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a2-config/radius", predicates))
 				}
 				if !state.Dot1x[i].A2Cache.IsNull() && data.Dot1x[j].A2Cache.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a2-config/cache", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a2-config/cache", predicates))
 				}
 				if !state.Dot1x[i].A2Local.IsNull() && data.Dot1x[j].A2Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a2-config/local", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a2-config/local", predicates))
 				}
 				if !state.Dot1x[i].A2Group.IsNull() && data.Dot1x[j].A2Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a2-config/group", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a2-config/group", predicates))
 				}
 				if !state.Dot1x[i].A1Radius.IsNull() && data.Dot1x[j].A1Radius.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a1-config/radius", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a1-config/radius", predicates))
 				}
 				if !state.Dot1x[i].A1Cache.IsNull() && data.Dot1x[j].A1Cache.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a1-config/cache", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a1-config/cache", predicates))
 				}
 				if !state.Dot1x[i].A1Local.IsNull() && data.Dot1x[j].A1Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a1-config/local", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a1-config/local", predicates))
 				}
 				if !state.Dot1x[i].A1Group.IsNull() && data.Dot1x[j].A1Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a1-config/group", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v/a1-config/group", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v", predicates))
+			removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/dot1x-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDot1x)
+	var removePathsLogins []string
 	for i := range state.Logins {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Logins[i].Name.ValueString()}
@@ -2021,72 +2024,73 @@ func (data *AAAAuthentication) addDeletedItemsXML(ctx context.Context, state AAA
 			}
 			if found {
 				if !state.Logins[i].A4Group.IsNull() && data.Logins[j].A4Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a4/group", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a4/group", predicates))
 				}
 				if !state.Logins[i].A4Local.IsNull() && data.Logins[j].A4Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a4/local", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a4/local", predicates))
 				}
 				if !state.Logins[i].A4Enable.IsNull() && data.Logins[j].A4Enable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a4/enable", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a4/enable", predicates))
 				}
 				if !state.Logins[i].A4Line.IsNull() && data.Logins[j].A4Line.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a4/line", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a4/line", predicates))
 				}
 				if !state.Logins[i].A4None.IsNull() && data.Logins[j].A4None.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a4/none", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a4/none", predicates))
 				}
 				if !state.Logins[i].A3Group.IsNull() && data.Logins[j].A3Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a3/group", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a3/group", predicates))
 				}
 				if !state.Logins[i].A3Local.IsNull() && data.Logins[j].A3Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a3/local", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a3/local", predicates))
 				}
 				if !state.Logins[i].A3Enable.IsNull() && data.Logins[j].A3Enable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a3/enable", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a3/enable", predicates))
 				}
 				if !state.Logins[i].A3Line.IsNull() && data.Logins[j].A3Line.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a3/line", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a3/line", predicates))
 				}
 				if !state.Logins[i].A3None.IsNull() && data.Logins[j].A3None.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a3/none", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a3/none", predicates))
 				}
 				if !state.Logins[i].A2Group.IsNull() && data.Logins[j].A2Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a2/group", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a2/group", predicates))
 				}
 				if !state.Logins[i].A2Local.IsNull() && data.Logins[j].A2Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a2/local", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a2/local", predicates))
 				}
 				if !state.Logins[i].A2Enable.IsNull() && data.Logins[j].A2Enable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a2/enable", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a2/enable", predicates))
 				}
 				if !state.Logins[i].A2Line.IsNull() && data.Logins[j].A2Line.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a2/line", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a2/line", predicates))
 				}
 				if !state.Logins[i].A2None.IsNull() && data.Logins[j].A2None.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a2/none", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a2/none", predicates))
 				}
 				if !state.Logins[i].A1Group.IsNull() && data.Logins[j].A1Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a1/group", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a1/group", predicates))
 				}
 				if !state.Logins[i].A1Local.IsNull() && data.Logins[j].A1Local.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a1/local", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a1/local", predicates))
 				}
 				if !state.Logins[i].A1Enable.IsNull() && data.Logins[j].A1Enable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a1/enable", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a1/enable", predicates))
 				}
 				if !state.Logins[i].A1Line.IsNull() && data.Logins[j].A1Line.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a1/line", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a1/line", predicates))
 				}
 				if !state.Logins[i].A1None.IsNull() && data.Logins[j].A1None.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v/a1/none", predicates))
+					removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v/a1/none", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/login%v", predicates))
+			removePathsLogins = append(removePathsLogins, fmt.Sprintf(state.getXPath()+"/login%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsLogins)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -2194,6 +2198,7 @@ func (data *AAAAuthentication) addDeletePathsXML(ctx context.Context, body strin
 	if !data.Dot1xDefaultA1Group.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dot1x/default/a1-config/group")
 	}
+	removePathsDot1x := make([]string, 0, len(data.Dot1x))
 	for i := range data.Dot1x {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Dot1x[i].Name.ValueString()}
@@ -2202,8 +2207,10 @@ func (data *AAAAuthentication) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/dot1x/dot1x-list%v", predicates))
+		removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(data.getXPath()+"/dot1x/dot1x-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDot1x)
+	removePathsLogins := make([]string, 0, len(data.Logins))
 	for i := range data.Logins {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Logins[i].Name.ValueString()}
@@ -2212,8 +2219,9 @@ func (data *AAAAuthentication) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/login%v", predicates))
+		removePathsLogins = append(removePathsLogins, fmt.Sprintf(data.getXPath()+"/login%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsLogins)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

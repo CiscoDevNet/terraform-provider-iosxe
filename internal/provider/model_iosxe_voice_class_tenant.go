@@ -1992,6 +1992,7 @@ func (data *VoiceClassTenant) addDeletedItemsXML(ctx context.Context, state Voic
 	if !state.RegistrarPrimary.IsNull() && data.RegistrarPrimary.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/registrar/primary-registrar/registrar-config")
 	}
+	var removePathsCredentialsNumbers []string
 	for i := range state.CredentialsNumbers {
 		stateKeys := [...]string{"number"}
 		stateKeyValues := [...]string{state.CredentialsNumbers[i].Number.ValueString()}
@@ -2016,24 +2017,25 @@ func (data *VoiceClassTenant) addDeletedItemsXML(ctx context.Context, state Voic
 			}
 			if found {
 				if !state.CredentialsNumbers[i].Realm.IsNull() && data.CredentialsNumbers[j].Realm.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/realm", predicates))
+					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/realm", predicates))
 				}
 				if !state.CredentialsNumbers[i].Password.IsNull() && data.CredentialsNumbers[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/password-string", predicates))
+					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/password-string", predicates))
 				}
 				if !state.CredentialsNumbers[i].PasswordType.IsNull() && data.CredentialsNumbers[j].PasswordType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/encryption", predicates))
+					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/encryption", predicates))
 				}
 				if !state.CredentialsNumbers[i].Username.IsNull() && data.CredentialsNumbers[j].Username.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/username", predicates))
+					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/username", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v", predicates))
+			removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCredentialsNumbers)
 	if !state.AuthenticationRealm.IsNull() && data.AuthenticationRealm.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/auth-with-realm/realm")
 	}
@@ -2285,6 +2287,7 @@ func (data *VoiceClassTenant) addDeletePathsXML(ctx context.Context, body string
 	if !data.RegistrarPrimary.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/registrar/primary-registrar/registrar-config")
 	}
+	removePathsCredentialsNumbers := make([]string, 0, len(data.CredentialsNumbers))
 	for i := range data.CredentialsNumbers {
 		keys := [...]string{"number"}
 		keyValues := [...]string{data.CredentialsNumbers[i].Number.ValueString()}
@@ -2293,8 +2296,9 @@ func (data *VoiceClassTenant) addDeletePathsXML(ctx context.Context, body string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/credentials/number-list%v", predicates))
+		removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(data.getXPath()+"/credentials/number-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCredentialsNumbers)
 	if !data.AuthenticationRealm.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/authentication/auth-with-realm/realm")
 	}

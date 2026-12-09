@@ -886,6 +886,7 @@ func (data *WirelessPolicyProfileData) fromBodyXML(ctx context.Context, res xmld
 
 func (data *WirelessPolicyProfile) addDeletedItemsXML(ctx context.Context, state WirelessPolicyProfile, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsMobilityAnchors []string
 	for i := range state.MobilityAnchors {
 		stateKeys := [...]string{"ip"}
 		stateKeyValues := [...]string{state.MobilityAnchors[i].Ip.ValueString()}
@@ -910,15 +911,16 @@ func (data *WirelessPolicyProfile) addDeletedItemsXML(ctx context.Context, state
 			}
 			if found {
 				if !state.MobilityAnchors[i].Priority.IsNull() && data.MobilityAnchors[j].Priority.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v/anchor-priority", predicates))
+					removePathsMobilityAnchors = append(removePathsMobilityAnchors, fmt.Sprintf(state.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v/anchor-priority", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v", predicates))
+			removePathsMobilityAnchors = append(removePathsMobilityAnchors, fmt.Sprintf(state.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMobilityAnchors)
 	if !state.ServicePolicyClientOutput.IsNull() && data.ServicePolicyClientOutput.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/per-client-qos/egress-service-name")
 	}
@@ -946,6 +948,7 @@ func (data *WirelessPolicyProfile) addDeletedItemsXML(ctx context.Context, state
 	if !state.AutoqosMode.IsNull() && data.AutoqosMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/autoqos-mode/mode")
 	}
+	var removePathsIpv6FlowMonitorsOutput []string
 	for i := range state.Ipv6FlowMonitorsOutput {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Ipv6FlowMonitorsOutput[i].Name.ValueString()}
@@ -973,9 +976,11 @@ func (data *WirelessPolicyProfile) addDeletedItemsXML(ctx context.Context, state
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry%v", predicates))
+			removePathsIpv6FlowMonitorsOutput = append(removePathsIpv6FlowMonitorsOutput, fmt.Sprintf(state.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6FlowMonitorsOutput)
+	var removePathsIpv6FlowMonitorsInput []string
 	for i := range state.Ipv6FlowMonitorsInput {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Ipv6FlowMonitorsInput[i].Name.ValueString()}
@@ -1003,9 +1008,11 @@ func (data *WirelessPolicyProfile) addDeletedItemsXML(ctx context.Context, state
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry%v", predicates))
+			removePathsIpv6FlowMonitorsInput = append(removePathsIpv6FlowMonitorsInput, fmt.Sprintf(state.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6FlowMonitorsInput)
+	var removePathsIpv4FlowMonitorsOutput []string
 	for i := range state.Ipv4FlowMonitorsOutput {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Ipv4FlowMonitorsOutput[i].Name.ValueString()}
@@ -1033,9 +1040,11 @@ func (data *WirelessPolicyProfile) addDeletedItemsXML(ctx context.Context, state
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/avc-ipv4-fm-egress-entries/avc-ipv4-fm-egress-entry%v", predicates))
+			removePathsIpv4FlowMonitorsOutput = append(removePathsIpv4FlowMonitorsOutput, fmt.Sprintf(state.getXPath()+"/avc-ipv4-fm-egress-entries/avc-ipv4-fm-egress-entry%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4FlowMonitorsOutput)
+	var removePathsIpv4FlowMonitorsInput []string
 	for i := range state.Ipv4FlowMonitorsInput {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Ipv4FlowMonitorsInput[i].Name.ValueString()}
@@ -1063,9 +1072,10 @@ func (data *WirelessPolicyProfile) addDeletedItemsXML(ctx context.Context, state
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/avc-ipv4-fm-ingress-entries/avc-ipv4-fm-ingress-entry%v", predicates))
+			removePathsIpv4FlowMonitorsInput = append(removePathsIpv4FlowMonitorsInput, fmt.Sprintf(state.getXPath()+"/avc-ipv4-fm-ingress-entries/avc-ipv4-fm-ingress-entry%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4FlowMonitorsInput)
 	if !state.HttpTlvCaching.IsNull() && data.HttpTlvCaching.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/wlan-local-profiling/http-tlv-caching")
 	}
@@ -1128,6 +1138,7 @@ func (data *WirelessPolicyProfile) addDeletedItemsXML(ctx context.Context, state
 
 func (data *WirelessPolicyProfile) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsMobilityAnchors := make([]string, 0, len(data.MobilityAnchors))
 	for i := range data.MobilityAnchors {
 		keys := [...]string{"ip"}
 		keyValues := [...]string{data.MobilityAnchors[i].Ip.ValueString()}
@@ -1136,8 +1147,9 @@ func (data *WirelessPolicyProfile) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v", predicates))
+		removePathsMobilityAnchors = append(removePathsMobilityAnchors, fmt.Sprintf(data.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMobilityAnchors)
 	if !data.ServicePolicyClientOutput.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/per-client-qos/egress-service-name")
 	}
@@ -1165,6 +1177,7 @@ func (data *WirelessPolicyProfile) addDeletePathsXML(ctx context.Context, body s
 	if !data.AutoqosMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/autoqos-mode/mode")
 	}
+	removePathsIpv6FlowMonitorsOutput := make([]string, 0, len(data.Ipv6FlowMonitorsOutput))
 	for i := range data.Ipv6FlowMonitorsOutput {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv6FlowMonitorsOutput[i].Name.ValueString()}
@@ -1173,8 +1186,10 @@ func (data *WirelessPolicyProfile) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry%v", predicates))
+		removePathsIpv6FlowMonitorsOutput = append(removePathsIpv6FlowMonitorsOutput, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6FlowMonitorsOutput)
+	removePathsIpv6FlowMonitorsInput := make([]string, 0, len(data.Ipv6FlowMonitorsInput))
 	for i := range data.Ipv6FlowMonitorsInput {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv6FlowMonitorsInput[i].Name.ValueString()}
@@ -1183,8 +1198,10 @@ func (data *WirelessPolicyProfile) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry%v", predicates))
+		removePathsIpv6FlowMonitorsInput = append(removePathsIpv6FlowMonitorsInput, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6FlowMonitorsInput)
+	removePathsIpv4FlowMonitorsOutput := make([]string, 0, len(data.Ipv4FlowMonitorsOutput))
 	for i := range data.Ipv4FlowMonitorsOutput {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv4FlowMonitorsOutput[i].Name.ValueString()}
@@ -1193,8 +1210,10 @@ func (data *WirelessPolicyProfile) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv4-fm-egress-entries/avc-ipv4-fm-egress-entry%v", predicates))
+		removePathsIpv4FlowMonitorsOutput = append(removePathsIpv4FlowMonitorsOutput, fmt.Sprintf(data.getXPath()+"/avc-ipv4-fm-egress-entries/avc-ipv4-fm-egress-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4FlowMonitorsOutput)
+	removePathsIpv4FlowMonitorsInput := make([]string, 0, len(data.Ipv4FlowMonitorsInput))
 	for i := range data.Ipv4FlowMonitorsInput {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv4FlowMonitorsInput[i].Name.ValueString()}
@@ -1203,8 +1222,9 @@ func (data *WirelessPolicyProfile) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv4-fm-ingress-entries/avc-ipv4-fm-ingress-entry%v", predicates))
+		removePathsIpv4FlowMonitorsInput = append(removePathsIpv4FlowMonitorsInput, fmt.Sprintf(data.getXPath()+"/avc-ipv4-fm-ingress-entries/avc-ipv4-fm-ingress-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4FlowMonitorsInput)
 	if !data.HttpTlvCaching.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/wlan-local-profiling/http-tlv-caching")
 	}
@@ -1265,6 +1285,7 @@ func (data *WirelessPolicyProfile) addDeletePathsXML(ctx context.Context, body s
 // deleted: it skips attributes marked builtin_keep so destroying one never disables it.
 func (data *WirelessPolicyProfile) addBuiltinDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsMobilityAnchors := make([]string, 0, len(data.MobilityAnchors))
 	for i := range data.MobilityAnchors {
 		keys := [...]string{"ip"}
 		keyValues := [...]string{data.MobilityAnchors[i].Ip.ValueString()}
@@ -1273,8 +1294,9 @@ func (data *WirelessPolicyProfile) addBuiltinDeletePathsXML(ctx context.Context,
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v", predicates))
+		removePathsMobilityAnchors = append(removePathsMobilityAnchors, fmt.Sprintf(data.getXPath()+"/guest-mm-db-export-entries/guest-mm-db-export-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMobilityAnchors)
 	if !data.ServicePolicyClientOutput.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/per-client-qos/egress-service-name")
 	}
@@ -1302,6 +1324,7 @@ func (data *WirelessPolicyProfile) addBuiltinDeletePathsXML(ctx context.Context,
 	if !data.AutoqosMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/autoqos-mode/mode")
 	}
+	removePathsIpv6FlowMonitorsOutput := make([]string, 0, len(data.Ipv6FlowMonitorsOutput))
 	for i := range data.Ipv6FlowMonitorsOutput {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv6FlowMonitorsOutput[i].Name.ValueString()}
@@ -1310,8 +1333,10 @@ func (data *WirelessPolicyProfile) addBuiltinDeletePathsXML(ctx context.Context,
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry%v", predicates))
+		removePathsIpv6FlowMonitorsOutput = append(removePathsIpv6FlowMonitorsOutput, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-egress-entries/avc-ipv6-fm-egress-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6FlowMonitorsOutput)
+	removePathsIpv6FlowMonitorsInput := make([]string, 0, len(data.Ipv6FlowMonitorsInput))
 	for i := range data.Ipv6FlowMonitorsInput {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv6FlowMonitorsInput[i].Name.ValueString()}
@@ -1320,8 +1345,10 @@ func (data *WirelessPolicyProfile) addBuiltinDeletePathsXML(ctx context.Context,
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry%v", predicates))
+		removePathsIpv6FlowMonitorsInput = append(removePathsIpv6FlowMonitorsInput, fmt.Sprintf(data.getXPath()+"/avc-ipv6-fm-ingress-entries/avc-ipv6-fm-ingress-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6FlowMonitorsInput)
+	removePathsIpv4FlowMonitorsOutput := make([]string, 0, len(data.Ipv4FlowMonitorsOutput))
 	for i := range data.Ipv4FlowMonitorsOutput {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv4FlowMonitorsOutput[i].Name.ValueString()}
@@ -1330,8 +1357,10 @@ func (data *WirelessPolicyProfile) addBuiltinDeletePathsXML(ctx context.Context,
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv4-fm-egress-entries/avc-ipv4-fm-egress-entry%v", predicates))
+		removePathsIpv4FlowMonitorsOutput = append(removePathsIpv4FlowMonitorsOutput, fmt.Sprintf(data.getXPath()+"/avc-ipv4-fm-egress-entries/avc-ipv4-fm-egress-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4FlowMonitorsOutput)
+	removePathsIpv4FlowMonitorsInput := make([]string, 0, len(data.Ipv4FlowMonitorsInput))
 	for i := range data.Ipv4FlowMonitorsInput {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv4FlowMonitorsInput[i].Name.ValueString()}
@@ -1340,8 +1369,9 @@ func (data *WirelessPolicyProfile) addBuiltinDeletePathsXML(ctx context.Context,
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/avc-ipv4-fm-ingress-entries/avc-ipv4-fm-ingress-entry%v", predicates))
+		removePathsIpv4FlowMonitorsInput = append(removePathsIpv4FlowMonitorsInput, fmt.Sprintf(data.getXPath()+"/avc-ipv4-fm-ingress-entries/avc-ipv4-fm-ingress-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4FlowMonitorsInput)
 	if !data.HttpTlvCaching.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/wlan-local-profiling/http-tlv-caching")
 	}

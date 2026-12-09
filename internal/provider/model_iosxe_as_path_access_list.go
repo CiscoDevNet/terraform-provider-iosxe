@@ -196,6 +196,7 @@ func (data *ASPathAccessListData) fromBodyXML(ctx context.Context, res xmldot.Re
 
 func (data *ASPathAccessList) addDeletedItemsXML(ctx context.Context, state ASPathAccessList, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsEntries []string
 	for i := range state.Entries {
 		stateKeys := [...]string{"action", "string"}
 		stateKeyValues := [...]string{state.Entries[i].Action.ValueString(), state.Entries[i].Regex.ValueString()}
@@ -229,9 +230,10 @@ func (data *ASPathAccessList) addDeletedItemsXML(ctx context.Context, state ASPa
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
+			removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -243,6 +245,7 @@ func (data *ASPathAccessList) addDeletedItemsXML(ctx context.Context, state ASPa
 
 func (data *ASPathAccessList) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsEntries := make([]string, 0, len(data.Entries))
 	for i := range data.Entries {
 		keys := [...]string{"action", "string"}
 		keyValues := [...]string{data.Entries[i].Action.ValueString(), data.Entries[i].Regex.ValueString()}
@@ -251,8 +254,9 @@ func (data *ASPathAccessList) addDeletePathsXML(ctx context.Context, body string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
+		removePathsEntries = append(removePathsEntries, fmt.Sprintf(data.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

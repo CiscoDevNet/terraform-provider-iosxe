@@ -615,6 +615,7 @@ func (data *ServiceTemplate) addDeletedItemsXML(ctx context.Context, state Servi
 	if !state.MdnsServicePolicy.IsNull() && data.MdnsServicePolicy.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/mdns-service-policy")
 	}
+	var removePathsTags []string
 	for i := range state.Tags {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Tags[i].Name.ValueString()}
@@ -642,9 +643,10 @@ func (data *ServiceTemplate) addDeletedItemsXML(ctx context.Context, state Servi
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/tag-config%v", predicates))
+			removePathsTags = append(removePathsTags, fmt.Sprintf(state.getXPath()+"/tag-config%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTags)
 	if !state.ServicePolicyQosOutput.IsNull() && data.ServicePolicyQosOutput.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/service-policy/qos/output")
 	}
@@ -675,6 +677,7 @@ func (data *ServiceTemplate) addDeletedItemsXML(ctx context.Context, state Servi
 	if !state.TunnelCapwapName.IsNull() && data.TunnelCapwapName.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/tunnel/type/capwap/name")
 	}
+	var removePathsInterfaceTemplates []string
 	for i := range state.InterfaceTemplates {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.InterfaceTemplates[i].Name.ValueString()}
@@ -702,9 +705,10 @@ func (data *ServiceTemplate) addDeletedItemsXML(ctx context.Context, state Servi
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/interface-template%v", predicates))
+			removePathsInterfaceTemplates = append(removePathsInterfaceTemplates, fmt.Sprintf(state.getXPath()+"/interface-template%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsInterfaceTemplates)
 	if !state.Description.IsNull() && data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/description")
 	}
@@ -729,6 +733,7 @@ func (data *ServiceTemplate) addDeletedItemsXML(ctx context.Context, state Servi
 	if !state.InactivityTimer.IsNull() && data.InactivityTimer.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/inactivity-timer/value")
 	}
+	var removePathsAccessGroups []string
 	for i := range state.AccessGroups {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.AccessGroups[i].Name.ValueString()}
@@ -756,9 +761,10 @@ func (data *ServiceTemplate) addDeletedItemsXML(ctx context.Context, state Servi
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-group-config%v", predicates))
+			removePathsAccessGroups = append(removePathsAccessGroups, fmt.Sprintf(state.getXPath()+"/access-group-config%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAccessGroups)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -773,6 +779,7 @@ func (data *ServiceTemplate) addDeletePathsXML(ctx context.Context, body string)
 	if !data.MdnsServicePolicy.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/mdns-service-policy")
 	}
+	removePathsTags := make([]string, 0, len(data.Tags))
 	for i := range data.Tags {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Tags[i].Name.ValueString()}
@@ -781,8 +788,9 @@ func (data *ServiceTemplate) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/tag-config%v", predicates))
+		removePathsTags = append(removePathsTags, fmt.Sprintf(data.getXPath()+"/tag-config%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTags)
 	if !data.ServicePolicyQosOutput.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/service-policy/qos/output")
 	}
@@ -813,6 +821,7 @@ func (data *ServiceTemplate) addDeletePathsXML(ctx context.Context, body string)
 	if !data.TunnelCapwapName.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tunnel/type/capwap/name")
 	}
+	removePathsInterfaceTemplates := make([]string, 0, len(data.InterfaceTemplates))
 	for i := range data.InterfaceTemplates {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.InterfaceTemplates[i].Name.ValueString()}
@@ -821,8 +830,9 @@ func (data *ServiceTemplate) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/interface-template%v", predicates))
+		removePathsInterfaceTemplates = append(removePathsInterfaceTemplates, fmt.Sprintf(data.getXPath()+"/interface-template%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsInterfaceTemplates)
 	if !data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/description")
 	}
@@ -847,6 +857,7 @@ func (data *ServiceTemplate) addDeletePathsXML(ctx context.Context, body string)
 	if !data.InactivityTimer.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/inactivity-timer/value")
 	}
+	removePathsAccessGroups := make([]string, 0, len(data.AccessGroups))
 	for i := range data.AccessGroups {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.AccessGroups[i].Name.ValueString()}
@@ -855,8 +866,9 @@ func (data *ServiceTemplate) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/access-group-config%v", predicates))
+		removePathsAccessGroups = append(removePathsAccessGroups, fmt.Sprintf(data.getXPath()+"/access-group-config%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAccessGroups)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

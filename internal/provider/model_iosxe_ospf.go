@@ -2623,6 +2623,7 @@ func (data *OSPFData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsPassiveInterfaceDisablePortChannelSubinterfaces []string
 	for i := range state.PassiveInterfaceDisablePortChannelSubinterfaces {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisablePortChannelSubinterfaces[i].Name.ValueString()}
@@ -2650,9 +2651,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/Port-channel-subinterface/Port-channel%v", predicates))
+			removePathsPassiveInterfaceDisablePortChannelSubinterfaces = append(removePathsPassiveInterfaceDisablePortChannelSubinterfaces, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/Port-channel-subinterface/Port-channel%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisablePortChannelSubinterfaces)
+	var removePathsPassiveInterfaceDisablePortChannels []string
 	for i := range state.PassiveInterfaceDisablePortChannels {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisablePortChannels[i].Name.ValueString()}
@@ -2680,9 +2683,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/Port-channel%v", predicates))
+			removePathsPassiveInterfaceDisablePortChannels = append(removePathsPassiveInterfaceDisablePortChannels, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/Port-channel%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisablePortChannels)
+	var removePathsPassiveInterfaceDisableTunnels []string
 	for i := range state.PassiveInterfaceDisableTunnels {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableTunnels[i].Name.ValueString()}
@@ -2710,9 +2715,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/Tunnel%v", predicates))
+			removePathsPassiveInterfaceDisableTunnels = append(removePathsPassiveInterfaceDisableTunnels, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/Tunnel%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableTunnels)
+	var removePathsPassiveInterfaceDisableVlans []string
 	for i := range state.PassiveInterfaceDisableVlans {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableVlans[i].Name.ValueString()}
@@ -2740,9 +2747,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/Vlan%v", predicates))
+			removePathsPassiveInterfaceDisableVlans = append(removePathsPassiveInterfaceDisableVlans, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/Vlan%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableVlans)
+	var removePathsPassiveInterfaceDisableLoopbacks []string
 	for i := range state.PassiveInterfaceDisableLoopbacks {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableLoopbacks[i].Name.ValueString()}
@@ -2770,9 +2779,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/Loopback%v", predicates))
+			removePathsPassiveInterfaceDisableLoopbacks = append(removePathsPassiveInterfaceDisableLoopbacks, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/Loopback%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableLoopbacks)
+	var removePathsPassiveInterfaceDisableFourHundredGigabitEthernets []string
 	for i := range state.PassiveInterfaceDisableFourHundredGigabitEthernets {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableFourHundredGigabitEthernets[i].Name.ValueString()}
@@ -2800,9 +2811,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/FourHundredGigabitE%v", predicates))
+			removePathsPassiveInterfaceDisableFourHundredGigabitEthernets = append(removePathsPassiveInterfaceDisableFourHundredGigabitEthernets, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/FourHundredGigabitE%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableFourHundredGigabitEthernets)
+	var removePathsPassiveInterfaceDisableTwoHundredGigabitEthernets []string
 	for i := range state.PassiveInterfaceDisableTwoHundredGigabitEthernets {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableTwoHundredGigabitEthernets[i].Name.ValueString()}
@@ -2830,9 +2843,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/TwoHundredGigabitE%v", predicates))
+			removePathsPassiveInterfaceDisableTwoHundredGigabitEthernets = append(removePathsPassiveInterfaceDisableTwoHundredGigabitEthernets, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/TwoHundredGigabitE%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableTwoHundredGigabitEthernets)
+	var removePathsPassiveInterfaceDisableHundredGigabitEthernets []string
 	for i := range state.PassiveInterfaceDisableHundredGigabitEthernets {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableHundredGigabitEthernets[i].Name.ValueString()}
@@ -2860,9 +2875,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/HundredGigabitE%v", predicates))
+			removePathsPassiveInterfaceDisableHundredGigabitEthernets = append(removePathsPassiveInterfaceDisableHundredGigabitEthernets, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/HundredGigabitE%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableHundredGigabitEthernets)
+	var removePathsPassiveInterfaceDisableFortyGigabitEthernets []string
 	for i := range state.PassiveInterfaceDisableFortyGigabitEthernets {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableFortyGigabitEthernets[i].Name.ValueString()}
@@ -2890,9 +2907,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/FortyGigabitEthernet%v", predicates))
+			removePathsPassiveInterfaceDisableFortyGigabitEthernets = append(removePathsPassiveInterfaceDisableFortyGigabitEthernets, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/FortyGigabitEthernet%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableFortyGigabitEthernets)
+	var removePathsPassiveInterfaceDisableTwentyFiveGigabitEthernets []string
 	for i := range state.PassiveInterfaceDisableTwentyFiveGigabitEthernets {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableTwentyFiveGigabitEthernets[i].Name.ValueString()}
@@ -2920,9 +2939,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/TwentyFiveGigabitE%v", predicates))
+			removePathsPassiveInterfaceDisableTwentyFiveGigabitEthernets = append(removePathsPassiveInterfaceDisableTwentyFiveGigabitEthernets, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/TwentyFiveGigabitE%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableTwentyFiveGigabitEthernets)
+	var removePathsPassiveInterfaceDisableTenGigabitEthernets []string
 	for i := range state.PassiveInterfaceDisableTenGigabitEthernets {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableTenGigabitEthernets[i].Name.ValueString()}
@@ -2950,9 +2971,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/TenGigabitEthernet%v", predicates))
+			removePathsPassiveInterfaceDisableTenGigabitEthernets = append(removePathsPassiveInterfaceDisableTenGigabitEthernets, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/TenGigabitEthernet%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableTenGigabitEthernets)
+	var removePathsPassiveInterfaceDisableFiveGigabitEthernets []string
 	for i := range state.PassiveInterfaceDisableFiveGigabitEthernets {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableFiveGigabitEthernets[i].Name.ValueString()}
@@ -2980,9 +3003,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/FiveGigabitEthernet%v", predicates))
+			removePathsPassiveInterfaceDisableFiveGigabitEthernets = append(removePathsPassiveInterfaceDisableFiveGigabitEthernets, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/FiveGigabitEthernet%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableFiveGigabitEthernets)
+	var removePathsPassiveInterfaceDisableTwoGigabitEthernets []string
 	for i := range state.PassiveInterfaceDisableTwoGigabitEthernets {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableTwoGigabitEthernets[i].Name.ValueString()}
@@ -3010,9 +3035,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/TwoGigabitEthernet%v", predicates))
+			removePathsPassiveInterfaceDisableTwoGigabitEthernets = append(removePathsPassiveInterfaceDisableTwoGigabitEthernets, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/TwoGigabitEthernet%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableTwoGigabitEthernets)
+	var removePathsPassiveInterfaceDisableGigabitEthernets []string
 	for i := range state.PassiveInterfaceDisableGigabitEthernets {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PassiveInterfaceDisableGigabitEthernets[i].Name.ValueString()}
@@ -3040,9 +3067,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/GigabitEthernet%v", predicates))
+			removePathsPassiveInterfaceDisableGigabitEthernets = append(removePathsPassiveInterfaceDisableGigabitEthernets, fmt.Sprintf(state.getXPath()+"/passive-interface-config/disable-interface/GigabitEthernet%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableGigabitEthernets)
+	var removePathsDistributeListOutAccessLists []string
 	for i := range state.DistributeListOutAccessLists {
 		stateKeys := [...]string{"out"}
 		stateKeyValues := [...]string{state.DistributeListOutAccessLists[i].Out.ValueString()}
@@ -3067,15 +3096,17 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 			if found {
 				if !state.DistributeListOutAccessLists[i].AccessList.IsNull() && data.DistributeListOutAccessLists[j].AccessList.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/distribute-list/access-list/access-list-out%v/ex-access-list", predicates))
+					removePathsDistributeListOutAccessLists = append(removePathsDistributeListOutAccessLists, fmt.Sprintf(state.getXPath()+"/distribute-list/access-list/access-list-out%v/ex-access-list", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/distribute-list/access-list/access-list-out%v", predicates))
+			removePathsDistributeListOutAccessLists = append(removePathsDistributeListOutAccessLists, fmt.Sprintf(state.getXPath()+"/distribute-list/access-list/access-list-out%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDistributeListOutAccessLists)
+	var removePathsDistributeListInAccessLists []string
 	for i := range state.DistributeListInAccessLists {
 		stateKeys := [...]string{"in"}
 		stateKeyValues := [...]string{state.DistributeListInAccessLists[i].In.ValueString()}
@@ -3100,15 +3131,17 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 			if found {
 				if !state.DistributeListInAccessLists[i].AccessList.IsNull() && data.DistributeListInAccessLists[j].AccessList.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/distribute-list/access-list/access-list-in%v/ex-access-list", predicates))
+					removePathsDistributeListInAccessLists = append(removePathsDistributeListInAccessLists, fmt.Sprintf(state.getXPath()+"/distribute-list/access-list/access-list-in%v/ex-access-list", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/distribute-list/access-list/access-list-in%v", predicates))
+			removePathsDistributeListInAccessLists = append(removePathsDistributeListInAccessLists, fmt.Sprintf(state.getXPath()+"/distribute-list/access-list/access-list-in%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDistributeListInAccessLists)
+	var removePathsRedistributeOspf []string
 	for i := range state.RedistributeOspf {
 		stateKeys := [...]string{"process-id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.RedistributeOspf[i].ProcessId.ValueInt64(), 10)}
@@ -3133,48 +3166,49 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 			if found {
 				if !state.RedistributeOspf[i].Vrf.IsNull() && data.RedistributeOspf[j].Vrf.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/vrf", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/vrf", predicates))
 				}
 				if !state.RedistributeOspf[i].NssaOnly.IsNull() && data.RedistributeOspf[j].NssaOnly.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/nssa-only", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/nssa-only", predicates))
 				}
 				if !state.RedistributeOspf[i].Tag.IsNull() && data.RedistributeOspf[j].Tag.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/tag", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/tag", predicates))
 				}
 				if !state.RedistributeOspf[i].RouteMap.IsNull() && data.RedistributeOspf[j].RouteMap.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/route-map", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/route-map", predicates))
 				}
 				if !state.RedistributeOspf[i].Subnets.IsNull() && data.RedistributeOspf[j].Subnets.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/subnets", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/subnets", predicates))
 				}
 				if !state.RedistributeOspf[i].MetricType.IsNull() && data.RedistributeOspf[j].MetricType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/metric-type", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/metric-type", predicates))
 				}
 				if !state.RedistributeOspf[i].Metric.IsNull() && data.RedistributeOspf[j].Metric.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/metric", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/metric", predicates))
 				}
 				if !state.RedistributeOspf[i].MatchNssaExternal2.IsNull() && data.RedistributeOspf[j].MatchNssaExternal2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/match/nssa-external-2", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/match/nssa-external-2", predicates))
 				}
 				if !state.RedistributeOspf[i].MatchNssaExternal1.IsNull() && data.RedistributeOspf[j].MatchNssaExternal1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/match/nssa-external-1", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/match/nssa-external-1", predicates))
 				}
 				if !state.RedistributeOspf[i].MatchExternal2.IsNull() && data.RedistributeOspf[j].MatchExternal2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/match/external-2", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/match/external-2", predicates))
 				}
 				if !state.RedistributeOspf[i].MatchExternal1.IsNull() && data.RedistributeOspf[j].MatchExternal1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/match/external-1", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/match/external-1", predicates))
 				}
 				if !state.RedistributeOspf[i].MatchInternal.IsNull() && data.RedistributeOspf[j].MatchInternal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/match/internal", predicates))
+					removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v/match/internal", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v", predicates))
+			removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(state.getXPath()+"/redistribute/ospf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRedistributeOspf)
 	if !state.RedistributeConnectedNssaOnly.IsNull() && data.RedistributeConnectedNssaOnly.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/redistribute/connected/nssa-only")
 	}
@@ -3251,11 +3285,12 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/log-adjacency-changes")
 	}
 	if !state.PassiveInterface.IsNull() {
+		var removePaths []string
 		if data.PassiveInterface.IsNull() {
 			var values []string
 			state.PassiveInterface.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface/interface[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/passive-interface/interface[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -3270,10 +3305,11 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface/interface[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/passive-interface/interface[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.PassiveInterfaceDefault.IsNull() && data.PassiveInterfaceDefault.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/passive-interface/default")
@@ -3281,6 +3317,7 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 	if !state.AutoCostReferenceBandwidth.IsNull() && data.AutoCostReferenceBandwidth.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/auto-cost/reference-bandwidth")
 	}
+	var removePathsAreas []string
 	for i := range state.Areas {
 		stateKeys := [...]string{"area-id"}
 		stateKeyValues := [...]string{state.Areas[i].AreaId.ValueString()}
@@ -3305,33 +3342,35 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 			if found {
 				if !state.Areas[i].NssaNoRedistribution.IsNull() && data.Areas[j].NssaNoRedistribution.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area%v/nssa/nssa-options/no-redistribution", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area%v/nssa/nssa-options/no-redistribution", predicates))
 				}
 				if !state.Areas[i].NssaNoSummary.IsNull() && data.Areas[j].NssaNoSummary.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area%v/nssa/nssa-options/no-summary", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area%v/nssa/nssa-options/no-summary", predicates))
 				}
 				if !state.Areas[i].NssaDefaultInformationOriginateMetricType.IsNull() && data.Areas[j].NssaDefaultInformationOriginateMetricType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area%v/nssa/nssa-options/default-information-originate/metric-type", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area%v/nssa/nssa-options/default-information-originate/metric-type", predicates))
 				}
 				if !state.Areas[i].NssaDefaultInformationOriginateMetric.IsNull() && data.Areas[j].NssaDefaultInformationOriginateMetric.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area%v/nssa/nssa-options/default-information-originate/metric", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area%v/nssa/nssa-options/default-information-originate/metric", predicates))
 				}
 				if !state.Areas[i].NssaDefaultInformationOriginate.IsNull() && data.Areas[j].NssaDefaultInformationOriginate.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area%v/nssa/nssa-options/default-information-originate", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area%v/nssa/nssa-options/default-information-originate", predicates))
 				}
 				if !state.Areas[i].Nssa.IsNull() && data.Areas[j].Nssa.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area%v/nssa", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area%v/nssa", predicates))
 				}
 				if !state.Areas[i].AuthenticationMessageDigest.IsNull() && data.Areas[j].AuthenticationMessageDigest.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area%v/authentication/message-digest", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area%v/authentication/message-digest", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area%v", predicates))
+			removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAreas)
+	var removePathsSummaryAddresses []string
 	for i := range state.SummaryAddresses {
 		stateKeys := [...]string{"ip", "mask"}
 		stateKeyValues := [...]string{state.SummaryAddresses[i].Ip.ValueString(), state.SummaryAddresses[i].Mask.ValueString()}
@@ -3365,9 +3404,10 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/summary-address%v", predicates))
+			removePathsSummaryAddresses = append(removePathsSummaryAddresses, fmt.Sprintf(state.getXPath()+"/summary-address%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSummaryAddresses)
 	if !state.Shutdown.IsNull() && data.Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/shutdown")
 	}
@@ -3377,6 +3417,7 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 	if !state.Priority.IsNull() && data.Priority.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/priority")
 	}
+	var removePathsNetworks []string
 	for i := range state.Networks {
 		stateKeys := [...]string{"ip", "wildcard"}
 		stateKeyValues := [...]string{state.Networks[i].Ip.ValueString(), state.Networks[i].Wildcard.ValueString()}
@@ -3407,15 +3448,17 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 			if found {
 				if !state.Networks[i].Area.IsNull() && data.Networks[j].Area.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/area", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/area", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v", predicates))
+			removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNetworks)
+	var removePathsNeighbors []string
 	for i := range state.Neighbors {
 		stateKeys := [...]string{"ip"}
 		stateKeyValues := [...]string{state.Neighbors[i].Ip.ValueString()}
@@ -3440,18 +3483,19 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 			}
 			if found {
 				if !state.Neighbors[i].Cost.IsNull() && data.Neighbors[j].Cost.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/neighbor%v/cost", predicates))
+					removePathsNeighbors = append(removePathsNeighbors, fmt.Sprintf(state.getXPath()+"/neighbor%v/cost", predicates))
 				}
 				if !state.Neighbors[i].Priority.IsNull() && data.Neighbors[j].Priority.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/neighbor%v/priority", predicates))
+					removePathsNeighbors = append(removePathsNeighbors, fmt.Sprintf(state.getXPath()+"/neighbor%v/priority", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/neighbor%v", predicates))
+			removePathsNeighbors = append(removePathsNeighbors, fmt.Sprintf(state.getXPath()+"/neighbor%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNeighbors)
 	if !state.MplsLdpSync.IsNull() && data.MplsLdpSync.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/mpls/ldp/sync")
 	}
@@ -3496,6 +3540,7 @@ func (data *OSPF) addDeletedItemsXML(ctx context.Context, state OSPF, body strin
 
 func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsPassiveInterfaceDisablePortChannelSubinterfaces := make([]string, 0, len(data.PassiveInterfaceDisablePortChannelSubinterfaces))
 	for i := range data.PassiveInterfaceDisablePortChannelSubinterfaces {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisablePortChannelSubinterfaces[i].Name.ValueString()}
@@ -3504,8 +3549,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/Port-channel-subinterface/Port-channel%v", predicates))
+		removePathsPassiveInterfaceDisablePortChannelSubinterfaces = append(removePathsPassiveInterfaceDisablePortChannelSubinterfaces, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/Port-channel-subinterface/Port-channel%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisablePortChannelSubinterfaces)
+	removePathsPassiveInterfaceDisablePortChannels := make([]string, 0, len(data.PassiveInterfaceDisablePortChannels))
 	for i := range data.PassiveInterfaceDisablePortChannels {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisablePortChannels[i].Name.ValueString()}
@@ -3514,8 +3561,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/Port-channel%v", predicates))
+		removePathsPassiveInterfaceDisablePortChannels = append(removePathsPassiveInterfaceDisablePortChannels, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/Port-channel%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisablePortChannels)
+	removePathsPassiveInterfaceDisableTunnels := make([]string, 0, len(data.PassiveInterfaceDisableTunnels))
 	for i := range data.PassiveInterfaceDisableTunnels {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableTunnels[i].Name.ValueString()}
@@ -3524,8 +3573,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/Tunnel%v", predicates))
+		removePathsPassiveInterfaceDisableTunnels = append(removePathsPassiveInterfaceDisableTunnels, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/Tunnel%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableTunnels)
+	removePathsPassiveInterfaceDisableVlans := make([]string, 0, len(data.PassiveInterfaceDisableVlans))
 	for i := range data.PassiveInterfaceDisableVlans {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableVlans[i].Name.ValueString()}
@@ -3534,8 +3585,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/Vlan%v", predicates))
+		removePathsPassiveInterfaceDisableVlans = append(removePathsPassiveInterfaceDisableVlans, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/Vlan%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableVlans)
+	removePathsPassiveInterfaceDisableLoopbacks := make([]string, 0, len(data.PassiveInterfaceDisableLoopbacks))
 	for i := range data.PassiveInterfaceDisableLoopbacks {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableLoopbacks[i].Name.ValueString()}
@@ -3544,8 +3597,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/Loopback%v", predicates))
+		removePathsPassiveInterfaceDisableLoopbacks = append(removePathsPassiveInterfaceDisableLoopbacks, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/Loopback%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableLoopbacks)
+	removePathsPassiveInterfaceDisableFourHundredGigabitEthernets := make([]string, 0, len(data.PassiveInterfaceDisableFourHundredGigabitEthernets))
 	for i := range data.PassiveInterfaceDisableFourHundredGigabitEthernets {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableFourHundredGigabitEthernets[i].Name.ValueString()}
@@ -3554,8 +3609,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/FourHundredGigabitE%v", predicates))
+		removePathsPassiveInterfaceDisableFourHundredGigabitEthernets = append(removePathsPassiveInterfaceDisableFourHundredGigabitEthernets, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/FourHundredGigabitE%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableFourHundredGigabitEthernets)
+	removePathsPassiveInterfaceDisableTwoHundredGigabitEthernets := make([]string, 0, len(data.PassiveInterfaceDisableTwoHundredGigabitEthernets))
 	for i := range data.PassiveInterfaceDisableTwoHundredGigabitEthernets {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableTwoHundredGigabitEthernets[i].Name.ValueString()}
@@ -3564,8 +3621,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/TwoHundredGigabitE%v", predicates))
+		removePathsPassiveInterfaceDisableTwoHundredGigabitEthernets = append(removePathsPassiveInterfaceDisableTwoHundredGigabitEthernets, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/TwoHundredGigabitE%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableTwoHundredGigabitEthernets)
+	removePathsPassiveInterfaceDisableHundredGigabitEthernets := make([]string, 0, len(data.PassiveInterfaceDisableHundredGigabitEthernets))
 	for i := range data.PassiveInterfaceDisableHundredGigabitEthernets {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableHundredGigabitEthernets[i].Name.ValueString()}
@@ -3574,8 +3633,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/HundredGigabitE%v", predicates))
+		removePathsPassiveInterfaceDisableHundredGigabitEthernets = append(removePathsPassiveInterfaceDisableHundredGigabitEthernets, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/HundredGigabitE%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableHundredGigabitEthernets)
+	removePathsPassiveInterfaceDisableFortyGigabitEthernets := make([]string, 0, len(data.PassiveInterfaceDisableFortyGigabitEthernets))
 	for i := range data.PassiveInterfaceDisableFortyGigabitEthernets {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableFortyGigabitEthernets[i].Name.ValueString()}
@@ -3584,8 +3645,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/FortyGigabitEthernet%v", predicates))
+		removePathsPassiveInterfaceDisableFortyGigabitEthernets = append(removePathsPassiveInterfaceDisableFortyGigabitEthernets, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/FortyGigabitEthernet%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableFortyGigabitEthernets)
+	removePathsPassiveInterfaceDisableTwentyFiveGigabitEthernets := make([]string, 0, len(data.PassiveInterfaceDisableTwentyFiveGigabitEthernets))
 	for i := range data.PassiveInterfaceDisableTwentyFiveGigabitEthernets {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableTwentyFiveGigabitEthernets[i].Name.ValueString()}
@@ -3594,8 +3657,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/TwentyFiveGigabitE%v", predicates))
+		removePathsPassiveInterfaceDisableTwentyFiveGigabitEthernets = append(removePathsPassiveInterfaceDisableTwentyFiveGigabitEthernets, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/TwentyFiveGigabitE%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableTwentyFiveGigabitEthernets)
+	removePathsPassiveInterfaceDisableTenGigabitEthernets := make([]string, 0, len(data.PassiveInterfaceDisableTenGigabitEthernets))
 	for i := range data.PassiveInterfaceDisableTenGigabitEthernets {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableTenGigabitEthernets[i].Name.ValueString()}
@@ -3604,8 +3669,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/TenGigabitEthernet%v", predicates))
+		removePathsPassiveInterfaceDisableTenGigabitEthernets = append(removePathsPassiveInterfaceDisableTenGigabitEthernets, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/TenGigabitEthernet%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableTenGigabitEthernets)
+	removePathsPassiveInterfaceDisableFiveGigabitEthernets := make([]string, 0, len(data.PassiveInterfaceDisableFiveGigabitEthernets))
 	for i := range data.PassiveInterfaceDisableFiveGigabitEthernets {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableFiveGigabitEthernets[i].Name.ValueString()}
@@ -3614,8 +3681,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/FiveGigabitEthernet%v", predicates))
+		removePathsPassiveInterfaceDisableFiveGigabitEthernets = append(removePathsPassiveInterfaceDisableFiveGigabitEthernets, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/FiveGigabitEthernet%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableFiveGigabitEthernets)
+	removePathsPassiveInterfaceDisableTwoGigabitEthernets := make([]string, 0, len(data.PassiveInterfaceDisableTwoGigabitEthernets))
 	for i := range data.PassiveInterfaceDisableTwoGigabitEthernets {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableTwoGigabitEthernets[i].Name.ValueString()}
@@ -3624,8 +3693,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/TwoGigabitEthernet%v", predicates))
+		removePathsPassiveInterfaceDisableTwoGigabitEthernets = append(removePathsPassiveInterfaceDisableTwoGigabitEthernets, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/TwoGigabitEthernet%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableTwoGigabitEthernets)
+	removePathsPassiveInterfaceDisableGigabitEthernets := make([]string, 0, len(data.PassiveInterfaceDisableGigabitEthernets))
 	for i := range data.PassiveInterfaceDisableGigabitEthernets {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PassiveInterfaceDisableGigabitEthernets[i].Name.ValueString()}
@@ -3634,8 +3705,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/GigabitEthernet%v", predicates))
+		removePathsPassiveInterfaceDisableGigabitEthernets = append(removePathsPassiveInterfaceDisableGigabitEthernets, fmt.Sprintf(data.getXPath()+"/passive-interface-config/disable-interface/GigabitEthernet%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPassiveInterfaceDisableGigabitEthernets)
+	removePathsDistributeListOutAccessLists := make([]string, 0, len(data.DistributeListOutAccessLists))
 	for i := range data.DistributeListOutAccessLists {
 		keys := [...]string{"out"}
 		keyValues := [...]string{data.DistributeListOutAccessLists[i].Out.ValueString()}
@@ -3644,8 +3717,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/distribute-list/access-list/access-list-out%v", predicates))
+		removePathsDistributeListOutAccessLists = append(removePathsDistributeListOutAccessLists, fmt.Sprintf(data.getXPath()+"/distribute-list/access-list/access-list-out%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDistributeListOutAccessLists)
+	removePathsDistributeListInAccessLists := make([]string, 0, len(data.DistributeListInAccessLists))
 	for i := range data.DistributeListInAccessLists {
 		keys := [...]string{"in"}
 		keyValues := [...]string{data.DistributeListInAccessLists[i].In.ValueString()}
@@ -3654,8 +3729,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/distribute-list/access-list/access-list-in%v", predicates))
+		removePathsDistributeListInAccessLists = append(removePathsDistributeListInAccessLists, fmt.Sprintf(data.getXPath()+"/distribute-list/access-list/access-list-in%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDistributeListInAccessLists)
+	removePathsRedistributeOspf := make([]string, 0, len(data.RedistributeOspf))
 	for i := range data.RedistributeOspf {
 		keys := [...]string{"process-id"}
 		keyValues := [...]string{strconv.FormatInt(data.RedistributeOspf[i].ProcessId.ValueInt64(), 10)}
@@ -3664,8 +3741,9 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/redistribute/ospf%v", predicates))
+		removePathsRedistributeOspf = append(removePathsRedistributeOspf, fmt.Sprintf(data.getXPath()+"/redistribute/ospf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRedistributeOspf)
 	if !data.RedistributeConnectedNssaOnly.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/redistribute/connected/nssa-only")
 	}
@@ -3744,9 +3822,11 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.PassiveInterface.IsNull() {
 		var values []string
 		data.PassiveInterface.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface/interface[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/passive-interface/interface[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.PassiveInterfaceDefault.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/passive-interface/default")
@@ -3754,6 +3834,7 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.AutoCostReferenceBandwidth.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/auto-cost/reference-bandwidth")
 	}
+	removePathsAreas := make([]string, 0, len(data.Areas))
 	for i := range data.Areas {
 		keys := [...]string{"area-id"}
 		keyValues := [...]string{data.Areas[i].AreaId.ValueString()}
@@ -3762,8 +3843,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/area%v", predicates))
+		removePathsAreas = append(removePathsAreas, fmt.Sprintf(data.getXPath()+"/area%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAreas)
+	removePathsSummaryAddresses := make([]string, 0, len(data.SummaryAddresses))
 	for i := range data.SummaryAddresses {
 		keys := [...]string{"ip", "mask"}
 		keyValues := [...]string{data.SummaryAddresses[i].Ip.ValueString(), data.SummaryAddresses[i].Mask.ValueString()}
@@ -3772,8 +3855,9 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/summary-address%v", predicates))
+		removePathsSummaryAddresses = append(removePathsSummaryAddresses, fmt.Sprintf(data.getXPath()+"/summary-address%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSummaryAddresses)
 	if !data.Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/shutdown")
 	}
@@ -3783,6 +3867,7 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.Priority.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/priority")
 	}
+	removePathsNetworks := make([]string, 0, len(data.Networks))
 	for i := range data.Networks {
 		keys := [...]string{"ip", "wildcard"}
 		keyValues := [...]string{data.Networks[i].Ip.ValueString(), data.Networks[i].Wildcard.ValueString()}
@@ -3791,8 +3876,10 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/network%v", predicates))
+		removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(data.getXPath()+"/network%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNetworks)
+	removePathsNeighbors := make([]string, 0, len(data.Neighbors))
 	for i := range data.Neighbors {
 		keys := [...]string{"ip"}
 		keyValues := [...]string{data.Neighbors[i].Ip.ValueString()}
@@ -3801,8 +3888,9 @@ func (data *OSPF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/neighbor%v", predicates))
+		removePathsNeighbors = append(removePathsNeighbors, fmt.Sprintf(data.getXPath()+"/neighbor%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNeighbors)
 	if !data.MplsLdpSync.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/mpls/ldp/sync")
 	}

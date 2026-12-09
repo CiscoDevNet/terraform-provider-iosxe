@@ -653,6 +653,7 @@ func (data *InterfaceOSPFData) fromBodyXML(ctx context.Context, res xmldot.Resul
 
 func (data *InterfaceOSPF) addDeletedItemsXML(ctx context.Context, state InterfaceOSPF, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsMessageDigestKeys []string
 	for i := range state.MessageDigestKeys {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.MessageDigestKeys[i].Id.ValueInt64(), 10)}
@@ -677,15 +678,17 @@ func (data *InterfaceOSPF) addDeletedItemsXML(ctx context.Context, state Interfa
 			}
 			if found {
 				if !state.MessageDigestKeys[i].Md5AuthKey.IsNull() && data.MessageDigestKeys[j].Md5AuthKey.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/message-digest-key%v/md5/auth-key", predicates))
+					removePathsMessageDigestKeys = append(removePathsMessageDigestKeys, fmt.Sprintf(state.getXPath()+"/message-digest-key%v/md5/auth-key", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/message-digest-key%v", predicates))
+			removePathsMessageDigestKeys = append(removePathsMessageDigestKeys, fmt.Sprintf(state.getXPath()+"/message-digest-key%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMessageDigestKeys)
+	var removePathsMultiAreaIds []string
 	for i := range state.MultiAreaIds {
 		stateKeys := [...]string{"area-id"}
 		stateKeyValues := [...]string{state.MultiAreaIds[i].AreaId.ValueString()}
@@ -713,9 +716,11 @@ func (data *InterfaceOSPF) addDeletedItemsXML(ctx context.Context, state Interfa
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/multi-area/multi-area-id%v", predicates))
+			removePathsMultiAreaIds = append(removePathsMultiAreaIds, fmt.Sprintf(state.getXPath()+"/multi-area/multi-area-id%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMultiAreaIds)
+	var removePathsProcessIds []string
 	for i := range state.ProcessIds {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.ProcessIds[i].Id.ValueInt64(), 10)}
@@ -766,16 +771,17 @@ func (data *InterfaceOSPF) addDeletedItemsXML(ctx context.Context, state Interfa
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/process-id%v/area%v", predicates, cpredicates))
+						removePathsProcessIds = append(removePathsProcessIds, fmt.Sprintf(state.getXPath()+"/process-id%v/area%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/process-id%v", predicates))
+			removePathsProcessIds = append(removePathsProcessIds, fmt.Sprintf(state.getXPath()+"/process-id%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsProcessIds)
 	if !state.TtlSecurityHops.IsNull() && data.TtlSecurityHops.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ttl-security/hops")
 	}
@@ -826,6 +832,7 @@ func (data *InterfaceOSPF) addDeletedItemsXML(ctx context.Context, state Interfa
 
 func (data *InterfaceOSPF) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsMessageDigestKeys := make([]string, 0, len(data.MessageDigestKeys))
 	for i := range data.MessageDigestKeys {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.MessageDigestKeys[i].Id.ValueInt64(), 10)}
@@ -834,8 +841,10 @@ func (data *InterfaceOSPF) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/message-digest-key%v", predicates))
+		removePathsMessageDigestKeys = append(removePathsMessageDigestKeys, fmt.Sprintf(data.getXPath()+"/message-digest-key%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMessageDigestKeys)
+	removePathsMultiAreaIds := make([]string, 0, len(data.MultiAreaIds))
 	for i := range data.MultiAreaIds {
 		keys := [...]string{"area-id"}
 		keyValues := [...]string{data.MultiAreaIds[i].AreaId.ValueString()}
@@ -844,8 +853,10 @@ func (data *InterfaceOSPF) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/multi-area/multi-area-id%v", predicates))
+		removePathsMultiAreaIds = append(removePathsMultiAreaIds, fmt.Sprintf(data.getXPath()+"/multi-area/multi-area-id%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMultiAreaIds)
+	removePathsProcessIds := make([]string, 0, len(data.ProcessIds))
 	for i := range data.ProcessIds {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.ProcessIds[i].Id.ValueInt64(), 10)}
@@ -854,8 +865,9 @@ func (data *InterfaceOSPF) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/process-id%v", predicates))
+		removePathsProcessIds = append(removePathsProcessIds, fmt.Sprintf(data.getXPath()+"/process-id%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsProcessIds)
 	if !data.TtlSecurityHops.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ttl-security/hops")
 	}

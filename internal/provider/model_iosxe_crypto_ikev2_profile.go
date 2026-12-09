@@ -830,6 +830,7 @@ func (data *CryptoIKEv2Profile) addDeletedItemsXML(ctx context.Context, state Cr
 	if !state.ConfigExchangeRequest.IsNull() && data.ConfigExchangeRequest.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/config-exchange/request-1")
 	}
+	var removePathsPkiTrustpoints []string
 	for i := range state.PkiTrustpoints {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PkiTrustpoints[i].Name.ValueString()}
@@ -854,21 +855,23 @@ func (data *CryptoIKEv2Profile) addDeletedItemsXML(ctx context.Context, state Cr
 			}
 			if found {
 				if !state.PkiTrustpoints[i].Uses.IsNull() && data.PkiTrustpoints[j].Uses.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/pki/trust-points%v/uses", predicates))
+					removePathsPkiTrustpoints = append(removePathsPkiTrustpoints, fmt.Sprintf(state.getXPath()+"/pki/trust-points%v/uses", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/pki/trust-points%v", predicates))
+			removePathsPkiTrustpoints = append(removePathsPkiTrustpoints, fmt.Sprintf(state.getXPath()+"/pki/trust-points%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPkiTrustpoints)
 	if !state.MatchCertificateMaps.IsNull() {
+		var removePaths []string
 		if data.MatchCertificateMaps.IsNull() {
 			var values []string
 			state.MatchCertificateMaps.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/certificate-map[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/certificate-map[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -883,10 +886,11 @@ func (data *CryptoIKEv2Profile) addDeletedItemsXML(ctx context.Context, state Cr
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/certificate-map[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/certificate-map[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.AuthenticationRemoteRsaSig.IsNull() && data.AuthenticationRemoteRsaSig.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/remote/rsa-sig")
@@ -900,6 +904,7 @@ func (data *CryptoIKEv2Profile) addDeletedItemsXML(ctx context.Context, state Cr
 	if !state.AuthenticationLocalEcdsaSig.IsNull() && data.AuthenticationLocalEcdsaSig.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/local/ecdsa-sig")
 	}
+	var removePathsMatchAddressLocalInterfaceLoopback []string
 	for i := range state.MatchAddressLocalInterfaceLoopback {
 		stateKeys := [...]string{"Loopback"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.MatchAddressLocalInterfaceLoopback[i].LoopbackNumber.ValueInt64(), 10)}
@@ -927,9 +932,10 @@ func (data *CryptoIKEv2Profile) addDeletedItemsXML(ctx context.Context, state Cr
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/address/local/interface-options-local/Loopback%v", predicates))
+			removePathsMatchAddressLocalInterfaceLoopback = append(removePathsMatchAddressLocalInterfaceLoopback, fmt.Sprintf(state.getXPath()+"/match/address/local/interface-options-local/Loopback%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMatchAddressLocalInterfaceLoopback)
 	if !state.MatchAddressLocalInterfaceLoopbackLegacy.IsNull() && data.MatchAddressLocalInterfaceLoopbackLegacy.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/match/address/local/interface-options/Loopback")
 	}
@@ -952,11 +958,12 @@ func (data *CryptoIKEv2Profile) addDeletedItemsXML(ctx context.Context, state Cr
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/keyring/local/name")
 	}
 	if !state.MatchIdentityRemoteKeys.IsNull() {
+		var removePaths []string
 		if data.MatchIdentityRemoteKeys.IsNull() {
 			var values []string
 			state.MatchIdentityRemoteKeys.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/identity/remote/key-ids[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/identity/remote/key-ids[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -971,17 +978,19 @@ func (data *CryptoIKEv2Profile) addDeletedItemsXML(ctx context.Context, state Cr
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/identity/remote/key-ids[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/identity/remote/key-ids[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.MatchIdentityRemoteIpv6Prefixes.IsNull() {
+		var removePaths []string
 		if data.MatchIdentityRemoteIpv6Prefixes.IsNull() {
 			var values []string
 			state.MatchIdentityRemoteIpv6Prefixes.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/identity/remote/address/ipv6-prefix[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/identity/remote/address/ipv6-prefix[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -996,11 +1005,13 @@ func (data *CryptoIKEv2Profile) addDeletedItemsXML(ctx context.Context, state Cr
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/identity/remote/address/ipv6-prefix[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/identity/remote/address/ipv6-prefix[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
+	var removePathsMatchIdentityRemoteIpv4Addresses []string
 	for i := range state.MatchIdentityRemoteIpv4Addresses {
 		stateKeys := [...]string{"ipv4-address"}
 		stateKeyValues := [...]string{state.MatchIdentityRemoteIpv4Addresses[i].Address.ValueString()}
@@ -1025,15 +1036,16 @@ func (data *CryptoIKEv2Profile) addDeletedItemsXML(ctx context.Context, state Cr
 			}
 			if found {
 				if !state.MatchIdentityRemoteIpv4Addresses[i].Mask.IsNull() && data.MatchIdentityRemoteIpv4Addresses[j].Mask.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/identity/remote/address/ipv4%v/ipv4-mask", predicates))
+					removePathsMatchIdentityRemoteIpv4Addresses = append(removePathsMatchIdentityRemoteIpv4Addresses, fmt.Sprintf(state.getXPath()+"/match/identity/remote/address/ipv4%v/ipv4-mask", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/identity/remote/address/ipv4%v", predicates))
+			removePathsMatchIdentityRemoteIpv4Addresses = append(removePathsMatchIdentityRemoteIpv4Addresses, fmt.Sprintf(state.getXPath()+"/match/identity/remote/address/ipv4%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMatchIdentityRemoteIpv4Addresses)
 	if !state.MatchFvrfAny.IsNull() && data.MatchFvrfAny.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/match/fvrf/any")
 	}
@@ -1075,6 +1087,7 @@ func (data *CryptoIKEv2Profile) addDeletePathsXML(ctx context.Context, body stri
 	if !data.ConfigExchangeRequest.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/config-exchange/request-1")
 	}
+	removePathsPkiTrustpoints := make([]string, 0, len(data.PkiTrustpoints))
 	for i := range data.PkiTrustpoints {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PkiTrustpoints[i].Name.ValueString()}
@@ -1083,14 +1096,17 @@ func (data *CryptoIKEv2Profile) addDeletePathsXML(ctx context.Context, body stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/pki/trust-points%v", predicates))
+		removePathsPkiTrustpoints = append(removePathsPkiTrustpoints, fmt.Sprintf(data.getXPath()+"/pki/trust-points%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPkiTrustpoints)
 	if !data.MatchCertificateMaps.IsNull() {
 		var values []string
 		data.MatchCertificateMaps.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/certificate-map[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/certificate-map[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.AuthenticationRemoteRsaSig.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/authentication/remote/rsa-sig")
@@ -1104,6 +1120,7 @@ func (data *CryptoIKEv2Profile) addDeletePathsXML(ctx context.Context, body stri
 	if !data.AuthenticationLocalEcdsaSig.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/authentication/local/ecdsa-sig")
 	}
+	removePathsMatchAddressLocalInterfaceLoopback := make([]string, 0, len(data.MatchAddressLocalInterfaceLoopback))
 	for i := range data.MatchAddressLocalInterfaceLoopback {
 		keys := [...]string{"Loopback"}
 		keyValues := [...]string{strconv.FormatInt(data.MatchAddressLocalInterfaceLoopback[i].LoopbackNumber.ValueInt64(), 10)}
@@ -1112,8 +1129,9 @@ func (data *CryptoIKEv2Profile) addDeletePathsXML(ctx context.Context, body stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/address/local/interface-options-local/Loopback%v", predicates))
+		removePathsMatchAddressLocalInterfaceLoopback = append(removePathsMatchAddressLocalInterfaceLoopback, fmt.Sprintf(data.getXPath()+"/match/address/local/interface-options-local/Loopback%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMatchAddressLocalInterfaceLoopback)
 	if !data.MatchAddressLocalInterfaceLoopbackLegacy.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/match/address/local/interface-options/Loopback")
 	}
@@ -1138,17 +1156,22 @@ func (data *CryptoIKEv2Profile) addDeletePathsXML(ctx context.Context, body stri
 	if !data.MatchIdentityRemoteKeys.IsNull() {
 		var values []string
 		data.MatchIdentityRemoteKeys.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/identity/remote/key-ids[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/identity/remote/key-ids[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.MatchIdentityRemoteIpv6Prefixes.IsNull() {
 		var values []string
 		data.MatchIdentityRemoteIpv6Prefixes.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/identity/remote/address/ipv6-prefix[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/identity/remote/address/ipv6-prefix[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
+	removePathsMatchIdentityRemoteIpv4Addresses := make([]string, 0, len(data.MatchIdentityRemoteIpv4Addresses))
 	for i := range data.MatchIdentityRemoteIpv4Addresses {
 		keys := [...]string{"ipv4-address"}
 		keyValues := [...]string{data.MatchIdentityRemoteIpv4Addresses[i].Address.ValueString()}
@@ -1157,8 +1180,9 @@ func (data *CryptoIKEv2Profile) addDeletePathsXML(ctx context.Context, body stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/identity/remote/address/ipv4%v", predicates))
+		removePathsMatchIdentityRemoteIpv4Addresses = append(removePathsMatchIdentityRemoteIpv4Addresses, fmt.Sprintf(data.getXPath()+"/match/identity/remote/address/ipv4%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMatchIdentityRemoteIpv4Addresses)
 	if !data.MatchFvrfAny.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/match/fvrf/any")
 	}

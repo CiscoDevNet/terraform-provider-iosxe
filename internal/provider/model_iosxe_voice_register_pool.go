@@ -627,6 +627,7 @@ func (data *VoiceRegisterPool) addDeletedItemsXML(ctx context.Context, state Voi
 	if !state.TranslationProfileIncoming.IsNull() && data.TranslationProfileIncoming.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/translation-profile/incoming")
 	}
+	var removePathsCorOutgoing []string
 	for i := range state.CorOutgoing {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.CorOutgoing[i].Id.ValueString()}
@@ -651,24 +652,26 @@ func (data *VoiceRegisterPool) addDeletedItemsXML(ctx context.Context, state Voi
 			}
 			if found {
 				if !state.CorOutgoing[i].Upperbound.IsNull() && data.CorOutgoing[j].Upperbound.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cor/outgoing%v/upperbound", predicates))
+					removePathsCorOutgoing = append(removePathsCorOutgoing, fmt.Sprintf(state.getXPath()+"/cor/outgoing%v/upperbound", predicates))
 				}
 				if !state.CorOutgoing[i].Hyphen.IsNull() && data.CorOutgoing[j].Hyphen.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cor/outgoing%v/hyphen", predicates))
+					removePathsCorOutgoing = append(removePathsCorOutgoing, fmt.Sprintf(state.getXPath()+"/cor/outgoing%v/hyphen", predicates))
 				}
 				if !state.CorOutgoing[i].Lowerbound.IsNull() && data.CorOutgoing[j].Lowerbound.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cor/outgoing%v/lowerbound", predicates))
+					removePathsCorOutgoing = append(removePathsCorOutgoing, fmt.Sprintf(state.getXPath()+"/cor/outgoing%v/lowerbound", predicates))
 				}
 				if !state.CorOutgoing[i].Name.IsNull() && data.CorOutgoing[j].Name.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cor/outgoing%v/name", predicates))
+					removePathsCorOutgoing = append(removePathsCorOutgoing, fmt.Sprintf(state.getXPath()+"/cor/outgoing%v/name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cor/outgoing%v", predicates))
+			removePathsCorOutgoing = append(removePathsCorOutgoing, fmt.Sprintf(state.getXPath()+"/cor/outgoing%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCorOutgoing)
+	var removePathsCorIncoming []string
 	for i := range state.CorIncoming {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.CorIncoming[i].Id.ValueString()}
@@ -693,24 +696,25 @@ func (data *VoiceRegisterPool) addDeletedItemsXML(ctx context.Context, state Voi
 			}
 			if found {
 				if !state.CorIncoming[i].Upperbound.IsNull() && data.CorIncoming[j].Upperbound.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cor/incoming%v/upperbound", predicates))
+					removePathsCorIncoming = append(removePathsCorIncoming, fmt.Sprintf(state.getXPath()+"/cor/incoming%v/upperbound", predicates))
 				}
 				if !state.CorIncoming[i].Hyphen.IsNull() && data.CorIncoming[j].Hyphen.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cor/incoming%v/hyphen", predicates))
+					removePathsCorIncoming = append(removePathsCorIncoming, fmt.Sprintf(state.getXPath()+"/cor/incoming%v/hyphen", predicates))
 				}
 				if !state.CorIncoming[i].Lowerbound.IsNull() && data.CorIncoming[j].Lowerbound.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cor/incoming%v/lowerbound", predicates))
+					removePathsCorIncoming = append(removePathsCorIncoming, fmt.Sprintf(state.getXPath()+"/cor/incoming%v/lowerbound", predicates))
 				}
 				if !state.CorIncoming[i].Name.IsNull() && data.CorIncoming[j].Name.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cor/incoming%v/name", predicates))
+					removePathsCorIncoming = append(removePathsCorIncoming, fmt.Sprintf(state.getXPath()+"/cor/incoming%v/name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cor/incoming%v", predicates))
+			removePathsCorIncoming = append(removePathsCorIncoming, fmt.Sprintf(state.getXPath()+"/cor/incoming%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCorIncoming)
 	if !state.DtmfRelaySipNotify.IsNull() && data.DtmfRelaySipNotify.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/dtmf-relay/sip-notify")
 	}
@@ -764,6 +768,7 @@ func (data *VoiceRegisterPool) addDeletePathsXML(ctx context.Context, body strin
 	if !data.TranslationProfileIncoming.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/translation-profile/incoming")
 	}
+	removePathsCorOutgoing := make([]string, 0, len(data.CorOutgoing))
 	for i := range data.CorOutgoing {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.CorOutgoing[i].Id.ValueString()}
@@ -772,8 +777,10 @@ func (data *VoiceRegisterPool) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/cor/outgoing%v", predicates))
+		removePathsCorOutgoing = append(removePathsCorOutgoing, fmt.Sprintf(data.getXPath()+"/cor/outgoing%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCorOutgoing)
+	removePathsCorIncoming := make([]string, 0, len(data.CorIncoming))
 	for i := range data.CorIncoming {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.CorIncoming[i].Id.ValueString()}
@@ -782,8 +789,9 @@ func (data *VoiceRegisterPool) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/cor/incoming%v", predicates))
+		removePathsCorIncoming = append(removePathsCorIncoming, fmt.Sprintf(data.getXPath()+"/cor/incoming%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCorIncoming)
 	if !data.DtmfRelaySipNotify.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dtmf-relay/sip-notify")
 	}

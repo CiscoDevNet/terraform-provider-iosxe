@@ -85,6 +85,9 @@ func (data Yang) toBodyXML(ctx context.Context) string {
 	}
 	for i := range data.Lists {
 		if len(data.Lists[i].Items) > 0 {
+			// The entries are appended in one batched call: one SetRawFromXPath call per entry
+			// re-reads every entry added before it, which is O(n^2) in the number of entries.
+			fragments := make([]string, 0, len(data.Lists[i].Items))
 			for ii := range data.Lists[i].Items {
 				var listAttributes map[string]string
 				data.Lists[i].Items[ii].ElementsAs(ctx, &listAttributes, false)
@@ -115,8 +118,9 @@ func (data Yang) toBodyXML(ctx context.Context) string {
 					}
 				}
 
-				body = helpers.SetRawFromXPath(body, data.Path.ValueString()+"/"+data.Lists[i].Name.ValueString(), attrs.Res())
+				fragments = append(fragments, attrs.Res())
 			}
+			body = helpers.SetRawFromXPathMulti(body, data.Path.ValueString()+"/"+data.Lists[i].Name.ValueString(), fragments)
 		} else if len(data.Lists[i].Values.Elements()) > 0 {
 			var values []string
 			data.Lists[i].Values.ElementsAs(ctx, &values, false)

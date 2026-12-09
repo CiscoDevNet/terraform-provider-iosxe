@@ -416,6 +416,7 @@ func (data *RadiusServer) addDeletedItemsXML(ctx context.Context, state RadiusSe
 	if !state.DeadCriteriaTime.IsNull() && data.DeadCriteriaTime.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-aaa:dead-criteria/time")
 	}
+	var removePathsAttributes []string
 	for i := range state.Attributes {
 		stateKeys := [...]string{"number"}
 		stateKeyValues := [...]string{state.Attributes[i].Number.ValueString()}
@@ -444,7 +445,7 @@ func (data *RadiusServer) addDeletedItemsXML(ctx context.Context, state RadiusSe
 						var values []string
 						state.Attributes[i].SendAttributes.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/send-attribute[.=%v]", predicates, v))
+							removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/send-attribute[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -459,7 +460,7 @@ func (data *RadiusServer) addDeletedItemsXML(ctx context.Context, state RadiusSe
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/send-attribute[.=%v]", predicates, v))
+								removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/send-attribute[.=%v]", predicates, v))
 							}
 						}
 					}
@@ -488,34 +489,35 @@ func (data *RadiusServer) addDeletedItemsXML(ctx context.Context, state RadiusSe
 						}
 						if found {
 							if !state.Attributes[i].Attribute31Parameters[ci].IdSendMacOnly.IsNull() && data.Attributes[j].Attribute31Parameters[cj].IdSendMacOnly.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-send/mac-only", predicates, cpredicates))
+								removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-send/mac-only", predicates, cpredicates))
 							}
 							if !state.Attributes[i].Attribute31Parameters[ci].IdSendNasPortDetail.IsNull() && data.Attributes[j].Attribute31Parameters[cj].IdSendNasPortDetail.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-send/nas-port-detail", predicates, cpredicates))
+								removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-send/nas-port-detail", predicates, cpredicates))
 							}
 							if !state.Attributes[i].Attribute31Parameters[ci].IdMacLuCase.IsNull() && data.Attributes[j].Attribute31Parameters[cj].IdMacLuCase.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-mac/lu-case", predicates, cpredicates))
+								removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-mac/lu-case", predicates, cpredicates))
 							}
 							if !state.Attributes[i].Attribute31Parameters[ci].IdMacFormat.IsNull() && data.Attributes[j].Attribute31Parameters[cj].IdMacFormat.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-mac/format", predicates, cpredicates))
+								removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-mac/format", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v", predicates, cpredicates))
+						removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v", predicates, cpredicates))
 					}
 				}
 				if !state.Attributes[i].AccessRequestInclude.IsNull() && data.Attributes[j].AccessRequestInclude.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/access-request/include", predicates))
+					removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/access-request/include", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v", predicates))
+			removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAttributes)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -536,6 +538,7 @@ func (data *RadiusServer) addDeletePathsXML(ctx context.Context, body string) st
 	if !data.DeadCriteriaTime.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-aaa:dead-criteria/time")
 	}
+	removePathsAttributes := make([]string, 0, len(data.Attributes))
 	for i := range data.Attributes {
 		keys := [...]string{"number"}
 		keyValues := [...]string{data.Attributes[i].Number.ValueString()}
@@ -544,8 +547,9 @@ func (data *RadiusServer) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v", predicates))
+		removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAttributes)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

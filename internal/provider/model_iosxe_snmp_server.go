@@ -6757,6 +6757,7 @@ func (data *SNMPServerData) fromBodyXML(ctx context.Context, res xmldot.Result) 
 
 func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsUsers []string
 	for i := range state.Users {
 		stateKeys := [...]string{"username", "grpname"}
 		stateKeyValues := [...]string{state.Users[i].Username.ValueString(), state.Users[i].Grpname.ValueString()}
@@ -6787,69 +6788,71 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 			}
 			if found {
 				if !state.Users[i].V3AuthAccessAclName.IsNull() && data.Users[j].V3AuthAccessAclName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/access-config/acl-name", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/access-config/acl-name", predicates))
 				}
 				if !state.Users[i].V3AuthAccessStandardAcl.IsNull() && data.Users[j].V3AuthAccessStandardAcl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/access-config/standard-acl", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/access-config/standard-acl", predicates))
 				}
 				if !state.Users[i].V3AuthAccessIpv6Acl.IsNull() && data.Users[j].V3AuthAccessIpv6Acl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/access-config/ipv6-acl", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/access-config/ipv6-acl", predicates))
 				}
 				if !state.Users[i].V3AuthPrivDes3AccessAclName.IsNull() && data.Users[j].V3AuthPrivDes3AccessAclName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/access-config/acl-name", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/access-config/acl-name", predicates))
 				}
 				if !state.Users[i].V3AuthPrivDes3AccessStandardAcl.IsNull() && data.Users[j].V3AuthPrivDes3AccessStandardAcl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/access-config/standard-acl", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/access-config/standard-acl", predicates))
 				}
 				if !state.Users[i].V3AuthPrivDes3AccessIpv6Acl.IsNull() && data.Users[j].V3AuthPrivDes3AccessIpv6Acl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/access-config/ipv6-acl", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/access-config/ipv6-acl", predicates))
 				}
 				if !state.Users[i].V3AuthPrivDes3Password.IsNull() && data.Users[j].V3AuthPrivDes3Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/password", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/password", predicates))
 				}
 				if !state.Users[i].V3AuthPrivDesAccessAclName.IsNull() && data.Users[j].V3AuthPrivDesAccessAclName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/access-config/acl-name", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/access-config/acl-name", predicates))
 				}
 				if !state.Users[i].V3AuthPrivDesAccessStandardAcl.IsNull() && data.Users[j].V3AuthPrivDesAccessStandardAcl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/access-config/standard-acl", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/access-config/standard-acl", predicates))
 				}
 				if !state.Users[i].V3AuthPrivDesAccessIpv6Acl.IsNull() && data.Users[j].V3AuthPrivDesAccessIpv6Acl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/access-config/ipv6-acl", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/access-config/ipv6-acl", predicates))
 				}
 				if !state.Users[i].V3AuthPrivDesPassword.IsNull() && data.Users[j].V3AuthPrivDesPassword.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/password", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/password", predicates))
 				}
 				if !state.Users[i].V3AuthPrivAesAccessAclName.IsNull() && data.Users[j].V3AuthPrivAesAccessAclName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/access-config/acl-name", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/access-config/acl-name", predicates))
 				}
 				if !state.Users[i].V3AuthPrivAesAccessStandardAcl.IsNull() && data.Users[j].V3AuthPrivAesAccessStandardAcl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/access-config/standard-acl", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/access-config/standard-acl", predicates))
 				}
 				if !state.Users[i].V3AuthPrivAesAccessIpv6Acl.IsNull() && data.Users[j].V3AuthPrivAesAccessIpv6Acl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/access-config/ipv6-acl", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/access-config/ipv6-acl", predicates))
 				}
 				if !state.Users[i].V3AuthPrivAesPassword.IsNull() && data.Users[j].V3AuthPrivAesPassword.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/password", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/password", predicates))
 				}
 				if !state.Users[i].V3AuthPrivAesAlgorithm.IsNull() && data.Users[j].V3AuthPrivAesAlgorithm.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/algorithm", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/algorithm", predicates))
 				}
 				if !state.Users[i].V3AuthPassword.IsNull() && data.Users[j].V3AuthPassword.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/password", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/password", predicates))
 				}
 				if !state.Users[i].V3AuthSha2.IsNull() && data.Users[j].V3AuthSha2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/sha-2", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/sha-2", predicates))
 				}
 				if !state.Users[i].V3AuthAlgorithm.IsNull() && data.Users[j].V3AuthAlgorithm.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/algorithm", predicates))
+					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/algorithm", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v", predicates))
+			removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsUsers)
+	var removePathsGroups []string
 	for i := range state.Groups {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.Groups[i].Name.ValueString()}
@@ -6903,31 +6906,31 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 						}
 						if found {
 							if !state.Groups[i].V3SecurityContext[ci].AccessAclName.IsNull() && data.Groups[j].V3SecurityContext[cj].AccessAclName.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/access-config/acl-name", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/access-config/acl-name", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3SecurityContext[ci].AccessStandardAcl.IsNull() && data.Groups[j].V3SecurityContext[cj].AccessStandardAcl.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/access-config/standard-acl", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/access-config/standard-acl", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3SecurityContext[ci].AccessIpv6Acl.IsNull() && data.Groups[j].V3SecurityContext[cj].AccessIpv6Acl.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/access-config/ipv6-acl", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/access-config/ipv6-acl", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3SecurityContext[ci].NotifyNode.IsNull() && data.Groups[j].V3SecurityContext[cj].NotifyNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/notify", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/notify", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3SecurityContext[ci].WriteNode.IsNull() && data.Groups[j].V3SecurityContext[cj].WriteNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/write", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/write", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3SecurityContext[ci].ReadNode.IsNull() && data.Groups[j].V3SecurityContext[cj].ReadNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/read", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/read", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3SecurityContext[ci].MatchNode.IsNull() && data.Groups[j].V3SecurityContext[cj].MatchNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/match", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v/match", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v", predicates, cpredicates))
+						removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-context%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Groups[i].V3Security {
@@ -6954,40 +6957,42 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 						}
 						if found {
 							if !state.Groups[i].V3Security[ci].AccessAclName.IsNull() && data.Groups[j].V3Security[cj].AccessAclName.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/access-config/acl-name", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/access-config/acl-name", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].AccessStandardAcl.IsNull() && data.Groups[j].V3Security[cj].AccessStandardAcl.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/access-config/standard-acl", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/access-config/standard-acl", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].AccessIpv6Acl.IsNull() && data.Groups[j].V3Security[cj].AccessIpv6Acl.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/access-config/ipv6-acl", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/access-config/ipv6-acl", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].NotifyNode.IsNull() && data.Groups[j].V3Security[cj].NotifyNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/notify", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/notify", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].WriteNode.IsNull() && data.Groups[j].V3Security[cj].WriteNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/write", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/write", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].ReadNode.IsNull() && data.Groups[j].V3Security[cj].ReadNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/read", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/read", predicates, cpredicates))
 							}
 							if !state.Groups[i].V3Security[ci].MatchNode.IsNull() && data.Groups[j].V3Security[cj].MatchNode.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/match", predicates, cpredicates))
+								removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v/match", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v", predicates, cpredicates))
+						removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v/v3/security-level-list-config%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v", predicates))
+			removePathsGroups = append(removePathsGroups, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:group%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsGroups)
+	var removePathsViews []string
 	for i := range state.Views {
 		stateKeys := [...]string{"name", "mib"}
 		stateKeyValues := [...]string{state.Views[i].Name.ValueString(), state.Views[i].Mib.ValueString()}
@@ -7018,15 +7023,17 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 			}
 			if found {
 				if !state.Views[i].IncExl.IsNull() && data.Views[j].IncExl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:view%v/inc-exl", predicates))
+					removePathsViews = append(removePathsViews, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:view%v/inc-exl", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:view%v", predicates))
+			removePathsViews = append(removePathsViews, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:view%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsViews)
+	var removePathsContexts []string
 	for i := range state.Contexts {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Contexts[i].Name.ValueString()}
@@ -7054,9 +7061,11 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:context%v", predicates))
+			removePathsContexts = append(removePathsContexts, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:context%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsContexts)
+	var removePathsSnmpCommunities []string
 	for i := range state.SnmpCommunities {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.SnmpCommunities[i].Name.ValueString()}
@@ -7081,24 +7090,25 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 			}
 			if found {
 				if !state.SnmpCommunities[i].AccessListName.IsNull() && data.SnmpCommunities[j].AccessListName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v/access-list-name", predicates))
+					removePathsSnmpCommunities = append(removePathsSnmpCommunities, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v/access-list-name", predicates))
 				}
 				if !state.SnmpCommunities[i].Ipv6.IsNull() && data.SnmpCommunities[j].Ipv6.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v/ipv6", predicates))
+					removePathsSnmpCommunities = append(removePathsSnmpCommunities, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v/ipv6", predicates))
 				}
 				if !state.SnmpCommunities[i].Permission.IsNull() && data.SnmpCommunities[j].Permission.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v/permission", predicates))
+					removePathsSnmpCommunities = append(removePathsSnmpCommunities, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v/permission", predicates))
 				}
 				if !state.SnmpCommunities[i].View.IsNull() && data.SnmpCommunities[j].View.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v/view", predicates))
+					removePathsSnmpCommunities = append(removePathsSnmpCommunities, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v/view", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v", predicates))
+			removePathsSnmpCommunities = append(removePathsSnmpCommunities, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSnmpCommunities)
 	if !state.TrapSourceVlan.IsNull() && data.TrapSourceVlan.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:trap-source/Vlan")
 	}
@@ -7181,11 +7191,12 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/threshold/prefix")
 	}
 	if !state.EnableTrapsBgpCbgp2StateChanges.IsNull() {
+		var removePaths []string
 		if data.EnableTrapsBgpCbgp2StateChanges.IsNull() {
 			var values []string
 			state.EnableTrapsBgpCbgp2StateChanges.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -7200,10 +7211,11 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.EnableTrapsCbgp2.IsNull() && data.EnableTrapsCbgp2.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp-traps/cbgp2")
@@ -7709,6 +7721,7 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 	if !state.SystemShutdown.IsNull() && data.SystemShutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:system-shutdown")
 	}
+	var removePathsVrfHosts []string
 	for i := range state.VrfHosts {
 		stateKeys := [...]string{"ip-address", "vrf", "community-or-user"}
 		stateKeyValues := [...]string{state.VrfHosts[i].IpAddress.ValueString(), state.VrfHosts[i].Vrf.ValueString(), state.VrfHosts[i].CommunityOrUser.ValueString()}
@@ -7745,21 +7758,23 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 			}
 			if found {
 				if !state.VrfHosts[i].SecurityLevel.IsNull() && data.VrfHosts[j].SecurityLevel.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-vrf-community%v/security-level", predicates))
+					removePathsVrfHosts = append(removePathsVrfHosts, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-vrf-community%v/security-level", predicates))
 				}
 				if !state.VrfHosts[i].Encryption.IsNull() && data.VrfHosts[j].Encryption.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-vrf-community%v/encryption", predicates))
+					removePathsVrfHosts = append(removePathsVrfHosts, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-vrf-community%v/encryption", predicates))
 				}
 				if !state.VrfHosts[i].Version.IsNull() && data.VrfHosts[j].Version.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-vrf-community%v/version", predicates))
+					removePathsVrfHosts = append(removePathsVrfHosts, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-vrf-community%v/version", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-vrf-community%v", predicates))
+			removePathsVrfHosts = append(removePathsVrfHosts, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-vrf-community%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVrfHosts)
+	var removePathsHosts []string
 	for i := range state.Hosts {
 		stateKeys := [...]string{"ip-address", "community-or-user"}
 		stateKeyValues := [...]string{state.Hosts[i].IpAddress.ValueString(), state.Hosts[i].CommunityOrUser.ValueString()}
@@ -7790,21 +7805,22 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 			}
 			if found {
 				if !state.Hosts[i].SecurityLevel.IsNull() && data.Hosts[j].SecurityLevel.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-community%v/security-level", predicates))
+					removePathsHosts = append(removePathsHosts, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-community%v/security-level", predicates))
 				}
 				if !state.Hosts[i].Encryption.IsNull() && data.Hosts[j].Encryption.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-community%v/encryption", predicates))
+					removePathsHosts = append(removePathsHosts, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-community%v/encryption", predicates))
 				}
 				if !state.Hosts[i].Version.IsNull() && data.Hosts[j].Version.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-community%v/version", predicates))
+					removePathsHosts = append(removePathsHosts, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-community%v/version", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-community%v", predicates))
+			removePathsHosts = append(removePathsHosts, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-community%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsHosts)
 	if !state.EnableTrapsSnmpWarmstart.IsNull() && data.EnableTrapsSnmpWarmstart.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/snmp/warmstart")
 	}
@@ -7861,6 +7877,7 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 
 func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsUsers := make([]string, 0, len(data.Users))
 	for i := range data.Users {
 		keys := [...]string{"username", "grpname"}
 		keyValues := [...]string{data.Users[i].Username.ValueString(), data.Users[i].Grpname.ValueString()}
@@ -7869,8 +7886,10 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v", predicates))
+		removePathsUsers = append(removePathsUsers, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsUsers)
+	removePathsGroups := make([]string, 0, len(data.Groups))
 	for i := range data.Groups {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.Groups[i].Name.ValueString()}
@@ -7879,8 +7898,10 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:group%v", predicates))
+		removePathsGroups = append(removePathsGroups, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:group%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsGroups)
+	removePathsViews := make([]string, 0, len(data.Views))
 	for i := range data.Views {
 		keys := [...]string{"name", "mib"}
 		keyValues := [...]string{data.Views[i].Name.ValueString(), data.Views[i].Mib.ValueString()}
@@ -7889,8 +7910,10 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:view%v", predicates))
+		removePathsViews = append(removePathsViews, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:view%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsViews)
+	removePathsContexts := make([]string, 0, len(data.Contexts))
 	for i := range data.Contexts {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Contexts[i].Name.ValueString()}
@@ -7899,8 +7922,10 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:context%v", predicates))
+		removePathsContexts = append(removePathsContexts, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:context%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsContexts)
+	removePathsSnmpCommunities := make([]string, 0, len(data.SnmpCommunities))
 	for i := range data.SnmpCommunities {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.SnmpCommunities[i].Name.ValueString()}
@@ -7909,8 +7934,9 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v", predicates))
+		removePathsSnmpCommunities = append(removePathsSnmpCommunities, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:community-config%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSnmpCommunities)
 	if !data.TrapSourceVlan.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:trap-source/Vlan")
 	}
@@ -7995,9 +8021,11 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 	if !data.EnableTrapsBgpCbgp2StateChanges.IsNull() {
 		var values []string
 		data.EnableTrapsBgpCbgp2StateChanges.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.EnableTrapsCbgp2.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp-traps/cbgp2")
@@ -8503,6 +8531,7 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 	if !data.SystemShutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:system-shutdown")
 	}
+	removePathsVrfHosts := make([]string, 0, len(data.VrfHosts))
 	for i := range data.VrfHosts {
 		keys := [...]string{"ip-address", "vrf", "community-or-user"}
 		keyValues := [...]string{data.VrfHosts[i].IpAddress.ValueString(), data.VrfHosts[i].Vrf.ValueString(), data.VrfHosts[i].CommunityOrUser.ValueString()}
@@ -8511,8 +8540,10 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-vrf-community%v", predicates))
+		removePathsVrfHosts = append(removePathsVrfHosts, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-vrf-community%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVrfHosts)
+	removePathsHosts := make([]string, 0, len(data.Hosts))
 	for i := range data.Hosts {
 		keys := [...]string{"ip-address", "community-or-user"}
 		keyValues := [...]string{data.Hosts[i].IpAddress.ValueString(), data.Hosts[i].CommunityOrUser.ValueString()}
@@ -8521,8 +8552,9 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-community%v", predicates))
+		removePathsHosts = append(removePathsHosts, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:host-config/ip-community%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsHosts)
 	if !data.EnableTrapsSnmpWarmstart.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/snmp/warmstart")
 	}

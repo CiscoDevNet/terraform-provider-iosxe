@@ -195,6 +195,7 @@ func (data *CommunityListExpandedData) fromBodyXML(ctx context.Context, res xmld
 
 func (data *CommunityListExpanded) addDeletedItemsXML(ctx context.Context, state CommunityListExpanded, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsEntries []string
 	for i := range state.Entries {
 		stateKeys := [...]string{"action", "string"}
 		stateKeyValues := [...]string{state.Entries[i].Action.ValueString(), state.Entries[i].Regex.ValueString()}
@@ -228,9 +229,10 @@ func (data *CommunityListExpanded) addDeletedItemsXML(ctx context.Context, state
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
+			removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -242,6 +244,7 @@ func (data *CommunityListExpanded) addDeletedItemsXML(ctx context.Context, state
 
 func (data *CommunityListExpanded) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsEntries := make([]string, 0, len(data.Entries))
 	for i := range data.Entries {
 		keys := [...]string{"action", "string"}
 		keyValues := [...]string{data.Entries[i].Action.ValueString(), data.Entries[i].Regex.ValueString()}
@@ -250,8 +253,9 @@ func (data *CommunityListExpanded) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
+		removePathsEntries = append(removePathsEntries, fmt.Sprintf(data.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

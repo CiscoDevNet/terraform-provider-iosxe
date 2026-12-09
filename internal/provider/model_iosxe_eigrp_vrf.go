@@ -545,6 +545,7 @@ func (data *EIGRPVRF) addDeletedItemsXML(ctx context.Context, state EIGRPVRF, bo
 	if !state.StubConnected.IsNull() && data.StubConnected.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/eigrp/stub/advertise/connected")
 	}
+	var removePathsAfInterfaces []string
 	for i := range state.AfInterfaces {
 		stateKeys := [...]string{"interface"}
 		stateKeyValues := [...]string{state.AfInterfaces[i].Interface.ValueString()}
@@ -569,18 +570,20 @@ func (data *EIGRPVRF) addDeletedItemsXML(ctx context.Context, state EIGRPVRF, bo
 			}
 			if found {
 				if !state.AfInterfaces[i].SplitHorizon.IsNull() && data.AfInterfaces[j].SplitHorizon.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/af-interface%v/split-horizon", predicates))
+					removePathsAfInterfaces = append(removePathsAfInterfaces, fmt.Sprintf(state.getXPath()+"/af-interface%v/split-horizon", predicates))
 				}
 				if !state.AfInterfaces[i].PassiveInterface.IsNull() && data.AfInterfaces[j].PassiveInterface.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/af-interface%v/passive-interface", predicates))
+					removePathsAfInterfaces = append(removePathsAfInterfaces, fmt.Sprintf(state.getXPath()+"/af-interface%v/passive-interface", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/af-interface%v", predicates))
+			removePathsAfInterfaces = append(removePathsAfInterfaces, fmt.Sprintf(state.getXPath()+"/af-interface%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAfInterfaces)
+	var removePathsNetworks []string
 	for i := range state.Networks {
 		stateKeys := [...]string{"ipv4-address", "wildcard"}
 		stateKeyValues := [...]string{state.Networks[i].Ip.ValueString(), state.Networks[i].Wildcard.ValueString()}
@@ -614,9 +617,10 @@ func (data *EIGRPVRF) addDeletedItemsXML(ctx context.Context, state EIGRPVRF, bo
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network/address-wildcard%v", predicates))
+			removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network/address-wildcard%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNetworks)
 	if !state.RouterId.IsNull() && data.RouterId.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/eigrp/router-id")
 	}
@@ -649,6 +653,7 @@ func (data *EIGRPVRF) addDeletePathsXML(ctx context.Context, body string) string
 	if !data.StubConnected.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/eigrp/stub/advertise/connected")
 	}
+	removePathsAfInterfaces := make([]string, 0, len(data.AfInterfaces))
 	for i := range data.AfInterfaces {
 		keys := [...]string{"interface"}
 		keyValues := [...]string{data.AfInterfaces[i].Interface.ValueString()}
@@ -657,8 +662,10 @@ func (data *EIGRPVRF) addDeletePathsXML(ctx context.Context, body string) string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/af-interface%v", predicates))
+		removePathsAfInterfaces = append(removePathsAfInterfaces, fmt.Sprintf(data.getXPath()+"/af-interface%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAfInterfaces)
+	removePathsNetworks := make([]string, 0, len(data.Networks))
 	for i := range data.Networks {
 		keys := [...]string{"ipv4-address", "wildcard"}
 		keyValues := [...]string{data.Networks[i].Ip.ValueString(), data.Networks[i].Wildcard.ValueString()}
@@ -667,8 +674,9 @@ func (data *EIGRPVRF) addDeletePathsXML(ctx context.Context, body string) string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/network/address-wildcard%v", predicates))
+		removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(data.getXPath()+"/network/address-wildcard%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNetworks)
 	if !data.RouterId.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/eigrp/router-id")
 	}

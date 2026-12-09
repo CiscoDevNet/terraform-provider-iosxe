@@ -341,6 +341,7 @@ func (data *WirelessMobilityData) fromBodyXML(ctx context.Context, res xmldot.Re
 
 func (data *WirelessMobility) addDeletedItemsXML(ctx context.Context, state WirelessMobility, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsGroupMembers []string
 	for i := range state.GroupMembers {
 		stateKeys := [...]string{"mac-addr"}
 		stateKeyValues := [...]string{state.GroupMembers[i].MacAddress.ValueString()}
@@ -365,27 +366,28 @@ func (data *WirelessMobility) addDeletedItemsXML(ctx context.Context, state Wire
 			}
 			if found {
 				if !state.GroupMembers[i].DataLinkEncryption.IsNull() && data.GroupMembers[j].DataLinkEncryption.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v/data-link-encryption", predicates))
+					removePathsGroupMembers = append(removePathsGroupMembers, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v/data-link-encryption", predicates))
 				}
 				if !state.GroupMembers[i].SscHash.IsNull() && data.GroupMembers[j].SscHash.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v/ssc-hash", predicates))
+					removePathsGroupMembers = append(removePathsGroupMembers, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v/ssc-hash", predicates))
 				}
 				if !state.GroupMembers[i].Group.IsNull() && data.GroupMembers[j].Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v/group-name", predicates))
+					removePathsGroupMembers = append(removePathsGroupMembers, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v/group-name", predicates))
 				}
 				if !state.GroupMembers[i].PublicIp.IsNull() && data.GroupMembers[j].PublicIp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v/nat-ip", predicates))
+					removePathsGroupMembers = append(removePathsGroupMembers, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v/nat-ip", predicates))
 				}
 				if !state.GroupMembers[i].Ip.IsNull() && data.GroupMembers[j].Ip.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v/ip-address", predicates))
+					removePathsGroupMembers = append(removePathsGroupMembers, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v/ip-address", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v", predicates))
+			removePathsGroupMembers = append(removePathsGroupMembers, fmt.Sprintf(state.getXPath()+"/mobility-peers/mobility-peer%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsGroupMembers)
 	if !state.Dscp.IsNull() && data.Dscp.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/mobility-dscp")
 	}
@@ -412,6 +414,7 @@ func (data *WirelessMobility) addDeletedItemsXML(ctx context.Context, state Wire
 
 func (data *WirelessMobility) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsGroupMembers := make([]string, 0, len(data.GroupMembers))
 	for i := range data.GroupMembers {
 		keys := [...]string{"mac-addr"}
 		keyValues := [...]string{data.GroupMembers[i].MacAddress.ValueString()}
@@ -420,8 +423,9 @@ func (data *WirelessMobility) addDeletePathsXML(ctx context.Context, body string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/mobility-peers/mobility-peer%v", predicates))
+		removePathsGroupMembers = append(removePathsGroupMembers, fmt.Sprintf(data.getXPath()+"/mobility-peers/mobility-peer%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsGroupMembers)
 	if !data.Dscp.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/mobility-dscp")
 	}

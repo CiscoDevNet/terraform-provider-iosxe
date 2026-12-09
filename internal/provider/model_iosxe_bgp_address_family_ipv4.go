@@ -722,6 +722,7 @@ func (data *BGPAddressFamilyIPv4) addDeletedItemsXML(ctx context.Context, state 
 	if !state.Ipv4UnicastDistanceBgpExternal.IsNull() && data.Ipv4UnicastDistanceBgpExternal.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv4-unicast/distance/bgp/extern-as")
 	}
+	var removePathsIpv4UnicastAdminDistances []string
 	for i := range state.Ipv4UnicastAdminDistances {
 		stateKeys := [...]string{"distance", "srcip", "wildbits"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Ipv4UnicastAdminDistances[i].Distance.ValueInt64(), 10), state.Ipv4UnicastAdminDistances[i].SourceIp.ValueString(), state.Ipv4UnicastAdminDistances[i].Wildcard.ValueString()}
@@ -758,15 +759,17 @@ func (data *BGPAddressFamilyIPv4) addDeletedItemsXML(ctx context.Context, state 
 			}
 			if found {
 				if !state.Ipv4UnicastAdminDistances[i].Acl.IsNull() && data.Ipv4UnicastAdminDistances[j].Acl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/distance/adm-distance%v/acl", predicates))
+					removePathsIpv4UnicastAdminDistances = append(removePathsIpv4UnicastAdminDistances, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/distance/adm-distance%v/acl", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/distance/adm-distance%v", predicates))
+			removePathsIpv4UnicastAdminDistances = append(removePathsIpv4UnicastAdminDistances, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/distance/adm-distance%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4UnicastAdminDistances)
+	var removePathsIpv4UnicastNetworks []string
 	for i := range state.Ipv4UnicastNetworks {
 		stateKeys := [...]string{"number"}
 		stateKeyValues := [...]string{state.Ipv4UnicastNetworks[i].Network.ValueString()}
@@ -791,18 +794,20 @@ func (data *BGPAddressFamilyIPv4) addDeletedItemsXML(ctx context.Context, state 
 			}
 			if found {
 				if !state.Ipv4UnicastNetworks[i].Backdoor.IsNull() && data.Ipv4UnicastNetworks[j].Backdoor.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/no-mask%v/backdoor", predicates))
+					removePathsIpv4UnicastNetworks = append(removePathsIpv4UnicastNetworks, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/no-mask%v/backdoor", predicates))
 				}
 				if !state.Ipv4UnicastNetworks[i].RouteMap.IsNull() && data.Ipv4UnicastNetworks[j].RouteMap.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/no-mask%v/route-map", predicates))
+					removePathsIpv4UnicastNetworks = append(removePathsIpv4UnicastNetworks, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/no-mask%v/route-map", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/no-mask%v", predicates))
+			removePathsIpv4UnicastNetworks = append(removePathsIpv4UnicastNetworks, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/no-mask%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4UnicastNetworks)
+	var removePathsIpv4UnicastNetworksMask []string
 	for i := range state.Ipv4UnicastNetworksMask {
 		stateKeys := [...]string{"number", "mask"}
 		stateKeyValues := [...]string{state.Ipv4UnicastNetworksMask[i].Network.ValueString(), state.Ipv4UnicastNetworksMask[i].Mask.ValueString()}
@@ -833,18 +838,20 @@ func (data *BGPAddressFamilyIPv4) addDeletedItemsXML(ctx context.Context, state 
 			}
 			if found {
 				if !state.Ipv4UnicastNetworksMask[i].Backdoor.IsNull() && data.Ipv4UnicastNetworksMask[j].Backdoor.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/with-mask%v/backdoor", predicates))
+					removePathsIpv4UnicastNetworksMask = append(removePathsIpv4UnicastNetworksMask, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/with-mask%v/backdoor", predicates))
 				}
 				if !state.Ipv4UnicastNetworksMask[i].RouteMap.IsNull() && data.Ipv4UnicastNetworksMask[j].RouteMap.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/with-mask%v/route-map", predicates))
+					removePathsIpv4UnicastNetworksMask = append(removePathsIpv4UnicastNetworksMask, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/with-mask%v/route-map", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/with-mask%v", predicates))
+			removePathsIpv4UnicastNetworksMask = append(removePathsIpv4UnicastNetworksMask, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/network/with-mask%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4UnicastNetworksMask)
+	var removePathsIpv4UnicastAggregateAddresses []string
 	for i := range state.Ipv4UnicastAggregateAddresses {
 		stateKeys := [...]string{"ipv4-address", "ipv4-mask"}
 		stateKeyValues := [...]string{state.Ipv4UnicastAggregateAddresses[i].Ipv4Address.ValueString(), state.Ipv4UnicastAggregateAddresses[i].Ipv4Mask.ValueString()}
@@ -878,9 +885,10 @@ func (data *BGPAddressFamilyIPv4) addDeletedItemsXML(ctx context.Context, state 
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/aggregate-address%v", predicates))
+			removePathsIpv4UnicastAggregateAddresses = append(removePathsIpv4UnicastAggregateAddresses, fmt.Sprintf(state.getXPath()+"/ipv4-unicast/aggregate-address%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4UnicastAggregateAddresses)
 	if !state.Ipv4UnicastRedistributeStaticMetric.IsNull() && data.Ipv4UnicastRedistributeStaticMetric.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv4-unicast/redistribute/static/default/metric")
 	}
@@ -925,6 +933,7 @@ func (data *BGPAddressFamilyIPv4) addDeletePathsXML(ctx context.Context, body st
 	if !data.Ipv4UnicastDistanceBgpExternal.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv4-unicast/distance/bgp/extern-as")
 	}
+	removePathsIpv4UnicastAdminDistances := make([]string, 0, len(data.Ipv4UnicastAdminDistances))
 	for i := range data.Ipv4UnicastAdminDistances {
 		keys := [...]string{"distance", "srcip", "wildbits"}
 		keyValues := [...]string{strconv.FormatInt(data.Ipv4UnicastAdminDistances[i].Distance.ValueInt64(), 10), data.Ipv4UnicastAdminDistances[i].SourceIp.ValueString(), data.Ipv4UnicastAdminDistances[i].Wildcard.ValueString()}
@@ -933,8 +942,10 @@ func (data *BGPAddressFamilyIPv4) addDeletePathsXML(ctx context.Context, body st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv4-unicast/distance/adm-distance%v", predicates))
+		removePathsIpv4UnicastAdminDistances = append(removePathsIpv4UnicastAdminDistances, fmt.Sprintf(data.getXPath()+"/ipv4-unicast/distance/adm-distance%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4UnicastAdminDistances)
+	removePathsIpv4UnicastNetworks := make([]string, 0, len(data.Ipv4UnicastNetworks))
 	for i := range data.Ipv4UnicastNetworks {
 		keys := [...]string{"number"}
 		keyValues := [...]string{data.Ipv4UnicastNetworks[i].Network.ValueString()}
@@ -943,8 +954,10 @@ func (data *BGPAddressFamilyIPv4) addDeletePathsXML(ctx context.Context, body st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv4-unicast/network/no-mask%v", predicates))
+		removePathsIpv4UnicastNetworks = append(removePathsIpv4UnicastNetworks, fmt.Sprintf(data.getXPath()+"/ipv4-unicast/network/no-mask%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4UnicastNetworks)
+	removePathsIpv4UnicastNetworksMask := make([]string, 0, len(data.Ipv4UnicastNetworksMask))
 	for i := range data.Ipv4UnicastNetworksMask {
 		keys := [...]string{"number", "mask"}
 		keyValues := [...]string{data.Ipv4UnicastNetworksMask[i].Network.ValueString(), data.Ipv4UnicastNetworksMask[i].Mask.ValueString()}
@@ -953,8 +966,10 @@ func (data *BGPAddressFamilyIPv4) addDeletePathsXML(ctx context.Context, body st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv4-unicast/network/with-mask%v", predicates))
+		removePathsIpv4UnicastNetworksMask = append(removePathsIpv4UnicastNetworksMask, fmt.Sprintf(data.getXPath()+"/ipv4-unicast/network/with-mask%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4UnicastNetworksMask)
+	removePathsIpv4UnicastAggregateAddresses := make([]string, 0, len(data.Ipv4UnicastAggregateAddresses))
 	for i := range data.Ipv4UnicastAggregateAddresses {
 		keys := [...]string{"ipv4-address", "ipv4-mask"}
 		keyValues := [...]string{data.Ipv4UnicastAggregateAddresses[i].Ipv4Address.ValueString(), data.Ipv4UnicastAggregateAddresses[i].Ipv4Mask.ValueString()}
@@ -963,8 +978,9 @@ func (data *BGPAddressFamilyIPv4) addDeletePathsXML(ctx context.Context, body st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv4-unicast/aggregate-address%v", predicates))
+		removePathsIpv4UnicastAggregateAddresses = append(removePathsIpv4UnicastAggregateAddresses, fmt.Sprintf(data.getXPath()+"/ipv4-unicast/aggregate-address%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4UnicastAggregateAddresses)
 	if !data.Ipv4UnicastRedistributeStaticMetric.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv4-unicast/redistribute/static/default/metric")
 	}

@@ -1847,6 +1847,7 @@ func (data *DHCPData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsIpv6Pools []string
 	for i := range state.Ipv6Pools {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Ipv6Pools[i].Name.ValueString()}
@@ -1871,23 +1872,23 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 			}
 			if found {
 				if !state.Ipv6Pools[i].InformationRefreshInfinite.IsNull() && data.Ipv6Pools[j].InformationRefreshInfinite.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/information/refresh/infinite", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/information/refresh/infinite", predicates))
 				}
 				if !state.Ipv6Pools[i].InformationRefreshMinutes.IsNull() && data.Ipv6Pools[j].InformationRefreshMinutes.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/information/refresh/refresh-value/minutes", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/information/refresh/refresh-value/minutes", predicates))
 				}
 				if !state.Ipv6Pools[i].InformationRefreshHours.IsNull() && data.Ipv6Pools[j].InformationRefreshHours.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/information/refresh/refresh-value/hours", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/information/refresh/refresh-value/hours", predicates))
 				}
 				if !state.Ipv6Pools[i].InformationRefreshDays.IsNull() && data.Ipv6Pools[j].InformationRefreshDays.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/information/refresh/refresh-value/days", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/information/refresh/refresh-value/days", predicates))
 				}
 				if !state.Ipv6Pools[i].SntpAddresses.IsNull() {
 					if data.Ipv6Pools[j].SntpAddresses.IsNull() {
 						var values []string
 						state.Ipv6Pools[i].SntpAddresses.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/sntp/address[.=%v]", predicates, v))
+							removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/sntp/address[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -1902,16 +1903,16 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/sntp/address[.=%v]", predicates, v))
+								removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/sntp/address[.=%v]", predicates, v))
 							}
 						}
 					}
 				}
 				if !state.Ipv6Pools[i].ImportDomainName.IsNull() && data.Ipv6Pools[j].ImportDomainName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/import/domain-name", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/import/domain-name", predicates))
 				}
 				if !state.Ipv6Pools[i].ImportDnsServer.IsNull() && data.Ipv6Pools[j].ImportDnsServer.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/import/dns-server", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/import/dns-server", predicates))
 				}
 				for ci := range state.Ipv6Pools[i].VendorSpecifics {
 					cstateKeys := [...]string{"value"}
@@ -1940,14 +1941,14 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/vendor-specific%v", predicates, cpredicates))
+						removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/vendor-specific%v", predicates, cpredicates))
 					}
 				}
 				if !state.Ipv6Pools[i].OptionIncludeAll.IsNull() && data.Ipv6Pools[j].OptionIncludeAll.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/include-all", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/include-all", predicates))
 				}
 				if !state.Ipv6Pools[i].BootfileUrl.IsNull() && data.Ipv6Pools[j].BootfileUrl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/bootfile-url", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/bootfile-url", predicates))
 				}
 				for ci := range state.Ipv6Pools[i].LinkAddresses {
 					cstateKeys := [...]string{"address"}
@@ -1976,7 +1977,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/link-address%v", predicates, cpredicates))
+						removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/link-address%v", predicates, cpredicates))
 					}
 				}
 				if !state.Ipv6Pools[i].DomainNames.IsNull() {
@@ -1984,7 +1985,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 						var values []string
 						state.Ipv6Pools[i].DomainNames.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/domain-names[.=%v]", predicates, v))
+							removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/domain-names[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -1999,7 +2000,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/domain-names[.=%v]", predicates, v))
+								removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/domain-names[.=%v]", predicates, v))
 							}
 						}
 					}
@@ -2009,7 +2010,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 						var values []string
 						state.Ipv6Pools[i].DnsServers.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/dns-server[.=%v]", predicates, v))
+							removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/dns-server[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -2024,7 +2025,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/dns-server[.=%v]", predicates, v))
+								removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/dns-server[.=%v]", predicates, v))
 							}
 						}
 					}
@@ -2053,32 +2054,32 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 						}
 						if found {
 							if !state.Ipv6Pools[i].PrefixDelegationPrefixes[ci].PreferredLifetime.IsNull() && data.Ipv6Pools[j].PrefixDelegationPrefixes[cj].PreferredLifetime.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pd-prefix%v/lifetime/preferred-lifetime", predicates, cpredicates))
+								removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pd-prefix%v/lifetime/preferred-lifetime", predicates, cpredicates))
 							}
 							if !state.Ipv6Pools[i].PrefixDelegationPrefixes[ci].ValidLifetime.IsNull() && data.Ipv6Pools[j].PrefixDelegationPrefixes[cj].ValidLifetime.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pd-prefix%v/lifetime/valid-lifetime", predicates, cpredicates))
+								removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pd-prefix%v/lifetime/valid-lifetime", predicates, cpredicates))
 							}
 							if !state.Ipv6Pools[i].PrefixDelegationPrefixes[ci].Iaid.IsNull() && data.Ipv6Pools[j].PrefixDelegationPrefixes[cj].Iaid.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pd-prefix%v/iaid", predicates, cpredicates))
+								removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pd-prefix%v/iaid", predicates, cpredicates))
 							}
 							if !state.Ipv6Pools[i].PrefixDelegationPrefixes[ci].HexString.IsNull() && data.Ipv6Pools[j].PrefixDelegationPrefixes[cj].HexString.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pd-prefix%v/Hex-string", predicates, cpredicates))
+								removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pd-prefix%v/Hex-string", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pd-prefix%v", predicates, cpredicates))
+						removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pd-prefix%v", predicates, cpredicates))
 					}
 				}
 				if !state.Ipv6Pools[i].PrefixDelegationPoolPreferredLifetime.IsNull() && data.Ipv6Pools[j].PrefixDelegationPoolPreferredLifetime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pool/lifetime/preferred-lifetime", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pool/lifetime/preferred-lifetime", predicates))
 				}
 				if !state.Ipv6Pools[i].PrefixDelegationPoolValidLifetime.IsNull() && data.Ipv6Pools[j].PrefixDelegationPoolValidLifetime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pool/lifetime/valid-lifetime", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pool/lifetime/valid-lifetime", predicates))
 				}
 				if !state.Ipv6Pools[i].PrefixDelegationPoolName.IsNull() && data.Ipv6Pools[j].PrefixDelegationPoolName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pool/pool-name", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/prefix-delegation/pool/pool-name", predicates))
 				}
 				for ci := range state.Ipv6Pools[i].AddressPrefixes {
 					cstateKeys := [...]string{"ipv6-address"}
@@ -2104,28 +2105,30 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 						}
 						if found {
 							if !state.Ipv6Pools[i].AddressPrefixes[ci].PreferredLifetime.IsNull() && data.Ipv6Pools[j].AddressPrefixes[cj].PreferredLifetime.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/address/prefix%v/lifetime/preferred-lifetime", predicates, cpredicates))
+								removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/address/prefix%v/lifetime/preferred-lifetime", predicates, cpredicates))
 							}
 							if !state.Ipv6Pools[i].AddressPrefixes[ci].ValidLifetime.IsNull() && data.Ipv6Pools[j].AddressPrefixes[cj].ValidLifetime.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/address/prefix%v/lifetime/valid-lifetime", predicates, cpredicates))
+								removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/address/prefix%v/lifetime/valid-lifetime", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/address/prefix%v", predicates, cpredicates))
+						removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/address/prefix%v", predicates, cpredicates))
 					}
 				}
 				if !state.Ipv6Pools[i].Vrf.IsNull() && data.Ipv6Pools[j].Vrf.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/vrf", predicates))
+					removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v/vrf", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v", predicates))
+			removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Pools)
+	var removePathsPools []string
 	for i := range state.Pools {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.Pools[i].Name.ValueString()}
@@ -2177,7 +2180,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 									var values []string
 									state.Pools[i].Options[ci].IpLegacy.ElementsAs(ctx, &values, false)
 									for _, v := range values {
-										b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/ip-new[.=%v]", predicates, cpredicates, v))
+										removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/ip-new[.=%v]", predicates, cpredicates, v))
 									}
 								} else {
 									var dataValues, stateValues []string
@@ -2192,7 +2195,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 											}
 										}
 										if !found {
-											b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/ip-new[.=%v]", predicates, cpredicates, v))
+											removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/ip-new[.=%v]", predicates, cpredicates, v))
 										}
 									}
 								}
@@ -2202,7 +2205,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 									var values []string
 									state.Pools[i].Options[ci].Ip.ElementsAs(ctx, &values, false)
 									for _, v := range values {
-										b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/ip-ordered[.=%v]", predicates, cpredicates, v))
+										removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/ip-ordered[.=%v]", predicates, cpredicates, v))
 									}
 								} else {
 									var dataValues, stateValues []string
@@ -2217,57 +2220,57 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 											}
 										}
 										if !found {
-											b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/ip-ordered[.=%v]", predicates, cpredicates, v))
+											removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/ip-ordered[.=%v]", predicates, cpredicates, v))
 										}
 									}
 								}
 							}
 							if !state.Pools[i].Options[ci].Hex.IsNull() && data.Pools[j].Options[cj].Hex.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/hex-new/hex-line", predicates, cpredicates))
+								removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/hex-new/hex-line", predicates, cpredicates))
 							}
 							if !state.Pools[i].Options[ci].Ascii.IsNull() && data.Pools[j].Options[cj].Ascii.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/ascii-new", predicates, cpredicates))
+								removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v/ascii-new", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v", predicates, cpredicates))
+						removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/option/option-range%v", predicates, cpredicates))
 					}
 				}
 				if !state.Pools[i].SubnetPrefixLength.IsNull() && data.Pools[j].SubnetPrefixLength.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/subnet/prefix-length", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/subnet/prefix-length", predicates))
 				}
 				if !state.Pools[i].UtilizationMarkLowLog.IsNull() && data.Pools[j].UtilizationMarkLowLog.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/utilization/mark/low/log", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/utilization/mark/low/log", predicates))
 				}
 				if !state.Pools[i].UtilizationMarkLow.IsNull() && data.Pools[j].UtilizationMarkLow.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/utilization/mark/low/low-value", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/utilization/mark/low/low-value", predicates))
 				}
 				if !state.Pools[i].UtilizationMarkHighLog.IsNull() && data.Pools[j].UtilizationMarkHighLog.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/utilization/mark/high/log", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/utilization/mark/high/log", predicates))
 				}
 				if !state.Pools[i].UtilizationMarkHigh.IsNull() && data.Pools[j].UtilizationMarkHigh.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/utilization/mark/high/high-value", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/utilization/mark/high/high-value", predicates))
 				}
 				if !state.Pools[i].LeaseInfinite.IsNull() && data.Pools[j].LeaseInfinite.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/lease/infinite", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/lease/infinite", predicates))
 				}
 				if !state.Pools[i].LeaseMinutes.IsNull() && data.Pools[j].LeaseMinutes.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/lease/lease-value/minutes", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/lease/lease-value/minutes", predicates))
 				}
 				if !state.Pools[i].LeaseHours.IsNull() && data.Pools[j].LeaseHours.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/lease/lease-value/hours", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/lease/lease-value/hours", predicates))
 				}
 				if !state.Pools[i].LeaseDays.IsNull() && data.Pools[j].LeaseDays.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/lease/lease-value/days", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/lease/lease-value/days", predicates))
 				}
 				if !state.Pools[i].NextServers.IsNull() {
 					if data.Pools[j].NextServers.IsNull() {
 						var values []string
 						state.Pools[i].NextServers.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/next-server[.=%v]", predicates, v))
+							removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/next-server[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -2282,7 +2285,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/next-server[.=%v]", predicates, v))
+								removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/next-server[.=%v]", predicates, v))
 							}
 						}
 					}
@@ -2292,7 +2295,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 						var values []string
 						state.Pools[i].DnsServers.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/dns-server/dns-server-list[.=%v]", predicates, v))
+							removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/dns-server/dns-server-list[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -2307,7 +2310,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/dns-server/dns-server-list[.=%v]", predicates, v))
+								removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/dns-server/dns-server-list[.=%v]", predicates, v))
 							}
 						}
 					}
@@ -2317,7 +2320,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 						var values []string
 						state.Pools[i].DefaultRouters.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/default-router/default-router-list[.=%v]", predicates, v))
+							removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/default-router/default-router-list[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -2332,16 +2335,16 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/default-router/default-router-list[.=%v]", predicates, v))
+								removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/default-router/default-router-list[.=%v]", predicates, v))
 							}
 						}
 					}
 				}
 				if !state.Pools[i].HostMask.IsNull() && data.Pools[j].HostMask.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/host/mask", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/host/mask", predicates))
 				}
 				if !state.Pools[i].HostNumber.IsNull() && data.Pools[j].HostNumber.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/host/number", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/host/number", predicates))
 				}
 				for ci := range state.Pools[i].SecondaryNetworks {
 					cstateKeys := [...]string{"number"}
@@ -2367,43 +2370,45 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 						}
 						if found {
 							if !state.Pools[i].SecondaryNetworks[ci].Secondary.IsNull() && data.Pools[j].SecondaryNetworks[cj].Secondary.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/network/secondary-network%v/secondary", predicates, cpredicates))
+								removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/network/secondary-network%v/secondary", predicates, cpredicates))
 							}
 							if !state.Pools[i].SecondaryNetworks[ci].Mask.IsNull() && data.Pools[j].SecondaryNetworks[cj].Mask.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/network/secondary-network%v/mask", predicates, cpredicates))
+								removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/network/secondary-network%v/mask", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/network/secondary-network%v", predicates, cpredicates))
+						removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/network/secondary-network%v", predicates, cpredicates))
 					}
 				}
 				if !state.Pools[i].NetworkMask.IsNull() && data.Pools[j].NetworkMask.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/network/primary-network/mask", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/network/primary-network/mask", predicates))
 				}
 				if !state.Pools[i].NetworkNumber.IsNull() && data.Pools[j].NetworkNumber.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/network/primary-network/number", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/network/primary-network/number", predicates))
 				}
 				if !state.Pools[i].ClientName.IsNull() && data.Pools[j].ClientName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/client-name", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/client-name", predicates))
 				}
 				if !state.Pools[i].Bootfile.IsNull() && data.Pools[j].Bootfile.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/bootfile", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/bootfile", predicates))
 				}
 				if !state.Pools[i].DomainName.IsNull() && data.Pools[j].DomainName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/domain-name", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/domain-name", predicates))
 				}
 				if !state.Pools[i].Vrf.IsNull() && data.Pools[j].Vrf.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/vrf", predicates))
+					removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v/vrf", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v", predicates))
+			removePathsPools = append(removePathsPools, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPools)
+	var removePathsSnoopingVlans []string
 	for i := range state.SnoopingVlans {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.SnoopingVlans[i].VlanId.ValueInt64(), 10)}
@@ -2431,9 +2436,11 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-v2%v", predicates))
+			removePathsSnoopingVlans = append(removePathsSnoopingVlans, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-v2%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSnoopingVlans)
+	var removePathsSnoopingVlansLegacy []string
 	for i := range state.SnoopingVlansLegacy {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.SnoopingVlansLegacy[i].VlanId.ValueString()}
@@ -2461,9 +2468,10 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-list%v", predicates))
+			removePathsSnoopingVlansLegacy = append(removePathsSnoopingVlansLegacy, fmt.Sprintf(state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSnoopingVlansLegacy)
 	if !state.SnoopingInformationOptionFormatRemoteIdHostname.IsNull() && data.SnoopingInformationOptionFormatRemoteIdHostname.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/information/options/option/format/remote-id/hostname")
 	}
@@ -2508,6 +2516,7 @@ func (data *DHCP) addDeletedItemsXML(ctx context.Context, state DHCP, body strin
 
 func (data *DHCP) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsIpv6Pools := make([]string, 0, len(data.Ipv6Pools))
 	for i := range data.Ipv6Pools {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv6Pools[i].Name.ValueString()}
@@ -2516,8 +2525,10 @@ func (data *DHCP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v", predicates))
+		removePathsIpv6Pools = append(removePathsIpv6Pools, fmt.Sprintf(data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:pool%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Pools)
+	removePathsPools := make([]string, 0, len(data.Pools))
 	for i := range data.Pools {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.Pools[i].Name.ValueString()}
@@ -2526,8 +2537,10 @@ func (data *DHCP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v", predicates))
+		removePathsPools = append(removePathsPools, fmt.Sprintf(data.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:pool%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPools)
+	removePathsSnoopingVlans := make([]string, 0, len(data.SnoopingVlans))
 	for i := range data.SnoopingVlans {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.SnoopingVlans[i].VlanId.ValueInt64(), 10)}
@@ -2536,8 +2549,10 @@ func (data *DHCP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-v2%v", predicates))
+		removePathsSnoopingVlans = append(removePathsSnoopingVlans, fmt.Sprintf(data.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-v2%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSnoopingVlans)
+	removePathsSnoopingVlansLegacy := make([]string, 0, len(data.SnoopingVlansLegacy))
 	for i := range data.SnoopingVlansLegacy {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.SnoopingVlansLegacy[i].VlanId.ValueString()}
@@ -2546,8 +2561,9 @@ func (data *DHCP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-list%v", predicates))
+		removePathsSnoopingVlansLegacy = append(removePathsSnoopingVlansLegacy, fmt.Sprintf(data.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/vlan-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSnoopingVlansLegacy)
 	if !data.SnoopingInformationOptionFormatRemoteIdHostname.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/dhcp/Cisco-IOS-XE-dhcp:snooping-conf/snooping/information/options/option/format/remote-id/hostname")
 	}

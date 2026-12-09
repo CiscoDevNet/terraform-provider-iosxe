@@ -178,6 +178,7 @@ func (data *VLANs) fromBodyXML(ctx context.Context, res xmldot.Result) {
 // Section below is generated&owned by "gen/generator.go". //template:begin addDeletedItemsXML
 
 func (data *VLANs) addDeletedItemsXML(ctx context.Context, state VLANs, body string) string {
+	var removePaths []string
 	for _, key := range state.itemKeys() {
 		stateSingle := state.toSingle(key, state.Items[key])
 		if planItem, ok := data.Items[key]; ok {
@@ -186,9 +187,11 @@ func (data *VLANs) addDeletedItemsXML(ctx context.Context, state VLANs, body str
 			continue
 		}
 		// The whole item was removed from the map
-		b := netconf.NewBody(body)
-		b = helpers.RemoveFromXPath(b, stateSingle.getXPath())
-		body = b.Res()
+		removePaths = append(removePaths, stateSingle.getXPath())
+	}
+	if len(removePaths) > 0 {
+		b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
+		body = helpers.CleanupRedundantRemoveOperations(b).Res()
 	}
 	return body
 }
@@ -207,11 +210,13 @@ func (data *VLANs) addDeletePathsXML(ctx context.Context, body string) string {
 
 // deleteAllXML removes every managed item entirely.
 func (data *VLANs) deleteAllXML(ctx context.Context, body string) string {
-	b := netconf.NewBody(body)
-	for _, key := range data.itemKeys() {
-		b = helpers.RemoveFromXPath(b, data.getItemXPath(key))
+	keys := data.itemKeys()
+	removePaths := make([]string, 0, len(keys))
+	for _, key := range keys {
+		removePaths = append(removePaths, data.getItemXPath(key))
 	}
-	return b.Res()
+	b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
+	return helpers.CleanupRedundantRemoveOperations(b).Res()
 }
 
 // End of section. //template:end addDeletePathsXML

@@ -633,25 +633,25 @@ func (data *SpanningTree) getDisabledVlansXMLBodies(ctx context.Context) Disable
 		return result
 	}
 
-	// Create body - add VLANs to STP
-	createBody := netconf.Body{}
+	// Both bodies are built in one batched call each: one SetRawFromXPath or RemoveFromXPath call
+	// per VLAN re-reads every VLAN added before it, which is O(n^2) for a full VLAN range.
+	var fragments, removePaths []string
 	for _, item := range data.DisabledVlans {
 		if !item.Id.IsNull() && !item.Id.IsUnknown() {
 			cBody := netconf.Body{}
 			cBody = helpers.SetFromXPath(cBody, "id", item.Id.ValueString())
-			createBody = helpers.SetRawFromXPath(createBody, data.getXPath()+"/Cisco-IOS-XE-spanning-tree:vlan", cBody.Res())
+			fragments = append(fragments, cBody.Res())
+			removePaths = append(removePaths, fmt.Sprintf("%s/Cisco-IOS-XE-spanning-tree:vlan[id='%s']", data.getXPath(), item.Id.ValueString()))
 		}
 	}
+
+	// Create body - add VLANs to STP
+	createBody := helpers.SetRawFromXPathMulti(netconf.Body{}, data.getXPath()+"/Cisco-IOS-XE-spanning-tree:vlan", fragments)
 	createBodyStr, _ := createBody.String()
 	result.CreateBody = createBodyStr
 
 	// Delete body - remove VLANs from STP (triggers "no spanning-tree vlan X")
-	deleteBody := netconf.Body{}
-	for _, item := range data.DisabledVlans {
-		if !item.Id.IsNull() && !item.Id.IsUnknown() {
-			deleteBody = helpers.RemoveFromXPath(deleteBody, fmt.Sprintf("%s/Cisco-IOS-XE-spanning-tree:vlan[id='%s']", data.getXPath(), item.Id.ValueString()))
-		}
-	}
+	deleteBody := helpers.RemoveFromXPathMulti(netconf.Body{}, removePaths)
 	deleteBody = helpers.CleanupRedundantRemoveOperations(deleteBody)
 	result.DeleteBody = deleteBody.Res()
 
@@ -662,30 +662,24 @@ func (data *SpanningTree) getDisabledVlansXMLBodies(ctx context.Context) Disable
 // removed from disabled_vlans (to restore default STP behavior).
 func (data *SpanningTree) getRemovedDisabledVlansXMLBody(ctx context.Context, state SpanningTree) string {
 	// Find VLANs that were in state.DisabledVlans but are not in data.DisabledVlans
-	var removedVlans []string
+	planned := make(map[string]bool, len(data.DisabledVlans))
+	for _, dataItem := range data.DisabledVlans {
+		planned[dataItem.Id.ValueString()] = true
+	}
+	var fragments []string
 	for _, stateItem := range state.DisabledVlans {
-		found := false
-		for _, dataItem := range data.DisabledVlans {
-			if stateItem.Id.ValueString() == dataItem.Id.ValueString() {
-				found = true
-				break
-			}
-		}
-		if !found && !stateItem.Id.IsNull() {
-			removedVlans = append(removedVlans, stateItem.Id.ValueString())
+		if !planned[stateItem.Id.ValueString()] && !stateItem.Id.IsNull() {
+			cBody := netconf.Body{}
+			cBody = helpers.SetFromXPath(cBody, "id", stateItem.Id.ValueString())
+			fragments = append(fragments, cBody.Res())
 		}
 	}
 
-	if len(removedVlans) == 0 {
+	if len(fragments) == 0 {
 		return ""
 	}
 
-	body := netconf.Body{}
-	for _, vlanId := range removedVlans {
-		cBody := netconf.Body{}
-		cBody = helpers.SetFromXPath(cBody, "id", vlanId)
-		body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-spanning-tree:vlan", cBody.Res())
-	}
+	body := helpers.SetRawFromXPathMulti(netconf.Body{}, data.getXPath()+"/Cisco-IOS-XE-spanning-tree:vlan", fragments)
 	bodyStr, _ := body.String()
 	return bodyStr
 }
