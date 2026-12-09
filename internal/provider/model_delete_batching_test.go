@@ -18,9 +18,10 @@
 package provider
 
 // Tests for the batched removals in the generated addDeletedItemsXML, addDeletePathsXML and bulk
-// deleteAllXML. Each one compares against a reference that builds the same xPaths in the order the
-// generator used to and applies them with one helpers.RemoveFromXPath call each. The reference is
-// quadratic, so it only runs at small sizes; larger sizes check the structure directly.
+// deleteAllXML, and for the batched list bodies in the spanning-tree and yang models. Each one
+// compares against a reference that builds the same xPaths or entries in the order the code used to
+// and applies them with one helpers call each. The reference is quadratic, so it only runs at small
+// sizes; larger sizes check the structure directly.
 
 import (
 	"context"
@@ -375,5 +376,180 @@ func TestDeleteBatching_VLANs_DeleteAllXML_MatchesSequential(t *testing.T) {
 	t.Logf("n=4094: deleteAllXML took %v", time.Since(start))
 	if c := strings.Count(got, `<vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan" operation="remove">`); c != 4094 {
 		t.Errorf("n=4094: got %d namespaced vlan-list removals, want 4094", c)
+	}
+}
+
+// --- Nested lists with single and composite keys -------------------------------------------------
+
+func bgpVRFModel(vrfs, networks int, routeMap bool) BGPAddressFamilyIPv4VRF {
+	m := BGPAddressFamilyIPv4VRF{Asn: types.StringValue("64496"), AfName: types.StringValue("unicast")}
+	for v := 1; v <= vrfs; v++ {
+		vrf := BGPAddressFamilyIPv4VRFVrfs{Name: types.StringValue(fmt.Sprintf("VRF-%d", v))}
+		for n := 1; n <= networks; n++ {
+			net := BGPAddressFamilyIPv4VRFVrfsIpv4UnicastNetworks{Network: types.StringValue(fmt.Sprintf("198.51.100.%d", n))}
+			netMask := BGPAddressFamilyIPv4VRFVrfsIpv4UnicastNetworksMask{
+				Network: types.StringValue(fmt.Sprintf("203.0.113.%d", n)),
+				Mask:    types.StringValue("255.255.255.255"),
+			}
+			if routeMap {
+				net.RouteMap = types.StringValue("RM-OUT")
+				netMask.RouteMap = types.StringValue("RM-OUT")
+			}
+			vrf.Ipv4UnicastNetworks = append(vrf.Ipv4UnicastNetworks, net)
+			vrf.Ipv4UnicastNetworksMask = append(vrf.Ipv4UnicastNetworksMask, netMask)
+		}
+		m.Vrfs = append(m.Vrfs, vrf)
+	}
+	return m
+}
+
+// bgpVRFRemovals returns the xPaths the generator used to remove one at a time when going from
+// state to plan, in the same order. Both have their VRFs and networks numbered from 1, so a VRF or
+// network is kept when its number is within the plan's counts.
+func bgpVRFRemovals(plan, state BGPAddressFamilyIPv4VRF) []string {
+	var xPaths []string
+	for i, vrf := range state.Vrfs {
+		vrfPath := fmt.Sprintf("%s/vrf[name='%s']", state.getXPath(), vrf.Name.ValueString())
+		if i >= len(plan.Vrfs) {
+			xPaths = append(xPaths, vrfPath)
+			continue
+		}
+		kept := len(plan.Vrfs[i].Ipv4UnicastNetworks)
+		for j, net := range vrf.Ipv4UnicastNetworks {
+			p := fmt.Sprintf("%s/ipv4-unicast/network/no-mask[number='%s']", vrfPath, net.Network.ValueString())
+			if j >= kept {
+				xPaths = append(xPaths, p)
+			} else if !net.RouteMap.IsNull() && plan.Vrfs[i].Ipv4UnicastNetworks[j].RouteMap.IsNull() {
+				xPaths = append(xPaths, p+"/route-map")
+			}
+		}
+		for j, net := range vrf.Ipv4UnicastNetworksMask {
+			p := fmt.Sprintf("%s/ipv4-unicast/network/with-mask[number='%s'][mask='%s']", vrfPath, net.Network.ValueString(), net.Mask.ValueString())
+			if j >= kept {
+				xPaths = append(xPaths, p)
+			} else if !net.RouteMap.IsNull() && plan.Vrfs[i].Ipv4UnicastNetworksMask[j].RouteMap.IsNull() {
+				xPaths = append(xPaths, p+"/route-map")
+			}
+		}
+	}
+	return xPaths
+}
+
+// Kept VRFs lose the route-map of their kept networks and the rest of their networks; the other
+// VRFs are removed whole.
+func TestDeleteBatching_BGPAddressFamilyIPv4VRF_AddDeletedItemsXML_MatchesSequential(t *testing.T) {
+	ctx := context.Background()
+	state := bgpVRFModel(4, 6, true)
+	plan := bgpVRFModel(2, 3, false)
+	body := plan.toBodyXML(ctx, plan)
+	got := plan.addDeletedItemsXML(ctx, state, body)
+	assertSameXML(t, "vrfs=4 networks=6", got, sequentialRemove(body, bgpVRFRemovals(plan, state)))
+
+	// 2880 nested entries in state: 960 kept with their route-map removed, the rest removed.
+	state = bgpVRFModel(6, 240, true)
+	plan = bgpVRFModel(4, 120, false)
+	got = plan.addDeletedItemsXML(ctx, state, plan.toBodyXML(ctx, plan))
+	for _, c := range []struct {
+		s    string
+		want int
+	}{
+		{"<vrf>", 4},
+		{`<vrf operation="remove">`, 2},
+		{`<no-mask operation="remove">`, 4 * 120},
+		{`<with-mask operation="remove">`, 4 * 120},
+		{`<route-map operation="remove"></route-map>`, 2 * 4 * 120},
+	} {
+		if n := strings.Count(got, c.s); n != c.want {
+			t.Errorf("got %d %s, want %d", n, c.s, c.want)
+		}
+	}
+}
+
+// --- Hand-written models -------------------------------------------------------------------------
+
+func spanningTreeDisabledVlans(from, to int) SpanningTree {
+	var st SpanningTree
+	for i := from; i <= to; i++ {
+		st.DisabledVlans = append(st.DisabledVlans, SpanningTreeDisabledVlans{Id: types.StringValue(strconv.Itoa(i))})
+	}
+	return st
+}
+
+// sequentialDisabledVlans builds a body with one SetRawFromXPath call per VLAN, as the spanning-tree
+// model did.
+func sequentialDisabledVlans(st SpanningTree, from, to int) string {
+	b := netconf.Body{}
+	for i := from; i <= to; i++ {
+		id := helpers.SetFromXPath(netconf.Body{}, "id", strconv.Itoa(i))
+		b = helpers.SetRawFromXPath(b, st.getXPath()+"/Cisco-IOS-XE-spanning-tree:vlan", id.Res())
+	}
+	s, _ := b.String()
+	return s
+}
+
+func TestDeleteBatching_SpanningTree_DisabledVlans_MatchesSequential(t *testing.T) {
+	ctx := context.Background()
+	state := spanningTreeDisabledVlans(10, 34)
+	got := state.getDisabledVlansXMLBodies(ctx)
+	assertSameXML(t, "CreateBody", got.CreateBody, sequentialDisabledVlans(state, 10, 34))
+	var xPaths []string
+	for i := 10; i <= 34; i++ {
+		xPaths = append(xPaths, fmt.Sprintf("%s/Cisco-IOS-XE-spanning-tree:vlan[id='%d']", state.getXPath(), i))
+	}
+	assertSameXML(t, "DeleteBody", got.DeleteBody, sequentialRemove("", xPaths))
+
+	plan := spanningTreeDisabledVlans(10, 19)
+	assertSameXML(t, "restore body", plan.getRemovedDisabledVlansXMLBody(ctx, state), sequentialDisabledVlans(plan, 20, 34))
+
+	const n = 1200
+	const vlan = `<vlan xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">`
+	state = spanningTreeDisabledVlans(1, n)
+	got = state.getDisabledVlansXMLBodies(ctx)
+	if c := strings.Count(got.CreateBody, vlan); c != n {
+		t.Errorf("CreateBody: got %d vlan elements, want %d", c, n)
+	}
+	if c := strings.Count(got.DeleteBody, `<vlan xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree" operation="remove">`); c != n {
+		t.Errorf("DeleteBody: got %d vlan removals, want %d", c, n)
+	}
+	empty := SpanningTree{}
+	if c := strings.Count(empty.getRemovedDisabledVlansXMLBody(ctx, state), vlan); c != n {
+		t.Errorf("restore body: got %d vlan elements, want %d", c, n)
+	}
+}
+
+func yangVlanList(n int) Yang {
+	items := make([]types.Map, 0, n)
+	for i := 1; i <= n; i++ {
+		items = append(items, types.MapValueMust(types.StringType, map[string]attr.Value{
+			"id":   types.StringValue(strconv.Itoa(i)),
+			"name": types.StringValue(fmt.Sprintf("ITEM-%d", i)),
+		}))
+	}
+	return Yang{
+		Path:       types.StringValue("/Cisco-IOS-XE-native:native/vlan"),
+		Attributes: types.MapNull(types.StringType),
+		Lists: []YangList{{
+			Name:   types.StringValue("Cisco-IOS-XE-vlan:vlan-list"),
+			Key:    types.StringValue("id"),
+			Items:  items,
+			Values: types.ListNull(types.StringType),
+		}},
+	}
+}
+
+func TestDeleteBatching_Yang_ToBodyXML_Lists_MatchesSequential(t *testing.T) {
+	ctx := context.Background()
+	y := yangVlanList(25)
+	want := netconf.Body{}
+	for i := 1; i <= 25; i++ {
+		item := helpers.SetFromXPath(netconf.Body{}, "id", strconv.Itoa(i))
+		item = helpers.SetFromXPath(item, "name", fmt.Sprintf("ITEM-%d", i))
+		want = helpers.SetRawFromXPath(want, y.Path.ValueString()+"/Cisco-IOS-XE-vlan:vlan-list", item.Res())
+	}
+	assertSameXML(t, "n=25", y.toBodyXML(ctx), want.Res())
+
+	const n = 1200
+	if c := strings.Count(yangVlanList(n).toBodyXML(ctx), `<vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">`); c != n {
+		t.Errorf("n=%d: got %d vlan-list elements, want %d", n, c, n)
 	}
 }

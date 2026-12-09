@@ -175,8 +175,7 @@ func (data *StaticRoutes) addDeletedItemsXML(ctx context.Context, state StaticRo
 		removePaths = append(removePaths, stateSingle.getXPath())
 	}
 	if len(removePaths) > 0 {
-		b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
-		body = helpers.CleanupRedundantRemoveOperations(b).Res()
+		body = helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths).Res()
 	}
 	return body
 }
@@ -200,8 +199,7 @@ func (data *StaticRoutes) deleteAllXML(ctx context.Context, body string) string 
 	for _, key := range keys {
 		removePaths = append(removePaths, data.getItemXPath(key))
 	}
-	b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
-	return helpers.CleanupRedundantRemoveOperations(b).Res()
+	return helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths).Res()
 }
 
 // End of section. //template:end addDeletePathsXML
