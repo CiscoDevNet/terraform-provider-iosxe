@@ -915,16 +915,18 @@ func DeleteFromXPath(body netconf.Body, xPath string) netconf.Body {
 // findSiblingInfo does) is merged into it, and the rest are appended after the existing children,
 // as RemoveFromXPath would append them. The cost is linear in the size of the body plus the xPaths.
 //
-// Removing an element covers everything below it, so xPaths below a removed element are dropped.
+// Removing an element covers everything below it, so xPaths below a removed element are dropped,
+// whether that element is removed in this call or already carries operation="remove" in the body.
 // Namespace-prefixed segments get their xmlns written inline on the elements created here, and
 // added to matched elements that lack one. It is deliberately not left to augmentNamespaces, which
 // re-scans every sibling by index (quadratic per call) and, before xmldot v0.6.0, skipped siblings
 // past the 1000th, producing elements the device rejected as unknown-element (#619).
 //
-// Unlike RemoveFromXPath it does not run CleanupRedundantRemoveOperations, which re-parses the
-// whole body for every distinct element path and would dominate the cost when called once per
-// list attribute. Callers run it once after their last removal, as the generated
-// addDeletedItemsXML and addDeletePathsXML do.
+// RemoveFromXPath runs CleanupRedundantRemoveOperations on every call, which re-parses the whole
+// body for every distinct element path. Here it only runs when this call marks an existing
+// element as removed that has content besides its list keys, the one case in which this call
+// leaves something for it to strip. Removals made by earlier RemoveFromXPath calls are not
+// cleaned unless that happens, so the generated delete paths still run it once at their end.
 func RemoveFromXPathMulti(body netconf.Body, xPaths []string) netconf.Body {
 	if len(xPaths) == 0 {
 		return body
@@ -935,7 +937,12 @@ func RemoveFromXPathMulti(body netconf.Body, xPaths []string) netconf.Body {
 		root.insert(splitXPathSegments(strings.TrimPrefix(xPath, "/")))
 	}
 
-	return netconf.NewBody(mergeRemovals(body.Res(), root.children))
+	needsCleanup := false
+	body = netconf.NewBody(mergeRemovals(body.Res(), root.children, &needsCleanup))
+	if needsCleanup {
+		body = CleanupRedundantRemoveOperations(body)
+	}
+	return body
 }
 
 // removeNode is one element of the removal tree built by RemoveFromXPathMulti.
@@ -1052,7 +1059,9 @@ func renderRemoveNode(n *removeNode, out *strings.Builder) {
 
 // mergeRemovals merges nodes into content, the inner XML of their parent element (or the whole
 // body). Nodes that match an existing child element are merged into it; the others are appended.
-func mergeRemovals(content string, nodes []*removeNode) string {
+// needsCleanup is set when an existing element with content besides its list keys is marked as
+// removed.
+func mergeRemovals(content string, nodes []*removeNode, needsCleanup *bool) string {
 	if len(nodes) == 0 {
 		return content
 	}
@@ -1080,7 +1089,7 @@ func mergeRemovals(content string, nodes []*removeNode) string {
 				continue
 			}
 			out.WriteString(content[last:e.start])
-			mergeIntoElement(content, e, merged, &out)
+			mergeIntoElement(content, e, merged, &out, needsCleanup)
 			last = e.end
 		}
 	}
@@ -1091,8 +1100,9 @@ func mergeRemovals(content string, nodes []*removeNode) string {
 
 // mergeIntoElement writes the existing element e with nodes merged into it: operation="remove" on
 // its start tag if it is removed (replacing any other operation, as RemoveFromXPath does), a
-// missing xmlns, and the nodes' children merged into its content.
-func mergeIntoElement(content string, e xmlChild, nodes []*removeNode, out *strings.Builder) {
+// missing xmlns, and the nodes' children merged into its content. Nothing is merged into an
+// element that already has operation="remove".
+func mergeIntoElement(content string, e xmlChild, nodes []*removeNode, out *strings.Builder, needsCleanup *bool) {
 	tag := content[e.start:e.tagEnd]
 	remove := false
 	prefix := ""
@@ -1104,9 +1114,17 @@ func mergeIntoElement(content string, e xmlChild, nodes []*removeNode, out *stri
 		}
 		children = append(children, n.children...)
 	}
+	alreadyRemoved := hasRemoveOperation(tag)
+	if alreadyRemoved {
+		remove = false
+		children = nil
+	}
 	if remove {
 		tag = setStartTagAttr(tag, operationAttrPattern, "operation", "remove")
 		children = nil
+		if hasNonKeyChildren(content[e.tagEnd:e.innerEnd], nodes) {
+			*needsCleanup = true
+		}
 	}
 	if prefix != "" && !xmlnsAttrPattern.MatchString(tag) {
 		tag = setStartTagAttr(tag, xmlnsAttrPattern, "xmlns", namespaceForPrefix(prefix))
@@ -1120,11 +1138,11 @@ func mergeIntoElement(content string, e xmlChild, nodes []*removeNode, out *stri
 		// <x/> becomes <x>children</x>.
 		out.WriteString(strings.TrimRight(strings.TrimSuffix(tag, "/>"), " \t\r\n"))
 		out.WriteString(">")
-		out.WriteString(mergeRemovals("", children))
+		out.WriteString(mergeRemovals("", children, needsCleanup))
 		out.WriteString("</" + e.qname + ">")
 	default:
 		out.WriteString(tag)
-		out.WriteString(mergeRemovals(content[e.tagEnd:e.innerEnd], children))
+		out.WriteString(mergeRemovals(content[e.tagEnd:e.innerEnd], children, needsCleanup))
 		out.WriteString(content[e.innerEnd:e.end])
 	}
 }
@@ -1133,6 +1151,31 @@ var (
 	operationAttrPattern = regexp.MustCompile(`\soperation\s*=\s*("[^"]*"|'[^']*')`)
 	xmlnsAttrPattern     = regexp.MustCompile(`\sxmlns\s*=\s*("[^"]*"|'[^']*')`)
 )
+
+// hasNonKeyChildren reports whether inner, the content of an existing element that is now
+// removed, has child elements other than the list keys of nodes. CleanupRedundantRemoveOperations
+// strips those (and any operation="remove" among them), as RemoveFromXPath would have.
+func hasNonKeyChildren(inner string, nodes []*removeNode) bool {
+	found := false
+	walkXMLChildren(inner, func(c xmlChild) bool {
+		for _, n := range nodes {
+			for _, kv := range n.keys {
+				if removeNamespacePrefix(kv.Key) == c.name {
+					return true
+				}
+			}
+		}
+		found = true
+		return false
+	})
+	return found
+}
+
+// hasRemoveOperation reports whether a start tag has operation="remove".
+func hasRemoveOperation(tag string) bool {
+	m := operationAttrPattern.FindStringSubmatch(tag)
+	return m != nil && m[1][1:len(m[1])-1] == "remove"
+}
 
 // setStartTagAttr sets the attribute name (found by pattern) to value on a start tag, replacing an
 // existing value or appending it after the other attributes.

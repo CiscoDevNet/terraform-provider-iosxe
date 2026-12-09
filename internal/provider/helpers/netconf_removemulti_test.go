@@ -413,7 +413,7 @@ func sequentialRemove(body string, xPaths []string) string {
 func assertMatchesSequential(t *testing.T, body string, xPaths []string) string {
 	t.Helper()
 	want := sequentialRemove(body, xPaths)
-	got := CleanupRedundantRemoveOperations(RemoveFromXPathMulti(netconf.NewBody(body), xPaths)).Res()
+	got := RemoveFromXPathMulti(netconf.NewBody(body), xPaths).Res()
 	if canonicalXML(t, got) != canonicalXML(t, want) {
 		t.Errorf("batched output differs from sequential\n sequential: %s\n batched:    %s", want, got)
 	}
@@ -583,6 +583,46 @@ func TestRemoveFromXPathMulti_ExistingElements(t *testing.T) {
 	}
 }
 
+// TestRemoveFromXPathMulti_RedundantOperations covers a removal below a removed element, in the same
+// call or already in the body. RemoveFromXPath cleans these up on every call; the batched output
+// has to match it without the caller running CleanupRedundantRemoveOperations.
+func TestRemoveFromXPathMulti_RedundantOperations(t *testing.T) {
+	const (
+		trap     = "/Cisco-IOS-XE-native:native/logging/trap"
+		severity = trap + "/severity"
+		seq      = aclXPath + "/access-list-seq-rule[sequence='10']"
+	)
+	cases := map[string]struct {
+		before []string // removed with RemoveFromXPath first
+		xPaths []string
+	}{
+		"parent then child in one call":     {xPaths: []string{trap, severity}},
+		"child then parent in one call":     {xPaths: []string{severity, trap}},
+		"child in body, parent removed":     {before: []string{severity}, xPaths: []string{trap}},
+		"parent in body, child removed":     {before: []string{trap}, xPaths: []string{severity}},
+		"list leaf in body, entry removed":  {before: []string{seq + "/ace-rule/action"}, xPaths: []string{seq}},
+		"unrelated removal in body is kept": {before: []string{severity}, xPaths: []string{seq}},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			b := netconf.Body{}
+			for _, p := range c.before {
+				b = RemoveFromXPath(b, p)
+			}
+			assertMatchesSequential(t, b.Res(), c.xPaths)
+		})
+	}
+
+	// RemoveFromXPath leaves an empty <ace-rule> under the removed entry here; nothing is added.
+	t.Run("list entry in body, leaf removed", func(t *testing.T) {
+		body := RemoveFromXPath(netconf.Body{}, seq)
+		got := RemoveFromXPathMulti(body, []string{seq + "/ace-rule/action"}).Res()
+		if got != body.Res() {
+			t.Errorf("got  %s\nwant %s", got, body.Res())
+		}
+	})
+}
+
 // TestMergeRemovals_SkipsNonElements checks the scanner directly with input xmldot cannot parse
 // (so RemoveFromXPath has no reference output): comments, CDATA and a quoted ">" in an attribute.
 func TestMergeRemovals_SkipsNonElements(t *testing.T) {
@@ -590,7 +630,8 @@ func TestMergeRemovals_SkipsNonElements(t *testing.T) {
 	root := &removeNode{}
 	root.insert(splitXPathSegments("l[id='1']/x"))
 	root.insert(splitXPathSegments("l[id='2']"))
-	got := mergeRemovals(content, root.children)
+	needsCleanup := false
+	got := mergeRemovals(content, root.children, &needsCleanup)
 	want := `<!-- <l><id>1</id></l> --><l a="x>y"><id>1</id><![CDATA[<l>]]><x operation="remove"></x></l><?pi <l>?><l operation="remove"><id>2</id></l>`
 	if got != want {
 		t.Errorf("got  %s\nwant %s", got, want)

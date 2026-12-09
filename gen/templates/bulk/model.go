@@ -240,8 +240,7 @@ func (data *{{$bulk}}) addDeletedItemsXML(ctx context.Context, state {{$bulk}}, 
 	}
 	{{- if not .NoDelete}}
 	if len(removePaths) > 0 {
-		b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
-		body = helpers.CleanupRedundantRemoveOperations(b).Res()
+		body = helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths).Res()
 	}
 	{{- end}}
 	return body
@@ -266,8 +265,7 @@ func (data *{{$bulk}}) deleteAllXML(ctx context.Context, body string) string {
 	for _, key := range keys {
 		removePaths = append(removePaths, data.getItemXPath(key))
 	}
-	b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
-	return helpers.CleanupRedundantRemoveOperations(b).Res()
+	return helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths).Res()
 }
 
 // End of section. //template:end addDeletePathsXML

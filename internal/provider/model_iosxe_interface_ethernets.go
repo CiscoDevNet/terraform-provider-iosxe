@@ -638,8 +638,7 @@ func (data *InterfaceEthernets) deleteAllXML(ctx context.Context, body string) s
 	for _, key := range keys {
 		removePaths = append(removePaths, data.getItemXPath(key))
 	}
-	b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
-	return helpers.CleanupRedundantRemoveOperations(b).Res()
+	return helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths).Res()
 }
 
 // End of section. //template:end addDeletePathsXML
