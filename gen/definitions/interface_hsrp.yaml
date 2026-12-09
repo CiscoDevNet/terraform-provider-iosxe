@@ -149,9 +149,9 @@ attributes:
             type: String
             example: "2001:db8::1/64"
       - yang_name: mac-address
-        description: Virtual MAC address
+        description: Virtual MAC address. The device refuses it together with `use_bia`.
         type: String
-        example: 0000.0c07.ac0a
+        example: 0000.1111.aaaa
         exclude_test: true
       - yang_name: name
         tf_name: name

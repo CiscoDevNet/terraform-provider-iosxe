@@ -180,7 +180,7 @@ func (d *InterfaceHSRPDataSource) Schema(ctx context.Context, req datasource.Sch
 							},
 						},
 						"mac_address": schema.StringAttribute{
-							MarkdownDescription: "Virtual MAC address",
+							MarkdownDescription: "Virtual MAC address. The device refuses it together with `use_bia`.",
 							Computed:            true,
 						},
 						"name": schema.StringAttribute{
