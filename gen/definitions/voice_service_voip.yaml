@@ -63,6 +63,7 @@ attributes:
   # --- IP address trusted list (toll-fraud prevention) ---
   - yang_name: ip/address/trusted/authenticate
     tf_name: ip_address_trusted_authenticate
+    no_delete: true # on by default; removing the leaf writes `no ip address trusted authenticate`
     example: true
   - yang_name: ip/address/trusted/call-block
     tf_name: ip_address_trusted_call_block
@@ -82,16 +83,22 @@ attributes:
   - yang_name: srtp/srtp-choice/fallback-case/fallback
     xpath: srtp/fallback
     tf_name: srtp_fallback
+    delete_parent: true # removing only `fallback` leaves a bare `srtp`, which makes SRTP mandatory
     example: true
   # --- Supplementary services ---
+  # The three SIP supplementary services are on by default: removing the leaf
+  # writes the `no` form, so destroy leaves them as configured (17.15.6).
   - yang_name: supplementary-service/sip/moved-temporarily
     tf_name: supplementary_service_sip_moved_temporarily
+    no_delete: true
     example: true
   - yang_name: supplementary-service/sip/handle-replaces
     tf_name: supplementary_service_sip_handle_replaces
+    no_delete: true
     example: true
   - yang_name: supplementary-service/sip/refer
     tf_name: supplementary_service_sip_refer
+    no_delete: true
     exclude_test: true
     example: true
   - yang_name: supplementary-service/media-renegotiate
@@ -109,6 +116,7 @@ attributes:
   # --- Trace ---
   - yang_name: trace
     tf_name: trace
+    no_delete: true # on by default; removing the leaf writes `no trace`
     example: true
   - yang_name: trace/shutdown
     tf_name: trace_shutdown
@@ -141,6 +149,7 @@ attributes:
   - yang_name: sip/session/transport/transport-choice/tcp/tcp/tls
     xpath: sip/session/transport/tcp/tls
     tf_name: sip_session_transport_tcp_tls
+    delete_path: sip/session/transport # removing only `tls` leaves `session transport tcp`
     example: true
   - yang_name: sip/header-passing
     tf_name: sip_header_passing
@@ -232,6 +241,7 @@ attributes:
     example: true
   - yang_name: sip/update-callerid
     tf_name: sip_update_callerid
+    no_delete: true # on by default; removing the leaf writes `no update-callerid`
     example: true
   - yang_name: sip/anat
     tf_name: sip_anat

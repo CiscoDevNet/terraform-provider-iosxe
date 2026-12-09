@@ -1699,9 +1699,6 @@ func (data *VoiceServiceVoIP) addDeletedItemsXML(ctx context.Context, state Voic
 	if !state.SipAnat.IsNull() && data.SipAnat.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/anat")
 	}
-	if !state.SipUpdateCallerid.IsNull() && data.SipUpdateCallerid.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/update-callerid")
-	}
 	if !state.SipRequriPassing.IsNull() && data.SipRequriPassing.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/requri-passing")
 	}
@@ -1769,7 +1766,7 @@ func (data *VoiceServiceVoIP) addDeletedItemsXML(ctx context.Context, state Voic
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/header-passing")
 	}
 	if !state.SipSessionTransportTcpTls.IsNull() && data.SipSessionTransportTcpTls.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/session/transport/tcp/tls")
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/session/transport")
 	}
 	if !state.SipSessionRefresh.IsNull() && data.SipSessionRefresh.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/session/refresh")
@@ -1792,26 +1789,14 @@ func (data *VoiceServiceVoIP) addDeletedItemsXML(ctx context.Context, state Voic
 	if !state.TraceShutdown.IsNull() && data.TraceShutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/trace/shutdown")
 	}
-	if !state.Trace.IsNull() && data.Trace.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/trace")
-	}
 	if !state.FaxFallback.IsNull() && data.FaxFallback.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/fax/fallback")
 	}
 	if !state.SupplementaryServiceMediaRenegotiate.IsNull() && data.SupplementaryServiceMediaRenegotiate.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/supplementary-service/media-renegotiate")
 	}
-	if !state.SupplementaryServiceSipRefer.IsNull() && data.SupplementaryServiceSipRefer.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/supplementary-service/sip/refer")
-	}
-	if !state.SupplementaryServiceSipHandleReplaces.IsNull() && data.SupplementaryServiceSipHandleReplaces.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/supplementary-service/sip/handle-replaces")
-	}
-	if !state.SupplementaryServiceSipMovedTemporarily.IsNull() && data.SupplementaryServiceSipMovedTemporarily.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/supplementary-service/sip/moved-temporarily")
-	}
 	if !state.SrtpFallback.IsNull() && data.SrtpFallback.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/srtp/fallback")
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/srtp")
 	}
 	for i := range state.IpAddressTrustedListIpv4 {
 		stateKeys := [...]string{"address"}
@@ -1848,9 +1833,6 @@ func (data *VoiceServiceVoIP) addDeletedItemsXML(ctx context.Context, state Voic
 	}
 	if !state.IpAddressTrustedCallBlock.IsNull() && data.IpAddressTrustedCallBlock.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/address/trusted/call-block")
-	}
-	if !state.IpAddressTrustedAuthenticate.IsNull() && data.IpAddressTrustedAuthenticate.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/address/trusted/authenticate")
 	}
 	if !state.RtcpAllPassThrough.IsNull() && data.RtcpAllPassThrough.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/rtcp/all-pass-through")
@@ -1926,9 +1908,6 @@ func (data *VoiceServiceVoIP) addDeletePathsXML(ctx context.Context, body string
 	if !data.SipAnat.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/anat")
 	}
-	if !data.SipUpdateCallerid.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/update-callerid")
-	}
 	if !data.SipRequriPassing.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/requri-passing")
 	}
@@ -1996,7 +1975,7 @@ func (data *VoiceServiceVoIP) addDeletePathsXML(ctx context.Context, body string
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/header-passing")
 	}
 	if !data.SipSessionTransportTcpTls.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/session/transport/tcp/tls")
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/session/transport")
 	}
 	if !data.SipSessionRefresh.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/session/refresh")
@@ -2019,26 +1998,14 @@ func (data *VoiceServiceVoIP) addDeletePathsXML(ctx context.Context, body string
 	if !data.TraceShutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/trace/shutdown")
 	}
-	if !data.Trace.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/trace")
-	}
 	if !data.FaxFallback.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/fax/fallback")
 	}
 	if !data.SupplementaryServiceMediaRenegotiate.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/supplementary-service/media-renegotiate")
 	}
-	if !data.SupplementaryServiceSipRefer.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/supplementary-service/sip/refer")
-	}
-	if !data.SupplementaryServiceSipHandleReplaces.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/supplementary-service/sip/handle-replaces")
-	}
-	if !data.SupplementaryServiceSipMovedTemporarily.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/supplementary-service/sip/moved-temporarily")
-	}
 	if !data.SrtpFallback.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/srtp/fallback")
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/srtp")
 	}
 	for i := range data.IpAddressTrustedListIpv4 {
 		keys := [...]string{"address"}
@@ -2052,9 +2019,6 @@ func (data *VoiceServiceVoIP) addDeletePathsXML(ctx context.Context, body string
 	}
 	if !data.IpAddressTrustedCallBlock.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/address/trusted/call-block")
-	}
-	if !data.IpAddressTrustedAuthenticate.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/address/trusted/authenticate")
 	}
 	if !data.RtcpAllPassThrough.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rtcp/all-pass-through")

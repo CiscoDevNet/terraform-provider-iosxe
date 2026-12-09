@@ -21,6 +21,7 @@ attributes:
   - yang_name: sip-server
     example: ipv4:10.0.0.1
   - yang_name: redirection
+    no_delete: true # on by default; removing the leaf writes `no redirection`
     example: true
   - yang_name: remote-party-id
     exclude_test: true

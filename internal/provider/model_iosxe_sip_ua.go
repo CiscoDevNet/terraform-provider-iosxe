@@ -1712,9 +1712,6 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 	if !state.RemotePartyId.IsNull() && data.RemotePartyId.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/remote-party-id")
 	}
-	if !state.Redirection.IsNull() && data.Redirection.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/redirection")
-	}
 	if !state.SipServer.IsNull() && data.SipServer.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip-server")
 	}
@@ -1894,9 +1891,6 @@ func (data *SIPUA) addDeletePathsXML(ctx context.Context, body string) string {
 	}
 	if !data.RemotePartyId.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/remote-party-id")
-	}
-	if !data.Redirection.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/redirection")
 	}
 	if !data.SipServer.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip-server")
