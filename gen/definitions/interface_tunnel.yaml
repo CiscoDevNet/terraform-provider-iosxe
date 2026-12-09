@@ -197,8 +197,10 @@ attributes:
         xpath: vrf
         tf_name: vrf
         example: VRF1
-  - yang_name: Cisco-IOS-XE-tunnel:tunnel/mode/mode-choice/ipsec/ipsec/ipv4
-    xpath: Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4
+  # ipsec/ipv4 is deprecated since 17.15 in favor of ipsec/ipv4-mode; removing only
+  # ipsec/ipv4 makes DMI stop responding on 17.15.1a.
+  - yang_name: Cisco-IOS-XE-tunnel:tunnel/mode/mode-choice/ipsec/ipsec/ipsec-mode/ipv4-mode-case/ipv4-mode
+    xpath: Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4-mode
     tf_name: tunnel_mode_ipsec_ipv4
     example: true
     test_tags: [C8000V]
