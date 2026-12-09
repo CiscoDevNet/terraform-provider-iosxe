@@ -27,15 +27,14 @@ package provider
 // 2 and 3 therefore takes two edit-config operations: first remove the priorities whose source
 // changes, then write the desired priorities.
 //
-// This file also holds ValidateConfig for the resource, so that it survives code generation.
+// The configured `priorities` list is not validated here: a priority or a source listed twice is
+// rejected by the device at apply time. The Network as Code data model checks it beforehand.
 
 import (
 	"context"
 	"fmt"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
-	"github.com/hashicorp/terraform-plugin-framework/path"
-	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/netascode/go-netconf"
@@ -48,8 +47,6 @@ var wirelessAPTagSourceFactoryPriorities = map[int64]string{
 	2: "tag-source-filter",
 	3: "tag-source-ap-pnp",
 }
-
-var _ resource.ResourceWithValidateConfig = &WirelessAPTagSourcePriorityResource{}
 
 // wirelessAPTagSourceConfigurablePriorities lists the configurable priorities in write order.
 var wirelessAPTagSourceConfigurablePriorities = []int64{2, 3}
@@ -71,9 +68,9 @@ func onlyConfigurableTagSourcePriorities(items []WirelessAPTagSourcePriorityPrio
 // tagSourcePriorityTarget returns the complete table of the configurable priorities to write. The
 // device requires both priorities to hold a source and every source to be used once, so a
 // priority that is not configured gets the source left over by the configured ones, which is
-// its factory source when the configured priorities keep the factory order. ValidateConfig has
-// already rejected a list that configures a priority or a source twice, so the result is always a
-// complete table with two distinct sources.
+// its factory source when the configured priorities keep the factory order. If a priority is
+// configured twice, the last entry wins; if a source is configured twice, the device rejects the
+// write.
 func tagSourcePriorityTarget(items []WirelessAPTagSourcePriorityPriorities) map[int64]string {
 	target := make(map[int64]string, len(wirelessAPTagSourceConfigurablePriorities))
 	used := make(map[string]bool, len(wirelessAPTagSourceConfigurablePriorities))
@@ -101,57 +98,6 @@ func tagSourcePriorityTarget(items []WirelessAPTagSourcePriorityPriorities) map[
 		}
 	}
 	return target
-}
-
-// tagSourcePriorityConfigErrors checks a configured `priorities` list. The device needs every
-// source to be used once, so a priority or a source may appear at most once. Unknown values are
-// skipped; they are checked again once known. The checks run at plan time, so that an invalid
-// table is rejected before any edit-config is sent.
-func tagSourcePriorityConfigErrors(items []WirelessAPTagSourcePriorityPriorities) []string {
-	var errs []string
-	priorities := make(map[int64]bool, len(items))
-	sources := make(map[string]bool, len(items))
-	for _, item := range items {
-		if !item.Priority.IsNull() && !item.Priority.IsUnknown() {
-			priority := item.Priority.ValueInt64()
-			if priorities[priority] {
-				errs = append(errs, fmt.Sprintf("Priority %d is configured more than once in `priorities`.", priority))
-			}
-			priorities[priority] = true
-		}
-		if !item.Source.IsNull() && !item.Source.IsUnknown() {
-			source := item.Source.ValueString()
-			if sources[source] {
-				errs = append(errs, fmt.Sprintf("Source %q is assigned to more than one priority in `priorities`; the device allows each source only once.", source))
-			}
-			sources[source] = true
-		}
-	}
-	return errs
-}
-
-// ValidateConfig rejects a `priorities` list the device would refuse (see
-// tagSourcePriorityConfigErrors). It lives in this hand-written file rather than in the generated
-// resource, so that it survives code generation.
-func (r *WirelessAPTagSourcePriorityResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	var list types.List
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("priorities"), &list)...)
-	if resp.Diagnostics.HasError() || list.IsNull() || list.IsUnknown() {
-		return
-	}
-	for _, element := range list.Elements() {
-		if element.IsUnknown() {
-			return
-		}
-	}
-	var items []WirelessAPTagSourcePriorityPriorities
-	resp.Diagnostics.Append(list.ElementsAs(ctx, &items, false)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	for _, msg := range tagSourcePriorityConfigErrors(items) {
-		resp.Diagnostics.AddAttributeError(path.Root("priorities"), "Invalid tag source priorities", msg)
-	}
 }
 
 // tagSourcePrioritiesToRemove returns the configurable priorities whose current source differs
