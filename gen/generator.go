@@ -197,6 +197,7 @@ type YamlConfigAttribute struct {
 	NoAugmentConfig    bool                  `yaml:"no_augment_config"`
 	DeleteParent       bool                  `yaml:"delete_parent"`
 	DeletePath         string                `yaml:"delete_path"`
+	DeleteFirst        bool                  `yaml:"delete_first"`
 	NoDelete           bool                  `yaml:"no_delete"`
 	BuiltinKeep        bool                  `yaml:"builtin_keep"`
 	ReadFilter         string                `yaml:"read_filter"`
@@ -438,6 +439,17 @@ func ImportAttributes(config YamlConfig) []YamlConfigAttribute {
 	}
 
 	return attributes
+}
+
+// Templating helper function to return true if a top-level attribute is removed in its own
+// edit-config before the others (delete_first), for removals the device refuses when batched.
+func HasDeleteFirst(attributes []YamlConfigAttribute) bool {
+	for _, attr := range attributes {
+		if attr.DeleteFirst {
+			return true
+		}
+	}
+	return false
 }
 
 func GetDeletePath(attribute YamlConfigAttribute) string {
@@ -780,6 +792,7 @@ var functions = template.FuncMap{
 	"normalizeImportCheck":     NormalizeImportCheck,
 	"importAttributes":         ImportAttributes,
 	"getDeletePath":            GetDeletePath,
+	"hasDeleteFirst":           HasDeleteFirst,
 	"reverseAttributes":        ReverseAttributes,
 	"xpathAttributes":          XPathAttributes,
 	"toRestconfPath":           ToRestconfPath,
