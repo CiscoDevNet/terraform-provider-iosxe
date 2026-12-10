@@ -553,3 +553,90 @@ func TestDeleteBatching_Yang_ToBodyXML_Lists_MatchesSequential(t *testing.T) {
 		t.Errorf("n=%d: got %d vlan-list elements, want %d", n, c, n)
 	}
 }
+
+// --- iosxe_line: hand-written delete paths -------------------------------------------------------
+
+func stringSet(values ...string) types.Set {
+	elems := make([]attr.Value, len(values))
+	for i, v := range values {
+		elems[i] = types.StringValue(v)
+	}
+	return types.SetValueMust(types.StringType, elems)
+}
+
+// lineState has an aux, two vty ranges and a console, each with leaves, sets and (on vty 5)
+// access classes. vty 0 is left out: a list key of 0 counts as empty, and such entries are skipped.
+func lineState() Line {
+	return Line{
+		Aux: []LineAux{{First: types.StringValue("0"), Stopbits: types.StringValue("1"), Monitor: types.BoolValue(true),
+			ExecTimeoutMinutes: types.Int64Value(10)}},
+		Vty: []LineVty{
+			{First: types.Int64Value(5), Last: types.Int64Value(15), TransportInput: stringSet("ssh", "telnet"),
+				TransportOutput: stringSet("ssh"), LoggingSynchronous: types.BoolValue(true),
+				AccessClasses: []LineVtyAccessClasses{
+					{Direction: types.StringValue("in"), AccessList: types.StringValue("ACL-IN"), VrfAlso: types.BoolValue(true)},
+					{Direction: types.StringValue("out"), AccessList: types.StringValue("ACL-OUT")},
+				}},
+			{First: types.Int64Value(16), Last: types.Int64Value(31), LoggingSynchronous: types.BoolValue(true)},
+		},
+		Console: []LineConsole{{First: types.StringValue("0"), LoggingSynchronous: types.BoolValue(true),
+			ExecTimeoutMinutes: types.Int64Value(15), TransportOutput: stringSet("telnet")}},
+	}
+}
+
+// The xPaths are listed in the order the hand-written code builds them: aux, vty, console, and
+// within each entry in the order of its checks. An aux entry is never removed whole (#468).
+func TestDeleteBatching_Line_AddDeletedItemsXML_MatchesSequential(t *testing.T) {
+	ctx := context.Background()
+	state := lineState()
+	line := state.getXPath()
+
+	// Every entry is kept except vty 16; the kept ones lose some leaves, set values and an access class.
+	plan := Line{
+		Aux: []LineAux{{First: types.StringValue("0"), Stopbits: types.StringValue("1")}},
+		Vty: []LineVty{{First: types.Int64Value(5), Last: types.Int64Value(15), TransportInput: stringSet("ssh"),
+			AccessClasses: []LineVtyAccessClasses{{Direction: types.StringValue("in"), AccessList: types.StringValue("ACL-IN")}}}},
+		Console: []LineConsole{{First: types.StringValue("0"), ExecTimeoutMinutes: types.Int64Value(15)}},
+	}
+	body := plan.toBodyXML(ctx, plan)
+	assertSameXML(t, "entries kept", plan.addDeletedItemsXML(ctx, state, body), sequentialRemove(body, []string{
+		line + "/aux[first='0']/monitor",
+		line + "/aux[first='0']/exec-timeout/minutes",
+		line + "/vty[first='5']/transport/output/output[.=ssh]",
+		line + "/vty[first='5']/logging/synchronous",
+		line + "/vty[first='5']/transport/input/input[.=telnet]",
+		line + "/vty[first='5']/access-class/acccess-list[direction='in']/vrf-also",
+		line + "/vty[first='5']/access-class/acccess-list[direction='out']",
+		line + "/vty[first='16']",
+		line + "/console[first='0']/transport/output/output[.=telnet]",
+		line + "/console[first='0']/logging/synchronous",
+	}))
+
+	// aux and console are dropped from the plan: aux loses its leaves, console is removed whole.
+	plan = Line{Vty: plan.Vty}
+	body = plan.toBodyXML(ctx, plan)
+	assertSameXML(t, "aux and console dropped", plan.addDeletedItemsXML(ctx, state, body), sequentialRemove(body, []string{
+		line + "/aux[first='0']/stopbits",
+		line + "/aux[first='0']/monitor",
+		line + "/aux[first='0']/exec-timeout/minutes",
+		line + "/vty[first='5']/transport/output/output[.=ssh]",
+		line + "/vty[first='5']/logging/synchronous",
+		line + "/vty[first='5']/transport/input/input[.=telnet]",
+		line + "/vty[first='5']/access-class/acccess-list[direction='in']/vrf-also",
+		line + "/vty[first='5']/access-class/acccess-list[direction='out']",
+		line + "/vty[first='16']",
+		line + "/console[first='0']",
+	}))
+}
+
+// On destroy only the aux leaves are removed.
+func TestDeleteBatching_Line_AddDeletePathsXML_MatchesSequential(t *testing.T) {
+	ctx := context.Background()
+	state := lineState()
+	line := state.getXPath()
+	assertSameXML(t, "destroy", state.addDeletePathsXML(ctx, ""), sequentialRemove("", []string{
+		line + "/aux[first='0']/stopbits",
+		line + "/aux[first='0']/monitor",
+		line + "/aux[first='0']/exec-timeout/minutes",
+	}))
+}
