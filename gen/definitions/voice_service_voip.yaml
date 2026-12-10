@@ -1,6 +1,8 @@
 ---
 name: Voice Service VoIP
-path: /Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=%v]
+# `type` also accepts pots, saf, voatm and vofr, but nearly every attribute here is
+# VoIP-only, so the resource manages `voice service voip` alone.
+path: /Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=voip]
 doc_category: Voice
 # CUBE is a router feature; a switch rejects `voice service voip`.
 test_tags: [C8000V]
@@ -13,9 +15,6 @@ no_delete: true
 # (sip_call_service_stop below). Also NOT modeled at the service-voip-sip level in this train:
 # `srtp-crypto` (only exists under voice class tenant / dial-peer) and `srtp-auth`.
 attributes:
-  - yang_name: type
-    id: true
-    example: voip
   - yang_name: address-hiding
     example: true
   # --- Media ---

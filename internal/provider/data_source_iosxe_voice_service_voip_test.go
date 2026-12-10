@@ -96,7 +96,6 @@ func TestAccDataSourceIosxeVoiceServiceVoIP(t *testing.T) {
 
 func testAccDataSourceIosxeVoiceServiceVoIPConfig() string {
 	config := `resource "iosxe_voice_service_voip" "test" {` + "\n"
-	config += `	type = "voip"` + "\n"
 	config += `	address_hiding = true` + "\n"
 	config += `	media_bulk_stats = true` + "\n"
 	config += `	media_statistics = true` + "\n"
@@ -140,7 +139,6 @@ func testAccDataSourceIosxeVoiceServiceVoIPConfig() string {
 
 	config += `
 		data "iosxe_voice_service_voip" "test" {
-			type = "voip"
 			depends_on = [iosxe_voice_service_voip.test]
 		}
 	`

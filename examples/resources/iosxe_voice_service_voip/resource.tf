@@ -1,5 +1,4 @@
 resource "iosxe_voice_service_voip" "example" {
-  type                                        = "voip"
   address_hiding                              = true
   media_bulk_stats                            = true
   media_statistics                            = true

@@ -68,10 +68,6 @@ func (d *VoiceServiceVoIPDataSource) Schema(ctx context.Context, req datasource.
 				MarkdownDescription: "The path of the retrieved object.",
 				Computed:            true,
 			},
-			"type": schema.StringAttribute{
-				MarkdownDescription: "",
-				Required:            true,
-			},
 			"address_hiding": schema.BoolAttribute{
 				MarkdownDescription: "Address hiding (SIP-SIP)",
 				Computed:            true,

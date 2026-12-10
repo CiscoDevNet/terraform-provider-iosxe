@@ -38,7 +38,6 @@ func TestAccIosxeVoiceServiceVoIP(t *testing.T) {
 		t.Skip("skipping test, set environment variable C8000V")
 	}
 	var checks []resource.TestCheckFunc
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_voice_service_voip.test", "type", "voip"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_voice_service_voip.test", "address_hiding", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_voice_service_voip.test", "media_bulk_stats", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_voice_service_voip.test", "media_statistics", "true"))
@@ -107,10 +106,8 @@ func TestAccIosxeVoiceServiceVoIP(t *testing.T) {
 
 func iosxeVoiceServiceVoIPImportStateIdFunc(resourceName string) resource.ImportStateIdFunc {
 	return func(s *terraform.State) (string, error) {
-		primary := s.RootModule().Resources[resourceName].Primary
-		Type := primary.Attributes["type"]
 
-		return fmt.Sprintf("%s", Type), nil
+		return fmt.Sprintf(""), nil
 	}
 }
 
@@ -123,7 +120,6 @@ func iosxeVoiceServiceVoIPImportStateIdFunc(resourceName string) resource.Import
 
 func testAccIosxeVoiceServiceVoIPConfig_minimum() string {
 	config := `resource "iosxe_voice_service_voip" "test" {` + "\n"
-	config += `	type = "voip"` + "\n"
 	config += `}` + "\n"
 	return config
 }
@@ -134,7 +130,6 @@ func testAccIosxeVoiceServiceVoIPConfig_minimum() string {
 
 func testAccIosxeVoiceServiceVoIPConfig_all() string {
 	config := `resource "iosxe_voice_service_voip" "test" {` + "\n"
-	config += `	type = "voip"` + "\n"
 	config += `	address_hiding = true` + "\n"
 	config += `	media_bulk_stats = true` + "\n"
 	config += `	media_statistics = true` + "\n"

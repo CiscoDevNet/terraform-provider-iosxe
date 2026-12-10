@@ -23,7 +23,6 @@ package provider
 import (
 	"context"
 	"fmt"
-	"net/url"
 	"reflect"
 	"strconv"
 
@@ -40,7 +39,6 @@ import (
 type VoiceServiceVoIP struct {
 	Device                                          types.String                               `tfsdk:"device"`
 	Id                                              types.String                               `tfsdk:"id"`
-	Type                                            types.String                               `tfsdk:"type"`
 	AddressHiding                                   types.Bool                                 `tfsdk:"address_hiding"`
 	MediaBulkStats                                  types.Bool                                 `tfsdk:"media_bulk_stats"`
 	MediaStatistics                                 types.Bool                                 `tfsdk:"media_statistics"`
@@ -113,7 +111,6 @@ type VoiceServiceVoIPIpAddressTrustedListIpv4 struct {
 type VoiceServiceVoIPData struct {
 	Device                                          types.String                                   `tfsdk:"device"`
 	Id                                              types.String                                   `tfsdk:"id"`
-	Type                                            types.String                                   `tfsdk:"type"`
 	AddressHiding                                   types.Bool                                     `tfsdk:"address_hiding"`
 	MediaBulkStats                                  types.Bool                                     `tfsdk:"media_bulk_stats"`
 	MediaStatistics                                 types.Bool                                     `tfsdk:"media_statistics"`
@@ -188,23 +185,21 @@ type VoiceServiceVoIPIpAddressTrustedListIpv4Data struct {
 // Section below is generated&owned by "gen/generator.go". //template:begin getPath
 
 func (data VoiceServiceVoIP) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service=%v", url.QueryEscape(fmt.Sprintf("%v", data.Type.ValueString())))
+	return "Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service=voip"
 }
 
 func (data VoiceServiceVoIPData) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service=%v", url.QueryEscape(fmt.Sprintf("%v", data.Type.ValueString())))
+	return "Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service=voip"
 }
 
 // getXPath returns the XPath for NETCONF operations
 func (data VoiceServiceVoIP) getXPath() string {
-	path := "/Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=%v]"
-	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Type.ValueString()))
+	path := "/Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=voip]"
 	return path
 }
 
 func (data VoiceServiceVoIPData) getXPath() string {
-	path := "/Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=%v]"
-	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Type.ValueString()))
+	path := "/Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=voip]"
 	return path
 }
 
@@ -224,9 +219,6 @@ func (data VoiceServiceVoIP) toBodyXML(ctx context.Context, config VoiceServiceV
 // addToBodyXML adds this object to an existing body instead of starting from an empty one. Bulk
 // resources use this to serialize all of their items into a single NETCONF payload.
 func (data VoiceServiceVoIP) addToBodyXML(ctx context.Context, config VoiceServiceVoIP, body netconf.Body) netconf.Body {
-	if !data.Type.IsNull() && !data.Type.IsUnknown() {
-		body = helpers.SetFromXPath(body, data.getXPath()+"/type", data.Type.ValueString())
-	}
 	if !data.AddressHiding.IsNull() && !data.AddressHiding.IsUnknown() {
 		if data.AddressHiding.ValueBool() {
 			body = helpers.SetFromXPath(body, data.getXPath()+"/address-hiding", "")
@@ -587,11 +579,6 @@ func (data VoiceServiceVoIP) addToBodyXML(ctx context.Context, config VoiceServi
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *VoiceServiceVoIP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/type"); value.Exists() && !data.Type.IsNull() {
-		data.Type = types.StringValue(value.String())
-	} else {
-		data.Type = types.StringNull()
-	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-hiding"); !data.AddressHiding.IsNull() {
 		if value.Exists() {
 			data.AddressHiding = types.BoolValue(true)
