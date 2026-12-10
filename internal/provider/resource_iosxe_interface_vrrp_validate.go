@@ -21,15 +21,16 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/hashicorp/terraform-plugin-framework-validators/resourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 )
 
-// IOS-XE refuses a VRRPv3 group without an address family, and the provider treats each family's
-// primary address as the anchor of that family: removing it removes the whole family, so settings of
-// a family whose primary address is not configured would be written once and then removed again.
+// The provider treats each address family's primary address as the anchor of that family: removing
+// it removes the whole family, so settings of a family whose primary address is not configured would
+// be written once and then removed again. This is a consequence of how the resource maps onto YANG,
+// not a device rule, so it is checked here. Device rules, such as a group needing at least one
+// address family, are left to the device and to the Network as Code data model.
 var _ resource.ResourceWithConfigValidators = &InterfaceVRRPResource{}
 
 // A slice rather than a map, so the diagnostics come out in the same order on every run.
@@ -43,7 +44,6 @@ var interfaceVRRPFamilyAttributes = []struct {
 
 func (r *InterfaceVRRPResource) ConfigValidators(_ context.Context) []resource.ConfigValidator {
 	return []resource.ConfigValidator{
-		resourcevalidator.AtLeastOneOf(path.MatchRoot("ipv4_primary_address"), path.MatchRoot("ipv6_primary_address")),
 		interfaceVRRPFamilyValidator{},
 	}
 }
