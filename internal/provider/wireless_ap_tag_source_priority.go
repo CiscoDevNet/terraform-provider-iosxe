@@ -27,8 +27,9 @@ package provider
 // 2 and 3 therefore takes two edit-config operations: first remove the priorities whose source
 // changes, then write the desired priorities.
 //
-// The configured `priorities` list is not validated here: a priority or a source listed twice is
-// rejected by the device at apply time. The Network as Code data model checks it beforehand.
+// The configured `priorities` list is not validated here. A source listed twice is rejected by
+// the device at apply time; a priority listed twice is written with its last entry (see
+// tagSourcePriorityTarget). The Network as Code data model checks both beforehand.
 
 import (
 	"context"
@@ -69,8 +70,9 @@ func onlyConfigurableTagSourcePriorities(items []WirelessAPTagSourcePriorityPrio
 // device requires both priorities to hold a source and every source to be used once, so a
 // priority that is not configured gets the source left over by the configured ones, which is
 // its factory source when the configured priorities keep the factory order. If a priority is
-// configured twice, the last entry wins; if a source is configured twice, the device rejects the
-// write.
+// configured twice, the last entry wins and the other priority still gets the source left over.
+// If a source is configured twice, the device rejects the second edit-config and the previous
+// table is restored (best effort).
 func tagSourcePriorityTarget(items []WirelessAPTagSourcePriorityPriorities) map[int64]string {
 	target := make(map[int64]string, len(wirelessAPTagSourceConfigurablePriorities))
 	used := make(map[string]bool, len(wirelessAPTagSourceConfigurablePriorities))
@@ -79,7 +81,11 @@ func tagSourcePriorityTarget(items []WirelessAPTagSourcePriorityPriorities) map[
 			continue
 		}
 		target[item.Priority.ValueInt64()] = item.Source.ValueString()
-		used[item.Source.ValueString()] = true
+	}
+	// Mark only the sources that end up in the table: a source overwritten by a later entry for
+	// the same priority stays free for the priorities that are not configured.
+	for _, source := range target {
+		used[source] = true
 	}
 	for _, priority := range wirelessAPTagSourceConfigurablePriorities {
 		if _, ok := target[priority]; ok {

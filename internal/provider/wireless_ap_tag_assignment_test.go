@@ -305,6 +305,8 @@ func TestWirelessAPTagSourcePriorityTarget(t *testing.T) {
 		{"swapped", []WirelessAPTagSourcePriorityPriorities{item(2, "tag-source-ap-pnp"), item(3, "tag-source-filter")}, map[int64]string{2: "tag-source-ap-pnp", 3: "tag-source-filter"}},
 		{"only 2 swapped", []WirelessAPTagSourcePriorityPriorities{item(2, "tag-source-ap-pnp")}, map[int64]string{2: "tag-source-ap-pnp", 3: "tag-source-filter"}},
 		{"only 3 swapped", []WirelessAPTagSourcePriorityPriorities{item(3, "tag-source-filter")}, map[int64]string{2: "tag-source-ap-pnp", 3: "tag-source-filter"}},
+		{"priority 2 twice, last factory", []WirelessAPTagSourcePriorityPriorities{item(2, "tag-source-ap-pnp"), item(2, "tag-source-filter")}, map[int64]string{2: "tag-source-filter", 3: "tag-source-ap-pnp"}},
+		{"priority 2 twice, last swapped", []WirelessAPTagSourcePriorityPriorities{item(2, "tag-source-filter"), item(2, "tag-source-ap-pnp")}, map[int64]string{2: "tag-source-ap-pnp", 3: "tag-source-filter"}},
 	}
 	for _, c := range cases {
 		if got := tagSourcePriorityTarget(c.items); !reflect.DeepEqual(got, c.want) {
@@ -324,6 +326,14 @@ func TestWirelessAPTagSourcePrioritiesToRemove(t *testing.T) {
 	}
 	if got := tagSourcePrioritiesToRemove(map[int64]string{2: "tag-source-filter"}, swapped); !reflect.DeepEqual(got, []int64{2}) {
 		t.Errorf("partial: got %v", got)
+	}
+	// A priority configured twice must not remove the other priority from the device.
+	duplicate := tagSourcePriorityTarget([]WirelessAPTagSourcePriorityPriorities{
+		{Priority: types.Int64Value(2), Source: types.StringValue("tag-source-ap-pnp")},
+		{Priority: types.Int64Value(2), Source: types.StringValue("tag-source-filter")},
+	})
+	if got := tagSourcePrioritiesToRemove(factory, duplicate); got != nil {
+		t.Errorf("duplicate priority: got %v", got)
 	}
 }
 
