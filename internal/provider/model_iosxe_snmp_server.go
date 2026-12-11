@@ -223,8 +223,6 @@ type SNMPServer struct {
 	EnableTrapsSonet                              types.Bool                  `tfsdk:"enable_traps_sonet"`
 	EnableTrapsSrp                                types.Bool                  `tfsdk:"enable_traps_srp"`
 	EnableTrapsVoice                              types.Bool                  `tfsdk:"enable_traps_voice"`
-	EnableTrapsBgp                                types.Bool                  `tfsdk:"enable_traps_bgp"`
-	EnableTrapsCbgp2                              types.Bool                  `tfsdk:"enable_traps_cbgp2"`
 	EnableTrapsBgpCbgp2StateChanges               types.List                  `tfsdk:"enable_traps_bgp_cbgp2_state_changes"`
 	EnableTrapsBgpCbgp2ThresholdPrefix            types.Bool                  `tfsdk:"enable_traps_bgp_cbgp2_threshold_prefix"`
 	EnableTrapsOspfv3Errors                       types.Bool                  `tfsdk:"enable_traps_ospfv3_errors"`
@@ -539,8 +537,6 @@ type SNMPServerData struct {
 	EnableTrapsSonet                              types.Bool                      `tfsdk:"enable_traps_sonet"`
 	EnableTrapsSrp                                types.Bool                      `tfsdk:"enable_traps_srp"`
 	EnableTrapsVoice                              types.Bool                      `tfsdk:"enable_traps_voice"`
-	EnableTrapsBgp                                types.Bool                      `tfsdk:"enable_traps_bgp"`
-	EnableTrapsCbgp2                              types.Bool                      `tfsdk:"enable_traps_cbgp2"`
 	EnableTrapsBgpCbgp2StateChanges               types.List                      `tfsdk:"enable_traps_bgp_cbgp2_state_changes"`
 	EnableTrapsBgpCbgp2ThresholdPrefix            types.Bool                      `tfsdk:"enable_traps_bgp_cbgp2_threshold_prefix"`
 	EnableTrapsOspfv3Errors                       types.Bool                      `tfsdk:"enable_traps_ospfv3_errors"`
@@ -1997,20 +1993,6 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/voice", "")
 		} else {
 			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/voice")
-		}
-	}
-	if !data.EnableTrapsBgp.IsNull() && !data.EnableTrapsBgp.IsUnknown() {
-		if data.EnableTrapsBgp.ValueBool() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp", "")
-		} else {
-			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp")
-		}
-	}
-	if !data.EnableTrapsCbgp2.IsNull() && !data.EnableTrapsCbgp2.IsUnknown() {
-		if data.EnableTrapsCbgp2.ValueBool() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp-traps/cbgp2", "")
-		} else {
-			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp-traps/cbgp2")
 		}
 	}
 	if !data.EnableTrapsBgpCbgp2StateChanges.IsNull() && !data.EnableTrapsBgpCbgp2StateChanges.IsUnknown() {
@@ -3949,24 +3931,6 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 	} else {
 		data.EnableTrapsVoice = types.BoolNull()
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp"); !data.EnableTrapsBgp.IsNull() {
-		if value.Exists() {
-			data.EnableTrapsBgp = types.BoolValue(true)
-		} else {
-			data.EnableTrapsBgp = types.BoolValue(false)
-		}
-	} else {
-		data.EnableTrapsBgp = types.BoolNull()
-	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp-traps/cbgp2"); !data.EnableTrapsCbgp2.IsNull() {
-		if value.Exists() {
-			data.EnableTrapsCbgp2 = types.BoolValue(true)
-		} else {
-			data.EnableTrapsCbgp2 = types.BoolValue(false)
-		}
-	} else {
-		data.EnableTrapsCbgp2 = types.BoolNull()
-	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions"); value.Exists() && !data.EnableTrapsBgpCbgp2StateChanges.IsNull() {
 		data.EnableTrapsBgpCbgp2StateChanges = helpers.GetStringListXML(value.Array())
 	} else {
@@ -5201,16 +5165,6 @@ func (data *SNMPServer) fromBodyXML(ctx context.Context, res xmldot.Result) {
 		data.EnableTrapsVoice = types.BoolValue(true)
 	} else {
 		data.EnableTrapsVoice = types.BoolValue(false)
-	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp"); value.Exists() {
-		data.EnableTrapsBgp = types.BoolValue(true)
-	} else {
-		data.EnableTrapsBgp = types.BoolValue(false)
-	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp-traps/cbgp2"); value.Exists() {
-		data.EnableTrapsCbgp2 = types.BoolValue(true)
-	} else {
-		data.EnableTrapsCbgp2 = types.BoolValue(false)
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions"); value.Exists() {
 		data.EnableTrapsBgpCbgp2StateChanges = helpers.GetStringListXML(value.Array())
@@ -6447,16 +6401,6 @@ func (data *SNMPServerData) fromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.EnableTrapsVoice = types.BoolValue(false)
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp"); value.Exists() {
-		data.EnableTrapsBgp = types.BoolValue(true)
-	} else {
-		data.EnableTrapsBgp = types.BoolValue(false)
-	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp-traps/cbgp2"); value.Exists() {
-		data.EnableTrapsCbgp2 = types.BoolValue(true)
-	} else {
-		data.EnableTrapsCbgp2 = types.BoolValue(false)
-	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions"); value.Exists() {
 		data.EnableTrapsBgpCbgp2StateChanges = helpers.GetStringListXML(value.Array())
 	} else {
@@ -7204,12 +7148,6 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 				}
 			}
 		}
-	}
-	if !state.EnableTrapsCbgp2.IsNull() && data.EnableTrapsCbgp2.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp-traps/cbgp2")
-	}
-	if !state.EnableTrapsBgp.IsNull() && data.EnableTrapsBgp.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp")
 	}
 	if !state.EnableTrapsVoice.IsNull() && data.EnableTrapsVoice.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/voice")
@@ -7998,12 +7936,6 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 		for _, v := range values {
 			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions[.=%v]", v))
 		}
-	}
-	if !data.EnableTrapsCbgp2.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp-traps/cbgp2")
-	}
-	if !data.EnableTrapsBgp.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp")
 	}
 	if !data.EnableTrapsVoice.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/voice")

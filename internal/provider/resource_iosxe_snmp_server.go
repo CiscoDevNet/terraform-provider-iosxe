@@ -919,14 +919,6 @@ func (r *SNMPServerResource) Schema(ctx context.Context, req resource.SchemaRequ
 				MarkdownDescription: helpers.NewAttributeDescription("Enable SNMP voice traps").String,
 				Optional:            true,
 			},
-			"enable_traps_bgp": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Allow BGP state change traps (OBSOLETE)").String,
-				Optional:            true,
-			},
-			"enable_traps_cbgp2": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Enable BGP MIBv2 traps (OBSOLETE - please use snmp configuration in Cisco-IOS-XE-bgp.yang)").String,
-				Optional:            true,
-			},
 			"enable_traps_bgp_cbgp2_state_changes": schema.ListAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("").String,
 				ElementType:         types.StringType,

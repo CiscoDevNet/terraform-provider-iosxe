@@ -694,14 +694,6 @@ attributes:
     tf_name: enable_traps_voice
     example: true
     exclude_test: true
-  - yang_name: Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp
-    tf_name: enable_traps_bgp
-    example: true
-    exclude_test: true
-  - yang_name: Cisco-IOS-XE-snmp:enable/enable-choice/traps/bgp-traps/cbgp2
-    tf_name: enable_traps_cbgp2
-    example: true
-    exclude_test: true
   - yang_name: Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions
     tf_name: enable_traps_bgp_cbgp2_state_changes
     example: all

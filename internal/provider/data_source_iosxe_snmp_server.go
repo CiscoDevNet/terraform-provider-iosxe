@@ -854,14 +854,6 @@ func (d *SNMPServerDataSource) Schema(ctx context.Context, req datasource.Schema
 				MarkdownDescription: "Enable SNMP voice traps",
 				Computed:            true,
 			},
-			"enable_traps_bgp": schema.BoolAttribute{
-				MarkdownDescription: "Allow BGP state change traps (OBSOLETE)",
-				Computed:            true,
-			},
-			"enable_traps_cbgp2": schema.BoolAttribute{
-				MarkdownDescription: "Enable BGP MIBv2 traps (OBSOLETE - please use snmp configuration in Cisco-IOS-XE-bgp.yang)",
-				Computed:            true,
-			},
 			"enable_traps_bgp_cbgp2_state_changes": schema.ListAttribute{
 				MarkdownDescription: "",
 				ElementType:         types.StringType,
