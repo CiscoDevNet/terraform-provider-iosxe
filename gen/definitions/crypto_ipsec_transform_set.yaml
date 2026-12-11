@@ -11,8 +11,11 @@ attributes:
   - yang_name: esp
     mandatory: true
     example: esp-aes
+  - yang_name: key-bit
+    description: Key size in bits for `esp-aes`, `esp-gcm` and `esp-gmac` (`esp-aes 256`). The device uses 128 bits when it is not set. Not allowed with `esp-3des`, `esp-des`, `esp-null`, `esp-seal`, `esp-192-aes` and `esp-256-aes`
+    example: "256"
   - yang_name: esp-hmac
-    mandatory: true
+    description: ESP authentication transform. Not allowed with `esp-gcm` and `esp-gmac`
     example: esp-sha-hmac
   - yang_name: mode/mode-type/tunnel-case/tunnel-choice
     xpath: mode/tunnel-choice
