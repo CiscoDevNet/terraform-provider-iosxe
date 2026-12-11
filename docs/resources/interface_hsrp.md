@@ -169,10 +169,9 @@ Required:
 
 Optional:
 
-- `decrement` (Number) Priority decrement
+- `decrement` (Number) Priority decrement. The device decrements by 10 when neither `decrement` nor `shutdown` is set. Cannot be combined with `shutdown`
   - Range: `1`-`255`
-  - Default value: `10`
-- `shutdown` (Boolean) Shutdown group when tracked object goes down
+- `shutdown` (Boolean) Shutdown group when tracked object goes down. Cannot be combined with `decrement`. The device refuses to change an existing track between `decrement` and `shutdown`, so remove the track and add it again in a later apply
 
 ## Import
 
