@@ -22,6 +22,9 @@ package provider
 
 // Section below is generated&owned by "gen/generator.go". //template:begin imports
 import (
+	"strings"
+	"strconv"
+	"regexp"
 	"context"
 	"fmt"
 	"slices"
@@ -43,6 +46,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
+	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
 )
 
 // End of section. //template:end imports

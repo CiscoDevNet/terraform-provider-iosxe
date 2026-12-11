@@ -22,6 +22,7 @@ package provider
 
 // Section below is generated&owned by "gen/generator.go". //template:begin imports
 import (
+	"sort"
 	"context"
 	"fmt"
 	"net/url"
@@ -34,6 +35,7 @@ import (
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/netascode/go-netconf"
 	"github.com/netascode/xmldot"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 )
 
 // End of section. //template:end imports
