@@ -513,22 +513,34 @@ func (data *AccessListIPv6) updateFromBodyXML(ctx context.Context, res xmldot.Re
 			data.Entries[i].SourceAny = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/source-host"); value.Exists() && !data.Entries[i].SourceHost.IsNull() {
-			data.Entries[i].SourceHost = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].SourceHost.ValueString()) {
+				data.Entries[i].SourceHost = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].SourceHost = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/source-prefix"); value.Exists() && !data.Entries[i].SourcePrefix.IsNull() {
-			data.Entries[i].SourcePrefix = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].SourcePrefix.ValueString()) {
+				data.Entries[i].SourcePrefix = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].SourcePrefix = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/source-address"); value.Exists() && !data.Entries[i].SourceAddress.IsNull() {
-			data.Entries[i].SourceAddress = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].SourceAddress.ValueString()) {
+				data.Entries[i].SourceAddress = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].SourceAddress = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/source-wildcard-bits"); value.Exists() && !data.Entries[i].SourceWildcardBits.IsNull() {
-			data.Entries[i].SourceWildcardBits = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].SourceWildcardBits.ValueString()) {
+				data.Entries[i].SourceWildcardBits = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].SourceWildcardBits = types.StringNull()
 		}
@@ -622,22 +634,34 @@ func (data *AccessListIPv6) updateFromBodyXML(ctx context.Context, res xmldot.Re
 			data.Entries[i].DestinationAny = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/destination-host"); value.Exists() && !data.Entries[i].DestinationHost.IsNull() {
-			data.Entries[i].DestinationHost = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].DestinationHost.ValueString()) {
+				data.Entries[i].DestinationHost = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].DestinationHost = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/destination-prefix"); value.Exists() && !data.Entries[i].DestinationPrefix.IsNull() {
-			data.Entries[i].DestinationPrefix = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].DestinationPrefix.ValueString()) {
+				data.Entries[i].DestinationPrefix = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].DestinationPrefix = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/destination-address"); value.Exists() && !data.Entries[i].DestinationAddress.IsNull() {
-			data.Entries[i].DestinationAddress = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].DestinationAddress.ValueString()) {
+				data.Entries[i].DestinationAddress = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].DestinationAddress = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/destination-wildcard-bits"); value.Exists() && !data.Entries[i].DestinationWildcardBits.IsNull() {
-			data.Entries[i].DestinationWildcardBits = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].DestinationWildcardBits.ValueString()) {
+				data.Entries[i].DestinationWildcardBits = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].DestinationWildcardBits = types.StringNull()
 		}
