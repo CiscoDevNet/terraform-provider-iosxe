@@ -996,6 +996,7 @@ func (data *KeyChainData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *KeyChain) addDeletedItemsXML(ctx context.Context, state KeyChain, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsKeys []string
 	for i := range state.Keys {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.Keys[i].Id.ValueString()}
@@ -1020,138 +1021,139 @@ func (data *KeyChain) addDeletedItemsXML(ctx context.Context, state KeyChain, bo
 			}
 			if found {
 				if !state.Keys[i].AcceptAoMismatch.IsNull() && data.Keys[j].AcceptAoMismatch.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-ao-mismatch", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-ao-mismatch", predicates))
 				}
 				if !state.Keys[i].IncludeTcpOptions.IsNull() && data.Keys[j].IncludeTcpOptions.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/include-tcp-options", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/include-tcp-options", predicates))
 				}
 				if !state.Keys[i].RecvId.IsNull() && data.Keys[j].RecvId.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/recv-id", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/recv-id", predicates))
 				}
 				if !state.Keys[i].SendId.IsNull() && data.Keys[j].SendId.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-id", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-id", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeEndYear.IsNull() && data.Keys[j].MacsecLifetimeEndYear.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/end-year", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/end-year", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeEndDay.IsNull() && data.Keys[j].MacsecLifetimeEndDay.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/end-day", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/end-day", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeEndMonth.IsNull() && data.Keys[j].MacsecLifetimeEndMonth.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/end-month", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/end-month", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeEndTime.IsNull() && data.Keys[j].MacsecLifetimeEndTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/end-hh-mm-ss", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/end-hh-mm-ss", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeInfinite.IsNull() && data.Keys[j].MacsecLifetimeInfinite.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/infinite", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/infinite", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeDuration.IsNull() && data.Keys[j].MacsecLifetimeDuration.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/duration", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/duration", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeStartYear.IsNull() && data.Keys[j].MacsecLifetimeStartYear.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/start-year", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/start-year", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeStartDay.IsNull() && data.Keys[j].MacsecLifetimeStartDay.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/start-day", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/start-day", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeStartMonth.IsNull() && data.Keys[j].MacsecLifetimeStartMonth.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/start-month", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/start-month", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeStartTime.IsNull() && data.Keys[j].MacsecLifetimeStartTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/start-hh-mm-ss", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/start-hh-mm-ss", predicates))
 				}
 				if !state.Keys[i].MacsecLifetimeLocal.IsNull() && data.Keys[j].MacsecLifetimeLocal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/local", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/macsec-lifetime/lifetime/lifetime-group-v1/local", predicates))
 				}
 				if !state.Keys[i].SendLifetimeEndYear.IsNull() && data.Keys[j].SendLifetimeEndYear.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/end-year", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/end-year", predicates))
 				}
 				if !state.Keys[i].SendLifetimeEndDay.IsNull() && data.Keys[j].SendLifetimeEndDay.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/end-day", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/end-day", predicates))
 				}
 				if !state.Keys[i].SendLifetimeEndMonth.IsNull() && data.Keys[j].SendLifetimeEndMonth.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/end-month", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/end-month", predicates))
 				}
 				if !state.Keys[i].SendLifetimeEndTime.IsNull() && data.Keys[j].SendLifetimeEndTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/end-hh-mm-ss", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/end-hh-mm-ss", predicates))
 				}
 				if !state.Keys[i].SendLifetimeInfinite.IsNull() && data.Keys[j].SendLifetimeInfinite.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/infinite", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/infinite", predicates))
 				}
 				if !state.Keys[i].SendLifetimeDuration.IsNull() && data.Keys[j].SendLifetimeDuration.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/duration", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/duration", predicates))
 				}
 				if !state.Keys[i].SendLifetimeStartYear.IsNull() && data.Keys[j].SendLifetimeStartYear.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/start-year", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/start-year", predicates))
 				}
 				if !state.Keys[i].SendLifetimeStartDay.IsNull() && data.Keys[j].SendLifetimeStartDay.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/start-day", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/start-day", predicates))
 				}
 				if !state.Keys[i].SendLifetimeStartMonth.IsNull() && data.Keys[j].SendLifetimeStartMonth.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/start-month", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/start-month", predicates))
 				}
 				if !state.Keys[i].SendLifetimeStartTime.IsNull() && data.Keys[j].SendLifetimeStartTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/start-hh-mm-ss", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/start-hh-mm-ss", predicates))
 				}
 				if !state.Keys[i].SendLifetimeLocal.IsNull() && data.Keys[j].SendLifetimeLocal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/local", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/send-lifetime/lifetime-group-v1/local", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeEndYear.IsNull() && data.Keys[j].AcceptLifetimeEndYear.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/end-year", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/end-year", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeEndDay.IsNull() && data.Keys[j].AcceptLifetimeEndDay.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/end-day", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/end-day", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeEndMonth.IsNull() && data.Keys[j].AcceptLifetimeEndMonth.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/end-month", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/end-month", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeEndTime.IsNull() && data.Keys[j].AcceptLifetimeEndTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/end-hh-mm-ss", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/end-hh-mm-ss", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeInfinite.IsNull() && data.Keys[j].AcceptLifetimeInfinite.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/infinite", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/infinite", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeDuration.IsNull() && data.Keys[j].AcceptLifetimeDuration.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/duration", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/duration", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeStartYear.IsNull() && data.Keys[j].AcceptLifetimeStartYear.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/start-year", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/start-year", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeStartDay.IsNull() && data.Keys[j].AcceptLifetimeStartDay.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/start-day", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/start-day", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeStartMonth.IsNull() && data.Keys[j].AcceptLifetimeStartMonth.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/start-month", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/start-month", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeStartTime.IsNull() && data.Keys[j].AcceptLifetimeStartTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/start-hh-mm-ss", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/start-hh-mm-ss", predicates))
 				}
 				if !state.Keys[i].AcceptLifetimeLocal.IsNull() && data.Keys[j].AcceptLifetimeLocal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/local", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/local", predicates))
 				}
 				if !state.Keys[i].KeyStringKey.IsNull() && data.Keys[j].KeyStringKey.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/key-string/key", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/key-string/key", predicates))
 				}
 				if !state.Keys[i].KeyStringEncryption.IsNull() && data.Keys[j].KeyStringEncryption.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/key-string/encryption", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/key-string/encryption", predicates))
 				}
 				if !state.Keys[i].CryptographicAlgorithmMacsec.IsNull() && data.Keys[j].CryptographicAlgorithmMacsec.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/cryptographic-algorithm-choice/macsec", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/cryptographic-algorithm-choice/macsec", predicates))
 				}
 				if !state.Keys[i].CryptographicAlgorithmTcp.IsNull() && data.Keys[j].CryptographicAlgorithmTcp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/cryptographic-algorithm-choice/tcp", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/cryptographic-algorithm-choice/tcp", predicates))
 				}
 				if !state.Keys[i].CryptographicAlgorithm.IsNull() && data.Keys[j].CryptographicAlgorithm.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v/cryptographic-algorithm-choice/default", predicates))
+					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/cryptographic-algorithm-choice/default", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/key%v", predicates))
+			removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsKeys)
 	if !state.Tcp.IsNull() && data.Tcp.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/tcp")
 	}
@@ -1169,6 +1171,7 @@ func (data *KeyChain) addDeletedItemsXML(ctx context.Context, state KeyChain, bo
 
 func (data *KeyChain) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsKeys := make([]string, 0, len(data.Keys))
 	for i := range data.Keys {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.Keys[i].Id.ValueString()}
@@ -1177,8 +1180,9 @@ func (data *KeyChain) addDeletePathsXML(ctx context.Context, body string) string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/key%v", predicates))
+		removePathsKeys = append(removePathsKeys, fmt.Sprintf(data.getXPath()+"/key%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsKeys)
 	if !data.Tcp.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tcp")
 	}

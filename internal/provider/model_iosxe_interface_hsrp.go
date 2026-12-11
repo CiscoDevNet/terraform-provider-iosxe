@@ -915,6 +915,7 @@ func (data *InterfaceHSRPData) fromBodyXML(ctx context.Context, res xmldot.Resul
 
 func (data *InterfaceHSRP) addDeletedItemsXML(ctx context.Context, state InterfaceHSRP, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsStandbyList []string
 	for i := range state.StandbyList {
 		stateKeys := [...]string{"group-number"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.StandbyList[i].GroupNumber.ValueInt64(), 10)}
@@ -962,50 +963,50 @@ func (data *InterfaceHSRP) addDeletedItemsXML(ctx context.Context, state Interfa
 						}
 						if found {
 							if !state.StandbyList[i].Tracks[ci].Shutdown.IsNull() && data.StandbyList[j].Tracks[cj].Shutdown.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/track%v/shutdown", predicates, cpredicates))
+								removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/track%v/shutdown", predicates, cpredicates))
 							}
 							if !state.StandbyList[i].Tracks[ci].Decrement.IsNull() && data.StandbyList[j].Tracks[cj].Decrement.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/track%v/decrement", predicates, cpredicates))
+								removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/track%v/decrement", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/track%v", predicates, cpredicates))
+						removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/track%v", predicates, cpredicates))
 					}
 				}
 				if !state.StandbyList[i].TimersHoldTimeMsec.IsNull() && data.StandbyList[j].TimersHoldTimeMsec.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/timers/hold-time/msec", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/timers/hold-time/msec", predicates))
 				}
 				if !state.StandbyList[i].TimersHoldTimeSeconds.IsNull() && data.StandbyList[j].TimersHoldTimeSeconds.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/timers/hold-time/seconds", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/timers/hold-time/seconds", predicates))
 				}
 				if !state.StandbyList[i].TimersHelloIntervalMsec.IsNull() && data.StandbyList[j].TimersHelloIntervalMsec.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/timers/hello-interval/msec", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/timers/hello-interval/msec", predicates))
 				}
 				if !state.StandbyList[i].TimersHelloIntervalSeconds.IsNull() && data.StandbyList[j].TimersHelloIntervalSeconds.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/timers/hello-interval/seconds", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/timers/hello-interval/seconds", predicates))
 				}
 				if !state.StandbyList[i].Priority.IsNull() && data.StandbyList[j].Priority.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/priority", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/priority", predicates))
 				}
 				if !state.StandbyList[i].PreemptDelaySync.IsNull() && data.StandbyList[j].PreemptDelaySync.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/preempt/delay/sync", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/preempt/delay/sync", predicates))
 				}
 				if !state.StandbyList[i].PreemptDelayReload.IsNull() && data.StandbyList[j].PreemptDelayReload.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/preempt/delay/reload", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/preempt/delay/reload", predicates))
 				}
 				if !state.StandbyList[i].PreemptDelayMinimum.IsNull() && data.StandbyList[j].PreemptDelayMinimum.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/preempt/delay/minimum", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/preempt/delay/minimum", predicates))
 				}
 				if !state.StandbyList[i].Preempt.IsNull() && data.StandbyList[j].Preempt.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/preempt", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/preempt", predicates))
 				}
 				if !state.StandbyList[i].Name.IsNull() && data.StandbyList[j].Name.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/name", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/name", predicates))
 				}
 				if !state.StandbyList[i].MacAddress.IsNull() && data.StandbyList[j].MacAddress.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/mac-address", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/mac-address", predicates))
 				}
 				for ci := range state.StandbyList[i].Ipv6Addresses {
 					cstateKeys := [...]string{"prefix"}
@@ -1034,11 +1035,11 @@ func (data *InterfaceHSRP) addDeletedItemsXML(ctx context.Context, state Interfa
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/ipv6-config/ipv6_prefix%v", predicates, cpredicates))
+						removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/ipv6-config/ipv6_prefix%v", predicates, cpredicates))
 					}
 				}
 				if !state.StandbyList[i].Ipv6LinkLocal.IsNull() && data.StandbyList[j].Ipv6LinkLocal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/ipv6-config/ipv6-link-local", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/ipv6-config/ipv6-link-local", predicates))
 				}
 				for ci := range state.StandbyList[i].IpSecondaryAddresses {
 					cstateKeys := [...]string{"address"}
@@ -1064,37 +1065,38 @@ func (data *InterfaceHSRP) addDeletedItemsXML(ctx context.Context, state Interfa
 						}
 						if found {
 							if !state.StandbyList[i].IpSecondaryAddresses[ci].Secondary.IsNull() && data.StandbyList[j].IpSecondaryAddresses[cj].Secondary.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/ip-config/secondary-address%v/secondary", predicates, cpredicates))
+								removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/ip-config/secondary-address%v/secondary", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/ip-config/secondary-address%v", predicates, cpredicates))
+						removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/ip-config/secondary-address%v", predicates, cpredicates))
 					}
 				}
 				if !state.StandbyList[i].IpAddress.IsNull() && data.StandbyList[j].IpAddress.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/ip-config/address", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/ip-config/address", predicates))
 				}
 				if !state.StandbyList[i].Ip.IsNull() && data.StandbyList[j].Ip.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/ip-config", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/ip-config", predicates))
 				}
 				if !state.StandbyList[i].Follow.IsNull() && data.StandbyList[j].Follow.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/follow", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/follow", predicates))
 				}
 				if !state.StandbyList[i].AuthenticationText.IsNull() && data.StandbyList[j].AuthenticationText.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/authentication/text", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/authentication/text", predicates))
 				}
 				if !state.StandbyList[i].AuthenticationWord.IsNull() && data.StandbyList[j].AuthenticationWord.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v/authentication/word", predicates))
+					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/authentication/word", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/standby-list%v", predicates))
+			removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsStandbyList)
 	if !state.RedirectUnknown.IsNull() && data.RedirectUnknown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/redirect/unknown")
 	}
@@ -1136,6 +1138,7 @@ func (data *InterfaceHSRP) addDeletedItemsXML(ctx context.Context, state Interfa
 
 func (data *InterfaceHSRP) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsStandbyList := make([]string, 0, len(data.StandbyList))
 	for i := range data.StandbyList {
 		keys := [...]string{"group-number"}
 		keyValues := [...]string{strconv.FormatInt(data.StandbyList[i].GroupNumber.ValueInt64(), 10)}
@@ -1144,8 +1147,9 @@ func (data *InterfaceHSRP) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/standby-list%v", predicates))
+		removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(data.getXPath()+"/standby-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsStandbyList)
 	if !data.RedirectUnknown.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/redirect/unknown")
 	}

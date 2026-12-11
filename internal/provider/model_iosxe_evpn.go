@@ -588,6 +588,7 @@ func (data *EVPNData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *EVPN) addDeletedItemsXML(ctx context.Context, state EVPN, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsProfiles []string
 	for i := range state.Profiles {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Profiles[i].Name.ValueString()}
@@ -612,21 +613,22 @@ func (data *EVPN) addDeletedItemsXML(ctx context.Context, state EVPN, body strin
 			}
 			if found {
 				if !state.Profiles[i].ReOriginateRouteType5.IsNull() && data.Profiles[j].ReOriginateRouteType5.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/l2-profile/evpn/profile/profile-name-list%v/re-originate/route-type5", predicates))
+					removePathsProfiles = append(removePathsProfiles, fmt.Sprintf(state.getXPath()+"/l2-profile/evpn/profile/profile-name-list%v/re-originate/route-type5", predicates))
 				}
 				if !state.Profiles[i].L2vniBase.IsNull() && data.Profiles[j].L2vniBase.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/l2-profile/evpn/profile/profile-name-list%v/l2vni-base", predicates))
+					removePathsProfiles = append(removePathsProfiles, fmt.Sprintf(state.getXPath()+"/l2-profile/evpn/profile/profile-name-list%v/l2vni-base", predicates))
 				}
 				if !state.Profiles[i].EviBase.IsNull() && data.Profiles[j].EviBase.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/l2-profile/evpn/profile/profile-name-list%v/evi-base", predicates))
+					removePathsProfiles = append(removePathsProfiles, fmt.Sprintf(state.getXPath()+"/l2-profile/evpn/profile/profile-name-list%v/evi-base", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/l2-profile/evpn/profile/profile-name-list%v", predicates))
+			removePathsProfiles = append(removePathsProfiles, fmt.Sprintf(state.getXPath()+"/l2-profile/evpn/profile/profile-name-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsProfiles)
 	if !state.MulticastAdvertise.IsNull() && data.MulticastAdvertise.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/evpn/multicast/advertise")
 	}
@@ -683,6 +685,7 @@ func (data *EVPN) addDeletedItemsXML(ctx context.Context, state EVPN, body strin
 
 func (data *EVPN) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsProfiles := make([]string, 0, len(data.Profiles))
 	for i := range data.Profiles {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Profiles[i].Name.ValueString()}
@@ -691,8 +694,9 @@ func (data *EVPN) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/l2-profile/evpn/profile/profile-name-list%v", predicates))
+		removePathsProfiles = append(removePathsProfiles, fmt.Sprintf(data.getXPath()+"/l2-profile/evpn/profile/profile-name-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsProfiles)
 	if !data.MulticastAdvertise.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/evpn/multicast/advertise")
 	}

@@ -460,6 +460,7 @@ func (data *VoiceClassTLSProfile) addDeletedItemsXML(ctx context.Context, state 
 	if !state.EcdsaCipher.IsNull() && data.EcdsaCipher.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/cipher/ecdsa-cipher")
 	}
+	var removePathsCnSanNames []string
 	for i := range state.CnSanNames {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.CnSanNames[i].Tag.ValueInt64(), 10)}
@@ -484,15 +485,16 @@ func (data *VoiceClassTLSProfile) addDeletedItemsXML(ctx context.Context, state 
 			}
 			if found {
 				if !state.CnSanNames[i].Name.IsNull() && data.CnSanNames[j].Name.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cn-san/tag%v/cn-san-name", predicates))
+					removePathsCnSanNames = append(removePathsCnSanNames, fmt.Sprintf(state.getXPath()+"/cn-san/tag%v/cn-san-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cn-san/tag%v", predicates))
+			removePathsCnSanNames = append(removePathsCnSanNames, fmt.Sprintf(state.getXPath()+"/cn-san/tag%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCnSanNames)
 	if !state.CnSanValidateBidirectional.IsNull() && data.CnSanValidateBidirectional.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/cn-san/validate/bidirectional")
 	}
@@ -537,6 +539,7 @@ func (data *VoiceClassTLSProfile) addDeletePathsXML(ctx context.Context, body st
 	if !data.EcdsaCipher.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/cipher/ecdsa-cipher")
 	}
+	removePathsCnSanNames := make([]string, 0, len(data.CnSanNames))
 	for i := range data.CnSanNames {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.CnSanNames[i].Tag.ValueInt64(), 10)}
@@ -545,8 +548,9 @@ func (data *VoiceClassTLSProfile) addDeletePathsXML(ctx context.Context, body st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/cn-san/tag%v", predicates))
+		removePathsCnSanNames = append(removePathsCnSanNames, fmt.Sprintf(data.getXPath()+"/cn-san/tag%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCnSanNames)
 	if !data.CnSanValidateBidirectional.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/cn-san/validate/bidirectional")
 	}

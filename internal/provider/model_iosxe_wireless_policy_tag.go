@@ -211,6 +211,7 @@ func (data *WirelessPolicyTagData) fromBodyXML(ctx context.Context, res xmldot.R
 
 func (data *WirelessPolicyTag) addDeletedItemsXML(ctx context.Context, state WirelessPolicyTag, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsWlanPolicies []string
 	for i := range state.WlanPolicies {
 		stateKeys := [...]string{"wlan-profile-name"}
 		stateKeyValues := [...]string{state.WlanPolicies[i].WlanProfileName.ValueString()}
@@ -235,15 +236,16 @@ func (data *WirelessPolicyTag) addDeletedItemsXML(ctx context.Context, state Wir
 			}
 			if found {
 				if !state.WlanPolicies[i].PolicyProfileName.IsNull() && data.WlanPolicies[j].PolicyProfileName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/wlan-policies/wlan-policy%v/policy-profile-name", predicates))
+					removePathsWlanPolicies = append(removePathsWlanPolicies, fmt.Sprintf(state.getXPath()+"/wlan-policies/wlan-policy%v/policy-profile-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/wlan-policies/wlan-policy%v", predicates))
+			removePathsWlanPolicies = append(removePathsWlanPolicies, fmt.Sprintf(state.getXPath()+"/wlan-policies/wlan-policy%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsWlanPolicies)
 	if !state.Description.IsNull() && data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/description")
 	}
@@ -258,6 +260,7 @@ func (data *WirelessPolicyTag) addDeletedItemsXML(ctx context.Context, state Wir
 
 func (data *WirelessPolicyTag) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsWlanPolicies := make([]string, 0, len(data.WlanPolicies))
 	for i := range data.WlanPolicies {
 		keys := [...]string{"wlan-profile-name"}
 		keyValues := [...]string{data.WlanPolicies[i].WlanProfileName.ValueString()}
@@ -266,8 +269,9 @@ func (data *WirelessPolicyTag) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/wlan-policies/wlan-policy%v", predicates))
+		removePathsWlanPolicies = append(removePathsWlanPolicies, fmt.Sprintf(data.getXPath()+"/wlan-policies/wlan-policy%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsWlanPolicies)
 	if !data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/description")
 	}
@@ -280,6 +284,7 @@ func (data *WirelessPolicyTag) addDeletePathsXML(ctx context.Context, body strin
 // deleted: it skips attributes marked builtin_keep so destroying one never disables it.
 func (data *WirelessPolicyTag) addBuiltinDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsWlanPolicies := make([]string, 0, len(data.WlanPolicies))
 	for i := range data.WlanPolicies {
 		keys := [...]string{"wlan-profile-name"}
 		keyValues := [...]string{data.WlanPolicies[i].WlanProfileName.ValueString()}
@@ -288,8 +293,9 @@ func (data *WirelessPolicyTag) addBuiltinDeletePathsXML(ctx context.Context, bod
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/wlan-policies/wlan-policy%v", predicates))
+		removePathsWlanPolicies = append(removePathsWlanPolicies, fmt.Sprintf(data.getXPath()+"/wlan-policies/wlan-policy%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsWlanPolicies)
 	if !data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/description")
 	}

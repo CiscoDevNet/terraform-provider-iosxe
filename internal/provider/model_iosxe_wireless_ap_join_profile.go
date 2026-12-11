@@ -1340,6 +1340,7 @@ func (data *WirelessAPJoinProfile) addDeletedItemsXML(ctx context.Context, state
 	if !state.PreferredMode.IsNull() && data.PreferredMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/tunnel/preferred-mode")
 	}
+	var removePathsSensorEnvironments []string
 	for i := range state.SensorEnvironments {
 		stateKeys := [...]string{"sensor-type"}
 		stateKeyValues := [...]string{state.SensorEnvironments[i].SensorType.ValueString()}
@@ -1364,15 +1365,16 @@ func (data *WirelessAPJoinProfile) addDeletedItemsXML(ctx context.Context, state
 			}
 			if found {
 				if !state.SensorEnvironments[i].ConfigState.IsNull() && data.SensorEnvironments[j].ConfigState.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v/config-state", predicates))
+					removePathsSensorEnvironments = append(removePathsSensorEnvironments, fmt.Sprintf(state.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v/config-state", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v", predicates))
+			removePathsSensorEnvironments = append(removePathsSensorEnvironments, fmt.Sprintf(state.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSensorEnvironments)
 	if !state.CiscoDnaGrpc.IsNull() && data.CiscoDnaGrpc.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/grpc-enable")
 	}
@@ -1576,6 +1578,7 @@ func (data *WirelessAPJoinProfile) addDeletePathsXML(ctx context.Context, body s
 	if !data.PreferredMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tunnel/preferred-mode")
 	}
+	removePathsSensorEnvironments := make([]string, 0, len(data.SensorEnvironments))
 	for i := range data.SensorEnvironments {
 		keys := [...]string{"sensor-type"}
 		keyValues := [...]string{data.SensorEnvironments[i].SensorType.ValueString()}
@@ -1584,8 +1587,9 @@ func (data *WirelessAPJoinProfile) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v", predicates))
+		removePathsSensorEnvironments = append(removePathsSensorEnvironments, fmt.Sprintf(data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSensorEnvironments)
 	if !data.CiscoDnaGrpc.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/grpc-enable")
 	}
@@ -1787,6 +1791,7 @@ func (data *WirelessAPJoinProfile) addBuiltinDeletePathsXML(ctx context.Context,
 	if !data.PreferredMode.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tunnel/preferred-mode")
 	}
+	removePathsSensorEnvironments := make([]string, 0, len(data.SensorEnvironments))
 	for i := range data.SensorEnvironments {
 		keys := [...]string{"sensor-type"}
 		keyValues := [...]string{data.SensorEnvironments[i].SensorType.ValueString()}
@@ -1795,8 +1800,9 @@ func (data *WirelessAPJoinProfile) addBuiltinDeletePathsXML(ctx context.Context,
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v", predicates))
+		removePathsSensorEnvironments = append(removePathsSensorEnvironments, fmt.Sprintf(data.getXPath()+"/ap-sensor-cfgs/ap-sensor-cfg%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSensorEnvironments)
 	if !data.CiscoDnaGrpc.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/grpc-enable")
 	}

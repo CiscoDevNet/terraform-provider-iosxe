@@ -7,6 +7,10 @@ description: |-
 
 # Changelog
 
+## Unreleased
+
+- Fix slow updates that remove many list entries. Removals were added to the payload one at a time, which grew quadratically: removing 200 of 400 entries of `iosxe_access_list_extended` took about 2.5 minutes on a Cat9kv. They are now sent in one batch, which took 13 seconds
+
 ## 1.3.0
 
 - BREAKING CHANGE: `groups.v3_security` of `iosxe_snmp_server` resource and data source now uses the `security-level-list-config` YANG list, and the new `groups.v3_security_context` list uses `security-level-list-context`. `v3_security.context_node` is removed; configure security levels with a context in `v3_security_context` (`security_level` and `context`). IOS-XE 17.15 deprecates the `security-level-list` YANG list the attribute used, and the device no longer returns `access-config` there, so `access_acl_name`, `access_standard_acl` and `access_ipv6_acl` showed a change on every plan

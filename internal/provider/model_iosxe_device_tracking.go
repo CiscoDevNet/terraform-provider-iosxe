@@ -1002,6 +1002,7 @@ func (data *DeviceTrackingData) fromBodyXML(ctx context.Context, res xmldot.Resu
 
 func (data *DeviceTracking) addDeletedItemsXML(ctx context.Context, state DeviceTracking, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsPolicies []string
 	for i := range state.Policies {
 		stateKeys := [...]string{"word"}
 		stateKeyValues := [...]string{state.Policies[i].Name.ValueString()}
@@ -1026,102 +1027,103 @@ func (data *DeviceTracking) addDeletedItemsXML(ctx context.Context, state Device
 			}
 			if found {
 				if !state.Policies[i].MediumTypeWireless.IsNull() && data.Policies[j].MediumTypeWireless.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/medium-type-wireless", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/medium-type-wireless", predicates))
 				}
 				if !state.Policies[i].SecurityLevelInspect.IsNull() && data.Policies[j].SecurityLevelInspect.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/security-level/inspect", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/security-level/inspect", predicates))
 				}
 				if !state.Policies[i].SecurityLevelGuard.IsNull() && data.Policies[j].SecurityLevelGuard.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/security-level/guard", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/security-level/guard", predicates))
 				}
 				if !state.Policies[i].SecurityLevelGlean.IsNull() && data.Policies[j].SecurityLevelGlean.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/security-level/glean", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/security-level/glean", predicates))
 				}
 				if !state.Policies[i].LimitAddressCount.IsNull() && data.Policies[j].LimitAddressCount.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/limit/address-count", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/limit/address-count", predicates))
 				}
 				if !state.Policies[i].TrackingDisableStaleLifetime.IsNull() && data.Policies[j].TrackingDisableStaleLifetime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/tracking/disable-tracking/stale-lifetime", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/tracking/disable-tracking/stale-lifetime", predicates))
 				}
 				if !state.Policies[i].TrackingDisable.IsNull() && data.Policies[j].TrackingDisable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/tracking/disable-tracking", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/tracking/disable-tracking", predicates))
 				}
 				if !state.Policies[i].TrackingEnableReachableLifetimeInfinite.IsNull() && data.Policies[j].TrackingEnableReachableLifetimeInfinite.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/tracking/enable-tracking/reachable-lifetime/infinite", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/tracking/enable-tracking/reachable-lifetime/infinite", predicates))
 				}
 				if !state.Policies[i].TrackingEnableReachableLifetimeSeconds.IsNull() && data.Policies[j].TrackingEnableReachableLifetimeSeconds.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/tracking/enable-tracking/reachable-lifetime/seconds", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/tracking/enable-tracking/reachable-lifetime/seconds", predicates))
 				}
 				if !state.Policies[i].TrackingEnable.IsNull() && data.Policies[j].TrackingEnable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/tracking/enable-tracking", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/tracking/enable-tracking", predicates))
 				}
 				if !state.Policies[i].ProtocolNdpPrefixList.IsNull() && data.Policies[j].ProtocolNdpPrefixList.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-ndp/prefix-list", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-ndp/prefix-list", predicates))
 				}
 				if !state.Policies[i].ProtocolNdp.IsNull() && data.Policies[j].ProtocolNdp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-ndp/ndp", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-ndp/ndp", predicates))
 				}
 				if !state.Policies[i].ProtocolDhcp6PrefixList.IsNull() && data.Policies[j].ProtocolDhcp6PrefixList.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-dhcp6/prefix-list", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-dhcp6/prefix-list", predicates))
 				}
 				if !state.Policies[i].ProtocolDhcp6.IsNull() && data.Policies[j].ProtocolDhcp6.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-dhcp6/dhcp6", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-dhcp6/dhcp6", predicates))
 				}
 				if !state.Policies[i].ProtocolDhcp4PrefixList.IsNull() && data.Policies[j].ProtocolDhcp4PrefixList.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-dhcp4/prefix-list", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-dhcp4/prefix-list", predicates))
 				}
 				if !state.Policies[i].ProtocolDhcp4.IsNull() && data.Policies[j].ProtocolDhcp4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-dhcp4/dhcp4", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-dhcp4/dhcp4", predicates))
 				}
 				if !state.Policies[i].ProtocolArpPrefixList.IsNull() && data.Policies[j].ProtocolArpPrefixList.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-arp/prefix-list", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-arp/prefix-list", predicates))
 				}
 				if !state.Policies[i].ProtocolArp.IsNull() && data.Policies[j].ProtocolArp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-arp/arp", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/protocol/proto-arp/arp", predicates))
 				}
 				if !state.Policies[i].DestinationGleanRecoveryDhcp.IsNull() && data.Policies[j].DestinationGleanRecoveryDhcp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/destination-glean/recovery/dhcp", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/destination-glean/recovery/dhcp", predicates))
 				}
 				if !state.Policies[i].DestinationGleanLogOnly.IsNull() && data.Policies[j].DestinationGleanLogOnly.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/destination-glean/log-only", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/destination-glean/log-only", predicates))
 				}
 				if !state.Policies[i].PrefixGleanOnly.IsNull() && data.Policies[j].PrefixGleanOnly.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/prefix-glean/only", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/prefix-glean/only", predicates))
 				}
 				if !state.Policies[i].PrefixGlean.IsNull() && data.Policies[j].PrefixGlean.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/prefix-glean", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/prefix-glean", predicates))
 				}
 				if !state.Policies[i].DataGleanRecoveryNdp.IsNull() && data.Policies[j].DataGleanRecoveryNdp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/data-glean/recovery/ndp", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/data-glean/recovery/ndp", predicates))
 				}
 				if !state.Policies[i].DataGleanRecoveryDhcp.IsNull() && data.Policies[j].DataGleanRecoveryDhcp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/data-glean/recovery/dhcp", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/data-glean/recovery/dhcp", predicates))
 				}
 				if !state.Policies[i].DataGleanLogOnly.IsNull() && data.Policies[j].DataGleanLogOnly.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/data-glean/log-only", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/data-glean/log-only", predicates))
 				}
 				if !state.Policies[i].DeviceRoleRouterLegacy.IsNull() && data.Policies[j].DeviceRoleRouterLegacy.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/device-role/router", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/device-role/router", predicates))
 				}
 				if !state.Policies[i].DeviceRoleSwitchLegacy.IsNull() && data.Policies[j].DeviceRoleSwitchLegacy.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/device-role/switch", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/device-role/switch", predicates))
 				}
 				if !state.Policies[i].DeviceRoleNodeLegacy.IsNull() && data.Policies[j].DeviceRoleNodeLegacy.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/device-role/node", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/device-role/node", predicates))
 				}
 				if !state.Policies[i].DeviceRole.IsNull() && data.Policies[j].DeviceRole.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/device-role-config", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/device-role-config", predicates))
 				}
 				if !state.Policies[i].TrustedPort.IsNull() && data.Policies[j].TrustedPort.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/trusted-port", predicates))
+					removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v/trusted-port", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v", predicates))
+			removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPolicies)
 	if !state.BindingReachableLifetime.IsNull() && data.BindingReachableLifetime.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-device-tracking:binding/reachable-lifetime/seconds")
 	}
@@ -1151,6 +1153,7 @@ func (data *DeviceTracking) addDeletedItemsXML(ctx context.Context, state Device
 
 func (data *DeviceTracking) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsPolicies := make([]string, 0, len(data.Policies))
 	for i := range data.Policies {
 		keys := [...]string{"word"}
 		keyValues := [...]string{data.Policies[i].Name.ValueString()}
@@ -1159,8 +1162,9 @@ func (data *DeviceTracking) addDeletePathsXML(ctx context.Context, body string) 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v", predicates))
+		removePathsPolicies = append(removePathsPolicies, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-device-tracking:policy%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPolicies)
 	if !data.BindingReachableLifetime.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-device-tracking:binding/reachable-lifetime/seconds")
 	}

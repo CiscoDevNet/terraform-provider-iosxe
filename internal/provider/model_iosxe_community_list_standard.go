@@ -175,11 +175,12 @@ func (data *CommunityListStandardData) fromBodyXML(ctx context.Context, res xmld
 func (data *CommunityListStandard) addDeletedItemsXML(ctx context.Context, state CommunityListStandard, body string) string {
 	b := netconf.NewBody(body)
 	if !state.PermitEntries.IsNull() {
+		var removePaths []string
 		if data.PermitEntries.IsNull() {
 			var values []string
 			state.PermitEntries.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/permit/permit-list[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/permit/permit-list[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -194,17 +195,19 @@ func (data *CommunityListStandard) addDeletedItemsXML(ctx context.Context, state
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/permit/permit-list[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/permit/permit-list[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.DenyEntries.IsNull() {
+		var removePaths []string
 		if data.DenyEntries.IsNull() {
 			var values []string
 			state.DenyEntries.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/deny/deny-list[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/deny/deny-list[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -219,10 +222,11 @@ func (data *CommunityListStandard) addDeletedItemsXML(ctx context.Context, state
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/deny/deny-list[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/deny/deny-list[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
@@ -238,16 +242,20 @@ func (data *CommunityListStandard) addDeletePathsXML(ctx context.Context, body s
 	if !data.PermitEntries.IsNull() {
 		var values []string
 		data.PermitEntries.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/permit/permit-list[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/permit/permit-list[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.DenyEntries.IsNull() {
 		var values []string
 		data.DenyEntries.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/deny/deny-list[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/deny/deny-list[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)

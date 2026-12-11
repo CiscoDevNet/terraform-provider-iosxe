@@ -589,6 +589,7 @@ func (data *VoiceClassSIPProfilesData) fromBodyXML(ctx context.Context, res xmld
 
 func (data *VoiceClassSIPProfiles) addDeletedItemsXML(ctx context.Context, state VoiceClassSIPProfiles, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsRules []string
 	for i := range state.Rules {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Rules[i].Rule.ValueInt64(), 10)}
@@ -613,81 +614,82 @@ func (data *VoiceClassSIPProfiles) addDeletedItemsXML(ctx context.Context, state
 			}
 			if found {
 				if !state.Rules[i].RequestPeerHeaderSipRequriCopyVariable.IsNull() && data.Rules[j].RequestPeerHeaderSipRequriCopyVariable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/peer-header/sip/SIP-Req-URI/COPY/variable", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/peer-header/sip/SIP-Req-URI/COPY/variable", predicates))
 				}
 				if !state.Rules[i].RequestPeerHeaderSipRequriCopyPattern.IsNull() && data.Rules[j].RequestPeerHeaderSipRequriCopyPattern.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/peer-header/sip/SIP-Req-URI/COPY/pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/peer-header/sip/SIP-Req-URI/COPY/pattern", predicates))
 				}
 				if !state.Rules[i].RequestPeerHeaderSipCopyVariable.IsNull() && data.Rules[j].RequestPeerHeaderSipCopyVariable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/peer-header/sip/header-name-copy/COPY/variable", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/peer-header/sip/header-name-copy/COPY/variable", predicates))
 				}
 				if !state.Rules[i].RequestPeerHeaderSipCopyPattern.IsNull() && data.Rules[j].RequestPeerHeaderSipCopyPattern.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/peer-header/sip/header-name-copy/COPY/pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/peer-header/sip/header-name-copy/COPY/pattern", predicates))
 				}
 				if !state.Rules[i].RequestPeerHeaderSip.IsNull() && data.Rules[j].RequestPeerHeaderSip.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/peer-header/sip/header-name-copy/header", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/peer-header/sip/header-name-copy/header", predicates))
 				}
 				if !state.Rules[i].RequestSdpHeaderRemove.IsNull() && data.Rules[j].RequestSdpHeaderRemove.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sdp-header/REMOVE", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sdp-header/REMOVE", predicates))
 				}
 				if !state.Rules[i].RequestSdpHeaderAdd.IsNull() && data.Rules[j].RequestSdpHeaderAdd.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sdp-header/ADD", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sdp-header/ADD", predicates))
 				}
 				if !state.Rules[i].ResponseSdpHeaderModifyReplace.IsNull() && data.Rules[j].ResponseSdpHeaderModifyReplace.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sdp-header/MODIFY/replace-pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sdp-header/MODIFY/replace-pattern", predicates))
 				}
 				if !state.Rules[i].ResponseSdpHeaderModifyPattern.IsNull() && data.Rules[j].ResponseSdpHeaderModifyPattern.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sdp-header/MODIFY/pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sdp-header/MODIFY/pattern", predicates))
 				}
 				if !state.Rules[i].ResponseSdpHeader.IsNull() && data.Rules[j].ResponseSdpHeader.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sdp-header/header", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sdp-header/header", predicates))
 				}
 				if !state.Rules[i].RequestSdpHeaderModifyReplace.IsNull() && data.Rules[j].RequestSdpHeaderModifyReplace.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sdp-header/MODIFY/replace-pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sdp-header/MODIFY/replace-pattern", predicates))
 				}
 				if !state.Rules[i].RequestSdpHeaderModifyPattern.IsNull() && data.Rules[j].RequestSdpHeaderModifyPattern.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sdp-header/MODIFY/pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sdp-header/MODIFY/pattern", predicates))
 				}
 				if !state.Rules[i].RequestSdpHeader.IsNull() && data.Rules[j].RequestSdpHeader.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sdp-header/header", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sdp-header/header", predicates))
 				}
 				if !state.Rules[i].RequestSipHeaderRemove.IsNull() && data.Rules[j].RequestSipHeaderRemove.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-header/REMOVE", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-header/REMOVE", predicates))
 				}
 				if !state.Rules[i].RequestSipHeaderAdd.IsNull() && data.Rules[j].RequestSipHeaderAdd.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-header/ADD", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-header/ADD", predicates))
 				}
 				if !state.Rules[i].ResponseSipHeaderModifyReplace.IsNull() && data.Rules[j].ResponseSipHeaderModifyReplace.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sip-header/MODIFY/replace-pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sip-header/MODIFY/replace-pattern", predicates))
 				}
 				if !state.Rules[i].ResponseSipHeaderModifyPattern.IsNull() && data.Rules[j].ResponseSipHeaderModifyPattern.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sip-header/MODIFY/pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sip-header/MODIFY/pattern", predicates))
 				}
 				if !state.Rules[i].ResponseSipHeader.IsNull() && data.Rules[j].ResponseSipHeader.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sip-header/header", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sip-header/header", predicates))
 				}
 				if !state.Rules[i].ResponseCode.IsNull() && data.Rules[j].ResponseCode.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sip-responses", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/response/sip-responses", predicates))
 				}
 				if !state.Rules[i].RequestSipHeaderModifyReplace.IsNull() && data.Rules[j].RequestSipHeaderModifyReplace.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-header/MODIFY/replace-pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-header/MODIFY/replace-pattern", predicates))
 				}
 				if !state.Rules[i].RequestSipHeaderModifyPattern.IsNull() && data.Rules[j].RequestSipHeaderModifyPattern.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-header/MODIFY/pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-header/MODIFY/pattern", predicates))
 				}
 				if !state.Rules[i].RequestSipHeader.IsNull() && data.Rules[j].RequestSipHeader.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-header/header", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-header/header", predicates))
 				}
 				if !state.Rules[i].RequestMethod.IsNull() && data.Rules[j].RequestMethod.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-requests", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/rule-response-request/request/sip-requests", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v", predicates))
+			removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRules)
 	if !state.Description.IsNull() && data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/description")
 	}
@@ -702,6 +704,7 @@ func (data *VoiceClassSIPProfiles) addDeletedItemsXML(ctx context.Context, state
 
 func (data *VoiceClassSIPProfiles) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsRules := make([]string, 0, len(data.Rules))
 	for i := range data.Rules {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.Rules[i].Rule.ValueInt64(), 10)}
@@ -710,8 +713,9 @@ func (data *VoiceClassSIPProfiles) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rule%v", predicates))
+		removePathsRules = append(removePathsRules, fmt.Sprintf(data.getXPath()+"/rule%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRules)
 	if !data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/description")
 	}

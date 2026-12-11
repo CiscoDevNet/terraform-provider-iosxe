@@ -213,6 +213,7 @@ func (data *VoiceClassE164PatternMapData) fromBodyXML(ctx context.Context, res x
 
 func (data *VoiceClassE164PatternMap) addDeletedItemsXML(ctx context.Context, state VoiceClassE164PatternMap, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsPatterns []string
 	for i := range state.Patterns {
 		stateKeys := [...]string{"WORD"}
 		stateKeyValues := [...]string{state.Patterns[i].Pattern.ValueString()}
@@ -240,9 +241,10 @@ func (data *VoiceClassE164PatternMap) addDeletedItemsXML(ctx context.Context, st
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/e164%v", predicates))
+			removePathsPatterns = append(removePathsPatterns, fmt.Sprintf(state.getXPath()+"/e164%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPatterns)
 	if !state.Url.IsNull() && data.Url.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/url")
 	}
@@ -260,6 +262,7 @@ func (data *VoiceClassE164PatternMap) addDeletedItemsXML(ctx context.Context, st
 
 func (data *VoiceClassE164PatternMap) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsPatterns := make([]string, 0, len(data.Patterns))
 	for i := range data.Patterns {
 		keys := [...]string{"WORD"}
 		keyValues := [...]string{data.Patterns[i].Pattern.ValueString()}
@@ -268,8 +271,9 @@ func (data *VoiceClassE164PatternMap) addDeletePathsXML(ctx context.Context, bod
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/e164%v", predicates))
+		removePathsPatterns = append(removePathsPatterns, fmt.Sprintf(data.getXPath()+"/e164%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPatterns)
 	if !data.Url.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/url")
 	}

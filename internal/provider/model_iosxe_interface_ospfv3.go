@@ -543,6 +543,7 @@ func (data *InterfaceOSPFv3Data) fromBodyXML(ctx context.Context, res xmldot.Res
 
 func (data *InterfaceOSPFv3) addDeletedItemsXML(ctx context.Context, state InterfaceOSPFv3, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsProcessIds []string
 	for i := range state.ProcessIds {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.ProcessIds[i].Id.ValueInt64(), 10)}
@@ -590,13 +591,13 @@ func (data *InterfaceOSPFv3) addDeletedItemsXML(ctx context.Context, state Inter
 						}
 						if found {
 							if !state.ProcessIds[i].Ipv6Areas[ci].Instance.IsNull() && data.ProcessIds[j].Ipv6Areas[cj].Instance.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/process-id%v/ipv6/area%v/instance", predicates, cpredicates))
+								removePathsProcessIds = append(removePathsProcessIds, fmt.Sprintf(state.getXPath()+"/process-id%v/ipv6/area%v/instance", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/process-id%v/ipv6/area%v", predicates, cpredicates))
+						removePathsProcessIds = append(removePathsProcessIds, fmt.Sprintf(state.getXPath()+"/process-id%v/ipv6/area%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.ProcessIds[i].Ipv4Areas {
@@ -623,22 +624,23 @@ func (data *InterfaceOSPFv3) addDeletedItemsXML(ctx context.Context, state Inter
 						}
 						if found {
 							if !state.ProcessIds[i].Ipv4Areas[ci].Instance.IsNull() && data.ProcessIds[j].Ipv4Areas[cj].Instance.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/process-id%v/ipv4/area%v/instance", predicates, cpredicates))
+								removePathsProcessIds = append(removePathsProcessIds, fmt.Sprintf(state.getXPath()+"/process-id%v/ipv4/area%v/instance", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/process-id%v/ipv4/area%v", predicates, cpredicates))
+						removePathsProcessIds = append(removePathsProcessIds, fmt.Sprintf(state.getXPath()+"/process-id%v/ipv4/area%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/process-id%v", predicates))
+			removePathsProcessIds = append(removePathsProcessIds, fmt.Sprintf(state.getXPath()+"/process-id%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsProcessIds)
 	if !state.Priority.IsNull() && data.Priority.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/priority")
 	}
@@ -680,6 +682,7 @@ func (data *InterfaceOSPFv3) addDeletedItemsXML(ctx context.Context, state Inter
 
 func (data *InterfaceOSPFv3) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsProcessIds := make([]string, 0, len(data.ProcessIds))
 	for i := range data.ProcessIds {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.ProcessIds[i].Id.ValueInt64(), 10)}
@@ -688,8 +691,9 @@ func (data *InterfaceOSPFv3) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/process-id%v", predicates))
+		removePathsProcessIds = append(removePathsProcessIds, fmt.Sprintf(data.getXPath()+"/process-id%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsProcessIds)
 	if !data.Priority.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/priority")
 	}

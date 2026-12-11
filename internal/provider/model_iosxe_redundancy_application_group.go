@@ -409,6 +409,7 @@ func (data *RedundancyApplicationGroupData) fromBodyXML(ctx context.Context, res
 
 func (data *RedundancyApplicationGroup) addDeletedItemsXML(ctx context.Context, state RedundancyApplicationGroup, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsTracks []string
 	for i := range state.Tracks {
 		stateKeys := [...]string{"object-number"}
 		stateKeyValues := [...]string{state.Tracks[i].ObjectNumber.ValueString()}
@@ -433,18 +434,19 @@ func (data *RedundancyApplicationGroup) addDeletedItemsXML(ctx context.Context, 
 			}
 			if found {
 				if !state.Tracks[i].Decrement.IsNull() && data.Tracks[j].Decrement.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-track:track%v/decrement", predicates))
+					removePathsTracks = append(removePathsTracks, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-track:track%v/decrement", predicates))
 				}
 				if !state.Tracks[i].Shutdown.IsNull() && data.Tracks[j].Shutdown.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-track:track%v/shutdown", predicates))
+					removePathsTracks = append(removePathsTracks, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-track:track%v/shutdown", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-track:track%v", predicates))
+			removePathsTracks = append(removePathsTracks, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-track:track%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTracks)
 	if !state.Shutdown.IsNull() && data.Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/shutdown")
 	}
@@ -486,6 +488,7 @@ func (data *RedundancyApplicationGroup) addDeletedItemsXML(ctx context.Context, 
 
 func (data *RedundancyApplicationGroup) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsTracks := make([]string, 0, len(data.Tracks))
 	for i := range data.Tracks {
 		keys := [...]string{"object-number"}
 		keyValues := [...]string{data.Tracks[i].ObjectNumber.ValueString()}
@@ -494,8 +497,9 @@ func (data *RedundancyApplicationGroup) addDeletePathsXML(ctx context.Context, b
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-track:track%v", predicates))
+		removePathsTracks = append(removePathsTracks, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-track:track%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTracks)
 	if !data.Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/shutdown")
 	}

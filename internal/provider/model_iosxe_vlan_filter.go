@@ -151,11 +151,12 @@ func (data *VLANFilterData) fromBodyXML(ctx context.Context, res xmldot.Result) 
 func (data *VLANFilter) addDeletedItemsXML(ctx context.Context, state VLANFilter, body string) string {
 	b := netconf.NewBody(body)
 	if !state.VlanLists.IsNull() {
+		var removePaths []string
 		if data.VlanLists.IsNull() {
 			var values []string
 			state.VlanLists.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vlan-lists[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vlan-lists[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []int
@@ -170,10 +171,11 @@ func (data *VLANFilter) addDeletedItemsXML(ctx context.Context, state VLANFilter
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vlan-lists[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vlan-lists[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
@@ -189,9 +191,11 @@ func (data *VLANFilter) addDeletePathsXML(ctx context.Context, body string) stri
 	if !data.VlanLists.IsNull() {
 		var values []int64
 		data.VlanLists.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/vlan-lists[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/vlan-lists[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)

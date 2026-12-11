@@ -579,6 +579,7 @@ func (data *WirelessRFProfileDefault) addDeletedItemsXML(ctx context.Context, st
 	if !state.ChannelForeign.IsNull() && data.ChannelForeign.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/dca-contribution-interference")
 	}
+	var removePathsDcaRemovedChannels []string
 	for i := range state.DcaRemovedChannels {
 		stateKeys := [...]string{"channel"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
@@ -606,9 +607,11 @@ func (data *WirelessRFProfileDefault) addDeletedItemsXML(ctx context.Context, st
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry%v", predicates))
+			removePathsDcaRemovedChannels = append(removePathsDcaRemovedChannels, fmt.Sprintf(state.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaRemovedChannels)
+	var removePathsDcaAllowedChannels []string
 	for i := range state.DcaAllowedChannels {
 		stateKeys := [...]string{"channel"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
@@ -636,9 +639,10 @@ func (data *WirelessRFProfileDefault) addDeletedItemsXML(ctx context.Context, st
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry%v", predicates))
+			removePathsDcaAllowedChannels = append(removePathsDcaAllowedChannels, fmt.Sprintf(state.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaAllowedChannels)
 	if !state.RxSopThresholdCustom.IsNull() && data.RxSopThresholdCustom.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/rx-sen-sop-custom")
 	}
@@ -710,6 +714,7 @@ func (data *WirelessRFProfileDefault) addDeletePathsXML(ctx context.Context, bod
 	if !data.ChannelForeign.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dca-contribution-interference")
 	}
+	removePathsDcaRemovedChannels := make([]string, 0, len(data.DcaRemovedChannels))
 	for i := range data.DcaRemovedChannels {
 		keys := [...]string{"channel"}
 		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
@@ -718,8 +723,10 @@ func (data *WirelessRFProfileDefault) addDeletePathsXML(ctx context.Context, bod
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry%v", predicates))
+		removePathsDcaRemovedChannels = append(removePathsDcaRemovedChannels, fmt.Sprintf(data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaRemovedChannels)
+	removePathsDcaAllowedChannels := make([]string, 0, len(data.DcaAllowedChannels))
 	for i := range data.DcaAllowedChannels {
 		keys := [...]string{"channel"}
 		keyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
@@ -728,8 +735,9 @@ func (data *WirelessRFProfileDefault) addDeletePathsXML(ctx context.Context, bod
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry%v", predicates))
+		removePathsDcaAllowedChannels = append(removePathsDcaAllowedChannels, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaAllowedChannels)
 	if !data.RxSopThresholdCustom.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-custom")
 	}
@@ -799,6 +807,7 @@ func (data *WirelessRFProfileDefault) addBuiltinDeletePathsXML(ctx context.Conte
 	if !data.ChannelForeign.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dca-contribution-interference")
 	}
+	removePathsDcaRemovedChannels := make([]string, 0, len(data.DcaRemovedChannels))
 	for i := range data.DcaRemovedChannels {
 		keys := [...]string{"channel"}
 		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
@@ -807,8 +816,10 @@ func (data *WirelessRFProfileDefault) addBuiltinDeletePathsXML(ctx context.Conte
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry%v", predicates))
+		removePathsDcaRemovedChannels = append(removePathsDcaRemovedChannels, fmt.Sprintf(data.getXPath()+"/rf-dca-removed-channels-default-entries/rf-dca-removed-channels-default-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaRemovedChannels)
+	removePathsDcaAllowedChannels := make([]string, 0, len(data.DcaAllowedChannels))
 	for i := range data.DcaAllowedChannels {
 		keys := [...]string{"channel"}
 		keyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
@@ -817,8 +828,9 @@ func (data *WirelessRFProfileDefault) addBuiltinDeletePathsXML(ctx context.Conte
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry%v", predicates))
+		removePathsDcaAllowedChannels = append(removePathsDcaAllowedChannels, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels-default-entries/rf-dca-allowed-channel-default-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaAllowedChannels)
 	if !data.RxSopThresholdCustom.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-custom")
 	}

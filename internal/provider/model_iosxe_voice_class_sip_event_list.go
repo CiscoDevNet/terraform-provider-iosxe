@@ -153,11 +153,12 @@ func (data *VoiceClassSIPEventListData) fromBodyXML(ctx context.Context, res xml
 func (data *VoiceClassSIPEventList) addDeletedItemsXML(ctx context.Context, state VoiceClassSIPEventList, body string) string {
 	b := netconf.NewBody(body)
 	if !state.Events.IsNull() {
+		var removePaths []string
 		if data.Events.IsNull() {
 			var values []string
 			state.Events.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/event[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/event[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -172,10 +173,11 @@ func (data *VoiceClassSIPEventList) addDeletedItemsXML(ctx context.Context, stat
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/event[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/event[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
@@ -191,9 +193,11 @@ func (data *VoiceClassSIPEventList) addDeletePathsXML(ctx context.Context, body 
 	if !data.Events.IsNull() {
 		var values []string
 		data.Events.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/event[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/event[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)

@@ -275,11 +275,12 @@ func (data *CryptoIPSecProfile) addDeletedItemsXML(ctx context.Context, state Cr
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/set/ikev2-profile")
 	}
 	if !state.SetTransformSet.IsNull() {
+		var removePaths []string
 		if data.SetTransformSet.IsNull() {
 			var values []string
 			state.SetTransformSet.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/set/transform-set[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/set/transform-set[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -294,10 +295,11 @@ func (data *CryptoIPSecProfile) addDeletedItemsXML(ctx context.Context, state Cr
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/set/transform-set[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/set/transform-set[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
@@ -328,9 +330,11 @@ func (data *CryptoIPSecProfile) addDeletePathsXML(ctx context.Context, body stri
 	if !data.SetTransformSet.IsNull() {
 		var values []string
 		data.SetTransformSet.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/set/transform-set[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/set/transform-set[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)

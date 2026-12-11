@@ -197,6 +197,7 @@ func (data *VoiceClassSRTPCryptoData) fromBodyXML(ctx context.Context, res xmldo
 
 func (data *VoiceClassSRTPCrypto) addDeletedItemsXML(ctx context.Context, state VoiceClassSRTPCrypto, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsCryptos []string
 	for i := range state.Cryptos {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Cryptos[i].Preference.ValueInt64(), 10)}
@@ -221,15 +222,16 @@ func (data *VoiceClassSRTPCrypto) addDeletedItemsXML(ctx context.Context, state 
 			}
 			if found {
 				if !state.Cryptos[i].CipherSuite.IsNull() && data.Cryptos[j].CipherSuite.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/crypto%v/type", predicates))
+					removePathsCryptos = append(removePathsCryptos, fmt.Sprintf(state.getXPath()+"/crypto%v/type", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/crypto%v", predicates))
+			removePathsCryptos = append(removePathsCryptos, fmt.Sprintf(state.getXPath()+"/crypto%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCryptos)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -241,6 +243,7 @@ func (data *VoiceClassSRTPCrypto) addDeletedItemsXML(ctx context.Context, state 
 
 func (data *VoiceClassSRTPCrypto) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsCryptos := make([]string, 0, len(data.Cryptos))
 	for i := range data.Cryptos {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.Cryptos[i].Preference.ValueInt64(), 10)}
@@ -249,8 +252,9 @@ func (data *VoiceClassSRTPCrypto) addDeletePathsXML(ctx context.Context, body st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/crypto%v", predicates))
+		removePathsCryptos = append(removePathsCryptos, fmt.Sprintf(data.getXPath()+"/crypto%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCryptos)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

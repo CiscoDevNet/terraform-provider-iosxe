@@ -225,6 +225,7 @@ func (data *VoiceClassDPGData) fromBodyXML(ctx context.Context, res xmldot.Resul
 
 func (data *VoiceClassDPG) addDeletedItemsXML(ctx context.Context, state VoiceClassDPG, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsDialPeers []string
 	for i := range state.DialPeers {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.DialPeers[i].DialPeerId.ValueInt64(), 10)}
@@ -249,15 +250,16 @@ func (data *VoiceClassDPG) addDeletedItemsXML(ctx context.Context, state VoiceCl
 			}
 			if found {
 				if !state.DialPeers[i].Preference.IsNull() && data.DialPeers[j].Preference.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dial-peer%v/preference", predicates))
+					removePathsDialPeers = append(removePathsDialPeers, fmt.Sprintf(state.getXPath()+"/dial-peer%v/preference", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dial-peer%v", predicates))
+			removePathsDialPeers = append(removePathsDialPeers, fmt.Sprintf(state.getXPath()+"/dial-peer%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDialPeers)
 	if !state.Shutdown.IsNull() && data.Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/shutdown")
 	}
@@ -272,6 +274,7 @@ func (data *VoiceClassDPG) addDeletedItemsXML(ctx context.Context, state VoiceCl
 
 func (data *VoiceClassDPG) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsDialPeers := make([]string, 0, len(data.DialPeers))
 	for i := range data.DialPeers {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.DialPeers[i].DialPeerId.ValueInt64(), 10)}
@@ -280,8 +283,9 @@ func (data *VoiceClassDPG) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/dial-peer%v", predicates))
+		removePathsDialPeers = append(removePathsDialPeers, fmt.Sprintf(data.getXPath()+"/dial-peer%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDialPeers)
 	if !data.Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/shutdown")
 	}

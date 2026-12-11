@@ -275,6 +275,7 @@ func (data *CryptoIKEv2PolicyData) fromBodyXML(ctx context.Context, res xmldot.R
 
 func (data *CryptoIKEv2Policy) addDeletedItemsXML(ctx context.Context, state CryptoIKEv2Policy, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsProposals []string
 	for i := range state.Proposals {
 		stateKeys := [...]string{"proposals"}
 		stateKeyValues := [...]string{state.Proposals[i].Proposals.ValueString()}
@@ -302,9 +303,10 @@ func (data *CryptoIKEv2Policy) addDeletedItemsXML(ctx context.Context, state Cry
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/proposal%v", predicates))
+			removePathsProposals = append(removePathsProposals, fmt.Sprintf(state.getXPath()+"/proposal%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsProposals)
 	if !state.MatchFvrfAny.IsNull() && data.MatchFvrfAny.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/match/fvrf/any")
 	}
@@ -312,11 +314,12 @@ func (data *CryptoIKEv2Policy) addDeletedItemsXML(ctx context.Context, state Cry
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/match/fvrf/name")
 	}
 	if !state.MatchAddressLocalIp.IsNull() {
+		var removePaths []string
 		if data.MatchAddressLocalIp.IsNull() {
 			var values []string
 			state.MatchAddressLocalIp.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/address/local-ip[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/address/local-ip[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -331,10 +334,11 @@ func (data *CryptoIKEv2Policy) addDeletedItemsXML(ctx context.Context, state Cry
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/match/address/local-ip[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/match/address/local-ip[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.MatchInboundOnly.IsNull() && data.MatchInboundOnly.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/match/inbound-only")
@@ -350,6 +354,7 @@ func (data *CryptoIKEv2Policy) addDeletedItemsXML(ctx context.Context, state Cry
 
 func (data *CryptoIKEv2Policy) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsProposals := make([]string, 0, len(data.Proposals))
 	for i := range data.Proposals {
 		keys := [...]string{"proposals"}
 		keyValues := [...]string{data.Proposals[i].Proposals.ValueString()}
@@ -358,8 +363,9 @@ func (data *CryptoIKEv2Policy) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/proposal%v", predicates))
+		removePathsProposals = append(removePathsProposals, fmt.Sprintf(data.getXPath()+"/proposal%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsProposals)
 	if !data.MatchFvrfAny.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/match/fvrf/any")
 	}
@@ -369,9 +375,11 @@ func (data *CryptoIKEv2Policy) addDeletePathsXML(ctx context.Context, body strin
 	if !data.MatchAddressLocalIp.IsNull() {
 		var values []string
 		data.MatchAddressLocalIp.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/match/address/local-ip[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/match/address/local-ip[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.MatchInboundOnly.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/match/inbound-only")

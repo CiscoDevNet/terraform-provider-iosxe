@@ -436,6 +436,7 @@ func (data *SCCPData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *SCCP) addDeletedItemsXML(ctx context.Context, state SCCP, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsCcmGroups []string
 	for i := range state.CcmGroups {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.CcmGroups[i].GroupId.ValueInt64(), 10)}
@@ -483,13 +484,13 @@ func (data *SCCP) addDeletedItemsXML(ctx context.Context, state SCCP, body strin
 						}
 						if found {
 							if !state.CcmGroups[i].AssociateProfiles[ci].Register.IsNull() && data.CcmGroups[j].AssociateProfiles[cj].Register.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v/associate/profile%v/register", predicates, cpredicates))
+								removePathsCcmGroups = append(removePathsCcmGroups, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v/associate/profile%v/register", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v/associate/profile%v", predicates, cpredicates))
+						removePathsCcmGroups = append(removePathsCcmGroups, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v/associate/profile%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.CcmGroups[i].AssociateCcm {
@@ -516,25 +517,27 @@ func (data *SCCP) addDeletedItemsXML(ctx context.Context, state SCCP, body strin
 						}
 						if found {
 							if !state.CcmGroups[i].AssociateCcm[ci].Priority.IsNull() && data.CcmGroups[j].AssociateCcm[cj].Priority.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v/associate/ccm%v/priority", predicates, cpredicates))
+								removePathsCcmGroups = append(removePathsCcmGroups, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v/associate/ccm%v/priority", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v/associate/ccm%v", predicates, cpredicates))
+						removePathsCcmGroups = append(removePathsCcmGroups, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v/associate/ccm%v", predicates, cpredicates))
 					}
 				}
 				if !state.CcmGroups[i].Description.IsNull() && data.CcmGroups[j].Description.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v/description", predicates))
+					removePathsCcmGroups = append(removePathsCcmGroups, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v/description", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v", predicates))
+			removePathsCcmGroups = append(removePathsCcmGroups, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCcmGroups)
+	var removePathsCcmServers []string
 	for i := range state.CcmServers {
 		stateKeys := [...]string{"host"}
 		stateKeyValues := [...]string{state.CcmServers[i].Host.ValueString()}
@@ -559,18 +562,19 @@ func (data *SCCP) addDeletedItemsXML(ctx context.Context, state SCCP, body strin
 			}
 			if found {
 				if !state.CcmServers[i].Version.IsNull() && data.CcmServers[j].Version.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-list/ccm%v/version", predicates))
+					removePathsCcmServers = append(removePathsCcmServers, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-list/ccm%v/version", predicates))
 				}
 				if !state.CcmServers[i].Identifier.IsNull() && data.CcmServers[j].Identifier.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-list/ccm%v/identifier", predicates))
+					removePathsCcmServers = append(removePathsCcmServers, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-list/ccm%v/identifier", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-list/ccm%v", predicates))
+			removePathsCcmServers = append(removePathsCcmServers, fmt.Sprintf(state.getXPath()+"/sccp/sccp-ccm-list/ccm%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCcmServers)
 	if !state.IpPrecedence.IsNull() && data.IpPrecedence.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sccp/ip/precedence")
 	}
@@ -588,6 +592,7 @@ func (data *SCCP) addDeletedItemsXML(ctx context.Context, state SCCP, body strin
 
 func (data *SCCP) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsCcmGroups := make([]string, 0, len(data.CcmGroups))
 	for i := range data.CcmGroups {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.CcmGroups[i].GroupId.ValueInt64(), 10)}
@@ -596,8 +601,10 @@ func (data *SCCP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v", predicates))
+		removePathsCcmGroups = append(removePathsCcmGroups, fmt.Sprintf(data.getXPath()+"/sccp/sccp-ccm-group-list/ccm/group%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCcmGroups)
+	removePathsCcmServers := make([]string, 0, len(data.CcmServers))
 	for i := range data.CcmServers {
 		keys := [...]string{"host"}
 		keyValues := [...]string{data.CcmServers[i].Host.ValueString()}
@@ -606,8 +613,9 @@ func (data *SCCP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/sccp/sccp-ccm-list/ccm%v", predicates))
+		removePathsCcmServers = append(removePathsCcmServers, fmt.Sprintf(data.getXPath()+"/sccp/sccp-ccm-list/ccm%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCcmServers)
 	if !data.IpPrecedence.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sccp/ip/precedence")
 	}

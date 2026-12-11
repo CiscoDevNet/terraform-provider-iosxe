@@ -183,6 +183,7 @@ func (data *WirelessAPTagSourcePriorityData) fromBodyXML(ctx context.Context, re
 
 func (data *WirelessAPTagSourcePriority) addDeletedItemsXML(ctx context.Context, state WirelessAPTagSourcePriority, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsPriorities []string
 	for i := range state.Priorities {
 		stateKeys := [...]string{"priority"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Priorities[i].Priority.ValueInt64(), 10)}
@@ -207,15 +208,16 @@ func (data *WirelessAPTagSourcePriority) addDeletedItemsXML(ctx context.Context,
 			}
 			if found {
 				if !state.Priorities[i].Source.IsNull() && data.Priorities[j].Source.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/tag-source-priority-config%v/tag-src", predicates))
+					removePathsPriorities = append(removePathsPriorities, fmt.Sprintf(state.getXPath()+"/tag-source-priority-config%v/tag-src", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/tag-source-priority-config%v", predicates))
+			removePathsPriorities = append(removePathsPriorities, fmt.Sprintf(state.getXPath()+"/tag-source-priority-config%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPriorities)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -227,6 +229,7 @@ func (data *WirelessAPTagSourcePriority) addDeletedItemsXML(ctx context.Context,
 
 func (data *WirelessAPTagSourcePriority) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsPriorities := make([]string, 0, len(data.Priorities))
 	for i := range data.Priorities {
 		keys := [...]string{"priority"}
 		keyValues := [...]string{strconv.FormatInt(data.Priorities[i].Priority.ValueInt64(), 10)}
@@ -235,8 +238,9 @@ func (data *WirelessAPTagSourcePriority) addDeletePathsXML(ctx context.Context, 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/tag-source-priority-config%v", predicates))
+		removePathsPriorities = append(removePathsPriorities, fmt.Sprintf(data.getXPath()+"/tag-source-priority-config%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPriorities)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
