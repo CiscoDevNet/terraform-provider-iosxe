@@ -33,6 +33,7 @@ import (
 func TestAccDataSourceIosxeCryptoIPSecTransformSet(t *testing.T) {
 	var checks []resource.TestCheckFunc
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ipsec_transform_set.test", "esp", "esp-aes"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ipsec_transform_set.test", "key_bit", "256"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ipsec_transform_set.test", "esp_hmac", "esp-sha-hmac"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ipsec_transform_set.test", "mode_tunnel", "true"))
 	resource.Test(t, resource.TestCase{
@@ -58,6 +59,7 @@ func testAccDataSourceIosxeCryptoIPSecTransformSetConfig() string {
 	config := `resource "iosxe_crypto_ipsec_transform_set" "test" {` + "\n"
 	config += `	name = "TEST"` + "\n"
 	config += `	esp = "esp-aes"` + "\n"
+	config += `	key_bit = "256"` + "\n"
 	config += `	esp_hmac = "esp-sha-hmac"` + "\n"
 	config += `	mode_tunnel = true` + "\n"
 	config += `}` + "\n"

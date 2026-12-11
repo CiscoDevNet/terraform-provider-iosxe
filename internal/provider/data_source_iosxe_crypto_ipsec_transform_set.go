@@ -76,8 +76,12 @@ func (d *CryptoIPSecTransformSetDataSource) Schema(ctx context.Context, req data
 				MarkdownDescription: "",
 				Computed:            true,
 			},
+			"key_bit": schema.StringAttribute{
+				MarkdownDescription: "Key size in bits for `esp-aes`, `esp-gcm` and `esp-gmac` (`esp-aes 256`). The device uses 128 bits when it is not set. Not allowed with `esp-3des`, `esp-des`, `esp-null`, `esp-seal`, `esp-192-aes` and `esp-256-aes`",
+				Computed:            true,
+			},
 			"esp_hmac": schema.StringAttribute{
-				MarkdownDescription: "",
+				MarkdownDescription: "ESP authentication transform. Not allowed with `esp-gcm` and `esp-gmac`",
 				Computed:            true,
 			},
 			"mode_tunnel": schema.BoolAttribute{
