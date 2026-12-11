@@ -9,6 +9,7 @@ description: |-
 
 ## Unreleased
 
+- Add `key_bit` attribute (`crypto ipsec transform-set <name> esp-aes 256`) to `iosxe_crypto_ipsec_transform_set` resource and data source, the key size of `esp-aes`, `esp-gcm` and `esp-gmac`. Make `esp_hmac` optional, as IOS-XE does not allow it with `esp-gcm` and `esp-gmac`
 - Add `nhrp` attribute (`mpls nhrp`) to `iosxe_interface_mpls` resource and data source. IOS-XE refuses `mpls nhrp` in the same edit that adds `ip nhrp network-id`, so `mpls_nhrp` of `iosxe_interface_tunnel` cannot be set in the apply that adds `ip_nhrp_network_id`; with `iosxe_interface_mpls` depending on the tunnel, `mpls nhrp` is written in a separate edit and both apply in one run
 - Correct the `iosxe_interface_tunnel` and `iosxe_interface_tunnels` resource note and document `mpls_nhrp`: `mpls nhrp` requires `ip_nhrp_network_id`, not GRE multipoint mode, `tunnel_key` is not affected, and a second apply does not help while the network ID is not on the device
 - Fix removing `ip_router_isis` from `iosxe_interface_loopback`, `iosxe_interface_tunnel`, `iosxe_interface_vlan`, `iosxe_interface_port_channel` and `iosxe_interface_port_channel_subinterface` and their bulk resources. The provider deleted only the `isis/tag` leaf, and the device refused the empty `ip/router/isis` container left behind with "router isis must be configured first". It now deletes the container, as `iosxe_interface_ethernet` already does
