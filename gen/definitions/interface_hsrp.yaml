@@ -91,7 +91,7 @@ attributes:
       - yang_name: authentication/auth/word
         xpath: authentication/word
         tf_name: authentication_word
-        description: Authentication word (plain text)
+        description: Plain text authentication string (`standby <group> authentication <string>`). Prefer it to `authentication_text`, as it is the form that reads back unchanged after the device rebuilds its NETCONF datastore from the running configuration
         type: String
         sensitive: true
         example: SECRET123
@@ -100,7 +100,7 @@ attributes:
       - yang_name: authentication/auth/text
         xpath: authentication/text
         tf_name: authentication_text
-        description: Plain text authentication string
+        description: Plain text authentication string (`standby <group> authentication text <string>`). The device shows it in the running configuration as `standby <group> authentication <string>`, so once it rebuilds its NETCONF datastore from the running configuration (after a `sync-from` or a `configure replace`, for example) the string is stored as `authentication_word`, and the next plan adds `authentication_text` again. Use `authentication_word` instead
         type: String
         sensitive: true
         example: MySecret
