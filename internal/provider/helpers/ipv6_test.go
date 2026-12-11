@@ -105,6 +105,71 @@ func TestNormalizeIPv6Address(t *testing.T) {
 			input:    "10.0.0.0/8",
 			expected: "10.0.0.0/8",
 		},
+		{
+			name:     "IPv4 CIDR with host bits passthrough",
+			input:    "10.0.0.1/8",
+			expected: "10.0.0.1/8",
+		},
+		{
+			name:     "IPv4-mapped uppercase",
+			input:    "::FFFF:FFFF:FFFF",
+			expected: "::ffff:255.255.255.255",
+		},
+		{
+			name:     "IPv4-mapped already canonical",
+			input:    "::ffff:255.255.255.255",
+			expected: "::ffff:255.255.255.255",
+		},
+		{
+			name:     "IPv4-mapped dotted uppercase",
+			input:    "::FFFF:10.0.0.1",
+			expected: "::ffff:10.0.0.1",
+		},
+		{
+			name:     "IPv4-mapped zero",
+			input:    "::ffff:0:0",
+			expected: "::ffff:0.0.0.0",
+		},
+		{
+			name:     "IPv4-mapped expanded",
+			input:    "0000:0000:0000:0000:0000:FFFF:0A00:0001",
+			expected: "::ffff:10.0.0.1",
+		},
+		{
+			name:     "IPv4-compatible stays IPv6",
+			input:    "::A00:1",
+			expected: "::a00:1",
+		},
+		{
+			name:     "wildcard with all low bits",
+			input:    "::FFFF:FFFF:FFFF:FFFF",
+			expected: "::ffff:ffff:ffff:ffff",
+		},
+		{
+			name:     "IPv4-mapped CIDR",
+			input:    "::FFFF:0:0/96",
+			expected: "::ffff:0.0.0.0/96",
+		},
+		{
+			name:     "IPv4-mapped CIDR longer prefix",
+			input:    "::ffff:a00:0/104",
+			expected: "::ffff:10.0.0.0/104",
+		},
+		{
+			name:     "IPv4-mapped CIDR with host bits",
+			input:    "::FFFF:10.0.0.1/104",
+			expected: "::ffff:10.0.0.1/104",
+		},
+		{
+			name:     "default route",
+			input:    "::/0",
+			expected: "::/0",
+		},
+		{
+			name:     "CIDR invalid passthrough",
+			input:    "2001:DB8::/129",
+			expected: "2001:DB8::/129",
+		},
 	}
 
 	for _, tt := range tests {
