@@ -50,12 +50,9 @@ func NormalizeIPv6Address(val string) string {
 		if !ip.Equal(network.IP) {
 			return formatIPv6(ip) + "/" + prefix
 		}
-		// Pure network prefix. For an IPv4-mapped prefix, net.ParseCIDR returns a
-		// 4-byte network and a mask relative to IPv4, so add the 96 mapped bits back.
-		ones, bits := network.Mask.Size()
-		if bits == 8*net.IPv4len {
-			ones += 8 * (net.IPv6len - net.IPv4len)
-		}
+		// Pure network prefix. net.IPNet.String prints an IPv4-mapped network as IPv4
+		// with its mask cut to 32 bits, so format it here.
+		ones, _ := network.Mask.Size()
 		return formatIPv6(network.IP) + "/" + strconv.Itoa(ones)
 	}
 
