@@ -38,7 +38,6 @@ data "iosxe_snmp_server" "example" {
 - `enable_traps_alarm_type` (String)
 - `enable_traps_auth_framework_sec_violation` (Boolean)
 - `enable_traps_bfd` (Boolean)
-- `enable_traps_bgp` (Boolean) Allow BGP state change traps (OBSOLETE)
 - `enable_traps_bgp_cbgp2` (Boolean) Enable BGP MIBv2 traps
 - `enable_traps_bgp_cbgp2_state_changes` (List of String)
 - `enable_traps_bgp_cbgp2_threshold_prefix` (Boolean) CISCO specific trap for prefix threshold events
@@ -49,7 +48,6 @@ data "iosxe_snmp_server" "example" {
 - `enable_traps_call_home_message_send_fail` (Boolean)
 - `enable_traps_call_home_server_fail` (Boolean)
 - `enable_traps_casa` (Boolean) Enable SNMP casa traps
-- `enable_traps_cbgp2` (Boolean) Enable BGP MIBv2 traps (OBSOLETE - please use snmp configuration in Cisco-IOS-XE-bgp.yang)
 - `enable_traps_cef_inconsistency` (Boolean)
 - `enable_traps_cef_peer_fib_state_change` (Boolean)
 - `enable_traps_cef_peer_state_change` (Boolean)

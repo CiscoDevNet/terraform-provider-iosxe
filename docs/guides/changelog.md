@@ -9,6 +9,7 @@ description: |-
 
 ## Unreleased
 
+- BREAKING CHANGE: Remove `enable_traps_bgp` and `enable_traps_cbgp2` from `iosxe_snmp_server` resource and data source. They wrote `snmp-server/enable/traps/bgp` and `traps/bgp-traps/cbgp2`, which are obsolete in IOS-XE 17.15.1 and later, so the device rejects them. Use `enable_traps_bgp_cbgp2_state_changes` and `enable_traps_bgp_cbgp2_threshold_prefix` (`Cisco-IOS-XE-bgp:bgp-v2/cbgp2`) instead
 - Fix `tunnel_mode_ipsec_ipv4` of `iosxe_interface_tunnel` and `iosxe_interface_tunnels`, which made the NETCONF server of IOS-XE 17.15.1a stop responding when the attribute was removed or set to `false`, or the resource was destroyed with `delete_mode = "attributes"`. The attribute now uses the `tunnel/mode/ipsec/ipv4-mode` YANG node instead of the deprecated `tunnel/mode/ipsec/ipv4`
 - Fix the example of `standby_list.mac_address` of `iosxe_interface_hsrp`, which was a reserved HSRP virtual MAC address that the device refuses, and document that it cannot be combined with `use_bia`
 - Add the `normalize` definition option to the generator (`ipv6` or `mac`), which replaces `normalize_ipv6`. It applies the same normalization on every code path: plan comparison, XPath and import ID construction, resource refresh, list key matching and the generated tests. Code generation now fails for a MAC address attribute that neither sets `normalize: mac` nor restricts the case with `string_patterns`
