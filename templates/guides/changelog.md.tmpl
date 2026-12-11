@@ -9,6 +9,7 @@ description: |-
 
 ## Unreleased
 
+- Fix removing `ip_router_isis` from `iosxe_interface_loopback`, `iosxe_interface_tunnel`, `iosxe_interface_vlan`, `iosxe_interface_port_channel` and `iosxe_interface_port_channel_subinterface` and their bulk resources. The provider deleted only the `isis/tag` leaf, and the device refused the empty `ip/router/isis` container left behind with "router isis must be configured first". It now deletes the container, as `iosxe_interface_ethernet` already does
 - Fix `tunnel_mode_ipsec_ipv4` of `iosxe_interface_tunnel` and `iosxe_interface_tunnels`, which made the NETCONF server of IOS-XE 17.15.1a stop responding when the attribute was removed or set to `false`, or the resource was destroyed with `delete_mode = "attributes"`. The attribute now uses the `tunnel/mode/ipsec/ipv4-mode` YANG node instead of the deprecated `tunnel/mode/ipsec/ipv4`
 - Fix the example of `standby_list.mac_address` of `iosxe_interface_hsrp`, which was a reserved HSRP virtual MAC address that the device refuses, and document that it cannot be combined with `use_bia`
 - Add the `normalize` definition option to the generator (`ipv6` or `mac`), which replaces `normalize_ipv6`. It applies the same normalization on every code path: plan comparison, XPath and import ID construction, resource refresh, list key matching and the generated tests. Code generation now fails for a MAC address attribute that neither sets `normalize: mac` nor restricts the case with `string_patterns`
