@@ -230,16 +230,12 @@ func (data CryptoIKEv2Profile) addToBodyXML(ctx context.Context, config CryptoIK
 	if !data.MatchIdentityRemoteIpv6Prefixes.IsNull() && !data.MatchIdentityRemoteIpv6Prefixes.IsUnknown() {
 		var values []string
 		data.MatchIdentityRemoteIpv6Prefixes.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/identity/remote/address/ipv6-prefix", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/identity/remote/address/ipv6-prefix", values)
 	}
 	if !data.MatchIdentityRemoteKeys.IsNull() && !data.MatchIdentityRemoteKeys.IsUnknown() {
 		var values []string
 		data.MatchIdentityRemoteKeys.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/identity/remote/key-ids", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/identity/remote/key-ids", values)
 	}
 	if !data.KeyringLocal.IsNull() && !data.KeyringLocal.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/keyring/local/name", data.KeyringLocal.ValueString())
@@ -304,9 +300,7 @@ func (data CryptoIKEv2Profile) addToBodyXML(ctx context.Context, config CryptoIK
 	if !data.MatchCertificateMaps.IsNull() && !data.MatchCertificateMaps.IsUnknown() {
 		var values []string
 		data.MatchCertificateMaps.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/certificate-map", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/certificate-map", values)
 	}
 	if len(data.PkiTrustpoints) > 0 {
 		PkiTrustpointsFragments := make([]string, 0, len(data.PkiTrustpoints))

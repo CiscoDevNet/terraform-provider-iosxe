@@ -295,9 +295,7 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 			if !item.TransportOutput.IsNull() && !item.TransportOutput.IsUnknown() {
 				var values []string
 				item.TransportOutput.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "transport/output/output", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "transport/output/output", values)
 			}
 			ConsoleFragments = append(ConsoleFragments, cBody.Res())
 		}
@@ -397,9 +395,7 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 			if !item.TransportInput.IsNull() && !item.TransportInput.IsUnknown() {
 				var values []string
 				item.TransportInput.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "transport/input/input", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "transport/input/input", values)
 			}
 			if !item.Monitor.IsNull() && !item.Monitor.IsUnknown() {
 				if item.Monitor.ValueBool() {
@@ -438,9 +434,7 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 			if !item.TransportOutput.IsNull() && !item.TransportOutput.IsUnknown() {
 				var values []string
 				item.TransportOutput.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "transport/output/output", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "transport/output/output", values)
 			}
 			VtyFragments = append(VtyFragments, cBody.Res())
 		}

@@ -127,16 +127,12 @@ func (data LLDP) addToBodyXML(ctx context.Context, config LLDP, body netconf.Bod
 	if !data.Ipv4ManagementAddresses.IsNull() && !data.Ipv4ManagementAddresses.IsUnknown() {
 		var values []string
 		data.Ipv4ManagementAddresses.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/management-address/ipv4", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/management-address/ipv4", values)
 	}
 	if !data.Ipv6ManagementAddresses.IsNull() && !data.Ipv6ManagementAddresses.IsUnknown() {
 		var values []string
 		data.Ipv6ManagementAddresses.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/management-address/ipv6", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/management-address/ipv6", values)
 	}
 	if len(data.SystemNames) > 0 {
 		SystemNamesFragments := make([]string, 0, len(data.SystemNames))

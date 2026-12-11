@@ -98,16 +98,12 @@ func (data CommunityListStandard) addToBodyXML(ctx context.Context, config Commu
 	if !data.DenyEntries.IsNull() && !data.DenyEntries.IsUnknown() {
 		var values []string
 		data.DenyEntries.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/deny/deny-list", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/deny/deny-list", values)
 	}
 	if !data.PermitEntries.IsNull() && !data.PermitEntries.IsUnknown() {
 		var values []string
 		data.PermitEntries.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/permit/permit-list", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/permit/permit-list", values)
 	}
 	return body
 }

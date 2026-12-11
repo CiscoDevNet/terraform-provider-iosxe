@@ -292,16 +292,12 @@ func (data CTS) addToBodyXML(ctx context.Context, config CTS, body netconf.Body)
 	if !data.RoleBasedEnforcementVlanLists.IsNull() && !data.RoleBasedEnforcementVlanLists.IsUnknown() {
 		var values []int
 		data.RoleBasedEnforcementVlanLists.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:role-based/enforcement/vlan-lists", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-cts:role-based/enforcement/vlan-lists", values)
 	}
 	if !data.RoleBasedPermissionsDefaultAclName.IsNull() && !data.RoleBasedPermissionsDefaultAclName.IsUnknown() {
 		var values []string
 		data.RoleBasedPermissionsDefaultAclName.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:role-based/permissions/default/ACL-name-new", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-cts:role-based/permissions/default/ACL-name-new", values)
 	}
 	return body
 }

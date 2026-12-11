@@ -336,37 +336,27 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.MatchInterfaces.IsNull() && !item.MatchInterfaces.IsUnknown() {
 				var values []string
 				item.MatchInterfaces.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/interface/interface", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/interface/interface", values)
 			}
 			if !item.MatchIpAddressAccessLists.IsNull() && !item.MatchIpAddressAccessLists.IsUnknown() {
 				var values []string
 				item.MatchIpAddressAccessLists.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/ip/address/access-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/ip/address/access-list", values)
 			}
 			if !item.MatchIpAddressPrefixLists.IsNull() && !item.MatchIpAddressPrefixLists.IsUnknown() {
 				var values []string
 				item.MatchIpAddressPrefixLists.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/ip/address/prefix-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/ip/address/prefix-list", values)
 			}
 			if !item.MatchIpNextHopAccessLists.IsNull() && !item.MatchIpNextHopAccessLists.IsUnknown() {
 				var values []string
 				item.MatchIpNextHopAccessLists.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/ip/next-hop/access-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/ip/next-hop/access-list", values)
 			}
 			if !item.MatchIpNextHopPrefixLists.IsNull() && !item.MatchIpNextHopPrefixLists.IsUnknown() {
 				var values []string
 				item.MatchIpNextHopPrefixLists.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/ip/next-hop/prefix-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/ip/next-hop/prefix-list", values)
 			}
 			if !item.MatchIpv6AddressAccessLists.IsNull() && !item.MatchIpv6AddressAccessLists.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "match/ipv6/address/access-list", item.MatchIpv6AddressAccessLists.ValueString())
@@ -439,9 +429,7 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.MatchSourceProtocolBgp.IsNull() && !item.MatchSourceProtocolBgp.IsUnknown() {
 				var values []string
 				item.MatchSourceProtocolBgp.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/source-protocol/bgp", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/source-protocol/bgp", values)
 			}
 			if !item.MatchSourceProtocolConnected.IsNull() && !item.MatchSourceProtocolConnected.IsUnknown() {
 				if item.MatchSourceProtocolConnected.ValueBool() {
@@ -453,9 +441,7 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.MatchSourceProtocolEigrp.IsNull() && !item.MatchSourceProtocolEigrp.IsUnknown() {
 				var values []string
 				item.MatchSourceProtocolEigrp.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/source-protocol/eigrp", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/source-protocol/eigrp", values)
 			}
 			if !item.MatchSourceProtocolIsis.IsNull() && !item.MatchSourceProtocolIsis.IsUnknown() {
 				if item.MatchSourceProtocolIsis.ValueBool() {
@@ -474,16 +460,12 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.MatchSourceProtocolOspf.IsNull() && !item.MatchSourceProtocolOspf.IsUnknown() {
 				var values []string
 				item.MatchSourceProtocolOspf.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/source-protocol/ospf", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/source-protocol/ospf", values)
 			}
 			if !item.MatchSourceProtocolOspfv3.IsNull() && !item.MatchSourceProtocolOspfv3.IsUnknown() {
 				var values []string
 				item.MatchSourceProtocolOspfv3.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/source-protocol/ospfv3", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/source-protocol/ospfv3", values)
 			}
 			if !item.MatchSourceProtocolRip.IsNull() && !item.MatchSourceProtocolRip.IsUnknown() {
 				if item.MatchSourceProtocolRip.ValueBool() {
@@ -502,9 +484,7 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.MatchTags.IsNull() && !item.MatchTags.IsUnknown() {
 				var values []int
 				item.MatchTags.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/tag/tag_value", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/tag/tag_value", values)
 			}
 			if !item.MatchTrack.IsNull() && !item.MatchTrack.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "match/track", strconv.FormatInt(item.MatchTrack.ValueInt64(), 10))
@@ -512,30 +492,22 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.MatchAsPathsLegacy.IsNull() && !item.MatchAsPathsLegacy.IsUnknown() {
 				var values []int
 				item.MatchAsPathsLegacy.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/as-path/access-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/as-path/access-list", values)
 			}
 			if !item.MatchLocalPreferencesLegacy.IsNull() && !item.MatchLocalPreferencesLegacy.IsUnknown() {
 				var values []int
 				item.MatchLocalPreferencesLegacy.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/local-preference/values", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/local-preference/values", values)
 			}
 			if !item.MatchAsPaths.IsNull() && !item.MatchAsPaths.IsUnknown() {
 				var values []int
 				item.MatchAsPaths.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/as-path/access-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/as-path/access-list", values)
 			}
 			if !item.MatchCommunityLists.IsNull() && !item.MatchCommunityLists.IsUnknown() {
 				var values []string
 				item.MatchCommunityLists.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/community-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/community-list", values)
 			}
 			if !item.MatchCommunityListExactMatch.IsNull() && !item.MatchCommunityListExactMatch.IsUnknown() {
 				if item.MatchCommunityListExactMatch.ValueBool() {
@@ -547,23 +519,17 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.MatchExtcommunityLists.IsNull() && !item.MatchExtcommunityLists.IsUnknown() {
 				var values []string
 				item.MatchExtcommunityLists.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/extcommunity/extcommunity-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/extcommunity/extcommunity-list", values)
 			}
 			if !item.MatchLocalPreferences.IsNull() && !item.MatchLocalPreferences.IsUnknown() {
 				var values []int
 				item.MatchLocalPreferences.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/local-preference/values", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/local-preference/values", values)
 			}
 			if !item.SetDefaultInterfaces.IsNull() && !item.SetDefaultInterfaces.IsUnknown() {
 				var values []string
 				item.SetDefaultInterfaces.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/default/interface-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/default/interface-list", values)
 			}
 			if !item.SetGlobal.IsNull() && !item.SetGlobal.IsUnknown() {
 				if item.SetGlobal.ValueBool() {
@@ -575,9 +541,7 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.SetInterfaces.IsNull() && !item.SetInterfaces.IsUnknown() {
 				var values []string
 				item.SetInterfaces.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/interface-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/interface-list", values)
 			}
 			if !item.SetIpAddress.IsNull() && !item.SetIpAddress.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "set/ip/address/prefix-list", item.SetIpAddress.ValueString())
@@ -585,30 +549,22 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.SetIpDefaultGlobalNextHopAddress.IsNull() && !item.SetIpDefaultGlobalNextHopAddress.IsUnknown() {
 				var values []string
 				item.SetIpDefaultGlobalNextHopAddress.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/ip/default/global/next-hop/address", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/ip/default/global/next-hop/address", values)
 			}
 			if !item.SetIpDefaultNextHopAddress.IsNull() && !item.SetIpDefaultNextHopAddress.IsUnknown() {
 				var values []string
 				item.SetIpDefaultNextHopAddress.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/ip/default/next-hop/address", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/ip/default/next-hop/address", values)
 			}
 			if !item.SetIpGlobalNextHopAddress.IsNull() && !item.SetIpGlobalNextHopAddress.IsUnknown() {
 				var values []string
 				item.SetIpGlobalNextHopAddress.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/ip/global/next-hop/address", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/ip/global/next-hop/address", values)
 			}
 			if !item.SetIpNextHopAddress.IsNull() && !item.SetIpNextHopAddress.IsUnknown() {
 				var values []string
 				item.SetIpNextHopAddress.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/ip/next-hop/address", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/ip/next-hop/address", values)
 			}
 			if !item.SetIpNextHopSelf.IsNull() && !item.SetIpNextHopSelf.IsUnknown() {
 				if item.SetIpNextHopSelf.ValueBool() {
@@ -630,9 +586,7 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.SetIpv6Address.IsNull() && !item.SetIpv6Address.IsUnknown() {
 				var values []string
 				item.SetIpv6Address.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/ipv6/address/prefix-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/ipv6/address/prefix-list", values)
 			}
 			if !item.SetIpv6DefaultGlobalNextHop.IsNull() && !item.SetIpv6DefaultGlobalNextHop.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "set/ipv6/default/global/next-hop", item.SetIpv6DefaultGlobalNextHop.ValueString())
@@ -640,16 +594,12 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.SetIpv6DefaultNextHop.IsNull() && !item.SetIpv6DefaultNextHop.IsUnknown() {
 				var values []string
 				item.SetIpv6DefaultNextHop.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/ipv6/default/next-hop/ipv6", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/ipv6/default/next-hop/ipv6", values)
 			}
 			if !item.SetIpv6NextHop.IsNull() && !item.SetIpv6NextHop.IsUnknown() {
 				var values []string
 				item.SetIpv6NextHop.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/ipv6/next-hop/ipv6", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/ipv6/next-hop/ipv6", values)
 			}
 			if !item.SetLevel1.IsNull() && !item.SetLevel1.IsUnknown() {
 				if item.SetLevel1.ValueBool() {
@@ -715,9 +665,7 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.SetExtcomunityRtLegacy.IsNull() && !item.SetExtcomunityRtLegacy.IsUnknown() {
 				var values []string
 				item.SetExtcomunityRtLegacy.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/extcommunity/rt/asn-nn", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/extcommunity/rt/asn-nn", values)
 			}
 			if !item.SetExtcomunitySooLegacy.IsNull() && !item.SetExtcomunitySooLegacy.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "set/extcommunity/soo/asn-nn", item.SetExtcomunitySooLegacy.ValueString())
@@ -772,9 +720,7 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.SetCommunities.IsNull() && !item.SetCommunities.IsUnknown() {
 				var values []string
 				item.SetCommunities.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known/community-list-v2", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known/community-list-v2", values)
 			}
 			if !item.SetCommunitiesAdditive.IsNull() && !item.SetCommunitiesAdditive.IsUnknown() {
 				if item.SetCommunitiesAdditive.ValueBool() {
@@ -802,9 +748,7 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 			if !item.SetExtcomunityRt.IsNull() && !item.SetExtcomunityRt.IsUnknown() {
 				var values []string
 				item.SetExtcomunityRt.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/rt/asn-nn", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/rt/asn-nn", values)
 			}
 			if !item.SetExtcomunitySoo.IsNull() && !item.SetExtcomunitySoo.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/soo/asn-nn", item.SetExtcomunitySoo.ValueString())

@@ -151,9 +151,7 @@ func (data CryptoPKI) addToBodyXML(ctx context.Context, config CryptoPKI, body n
 			if !item.RevocationCheck.IsNull() && !item.RevocationCheck.IsUnknown() {
 				var values []string
 				item.RevocationCheck.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "revocation-check", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "revocation-check", values)
 			}
 			if !item.SubjectName.IsNull() && !item.SubjectName.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "subject-name", item.SubjectName.ValueString())
