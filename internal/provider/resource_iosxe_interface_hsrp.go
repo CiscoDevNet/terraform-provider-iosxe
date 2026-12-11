@@ -188,7 +188,7 @@ func (r *InterfaceHSRPResource) Schema(ctx context.Context, req resource.SchemaR
 							},
 						},
 						"authentication_word": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Authentication word (plain text)").String,
+							MarkdownDescription: helpers.NewAttributeDescription("Plain text authentication string (`standby <group> authentication <string>`). Prefer it to `authentication_text`, as it is the form that reads back unchanged after the device rebuilds its NETCONF datastore from the running configuration").String,
 							Optional:            true,
 							Sensitive:           true,
 						},
@@ -202,7 +202,7 @@ func (r *InterfaceHSRPResource) Schema(ctx context.Context, req resource.SchemaR
 							Optional:            true,
 						},
 						"authentication_text": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Plain text authentication string").String,
+							MarkdownDescription: helpers.NewAttributeDescription("Plain text authentication string (`standby <group> authentication text <string>`). The device shows it in the running configuration as `standby <group> authentication <string>`, so once it rebuilds its NETCONF datastore from the running configuration (after a `sync-from` or a `configure replace`, for example) the string is stored as `authentication_word`, and the next plan adds `authentication_text` again. Use `authentication_word` instead").String,
 							Optional:            true,
 							Sensitive:           true,
 						},
