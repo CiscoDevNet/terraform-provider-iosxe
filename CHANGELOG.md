@@ -1,3 +1,7 @@
+## Unreleased
+
+- Fix `iosxe_yang` reading every item of a list back as the first item when the list has more than one, which showed a change on every plan for the other items. Reading large lists is also faster: 500 items took over 2 minutes and now take a few milliseconds
+
 ## 1.3.0
 
 - BREAKING CHANGE: `groups.v3_security` of `iosxe_snmp_server` resource and data source now uses the `security-level-list-config` YANG list, and the new `groups.v3_security_context` list uses `security-level-list-context`. `v3_security.context_node` is removed; configure security levels with a context in `v3_security_context` (`security_level` and `context`). IOS-XE 17.15 deprecates the `security-level-list` YANG list the attribute used, and the device no longer returns `access-config` there, so `access_acl_name`, `access_standard_acl` and `access_ipv6_acl` showed a change on every plan
