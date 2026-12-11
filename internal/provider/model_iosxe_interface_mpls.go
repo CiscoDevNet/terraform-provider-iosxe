@@ -43,6 +43,7 @@ type InterfaceMPLS struct {
 	Name       types.String `tfsdk:"name"`
 	Ip         types.Bool   `tfsdk:"ip"`
 	Mtu        types.String `tfsdk:"mtu"`
+	Nhrp       types.Bool   `tfsdk:"nhrp"`
 }
 
 type InterfaceMPLSData struct {
@@ -52,6 +53,7 @@ type InterfaceMPLSData struct {
 	Name   types.String `tfsdk:"name"`
 	Ip     types.Bool   `tfsdk:"ip"`
 	Mtu    types.String `tfsdk:"mtu"`
+	Nhrp   types.Bool   `tfsdk:"nhrp"`
 }
 
 // End of section. //template:end types
@@ -105,6 +107,13 @@ func (data InterfaceMPLS) addToBodyXML(ctx context.Context, config InterfaceMPLS
 	if !data.Mtu.IsNull() && !data.Mtu.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-mpls:mtu", data.Mtu.ValueString())
 	}
+	if !data.Nhrp.IsNull() && !data.Nhrp.IsUnknown() {
+		if data.Nhrp.ValueBool() {
+			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-mpls:nhrp", "")
+		} else {
+			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-mpls:nhrp")
+		}
+	}
 	return body
 }
 
@@ -127,6 +136,15 @@ func (data *InterfaceMPLS) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Mtu = types.StringNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-mpls:nhrp"); !data.Nhrp.IsNull() {
+		if value.Exists() {
+			data.Nhrp = types.BoolValue(true)
+		} else {
+			data.Nhrp = types.BoolValue(false)
+		}
+	} else {
+		data.Nhrp = types.BoolNull()
+	}
 }
 
 // End of section. //template:end updateFromBodyXML
@@ -141,6 +159,11 @@ func (data *InterfaceMPLS) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-mpls:mtu"); value.Exists() {
 		data.Mtu = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-mpls:nhrp"); value.Exists() {
+		data.Nhrp = types.BoolValue(true)
+	} else {
+		data.Nhrp = types.BoolValue(false)
 	}
 }
 
@@ -157,6 +180,11 @@ func (data *InterfaceMPLSData) fromBodyXML(ctx context.Context, res xmldot.Resul
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-mpls:mtu"); value.Exists() {
 		data.Mtu = types.StringValue(value.String())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-mpls:nhrp"); value.Exists() {
+		data.Nhrp = types.BoolValue(true)
+	} else {
+		data.Nhrp = types.BoolValue(false)
+	}
 }
 
 // End of section. //template:end fromBodyDataXML
@@ -165,6 +193,9 @@ func (data *InterfaceMPLSData) fromBodyXML(ctx context.Context, res xmldot.Resul
 
 func (data *InterfaceMPLS) addDeletedItemsXML(ctx context.Context, state InterfaceMPLS, body string) string {
 	b := netconf.NewBody(body)
+	if !state.Nhrp.IsNull() && data.Nhrp.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-mpls:nhrp")
+	}
 	if !state.Mtu.IsNull() && data.Mtu.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-mpls:mtu")
 	}
@@ -182,6 +213,9 @@ func (data *InterfaceMPLS) addDeletedItemsXML(ctx context.Context, state Interfa
 
 func (data *InterfaceMPLS) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	if !data.Nhrp.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-mpls:nhrp")
+	}
 	if !data.Mtu.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-mpls:mtu")
 	}

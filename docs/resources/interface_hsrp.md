@@ -104,10 +104,10 @@ Required:
 
 Optional:
 
-- `authentication_text` (String, Sensitive) Plain text authentication string
+- `authentication_text` (String, Sensitive) Plain text authentication string (`standby <group> authentication text <string>`). The device shows it in the running configuration as `standby <group> authentication <string>`, so once it rebuilds its NETCONF datastore from the running configuration (after a `sync-from` or a `configure replace`, for example) the string is stored as `authentication_word`, and the next plan adds `authentication_text` again. Use `authentication_word` instead
 - `authentication_text_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The write-only value of the attribute.
 - `authentication_text_wo_version` (Number) The write-only version of the attribute.
-- `authentication_word` (String, Sensitive) Authentication word (plain text)
+- `authentication_word` (String, Sensitive) Plain text authentication string (`standby <group> authentication <string>`). Prefer it to `authentication_text`, as it is the form that reads back unchanged after the device rebuilds its NETCONF datastore from the running configuration
 - `authentication_word_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The write-only value of the attribute.
 - `authentication_word_wo_version` (Number) The write-only version of the attribute.
 - `follow` (String) Name of HSRP group to follow
@@ -169,10 +169,9 @@ Required:
 
 Optional:
 
-- `decrement` (Number) Priority decrement
+- `decrement` (Number) Priority decrement. The device decrements by 10 when neither `decrement` nor `shutdown` is set. Cannot be combined with `shutdown`
   - Range: `1`-`255`
-  - Default value: `10`
-- `shutdown` (Boolean) Shutdown group when tracked object goes down
+- `shutdown` (Boolean) Shutdown group when tracked object goes down. Cannot be combined with `decrement`. The device refuses to change an existing track between `decrement` and `shutdown`, so remove the track and add it again in a later apply
 
 ## Import
 

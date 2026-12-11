@@ -126,12 +126,12 @@ func (d *InterfaceHSRPDataSource) Schema(ctx context.Context, req datasource.Sch
 							Computed:            true,
 						},
 						"authentication_word": schema.StringAttribute{
-							MarkdownDescription: "Authentication word (plain text)",
+							MarkdownDescription: "Plain text authentication string (`standby <group> authentication <string>`). Prefer it to `authentication_text`, as it is the form that reads back unchanged after the device rebuilds its NETCONF datastore from the running configuration",
 							Computed:            true,
 							Sensitive:           true,
 						},
 						"authentication_text": schema.StringAttribute{
-							MarkdownDescription: "Plain text authentication string",
+							MarkdownDescription: "Plain text authentication string (`standby <group> authentication text <string>`). The device shows it in the running configuration as `standby <group> authentication <string>`, so once it rebuilds its NETCONF datastore from the running configuration (after a `sync-from` or a `configure replace`, for example) the string is stored as `authentication_word`, and the next plan adds `authentication_text` again. Use `authentication_word` instead",
 							Computed:            true,
 							Sensitive:           true,
 						},
@@ -233,11 +233,11 @@ func (d *InterfaceHSRPDataSource) Schema(ctx context.Context, req datasource.Sch
 										Computed:            true,
 									},
 									"decrement": schema.Int64Attribute{
-										MarkdownDescription: "Priority decrement",
+										MarkdownDescription: "Priority decrement. The device decrements by 10 when neither `decrement` nor `shutdown` is set. Cannot be combined with `shutdown`",
 										Computed:            true,
 									},
 									"shutdown": schema.BoolAttribute{
-										MarkdownDescription: "Shutdown group when tracked object goes down",
+										MarkdownDescription: "Shutdown group when tracked object goes down. Cannot be combined with `decrement`. The device refuses to change an existing track between `decrement` and `shutdown`, so remove the track and add it again in a later apply",
 										Computed:            true,
 									},
 								},
