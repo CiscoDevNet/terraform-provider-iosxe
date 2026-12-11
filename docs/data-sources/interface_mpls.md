@@ -36,3 +36,4 @@ data "iosxe_interface_mpls" "example" {
 - `id` (String) The path of the retrieved object.
 - `ip` (Boolean) Configure dynamic MPLS forwarding for IP
 - `mtu` (String) Set MPLS Maximum Transmission Unit
+- `nhrp` (Boolean) Enable MPLS over DMVPN (`mpls nhrp`). The YANG model allows it on every interface type, but IOS-XE accepts it only on `Tunnel` interfaces, and only after `ip nhrp network-id` is configured on the tunnel (`ip_nhrp_network_id` of `iosxe_interface_tunnel`). Set it here, with the `iosxe_interface_mpls` resource depending on the tunnel resource, rather than with `mpls_nhrp` of `iosxe_interface_tunnel`, so that it is written in a separate edit after the network ID.

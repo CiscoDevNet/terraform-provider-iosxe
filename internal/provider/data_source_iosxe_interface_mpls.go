@@ -84,6 +84,10 @@ func (d *InterfaceMPLSDataSource) Schema(ctx context.Context, req datasource.Sch
 				MarkdownDescription: "Set MPLS Maximum Transmission Unit",
 				Computed:            true,
 			},
+			"nhrp": schema.BoolAttribute{
+				MarkdownDescription: "Enable MPLS over DMVPN (`mpls nhrp`). The YANG model allows it on every interface type, but IOS-XE accepts it only on `Tunnel` interfaces, and only after `ip nhrp network-id` is configured on the tunnel (`ip_nhrp_network_id` of `iosxe_interface_tunnel`). Set it here, with the `iosxe_interface_mpls` resource depending on the tunnel resource, rather than with `mpls_nhrp` of `iosxe_interface_tunnel`, so that it is written in a separate edit after the network ID.",
+				Computed:            true,
+			},
 		},
 	}
 }

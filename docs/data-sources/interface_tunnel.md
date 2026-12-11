@@ -87,7 +87,7 @@ data "iosxe_interface_tunnel" "example" {
 - `ipv6_nd_ra_suppress_all` (Boolean) Suppress all IPv6 RA
 - `load_interval` (Number) Specify interval for load calculation for an interface
 - `logging_event_link_status_enable` (Boolean) UPDOWN and CHANGE messages
-- `mpls_nhrp` (Boolean) MPLS NHRP commands
+- `mpls_nhrp` (Boolean) Enable MPLS over DMVPN (`mpls nhrp`). Requires `ip_nhrp_network_id`. The device refuses it in the same edit that adds `ip_nhrp_network_id`, so add it in a later apply, or use `nhrp` of `iosxe_interface_mpls`, depending on this resource, to configure both in one apply.
 - `service_policy_input` (String) Assign policy-map to the input of an interface
 - `service_policy_output` (String) Assign policy-map to the output of an interface
 - `shutdown` (Boolean) Shutdown the selected interface

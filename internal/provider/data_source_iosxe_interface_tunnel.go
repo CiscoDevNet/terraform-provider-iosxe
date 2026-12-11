@@ -499,7 +499,7 @@ func (d *InterfaceTunnelDataSource) Schema(ctx context.Context, req datasource.S
 				Computed:            true,
 			},
 			"mpls_nhrp": schema.BoolAttribute{
-				MarkdownDescription: "MPLS NHRP commands",
+				MarkdownDescription: "Enable MPLS over DMVPN (`mpls nhrp`). Requires `ip_nhrp_network_id`. The device refuses it in the same edit that adds `ip_nhrp_network_id`, so add it in a later apply, or use `nhrp` of `iosxe_interface_mpls`, depending on this resource, to configure both in one apply.",
 				Computed:            true,
 			},
 		},

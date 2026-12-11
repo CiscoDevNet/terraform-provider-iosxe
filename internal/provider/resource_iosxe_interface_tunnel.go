@@ -67,7 +67,7 @@ func (r *InterfaceTunnelResource) Metadata(_ context.Context, req resource.Metad
 func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "This resource can manage the Interface Tunnel configuration. Note: When creating a tunnel with `tunnel_mode_gre_multipoint` together with `tunnel_key` or `mpls_nhrp`, the initial apply may fail because IOS-XE requires GRE multipoint mode to be active before accepting these commands. A second `terraform apply` will succeed. This is a device-side ordering constraint in the NETCONF-to-CLI translation.",
+		MarkdownDescription: "This resource can manage the Interface Tunnel configuration. Note: `mpls nhrp` (`mpls_nhrp`) requires `ip nhrp network-id` (`ip_nhrp_network_id`). IOS-XE refuses `mpls nhrp` in the same edit that adds `ip nhrp network-id`, because it applies `mpls nhrp` first, so setting both in one apply fails, and applying again fails the same way. Add `mpls_nhrp` in a later apply, once `ip_nhrp_network_id` is on the device, or set `nhrp` of `iosxe_interface_mpls` with a dependency on this resource to configure both in one apply.",
 
 		Attributes: map[string]schema.Attribute{
 			"device": schema.StringAttribute{
@@ -628,7 +628,7 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 				Optional:            true,
 			},
 			"mpls_nhrp": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("MPLS NHRP commands").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable MPLS over DMVPN (`mpls nhrp`). Requires `ip_nhrp_network_id`. The device refuses it in the same edit that adds `ip_nhrp_network_id`, so add it in a later apply, or use `nhrp` of `iosxe_interface_mpls`, depending on this resource, to configure both in one apply.").String,
 				Optional:            true,
 			},
 		},
