@@ -97,7 +97,7 @@ func (d *EVPNInstanceDataSource) Schema(ctx context.Context, req datasource.Sche
 				Computed:            true,
 			},
 			"vlan_based_auto_route_target": schema.BoolAttribute{
-				MarkdownDescription: "Automatically set a route-target",
+				MarkdownDescription: "Automatically set a route-target. `false` (`no auto-route-target`) requires an import and an export route target (`vlan_based_route_target_imports` and `vlan_based_route_target_exports`) that are already configured on the device. IOS-XE refuses `false` in the same edit that adds the route targets, whatever the element order, so a new instance, or an apply that adds the route targets, fails, and repeating that apply fails the same way. Apply the route targets first, with this attribute unset or `true`, then set it to `false` in a later apply.",
 				Computed:            true,
 			},
 			"vlan_based_rd": schema.StringAttribute{

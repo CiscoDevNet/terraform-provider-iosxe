@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Document on `vlan_based_auto_route_target` of `iosxe_evpn_instance` that IOS-XE refuses `false` in the same edit that adds the import and export route targets, so the route targets must be applied first and `false` set in a later apply
 - Add `key_bit` attribute (`crypto ipsec transform-set <name> esp-aes 256`) to `iosxe_crypto_ipsec_transform_set` resource and data source, the key size of `esp-aes`, `esp-gcm` and `esp-gmac`. Make `esp_hmac` optional, as IOS-XE does not allow it with `esp-gcm` and `esp-gmac`
 - Add `nhrp` attribute (`mpls nhrp`) to `iosxe_interface_mpls` resource and data source. IOS-XE refuses `mpls nhrp` in the same edit that adds `ip nhrp network-id`, so `mpls_nhrp` of `iosxe_interface_tunnel` cannot be set in the apply that adds `ip_nhrp_network_id`; with `iosxe_interface_mpls` depending on the tunnel, `mpls nhrp` is written in a separate edit and both apply in one run
 - Correct the `iosxe_interface_tunnel` and `iosxe_interface_tunnels` resource note and document `mpls_nhrp`: `mpls nhrp` requires `ip_nhrp_network_id`, not GRE multipoint mode, `tunnel_key` is not affected, and a second apply does not help while the network ID is not on the device
