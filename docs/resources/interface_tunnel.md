@@ -3,12 +3,12 @@
 page_title: "iosxe_interface_tunnel (Resource)"
 subcategory: "Interface"
 description: |-
-  This resource can manage the Interface Tunnel configuration. Note: When creating a tunnel with tunnel_mode_gre_multipoint together with tunnel_key or mpls_nhrp, the initial apply may fail because IOS-XE requires GRE multipoint mode to be active before accepting these commands. A second terraform apply will succeed. This is a device-side ordering constraint in the NETCONF-to-CLI translation.
+  This resource can manage the Interface Tunnel configuration. Note: mpls nhrp (mpls_nhrp) requires ip nhrp network-id (ip_nhrp_network_id). IOS-XE refuses mpls nhrp in the same edit that adds ip nhrp network-id, because it applies mpls nhrp first, so setting both in one apply fails, and applying again fails the same way. Add mpls_nhrp in a later apply, once ip_nhrp_network_id is on the device, or set nhrp of iosxe_interface_mpls with a dependency on this resource to configure both in one apply.
 ---
 
 # iosxe_interface_tunnel (Resource)
 
-This resource can manage the Interface Tunnel configuration. Note: When creating a tunnel with `tunnel_mode_gre_multipoint` together with `tunnel_key` or `mpls_nhrp`, the initial apply may fail because IOS-XE requires GRE multipoint mode to be active before accepting these commands. A second `terraform apply` will succeed. This is a device-side ordering constraint in the NETCONF-to-CLI translation.
+This resource can manage the Interface Tunnel configuration. Note: `mpls nhrp` (`mpls_nhrp`) requires `ip nhrp network-id` (`ip_nhrp_network_id`). IOS-XE refuses `mpls nhrp` in the same edit that adds `ip nhrp network-id`, because it applies `mpls nhrp` first, so setting both in one apply fails, and applying again fails the same way. Add `mpls_nhrp` in a later apply, once `ip_nhrp_network_id` is on the device, or set `nhrp` of `iosxe_interface_mpls` with a dependency on this resource to configure both in one apply.
 
 ## Example Usage
 
@@ -147,7 +147,7 @@ resource "iosxe_interface_tunnel" "example" {
 - `load_interval` (Number) Specify interval for load calculation for an interface
   - Range: `30`-`600`
 - `logging_event_link_status_enable` (Boolean) UPDOWN and CHANGE messages
-- `mpls_nhrp` (Boolean) MPLS NHRP commands
+- `mpls_nhrp` (Boolean) Enable MPLS over DMVPN (`mpls nhrp`). Requires `ip_nhrp_network_id`. The device refuses it in the same edit that adds `ip_nhrp_network_id`, so add it in a later apply, or use `nhrp` of `iosxe_interface_mpls`, depending on this resource, to configure both in one apply. Do not also set `nhrp` of `iosxe_interface_mpls` for the same tunnel, because both manage the same `mpls nhrp` command and removing it from one resource makes the other plan it back.
 - `service_policy_input` (String) Assign policy-map to the input of an interface
 - `service_policy_output` (String) Assign policy-map to the output of an interface
 - `shutdown` (Boolean) Shutdown the selected interface
