@@ -113,9 +113,7 @@ func (data VoiceClassURI) addToBodyXML(ctx context.Context, config VoiceClassURI
 	if !data.Hosts.IsNull() && !data.Hosts.IsUnknown() {
 		var values []string
 		data.Hosts.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/host", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/host", values)
 	}
 	if !data.UserId.IsNull() && !data.UserId.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/user-id", data.UserId.ValueString())

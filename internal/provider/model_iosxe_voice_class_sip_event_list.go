@@ -98,9 +98,7 @@ func (data VoiceClassSIPEventList) addToBodyXML(ctx context.Context, config Voic
 	if !data.Events.IsNull() && !data.Events.IsUnknown() {
 		var values []string
 		data.Events.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/event", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/event", values)
 	}
 	return body
 }

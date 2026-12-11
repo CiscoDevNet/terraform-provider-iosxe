@@ -96,9 +96,7 @@ func (data VLANFilter) addToBodyXML(ctx context.Context, config VLANFilter, body
 	if !data.VlanLists.IsNull() && !data.VlanLists.IsUnknown() {
 		var values []int
 		data.VlanLists.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/vlan-lists", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/vlan-lists", values)
 	}
 	return body
 }

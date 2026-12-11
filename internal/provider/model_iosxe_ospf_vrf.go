@@ -770,9 +770,7 @@ func (data OSPFVRF) addToBodyXML(ctx context.Context, config OSPFVRF, body netco
 	if !data.PassiveInterface.IsNull() && !data.PassiveInterface.IsUnknown() {
 		var values []string
 		data.PassiveInterface.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/passive-interface/interface", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/passive-interface/interface", values)
 	}
 	if len(data.PassiveInterfaceDisableGigabitEthernets) > 0 {
 		PassiveInterfaceDisableGigabitEthernetsFragments := make([]string, 0, len(data.PassiveInterfaceDisableGigabitEthernets))

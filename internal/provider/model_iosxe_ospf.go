@@ -569,9 +569,7 @@ func (data OSPF) addToBodyXML(ctx context.Context, config OSPF, body netconf.Bod
 	if !data.PassiveInterface.IsNull() && !data.PassiveInterface.IsUnknown() {
 		var values []string
 		data.PassiveInterface.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/passive-interface/interface", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/passive-interface/interface", values)
 	}
 	if !data.LogAdjacencyChanges.IsNull() && !data.LogAdjacencyChanges.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/log-adjacency-changes", data.LogAdjacencyChanges.ValueBool())

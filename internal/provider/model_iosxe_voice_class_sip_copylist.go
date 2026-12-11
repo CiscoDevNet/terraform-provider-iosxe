@@ -116,9 +116,7 @@ func (data VoiceClassSIPCopylist) addToBodyXML(ctx context.Context, config Voice
 	if !data.Headers.IsNull() && !data.Headers.IsUnknown() {
 		var values []string
 		data.Headers.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/sip-header/header", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/sip-header/header", values)
 	}
 	return body
 }

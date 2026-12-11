@@ -1577,6 +1577,132 @@ func AppendFromXPath(body netconf.Body, xPath string, value any) netconf.Body {
 	return body
 }
 
+// AppendFromXPathMulti appends every value in values to the leaf-list at xPath. The result is
+// the same as calling AppendFromXPath once per value, in order, but the values after the first
+// are added with one read and one write of the body instead of one each, so a leaf-list of n
+// values costs O(n) instead of O(n^2).
+//
+// The first value goes through AppendFromXPath, which creates the path, including keyed list
+// entries and namespaces, and places the element as before. Each later AppendFromXPath call
+// would append right after the last element with the leaf-list's name, which is the one just
+// added, so the remaining values are formatted by xmldot and inserted there in one go. Empty
+// strings, which AppendFromXPath treats as "create the path only", and leaf-lists with a
+// namespace prefix or a predicate on the final segment fall back to one AppendFromXPath call
+// per value.
+func AppendFromXPathMulti[T string | int](body netconf.Body, xPath string, values []T) netconf.Body {
+	appendEach := func(body netconf.Body, values []T) netconf.Body {
+		for _, v := range values {
+			body = AppendFromXPath(body, xPath, v)
+		}
+		return body
+	}
+	if len(values) < 2 {
+		return appendEach(body, values)
+	}
+	for _, v := range values {
+		if s, ok := any(v).(string); ok && s == "" {
+			return appendEach(body, values)
+		}
+	}
+	segments := splitXPathSegments(strings.TrimPrefix(xPath, "/"))
+	if len(segments) == 0 {
+		return appendEach(body, values)
+	}
+	finalElement, keys := parseXPathSegment(segments[len(segments)-1])
+	if len(keys) > 0 || strings.Contains(finalElement, ":") {
+		return appendEach(body, values)
+	}
+
+	body = AppendFromXPath(body, xPath, values[0])
+	rest := values[1:]
+
+	// The path exists now, so this only resolves it, including the index of a keyed list
+	// entry that has siblings; it does not change the body.
+	_, pathSegments := buildXPathStructure(body, xPath, false)
+	if len(pathSegments) == 0 {
+		return appendEach(body, rest)
+	}
+	leafName := pathSegments[len(pathSegments)-1]
+
+	var fragments strings.Builder
+	for _, v := range rest {
+		fragments.WriteString(netconf.Body{}.Set(leafName, v).Res())
+	}
+
+	if len(pathSegments) == 1 {
+		// Relative single-segment path (a nested list item's body): the leaf-list sits at the
+		// root of a fragment that may hold other root elements.
+		xml := body.Res()
+		end := lastRootElementEnd(xml, leafName)
+		if end == -1 {
+			return appendEach(body, rest)
+		}
+		return netconf.NewBody(xml[:end] + fragments.String() + xml[end:])
+	}
+
+	parentPath := dotPath(strings.Join(pathSegments[:len(pathSegments)-1], "."))
+	parentXML := xmldot.Get(body.Res(), parentPath).Raw
+	end := lastRootElementEnd(parentXML, leafName)
+	if end == -1 {
+		return appendEach(body, rest)
+	}
+	return body.SetRaw(parentPath, parentXML[:end]+fragments.String()+parentXML[end:])
+}
+
+// lastRootElementEnd returns the index just past the close tag of the last root-level element
+// named localName in xml, a fragment that may hold several root elements, or -1 if there is
+// none or the fragment is not well formed.
+func lastRootElementEnd(xml string, localName string) int {
+	last := -1
+	pos := 0
+	for pos < len(xml) {
+		lt := strings.IndexByte(xml[pos:], '<')
+		if lt == -1 {
+			break
+		}
+		lt += pos
+		rest := xml[lt:]
+		var skipTo string
+		switch {
+		case strings.HasPrefix(rest, "<!--"):
+			skipTo = "-->"
+		case strings.HasPrefix(rest, "<![CDATA["):
+			skipTo = "]]>"
+		case strings.HasPrefix(rest, "<?"), strings.HasPrefix(rest, "<!"):
+			skipTo = ">"
+		}
+		if skipTo != "" {
+			end := strings.Index(rest, skipTo)
+			if end == -1 {
+				return -1
+			}
+			pos = lt + end + len(skipTo)
+			continue
+		}
+		gt := strings.IndexByte(rest, '>')
+		if gt == -1 {
+			return -1
+		}
+		tag := rest[1:gt]
+		if strings.HasPrefix(tag, "/") {
+			return -1
+		}
+		name := xmlLocalName(tag)
+		end := lt + gt + 1
+		if !strings.HasSuffix(tag, "/") {
+			end = findElementEnd(xml, end, name)
+			if end == -1 {
+				return -1
+			}
+		}
+		if name == localName {
+			last = end
+		}
+		pos = end
+	}
+	return last
+}
+
 // xmlLocalName returns the element name of the tag text between "<" (or "</") and ">",
 // without attributes, a trailing "/" or a namespace prefix.
 func xmlLocalName(tag string) string {

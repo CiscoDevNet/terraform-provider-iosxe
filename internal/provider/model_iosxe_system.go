@@ -725,9 +725,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 	if !data.IpNameServers.IsNull() && !data.IpNameServers.IsUnknown() {
 		var values []string
 		data.IpNameServers.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/name-server/no-vrf-ordered", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/ip/name-server/no-vrf-ordered", values)
 	}
 	if len(data.IpNameServersVrf) > 0 {
 		IpNameServersVrfFragments := make([]string, 0, len(data.IpNameServersVrf))
@@ -739,9 +737,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 			if !item.Servers.IsNull() && !item.Servers.IsUnknown() {
 				var values []string
 				item.Servers.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "server-ip-list-ordered", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "server-ip-list-ordered", values)
 			}
 			IpNameServersVrfFragments = append(IpNameServersVrfFragments, cBody.Res())
 		}
@@ -971,30 +967,22 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 	if !data.IpSshServerAlgorithmEncryption.IsNull() && !data.IpSshServerAlgorithmEncryption.IsUnknown() {
 		var values []string
 		data.IpSshServerAlgorithmEncryption.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/ssh/server/algorithm/encryption/encrypt-options", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/ip/ssh/server/algorithm/encryption/encrypt-options", values)
 	}
 	if !data.IpSshServerAlgorithmMac.IsNull() && !data.IpSshServerAlgorithmMac.IsUnknown() {
 		var values []string
 		data.IpSshServerAlgorithmMac.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/ssh/server/algorithm/mac/mac-options", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/ip/ssh/server/algorithm/mac/mac-options", values)
 	}
 	if !data.IpSshServerAlgorithmKex.IsNull() && !data.IpSshServerAlgorithmKex.IsUnknown() {
 		var values []string
 		data.IpSshServerAlgorithmKex.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/ssh/server/algorithm/kex/kex-options", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/ip/ssh/server/algorithm/kex/kex-options", values)
 	}
 	if !data.IpSshServerAlgorithmAuthentication.IsNull() && !data.IpSshServerAlgorithmAuthentication.IsUnknown() {
 		var values []string
 		data.IpSshServerAlgorithmAuthentication.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/ssh/server/algorithm/authentication/authentication-options", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/ip/ssh/server/algorithm/authentication/authentication-options", values)
 	}
 	if !data.ControlPlaneServicePolicyInput.IsNull() && !data.ControlPlaneServicePolicyInput.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/control-plane/Cisco-IOS-XE-policy:service-policy/input", data.ControlPlaneServicePolicyInput.ValueString())
@@ -1121,9 +1109,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 			if !item.Ips.IsNull() && !item.Ips.IsUnknown() {
 				var values []string
 				item.Ips.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "ip-list-ordered", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "ip-list-ordered", values)
 			}
 			IpHostsFragments = append(IpHostsFragments, cBody.Res())
 		}
@@ -1146,9 +1132,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 					if !citem.Ips.IsNull() && !citem.Ips.IsUnknown() {
 						var values []string
 						citem.Ips.ElementsAs(ctx, &values, false)
-						for _, v := range values {
-							ccBody = helpers.AppendFromXPath(ccBody, "ip-list", v)
-						}
+						ccBody = helpers.AppendFromXPathMulti(ccBody, "ip-list", values)
 					}
 					HostsFragments = append(HostsFragments, ccBody.Res())
 				}
@@ -1288,9 +1272,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 	if !data.IpDomainListNames.IsNull() && !data.IpDomainListNames.IsUnknown() {
 		var values []string
 		data.IpDomainListNames.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/domain/list/domain-name", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/ip/domain/list/domain-name", values)
 	}
 	if !data.IpDomainListVrfDomain.IsNull() && !data.IpDomainListVrfDomain.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/domain/list/vrf/domain-name", data.IpDomainListVrfDomain.ValueString())
@@ -1430,9 +1412,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 	if !data.PowerSupplyAutolcPriority.IsNull() && !data.PowerSupplyAutolcPriority.IsUnknown() {
 		var values []int
 		data.PowerSupplyAutolcPriority.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-power:power/supply/autoLC/priority", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-power:power/supply/autoLC/priority", values)
 	}
 	return body
 }

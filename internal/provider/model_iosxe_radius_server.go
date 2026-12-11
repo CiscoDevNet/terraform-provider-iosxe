@@ -167,9 +167,7 @@ func (data RadiusServer) addToBodyXML(ctx context.Context, config RadiusServer, 
 			if !item.SendAttributes.IsNull() && !item.SendAttributes.IsUnknown() {
 				var values []string
 				item.SendAttributes.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "send-attribute", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "send-attribute", values)
 			}
 			AttributesFragments = append(AttributesFragments, cBody.Res())
 		}
