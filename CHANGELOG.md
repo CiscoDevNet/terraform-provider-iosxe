@@ -1,3 +1,7 @@
+## Unreleased
+
+- Fix slow applies for leaf-list attributes with many values. Building the payload grew quadratically with the number of values, so `vlan_lists` of `iosxe_vlan_filter` or `iosxe_vlan_group` with all 4094 VLANs took about 27 seconds on every create or update before anything was sent to the device. It now takes a few milliseconds
+
 ## 1.3.0
 
 - BREAKING CHANGE: `groups.v3_security` of `iosxe_snmp_server` resource and data source now uses the `security-level-list-config` YANG list, and the new `groups.v3_security_context` list uses `security-level-list-context`. `v3_security.context_node` is removed; configure security levels with a context in `v3_security_context` (`security_level` and `context`). IOS-XE 17.15 deprecates the `security-level-list` YANG list the attribute used, and the device no longer returns `access-config` there, so `access_acl_name`, `access_standard_acl` and `access_ipv6_acl` showed a change on every plan
