@@ -212,12 +212,11 @@ attributes:
             description: Tracked object number
             example: 1
           - yang_name: decrement
-            description: Priority decrement
-            default_value: 10
+            description: Priority decrement. The device decrements by 10 when neither `decrement` nor `shutdown` is set. Cannot be combined with `shutdown`
             example: 20
           - yang_name: shutdown
             type_yang_bool: empty
-            description: Shutdown group when tracked object goes down
+            description: Shutdown group when tracked object goes down. Cannot be combined with `decrement`. The device refuses to change an existing track between `decrement` and `shutdown`, so remove the track and add it again in a later apply
             example: false
 
 test_prerequisites:

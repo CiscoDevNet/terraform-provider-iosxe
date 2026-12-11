@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Fix `standby_list.tracks` of `iosxe_interface_hsrp` with `shutdown` and no `decrement`, which the device refused because `decrement` defaulted to `10` and was sent as well. `decrement` no longer has a default; the device still decrements by 10 when neither is set. Document that `decrement` and `shutdown` cannot be combined
 - Fix IPv6 addresses, prefixes and wildcard bits in `entries` of `iosxe_access_list_ipv6` (`source_host`, `source_prefix`, `source_address`, `source_wildcard_bits` and the `destination_` equivalents), which showed a change on every plan when configured in upper case, because IOS-XE stores host addresses, addresses and wildcard bits in lower case. They are now normalized, so a value that differs only in case or IPv6 compression shows no change
 - Fix `tunnel_mode_ipsec_ipv4` of `iosxe_interface_tunnel` and `iosxe_interface_tunnels`, which made the NETCONF server of IOS-XE 17.15.1a stop responding when the attribute was removed or set to `false`, or the resource was destroyed with `delete_mode = "attributes"`. The attribute now uses the `tunnel/mode/ipsec/ipv4-mode` YANG node instead of the deprecated `tunnel/mode/ipsec/ipv4`
 - Fix the example of `standby_list.mac_address` of `iosxe_interface_hsrp`, which was a reserved HSRP virtual MAC address that the device refuses, and document that it cannot be combined with `use_bia`
