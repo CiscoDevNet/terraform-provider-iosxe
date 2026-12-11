@@ -9,6 +9,7 @@ description: |-
 
 ## Unreleased
 
+- Fix IPv4-mapped IPv6 values (for example `::FFFF:FFFF:FFFF` or `::FFFF:0:0/96`) in attributes that normalize IPv6 addresses, such as the `entries` addresses and wildcard bits of `iosxe_access_list_ipv6`. Addresses were left unnormalized and showed a change on every plan when configured in upper case or in hexadecimal form, because IOS-XE stores them as `::ffff:255.255.255.255`, and prefixes were converted to IPv4 (`0.0.0.0/0`). They now normalize to the dotted form that IOS-XE stores
 - Document on `vlan_based_auto_route_target` of `iosxe_evpn_instance` that IOS-XE refuses `false` in the same edit that adds the import and export route targets, so the route targets must be applied first and `false` set in a later apply
 - Add `key_bit` attribute (`crypto ipsec transform-set <name> esp-aes 256`) to `iosxe_crypto_ipsec_transform_set` resource and data source, the key size of `esp-aes`, `esp-gcm` and `esp-gmac`. Make `esp_hmac` optional, as IOS-XE does not allow it with `esp-gcm` and `esp-gmac`
 - Add `nhrp` attribute (`mpls nhrp`) to `iosxe_interface_mpls` resource and data source. IOS-XE refuses `mpls nhrp` in the same edit that adds `ip nhrp network-id`, so `mpls_nhrp` of `iosxe_interface_tunnel` cannot be set in the apply that adds `ip_nhrp_network_id`; with `iosxe_interface_mpls` depending on the tunnel, `mpls nhrp` is written in a separate edit and both apply in one run

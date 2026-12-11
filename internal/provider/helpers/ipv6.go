@@ -19,42 +19,59 @@ package helpers
 
 import (
 	"net"
+	"strconv"
 	"strings"
 )
 
 // NormalizeIPv6Address normalizes an IPv6 address or prefix to its canonical form.
 // Handles both bare addresses (e.g., "2001:DB8::1") and CIDR notation (e.g., "2001:DB8::/32").
-// Returns the input unchanged if it cannot be parsed as a valid IPv6 address/prefix.
+// IPv4-mapped values (e.g., "::FFFF:FFFF:FFFF") keep their IPv6 form and use the dotted
+// notation IOS-XE stores ("::ffff:255.255.255.255").
+// Returns IPv4 values, and any input that cannot be parsed, unchanged.
 func NormalizeIPv6Address(val string) string {
 	if val == "" {
 		return val
 	}
 
 	// Check if the value contains a prefix length (CIDR notation)
-	if strings.Contains(val, "/") {
+	if addr, prefix, found := strings.Cut(val, "/"); found {
 		ip, network, err := net.ParseCIDR(val)
 		if err != nil {
 			return val
 		}
-		// Use the parsed IP (which preserves host bits) with the mask length
-		ones, _ := network.Mask.Size()
+		if !strings.Contains(addr, ":") {
+			// IPv4 prefix: keep the previous behavior
+			if !ip.Equal(network.IP) {
+				return ip.String() + "/" + prefix
+			}
+			return network.String()
+		}
 		// If the original had host bits set (e.g., "2001:db8::1/64"), preserve them
 		if !ip.Equal(network.IP) {
-			return ip.String() + "/" + strings.Split(val, "/")[1]
+			return formatIPv6(ip) + "/" + prefix
 		}
-		// Pure network prefix — use net.IPNet canonical form
-		_ = ones
-		return network.String()
+		// Pure network prefix. net.IPNet.String prints an IPv4-mapped network as IPv4
+		// with its mask cut to 32 bits, so format it here.
+		ones, _ := network.Mask.Size()
+		return formatIPv6(network.IP) + "/" + strconv.Itoa(ones)
 	}
 
-	// Bare IPv6 address
+	// Bare address. net.ParseIP also parses IPv4, so leave values without ':' unchanged.
+	if !strings.Contains(val, ":") {
+		return val
+	}
 	ip := net.ParseIP(val)
 	if ip == nil {
 		return val
 	}
-	// Ensure it's actually IPv6 (net.ParseIP also parses IPv4)
-	if ip.To4() != nil {
-		return val
+	return formatIPv6(ip)
+}
+
+// formatIPv6 returns the canonical text of an IPv6 address. net.IP.String prints an
+// IPv4-mapped address as bare IPv4, so the "::ffff:" prefix is added back.
+func formatIPv6(ip net.IP) string {
+	if v4 := ip.To4(); v4 != nil {
+		return "::ffff:" + v4.String()
 	}
 	return ip.String()
 }
