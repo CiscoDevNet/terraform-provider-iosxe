@@ -7,6 +7,10 @@ description: |-
 
 # Changelog
 
+## Unreleased
+
+- Fix removing `priority` from `vlans` of `iosxe_spanning_tree`, or destroying the resource, which left an empty VLAN entry in the NETCONF datastore. Empty entries built up over repeated applies and slowed later updates. The whole VLAN entry is now removed, which resets the priority to its default
+
 ## 1.3.0
 
 - BREAKING CHANGE: `groups.v3_security` of `iosxe_snmp_server` resource and data source now uses the `security-level-list-config` YANG list, and the new `groups.v3_security_context` list uses `security-level-list-context`. `v3_security.context_node` is removed; configure security levels with a context in `v3_security_context` (`security_level` and `context`). IOS-XE 17.15 deprecates the `security-level-list` YANG list the attribute used, and the device no longer returns `access-config` there, so `access_acl_name`, `access_standard_acl` and `access_ipv6_acl` showed a change on every plan
