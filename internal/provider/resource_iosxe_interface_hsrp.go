@@ -188,7 +188,7 @@ func (r *InterfaceHSRPResource) Schema(ctx context.Context, req resource.SchemaR
 							},
 						},
 						"authentication_word": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Authentication word (plain text)").String,
+							MarkdownDescription: helpers.NewAttributeDescription("Plain text authentication string (`standby <group> authentication <string>`). Prefer it to `authentication_text`, as it is the form that reads back unchanged after the device rebuilds its NETCONF datastore from the running configuration").String,
 							Optional:            true,
 							Sensitive:           true,
 						},
@@ -202,7 +202,7 @@ func (r *InterfaceHSRPResource) Schema(ctx context.Context, req resource.SchemaR
 							Optional:            true,
 						},
 						"authentication_text": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Plain text authentication string").String,
+							MarkdownDescription: helpers.NewAttributeDescription("Plain text authentication string (`standby <group> authentication text <string>`). The device shows it in the running configuration as `standby <group> authentication <string>`, so once it rebuilds its NETCONF datastore from the running configuration (after a `sync-from` or a `configure replace`, for example) the string is stored as `authentication_word`, and the next plan adds `authentication_text` again. Use `authentication_word` instead").String,
 							Optional:            true,
 							Sensitive:           true,
 						},
@@ -354,16 +354,14 @@ func (r *InterfaceHSRPResource) Schema(ctx context.Context, req resource.SchemaR
 										},
 									},
 									"decrement": schema.Int64Attribute{
-										MarkdownDescription: helpers.NewAttributeDescription("Priority decrement").AddIntegerRangeDescription(1, 255).AddDefaultValueDescription("10").String,
+										MarkdownDescription: helpers.NewAttributeDescription("Priority decrement. The device decrements by 10 when neither `decrement` nor `shutdown` is set. Cannot be combined with `shutdown`").AddIntegerRangeDescription(1, 255).String,
 										Optional:            true,
-										Computed:            true,
 										Validators: []validator.Int64{
 											int64validator.Between(1, 255),
 										},
-										Default: int64default.StaticInt64(10),
 									},
 									"shutdown": schema.BoolAttribute{
-										MarkdownDescription: helpers.NewAttributeDescription("Shutdown group when tracked object goes down").String,
+										MarkdownDescription: helpers.NewAttributeDescription("Shutdown group when tracked object goes down. Cannot be combined with `decrement`. The device refuses to change an existing track between `decrement` and `shutdown`, so remove the track and add it again in a later apply").String,
 										Optional:            true,
 									},
 								},
