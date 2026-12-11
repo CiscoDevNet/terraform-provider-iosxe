@@ -147,7 +147,11 @@ func (data *Yang) fromBodyXML(ctx context.Context, res xmldot.Result) {
 		listName := data.Lists[i].Name.ValueString()
 
 		if len(data.Lists[i].Items) > 0 {
-			// Complex list items with multiple attributes
+			// Complex list items with multiple attributes. Read the list once and look each
+			// item up by its key(s). Looking items up with a key predicate on the list path
+			// returned every sibling when the list had more than one entry, so every item
+			// read back as the first one (#770), and cost a scan of the list per item.
+			listItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, yangDataXPath(data.Path.ValueString(), listName)), keys)
 			for ii := range data.Lists[i].Items {
 				// Get key values from plan
 				var keyValues []string
@@ -158,15 +162,9 @@ func (data *Yang) fromBodyXML(ctx context.Context, res xmldot.Result) {
 					keyValues = append(keyValues, keyValue)
 				}
 
-				// Build XPath to find the specific list item by key(s)
-				xpathPredicates := ""
-				for ik, key := range keys {
-					xpathPredicates += "[" + key + "='" + keyValues[ik] + "']"
-				}
-				itemXPath := listName + xpathPredicates
-
-				// Find the matching list item in XML response
-				itemResult := helpers.GetFromXPath(res, yangDataXPath(data.Path.ValueString(), itemXPath))
+				// Find the matching list item in XML response; an item that is not on the
+				// device reads back with empty attributes
+				itemResult := listItems[helpers.CompositeKey(keyValues...)]
 
 				// Parse attributes from the matched item
 				itemAttributes := data.Lists[i].Items[ii].Elements()
