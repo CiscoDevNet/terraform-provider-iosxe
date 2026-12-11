@@ -281,6 +281,10 @@ func (r *VoiceServiceVoIPResource) Schema(ctx context.Context, req resource.Sche
 				MarkdownDescription: helpers.NewAttributeDescription("Forcefully Send Early-Offer").String,
 				Optional:            true,
 			},
+			"sip_midcall_signaling_passthru": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Passthrough SIP messages from one IP leg to another IP leg. Requires `allow_connections_sip_to_sip`. On IOS-XE 17.15.1a, setting both in the same apply crashed IOSd (not seen on 17.15.6), so on that release set `allow_connections_sip_to_sip` in an earlier apply.").String,
+				Optional:            true,
+			},
 			"sip_pass_thru_headers_unsupp": schema.BoolAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Pass-through all unsupported headers").String,
 				Optional:            true,
@@ -570,6 +574,14 @@ func (r *VoiceServiceVoIPResource) Update(ctx context.Context, req resource.Upda
 		body := plan.toBodyXML(ctx, config)
 		body = plan.addDeletedItemsXML(ctx, state, body)
 
+		// The device refuses some removals in the same edit-config as others; send those first.
+		if first := plan.addDeletedFirstItemsXML(ctx, state, ""); first != "" {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, first, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
+		}
+
 		if err := helpers.EditConfig(ctx, device.NetconfClient, body, device.AutoCommit); err != nil {
 			resp.Diagnostics.AddError("Client Error", err.Error())
 			return
@@ -613,6 +625,14 @@ func (r *VoiceServiceVoIPResource) Delete(ctx context.Context, req resource.Dele
 			defer device.NetconfOpMutex.Unlock()
 		}
 		defer helpers.CloseNetconfConnection(ctx, device.NetconfClient, device.ReuseConnection)
+
+		// The device refuses some removals in the same edit-config as others; send those first.
+		if first := state.addDeleteFirstPathsXML(ctx, ""); first != "" {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, first, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
+		}
 
 		if deleteMode == "all" {
 			body := netconf.Body{}

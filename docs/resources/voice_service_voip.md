@@ -109,6 +109,7 @@ resource "iosxe_voice_service_voip" "example" {
 - `sip_g729_annexb_all` (Boolean) g729b representing g729a and g729b to interop with CCM
 - `sip_header_passing` (Boolean) SIP Headers need to be passed to Applications
 - `sip_localhost` (String) Specify the DNS name for the localhost
+- `sip_midcall_signaling_passthru` (Boolean) Passthrough SIP messages from one IP leg to another IP leg. Requires `allow_connections_sip_to_sip`. On IOS-XE 17.15.1a, setting both in the same apply crashed IOSd (not seen on 17.15.6), so on that release set `allow_connections_sip_to_sip` in an earlier apply.
 - `sip_pass_thru_content_sdp` (String) Set Pass-through sdp mode
   - Choices: `non-rtp`
 - `sip_pass_thru_content_unsupp` (Boolean) Pass-through all unsupported content

@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Add `sip_midcall_signaling_passthru` attribute to `iosxe_voice_service_voip` resource and data source. IOS-XE refuses its removal in the same edit-config as `allow_connections_sip_to_sip`, so the provider removes it in an edit-config of its own first
 - Fix `iosxe_yang` with a leaf-list in `lists` (`values`): create and update sent an empty edit-config, so nothing was configured, including the resource's `attributes`. A leaf-list with a single value is now also read back, and values missing on the device are shown as a change
 - Fix `iosxe_yang` leaving removed configuration on the device: an update now also removes the attributes, list items, attributes of kept list items and leaf-list values that are no longer configured, and every item of a list removed from `lists`. This also applies with `delete = false`, which affects only destroy. Before, an update only merged the configured values
 - Fix `iosxe_yang` reading every item of a list back as the first item when the list has more than one, which showed a change on every plan for the other items. Reading large lists is also faster: 500 items took over 2 minutes and now take a few milliseconds

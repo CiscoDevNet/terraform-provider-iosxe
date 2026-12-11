@@ -240,6 +240,10 @@ func (d *VoiceServiceVoIPDataSource) Schema(ctx context.Context, req datasource.
 				MarkdownDescription: "Forcefully Send Early-Offer",
 				Computed:            true,
 			},
+			"sip_midcall_signaling_passthru": schema.BoolAttribute{
+				MarkdownDescription: "Passthrough SIP messages from one IP leg to another IP leg. Requires `allow_connections_sip_to_sip`. On IOS-XE 17.15.1a, setting both in the same apply crashed IOSd (not seen on 17.15.6), so on that release set `allow_connections_sip_to_sip` in an earlier apply.",
+				Computed:            true,
+			},
 			"sip_pass_thru_headers_unsupp": schema.BoolAttribute{
 				MarkdownDescription: "Pass-through all unsupported headers",
 				Computed:            true,

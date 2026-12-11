@@ -173,6 +173,21 @@ attributes:
   - yang_name: sip/early-offer/forced
     tf_name: sip_early_offer_forced
     example: true
+  # Needs `allow-connections sip to sip`. The YANG has no `when` for this (only
+  # early-offer has one); the device enforces it, and refuses `no midcall-signaling
+  # passthru` in the same edit-config as `no allow-connections sip to sip`, so the
+  # midcall removal is sent on its own first (refusal seen on 17.18.3a).
+  - yang_name: sip/midcall-signaling/passthru
+    xpath: sip/midcall-signaling/passthru
+    tf_name: sip_midcall_signaling_passthru
+    type: Bool
+    type_yang_bool: presence
+    delete_first: true
+    description: "Passthrough SIP messages from one IP leg to another IP leg. Requires `allow_connections_sip_to_sip`. On IOS-XE 17.15.1a, setting both in the same apply crashed IOSd (not seen on 17.15.6), so on that release set `allow_connections_sip_to_sip` in an earlier apply."
+    # The generated test sets both in one apply, which crashed 17.15.1a; the
+    # midcall lifecycle is covered by resource_iosxe_voice_service_voip_midcall_test.go.
+    exclude_test: true
+    example: true
   - yang_name: sip/pass-thru/headers/headers-choice/unsupp-case/unsupp
     xpath: sip/pass-thru/headers/unsupp
     tf_name: sip_pass_thru_headers_unsupp
