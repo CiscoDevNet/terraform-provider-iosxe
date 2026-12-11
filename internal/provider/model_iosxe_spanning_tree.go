@@ -173,9 +173,7 @@ func (data SpanningTree) addToBodyXML(ctx context.Context, config SpanningTree, 
 			if !item.VlanIds.IsNull() && !item.VlanIds.IsUnknown() {
 				var values []int
 				item.VlanIds.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "vlan-ids", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "vlan-ids", values)
 			}
 			MstInstancesFragments = append(MstInstancesFragments, cBody.Res())
 		}

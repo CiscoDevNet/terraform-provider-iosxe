@@ -290,9 +290,7 @@ func (data CryptoGDOI) addToBodyXML(ctx context.Context, config CryptoGDOI, body
 	if !data.ServerLocalRedundancyPeerAddressIpv4.IsNull() && !data.ServerLocalRedundancyPeerAddressIpv4.IsUnknown() {
 		var values []string
 		data.ServerLocalRedundancyPeerAddressIpv4.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/server/local/redundancy/peer/address/ipv4-addr", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/server/local/redundancy/peer/address/ipv4-addr", values)
 	}
 	if !data.ServerLocalRedundancyProtocolPdu.IsNull() && !data.ServerLocalRedundancyProtocolPdu.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/server/local/redundancy/protocol/pdu", strconv.FormatInt(data.ServerLocalRedundancyProtocolPdu.ValueInt64(), 10))
@@ -453,9 +451,7 @@ func (data CryptoGDOI) addToBodyXML(ctx context.Context, config CryptoGDOI, body
 	if !data.ClientTransformSets.IsNull() && !data.ClientTransformSets.IsUnknown() {
 		var values []string
 		data.ClientTransformSets.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/client/transform-sets", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/client/transform-sets", values)
 	}
 	if !data.ClientTransportEncryptKey.IsNull() && !data.ClientTransportEncryptKey.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/client/transport-encrypt-key", data.ClientTransportEncryptKey.ValueString())
@@ -463,9 +459,7 @@ func (data CryptoGDOI) addToBodyXML(ctx context.Context, config CryptoGDOI, body
 	if !data.ServerAddressIpv4.IsNull() && !data.ServerAddressIpv4.IsUnknown() {
 		var values []string
 		data.ServerAddressIpv4.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/server/address/ipv4", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/server/address/ipv4", values)
 	}
 	return body
 }

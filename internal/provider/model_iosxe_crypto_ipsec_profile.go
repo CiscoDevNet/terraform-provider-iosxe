@@ -109,9 +109,7 @@ func (data CryptoIPSecProfile) addToBodyXML(ctx context.Context, config CryptoIP
 	if !data.SetTransformSet.IsNull() && !data.SetTransformSet.IsUnknown() {
 		var values []string
 		data.SetTransformSet.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/set/transform-set", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/set/transform-set", values)
 	}
 	if !data.SetIkev2Profile.IsNull() && !data.SetIkev2Profile.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/set/ikev2-profile", data.SetIkev2Profile.ValueString())

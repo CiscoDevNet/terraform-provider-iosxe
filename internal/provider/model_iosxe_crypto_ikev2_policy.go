@@ -118,9 +118,7 @@ func (data CryptoIKEv2Policy) addToBodyXML(ctx context.Context, config CryptoIKE
 	if !data.MatchAddressLocalIp.IsNull() && !data.MatchAddressLocalIp.IsUnknown() {
 		var values []string
 		data.MatchAddressLocalIp.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/address/local-ip", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/address/local-ip", values)
 	}
 	if !data.MatchFvrf.IsNull() && !data.MatchFvrf.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/match/fvrf/name", data.MatchFvrf.ValueString())

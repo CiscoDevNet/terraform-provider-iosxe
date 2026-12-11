@@ -106,16 +106,12 @@ func (data VLANAccessMap) addToBodyXML(ctx context.Context, config VLANAccessMap
 	if !data.MatchIpv6Address.IsNull() && !data.MatchIpv6Address.IsUnknown() {
 		var values []string
 		data.MatchIpv6Address.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/ipv6/address", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/ipv6/address", values)
 	}
 	if !data.MatchIpAddress.IsNull() && !data.MatchIpAddress.IsUnknown() {
 		var values []string
 		data.MatchIpAddress.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/ip/address", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/ip/address", values)
 	}
 	if !data.Action.IsNull() && !data.Action.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/action", data.Action.ValueString())

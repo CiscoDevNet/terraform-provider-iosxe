@@ -392,9 +392,7 @@ func (data OSPFv3AddressFamilyIPv6VRF) addToBodyXML(ctx context.Context, config 
 	if !data.PassiveInterface.IsNull() && !data.PassiveInterface.IsUnknown() {
 		var values []string
 		data.PassiveInterface.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/passive-interface/interface", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/passive-interface/interface", values)
 	}
 	return body
 }
