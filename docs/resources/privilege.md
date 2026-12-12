@@ -18,11 +18,11 @@ resource "iosxe_privilege" "example" {
   levels = [
     {
       level = 7
-        commands = [
-          {
-            command = "ping"
-          }
-        ]
+      commands = [
+        {
+          command = "ping"
+        }
+      ]
     }
   ]
 }
