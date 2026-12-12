@@ -308,6 +308,9 @@ func (data *ASPathAccessList) reorderEditsXML(ctx context.Context, state ASPathA
 	}
 	var edits []string
 	if addFirst {
+		// This edit also sends the planned values of the other attributes, which the normal
+		// update sends again. If a later edit fails, the device is partly updated, but the
+		// state is not saved, so the next refresh reads what the device has.
 		edits = append(edits, first.toBodyXML(ctx, config))
 	}
 	if reorder {
