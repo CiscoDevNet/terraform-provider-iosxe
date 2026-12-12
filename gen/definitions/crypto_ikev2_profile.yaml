@@ -10,7 +10,7 @@ attributes:
   - yang_name: authentication/remote/pre-share
     example: true
   - yang_name: authentication/local/pre-share
-    description: "Pre-Shared Key. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured')."
+    description: "Pre-Shared Key. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured'). So switching from one method to another in a single apply can fail (rsa-sig to pre-share does on 17.18); remove the old method in one apply and set the new one in the next."
     example: true
   - yang_name: identity/local/identity/address-case/address
     xpath: identity/local/address
@@ -90,11 +90,11 @@ attributes:
         no_augment_config: true
         example: 100
   - yang_name: authentication/local/ecdsa-sig
-    description: "ECDSA Signature. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured')."
+    description: "ECDSA Signature. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured'). So switching from one method to another in a single apply can fail (rsa-sig to pre-share does on 17.18); remove the old method in one apply and set the new one in the next."
     example: true
     exclude_test: true
   - yang_name: authentication/local/rsa-sig
-    description: "Rivest-Shamir-Adleman Signature. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured')."
+    description: "Rivest-Shamir-Adleman Signature. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured'). So switching from one method to another in a single apply can fail (rsa-sig to pre-share does on 17.18); remove the old method in one apply and set the new one in the next."
     example: true
     # one local method per profile; the test uses pre-share
     exclude_test: true
