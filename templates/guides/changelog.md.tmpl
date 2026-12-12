@@ -7,6 +7,10 @@ description: |-
 
 # Changelog
 
+## Unreleased
+
+- BREAKING CHANGE: `levels` of `iosxe_privilege` resource, and `commands` of each level, are now required. A `privilege <mode>` entry, or a level, without commands configures nothing. IOS-XE 17.18 refuses an empty mode ("Device refused one or more commands"), and accepts an empty level over NETCONF without configuring it, then refuses to delete it
+
 ## 1.3.0
 
 - BREAKING CHANGE: `groups.v3_security` of `iosxe_snmp_server` resource and data source now uses the `security-level-list-config` YANG list, and the new `groups.v3_security_context` list uses `security-level-list-context`. `v3_security.context_node` is removed; configure security levels with a context in `v3_security_context` (`security_level` and `context`). IOS-XE 17.15 deprecates the `security-level-list` YANG list the attribute used, and the device no longer returns `access-config` there, so `access_acl_name`, `access_standard_acl` and `access_ipv6_acl` showed a change on every plan

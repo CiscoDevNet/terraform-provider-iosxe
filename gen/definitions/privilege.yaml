@@ -22,6 +22,7 @@ attributes:
   - yang_name: level
     tf_name: levels
     type: List
+    mandatory: true
     requires_replace: true
     description: Privilege levels and the commands assigned to each.
     attributes:
@@ -34,6 +35,7 @@ attributes:
       - yang_name: command-list
         tf_name: commands
         type: List
+        mandatory: true
         description: Commands assigned to this privilege level. IOS-XE also assigns every command whose syntax is a subset of the command (for example `show` for `show interfaces`) to the same level.
         attributes:
           - yang_name: command

@@ -18,11 +18,11 @@ resource "iosxe_privilege" "example" {
   levels = [
     {
       level = 7
-      commands = [
-        {
-          command = "ping"
-        }
-      ]
+        commands = [
+          {
+            command = "ping"
+          }
+        ]
     }
   ]
 }
@@ -33,13 +33,13 @@ resource "iosxe_privilege" "example" {
 
 ### Required
 
+- `levels` (Attributes List) Privilege levels and the commands assigned to each. (see [below for nested schema](#nestedatt--levels))
 - `mode` (String) Command mode that the commands belong to.
   - Choices: `configure`, `crypto-map`, `exec`, `interface`, `ipenacl`, `router`
 
 ### Optional
 
 - `device` (String) A device name from the provider configuration.
-- `levels` (Attributes List) Privilege levels and the commands assigned to each. (see [below for nested schema](#nestedatt--levels))
 
 ### Read-Only
 
@@ -50,12 +50,9 @@ resource "iosxe_privilege" "example" {
 
 Required:
 
+- `commands` (Attributes List) Commands assigned to this privilege level. IOS-XE also assigns every command whose syntax is a subset of the command (for example `show` for `show interfaces`) to the same level. (see [below for nested schema](#nestedatt--levels--commands))
 - `level` (Number) Privilege level the commands are assigned to.
   - Range: `0`-`15`
-
-Optional:
-
-- `commands` (Attributes List) Commands assigned to this privilege level. IOS-XE also assigns every command whose syntax is a subset of the command (for example `show` for `show interfaces`) to the same level. (see [below for nested schema](#nestedatt--levels--commands))
 
 <a id="nestedatt--levels--commands"></a>
 ### Nested Schema for `levels.commands`
