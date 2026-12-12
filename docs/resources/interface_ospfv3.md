@@ -32,13 +32,13 @@ resource "iosxe_interface_ospfv3" "example" {
       ipv4_areas = [
         {
           id       = "0"
-          instance = 64
+          instance = 65
         }
       ]
       ipv6_areas = [
         {
           id       = "0"
-          instance = 0
+          instance = 1
         }
       ]
     }
@@ -101,7 +101,7 @@ Required:
 
 Optional:
 
-- `instance` (Number) Set the OSPF instance
+- `instance` (Number) IPv4 address family instance ID (64-95). IOS-XE 17.18 does not return the default `64`, so setting `64` shows a change on every plan; leave it unset for the default.
   - Range: `64`-`95`
 
 
@@ -114,7 +114,7 @@ Required:
 
 Optional:
 
-- `instance` (Number) Set the OSPF instance
+- `instance` (Number) IPv6 address family instance ID (0-31). IOS-XE 17.18 does not return the default `0`, so setting `0` shows a change on every plan; leave it unset for the default.
   - Range: `0`-`31`
 
 ## Import

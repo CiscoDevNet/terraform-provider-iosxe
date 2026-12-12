@@ -135,7 +135,7 @@ func (d *InterfaceOSPFv3DataSource) Schema(ctx context.Context, req datasource.S
 										Computed:            true,
 									},
 									"instance": schema.Int64Attribute{
-										MarkdownDescription: "Set the OSPF instance",
+										MarkdownDescription: "IPv4 address family instance ID (64-95). IOS-XE 17.18 does not return the default `64`, so setting `64` shows a change on every plan; leave it unset for the default.",
 										Computed:            true,
 									},
 								},
@@ -151,7 +151,7 @@ func (d *InterfaceOSPFv3DataSource) Schema(ctx context.Context, req datasource.S
 										Computed:            true,
 									},
 									"instance": schema.Int64Attribute{
-										MarkdownDescription: "Set the OSPF instance",
+										MarkdownDescription: "IPv6 address family instance ID (0-31). IOS-XE 17.18 does not return the default `0`, so setting `0` shows a change on every plan; leave it unset for the default.",
 										Computed:            true,
 									},
 								},
