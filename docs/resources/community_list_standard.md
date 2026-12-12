@@ -14,9 +14,12 @@ This resource can manage the Community List Standard configuration.
 
 ```terraform
 resource "iosxe_community_list_standard" "example" {
-  name           = "CLS1"
-  deny_entries   = ["65000:500"]
-  permit_entries = ["65000:501"]
+  name = "CLS1"
+  entries = [
+    {
+      entry = "permit 65000:501"
+    }
+  ]
 }
 ```
 
@@ -29,13 +32,19 @@ resource "iosxe_community_list_standard" "example" {
 
 ### Optional
 
-- `deny_entries` (Set of String)
 - `device` (String) A device name from the provider configuration.
-- `permit_entries` (Set of String)
+- `entries` (Attributes List) Entries of the community list, in order; IOS-XE evaluates them top down. New entries are added in the configured order, but IOS-XE keeps the order of entries it already has, so a change that only reorders existing entries is not applied and the plan does not show it. To reorder, recreate the list, for example with `terraform apply -replace`. (see [below for nested schema](#nestedatt--entries))
 
 ### Read-Only
 
 - `id` (String) The path of the object.
+
+<a id="nestedatt--entries"></a>
+### Nested Schema for `entries`
+
+Required:
+
+- `entry` (String) One `ip community-list standard` line after the name: `permit` or `deny` followed by the communities, for example `permit 65000:501 no-export`. Without `ip bgp-community new-format` (`ip_bgp_community_new_format` of `iosxe_system`), IOS-XE stores `aa:nn` communities as numbers (`65000:501` becomes `4259840501`), so an `aa:nn` entry shows a change on every plan.
 
 ## Import
 

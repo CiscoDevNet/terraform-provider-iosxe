@@ -21,7 +21,6 @@ package provider
 
 // Section below is generated&owned by "gen/generator.go". //template:begin imports
 import (
-	"os"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -32,16 +31,14 @@ import (
 // Section below is generated&owned by "gen/generator.go". //template:begin testAccDataSource
 
 func TestAccDataSourceIosxeCommunityListStandard(t *testing.T) {
-	if os.Getenv("IOSXE1712") == "" {
-		t.Skip("skipping test, set environment variable IOSXE1712")
-	}
 	var checks []resource.TestCheckFunc
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_community_list_standard.test", "entries.0.entry", "permit 65000:501"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccDataSourceIosxeCommunityListStandardConfig(),
+				Config: testAccDataSourceIosxeCommunityListStandardPrerequisitesConfig + testAccDataSourceIosxeCommunityListStandardConfig(),
 				Check:  resource.ComposeTestCheckFunc(checks...),
 			},
 		},
@@ -51,6 +48,16 @@ func TestAccDataSourceIosxeCommunityListStandard(t *testing.T) {
 // End of section. //template:end testAccDataSource
 
 // Section below is generated&owned by "gen/generator.go". //template:begin testPrerequisites
+const testAccDataSourceIosxeCommunityListStandardPrerequisitesConfig = `
+resource "iosxe_yang" "PreReq0" {
+	path = "/Cisco-IOS-XE-native:native/ip/bgp-community"
+	attributes = {
+		"new-format" = ""
+	}
+}
+
+`
+
 // End of section. //template:end testPrerequisites
 
 // Section below is generated&owned by "gen/generator.go". //template:begin testAccDataSourceConfig
@@ -58,8 +65,10 @@ func TestAccDataSourceIosxeCommunityListStandard(t *testing.T) {
 func testAccDataSourceIosxeCommunityListStandardConfig() string {
 	config := `resource "iosxe_community_list_standard" "test" {` + "\n"
 	config += `	name = "CLS1"` + "\n"
-	config += `	deny_entries = ["65000:500"]` + "\n"
-	config += `	permit_entries = ["65000:501"]` + "\n"
+	config += `	entries = [{` + "\n"
+	config += `		entry = "permit 65000:501"` + "\n"
+	config += `	}]` + "\n"
+	config += `	depends_on = [iosxe_yang.PreReq0, ]` + "\n"
 	config += `}` + "\n"
 
 	config += `

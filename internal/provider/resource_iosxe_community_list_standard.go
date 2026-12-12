@@ -23,14 +23,17 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/netascode/go-netconf"
@@ -78,19 +81,27 @@ func (r *CommunityListStandardResource) Schema(ctx context.Context, req resource
 			"name": schema.StringAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("").String,
 				Required:            true,
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile(`(([a-zA-Z0-9]*)(([^0-9]+)([a-zA-Z0-9]*))+)`), ""),
+				},
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
-			"deny_entries": schema.SetAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("").String,
-				ElementType:         types.StringType,
+			"entries": schema.ListNestedAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Entries of the community list, in order; IOS-XE evaluates them top down. New entries are added in the configured order, but IOS-XE keeps the order of entries it already has, so a change that only reorders existing entries is not applied and the plan does not show it. To reorder, recreate the list, for example with `terraform apply -replace`.").String,
 				Optional:            true,
-			},
-			"permit_entries": schema.SetAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("").String,
-				ElementType:         types.StringType,
-				Optional:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"entry": schema.StringAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("One `ip community-list standard` line after the name: `permit` or `deny` followed by the communities, for example `permit 65000:501 no-export`. Without `ip bgp-community new-format` (`ip_bgp_community_new_format` of `iosxe_system`), IOS-XE stores `aa:nn` communities as numbers (`65000:501` becomes `4259840501`), so an `aa:nn` entry shows a change on every plan.").String,
+							Required:            true,
+							Validators: []validator.String{
+								stringvalidator.RegexMatches(regexp.MustCompile(`(permit|deny)(|\s(([0-9]{1,5}:[0-9]{1,5}|[0-9]{1,10}|(gshut|internet|local-AS|no-advertise|no-export))(\s([0-9]{1,5}:[0-9]{1,5}|[0-9]{1,10}|(gshut|internet|local-AS|no-advertise|no-export)))*))`), ""),
+							},
+						},
+					},
+				},
 			},
 		},
 	}

@@ -22,7 +22,6 @@ package provider
 // Section below is generated&owned by "gen/generator.go". //template:begin imports
 import (
 	"fmt"
-	"os"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -34,17 +33,15 @@ import (
 // Section below is generated&owned by "gen/generator.go". //template:begin testAcc
 
 func TestAccIosxeCommunityListStandard(t *testing.T) {
-	if os.Getenv("IOSXE1712") == "" {
-		t.Skip("skipping test, set environment variable IOSXE1712")
-	}
 	var checks []resource.TestCheckFunc
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_community_list_standard.test", "name", "CLS1"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_community_list_standard.test", "entries.0.entry", "permit 65000:501"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccIosxeCommunityListStandardConfig_all(),
+				Config: testAccIosxeCommunityListStandardPrerequisitesConfig + testAccIosxeCommunityListStandardConfig_all(),
 				Check:  resource.ComposeTestCheckFunc(checks...),
 			},
 			{
@@ -75,6 +72,16 @@ func iosxeCommunityListStandardImportStateIdFunc(resourceName string) resource.I
 // End of section. //template:end importStateIdFunc
 
 // Section below is generated&owned by "gen/generator.go". //template:begin testPrerequisites
+const testAccIosxeCommunityListStandardPrerequisitesConfig = `
+resource "iosxe_yang" "PreReq0" {
+	path = "/Cisco-IOS-XE-native:native/ip/bgp-community"
+	attributes = {
+		"new-format" = ""
+	}
+}
+
+`
+
 // End of section. //template:end testPrerequisites
 
 // Section below is generated&owned by "gen/generator.go". //template:begin testAccConfigMinimal
@@ -82,6 +89,7 @@ func iosxeCommunityListStandardImportStateIdFunc(resourceName string) resource.I
 func testAccIosxeCommunityListStandardConfig_minimum() string {
 	config := `resource "iosxe_community_list_standard" "test" {` + "\n"
 	config += `	name = "CLS1"` + "\n"
+	config += `	depends_on = [iosxe_yang.PreReq0, ]` + "\n"
 	config += `}` + "\n"
 	return config
 }
@@ -93,8 +101,10 @@ func testAccIosxeCommunityListStandardConfig_minimum() string {
 func testAccIosxeCommunityListStandardConfig_all() string {
 	config := `resource "iosxe_community_list_standard" "test" {` + "\n"
 	config += `	name = "CLS1"` + "\n"
-	config += `	deny_entries = ["65000:500"]` + "\n"
-	config += `	permit_entries = ["65000:501"]` + "\n"
+	config += `	entries = [{` + "\n"
+	config += `		entry = "permit 65000:501"` + "\n"
+	config += `	}]` + "\n"
+	config += `	depends_on = [iosxe_yang.PreReq0, ]` + "\n"
 	config += `}` + "\n"
 	return config
 }

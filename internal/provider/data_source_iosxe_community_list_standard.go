@@ -72,15 +72,17 @@ func (d *CommunityListStandardDataSource) Schema(ctx context.Context, req dataso
 				MarkdownDescription: "",
 				Required:            true,
 			},
-			"deny_entries": schema.SetAttribute{
-				MarkdownDescription: "",
-				ElementType:         types.StringType,
+			"entries": schema.ListNestedAttribute{
+				MarkdownDescription: "Entries of the community list, in order; IOS-XE evaluates them top down. New entries are added in the configured order, but IOS-XE keeps the order of entries it already has, so a change that only reorders existing entries is not applied and the plan does not show it. To reorder, recreate the list, for example with `terraform apply -replace`.",
 				Computed:            true,
-			},
-			"permit_entries": schema.SetAttribute{
-				MarkdownDescription: "",
-				ElementType:         types.StringType,
-				Computed:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"entry": schema.StringAttribute{
+							MarkdownDescription: "One `ip community-list standard` line after the name: `permit` or `deny` followed by the communities, for example `permit 65000:501 no-export`. Without `ip bgp-community new-format` (`ip_bgp_community_new_format` of `iosxe_system`), IOS-XE stores `aa:nn` communities as numbers (`65000:501` becomes `4259840501`), so an `aa:nn` entry shows a change on every plan.",
+							Computed:            true,
+						},
+					},
+				},
 			},
 		},
 	}
