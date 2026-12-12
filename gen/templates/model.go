@@ -543,6 +543,10 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 	{{- else}}
 	{{$list}}Items := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"), {{$list}}Keys[:])
 	{{- end}}
+	{{- if .Ordered}}
+	// The list is ordered-by user: follow the device order, so that a change of order shows in the plan
+	helpers.SortByDeviceOrder(data.{{$list}}, {{camelCase $.Name}}{{$list}}.orderKey, helpers.ListKeyOrderXML(helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"), {{$list}}Keys[:], {{if hasNormalizeId .Attributes}}{{$list}}KeyNormalize[:]{{else}}nil{{end}}))
+	{{- end}}
 	for i := range data.{{$list}} {
 		{{$list}}KeyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
 		{{- if hasNormalizeId .Attributes}}
@@ -1388,6 +1392,88 @@ func (data *{{camelCase .Name}}) addBuiltinDeletePathsXML(ctx context.Context, b
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
+}
+{{- end}}
+
+{{- if hasOrdered .Attributes}}
+{{- $name := camelCase .Name}}
+{{- range .Attributes}}
+{{- if .Ordered}}
+{{- $list := toGoName .TfName}}
+
+// orderKey returns the key of an entry of {{.TfName}}, a list that is ordered-by user on the device.
+func (item {{$name}}{{$list}}) orderKey() string {
+	values := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(item.{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(item.{{toGoName .TfName}}.ValueBool()), {{else}}item.{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+	{{- if hasNormalizeId .Attributes}}
+	normalize := [...]func(string) string{ {{range .Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
+	return helpers.NormalizedCompositeKey(normalize[:], values[:]...)
+	{{- else}}
+	return helpers.CompositeKey(values[:]...)
+	{{- end}}
+}
+{{- end}}
+{{- end}}
+
+// reorderEditsXML returns the edits that have to be sent, one by one and in order, before the
+// normal update so that the device order of the ordered-by user lists follows the plan, or
+// nothing if no entry has to move. IOS-XE only moves an entry when it is deleted and then
+// re-added in a separate edit: these edits delete the entries the normal update then re-adds
+// in plan order, preceded, if the new first entry of a list has to be on the device first so
+// that the list is never left empty, by an edit that adds it.
+func (data *{{$name}}) reorderEditsXML(ctx context.Context, state {{$name}}, config {{$name}}) []string {
+	first := *data
+	{{- range .Attributes}}
+	{{- if .Ordered}}
+	first.{{toGoName .TfName}} = nil
+	{{- end}}
+	{{- end}}
+	addFirst := false
+	b := netconf.Body{}
+	reorder := false
+	{{- range .Attributes}}
+	{{- if .Ordered}}
+	{{- $list := toGoName .TfName}}
+	{
+		planKeys := make([]string, 0, len(data.{{$list}}))
+		for _, item := range data.{{$list}} {
+			planKeys = append(planKeys, item.orderKey())
+		}
+		stateKeys := make([]string, 0, len(state.{{$list}}))
+		stateItems := make(map[string]{{$name}}{{$list}}, len(state.{{$list}}))
+		for _, item := range state.{{$list}} {
+			stateKeys = append(stateKeys, item.orderKey())
+			stateItems[item.orderKey()] = item
+		}
+		reAdd, add := helpers.OrderedReAddKeys(planKeys, stateKeys)
+		if add {
+			first.{{$list}} = data.{{$list}}[:1]
+			addFirst = true
+		}
+		for _, k := range reAdd {
+			item := stateItems[k]
+			keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
+			keyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(item.{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(item.{{toGoName .TfName}}.ValueBool()), {{else}}item.{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+			predicates := ""
+			for i := range keys {
+				predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+			}
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{.XPath}}%v", predicates))
+			reorder = true
+		}
+	}
+	{{- end}}
+	{{- end}}
+	var edits []string
+	if addFirst {
+		// This edit also sends the planned values of the other attributes, which the normal
+		// update sends again. If a later edit fails, the device is partly updated, but the
+		// state is not saved, so the next refresh reads what the device has.
+		edits = append(edits, first.toBodyXML(ctx, config))
+	}
+	if reorder {
+		edits = append(edits, b.Res())
+	}
+	return edits
 }
 {{- end}}
 

@@ -10,6 +10,7 @@ attributes:
   - yang_name: extended-grouping/extended_grouping
     tf_name: entries
     type: List
+    ordered: true
     attributes:
       - yang_name: action
         id: true

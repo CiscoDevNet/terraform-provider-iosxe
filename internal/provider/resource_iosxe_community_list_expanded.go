@@ -288,6 +288,19 @@ func (r *CommunityListExpandedResource) Update(ctx context.Context, req resource
 		body := plan.toBodyXML(ctx, config)
 		body = plan.addDeletedItemsXML(ctx, state, body)
 
+		// IOS-XE keeps the entries of an ordered-by user list where they are and appends new ones,
+		// so entries only move when they are deleted and then re-added in a separate edit.
+		reorderEdits := plan.reorderEditsXML(ctx, state, config)
+		if len(reorderEdits) > 0 && !device.AutoCommit {
+			resp.Diagnostics.AddWarning("Entry order may not change", "Entries were deleted and re-added to change their order. With auto_commit = false the edits are committed together, and IOS-XE may keep the previous order. Apply the change with auto_commit = true if the order on the device does not follow the configuration.")
+		}
+		for _, edit := range reorderEdits {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, edit, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
+		}
+
 		if err := helpers.EditConfig(ctx, device.NetconfClient, body, device.AutoCommit); err != nil {
 			resp.Diagnostics.AddError("Client Error", err.Error())
 			return

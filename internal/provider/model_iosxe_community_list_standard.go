@@ -24,6 +24,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"reflect"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -36,19 +37,23 @@ import (
 
 // Section below is generated&owned by "gen/generator.go". //template:begin types
 type CommunityListStandard struct {
-	Device        types.String `tfsdk:"device"`
-	Id            types.String `tfsdk:"id"`
-	Name          types.String `tfsdk:"name"`
-	DenyEntries   types.Set    `tfsdk:"deny_entries"`
-	PermitEntries types.Set    `tfsdk:"permit_entries"`
+	Device  types.String                   `tfsdk:"device"`
+	Id      types.String                   `tfsdk:"id"`
+	Name    types.String                   `tfsdk:"name"`
+	Entries []CommunityListStandardEntries `tfsdk:"entries"`
+}
+type CommunityListStandardEntries struct {
+	Entry types.String `tfsdk:"entry"`
 }
 
 type CommunityListStandardData struct {
-	Device        types.String `tfsdk:"device"`
-	Id            types.String `tfsdk:"id"`
-	Name          types.String `tfsdk:"name"`
-	DenyEntries   types.Set    `tfsdk:"deny_entries"`
-	PermitEntries types.Set    `tfsdk:"permit_entries"`
+	Device  types.String                       `tfsdk:"device"`
+	Id      types.String                       `tfsdk:"id"`
+	Name    types.String                       `tfsdk:"name"`
+	Entries []CommunityListStandardEntriesData `tfsdk:"entries"`
+}
+type CommunityListStandardEntriesData struct {
+	Entry types.String `tfsdk:"entry"`
 }
 
 // End of section. //template:end types
@@ -56,22 +61,22 @@ type CommunityListStandardData struct {
 // Section below is generated&owned by "gen/generator.go". //template:begin getPath
 
 func (data CommunityListStandard) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:community-list/standard=%v", url.QueryEscape(fmt.Sprintf("%v", data.Name.ValueString())))
+	return fmt.Sprintf("Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:ip-community-list/community-list/standard=%v", url.QueryEscape(fmt.Sprintf("%v", data.Name.ValueString())))
 }
 
 func (data CommunityListStandardData) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:community-list/standard=%v", url.QueryEscape(fmt.Sprintf("%v", data.Name.ValueString())))
+	return fmt.Sprintf("Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:ip-community-list/community-list/standard=%v", url.QueryEscape(fmt.Sprintf("%v", data.Name.ValueString())))
 }
 
 // getXPath returns the XPath for NETCONF operations
 func (data CommunityListStandard) getXPath() string {
-	path := "/Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:community-list/standard[name=%v]"
+	path := "/Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:ip-community-list/community-list/standard[name=%v]"
 	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Name.ValueString()))
 	return path
 }
 
 func (data CommunityListStandardData) getXPath() string {
-	path := "/Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:community-list/standard[name=%v]"
+	path := "/Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:ip-community-list/community-list/standard[name=%v]"
 	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Name.ValueString()))
 	return path
 }
@@ -95,19 +100,16 @@ func (data CommunityListStandard) addToBodyXML(ctx context.Context, config Commu
 	if !data.Name.IsNull() && !data.Name.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/name", data.Name.ValueString())
 	}
-	if !data.DenyEntries.IsNull() && !data.DenyEntries.IsUnknown() {
-		var values []string
-		data.DenyEntries.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/deny/deny-list", v)
+	if len(data.Entries) > 0 {
+		EntriesFragments := make([]string, 0, len(data.Entries))
+		for _, item := range data.Entries {
+			cBody := netconf.Body{}
+			if !item.Entry.IsNull() && !item.Entry.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "action-community-list", item.Entry.ValueString())
+			}
+			EntriesFragments = append(EntriesFragments, cBody.Res())
 		}
-	}
-	if !data.PermitEntries.IsNull() && !data.PermitEntries.IsUnknown() {
-		var values []string
-		data.PermitEntries.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/permit/permit-list", v)
-		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/action-community-list", EntriesFragments)
 	}
 	return body
 }
@@ -122,15 +124,18 @@ func (data *CommunityListStandard) updateFromBodyXML(ctx context.Context, res xm
 	} else {
 		data.Name = types.StringNull()
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/deny/deny-list"); value.Exists() && !data.DenyEntries.IsNull() {
-		data.DenyEntries = helpers.GetStringSetXML(value.Array())
-	} else {
-		data.DenyEntries = types.SetNull(types.StringType)
-	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/permit/permit-list"); value.Exists() && !data.PermitEntries.IsNull() {
-		data.PermitEntries = helpers.GetStringSetXML(value.Array())
-	} else {
-		data.PermitEntries = types.SetNull(types.StringType)
+	EntriesKeys := [...]string{"action-community-list"}
+	EntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/action-community-list"), EntriesKeys[:])
+	// The list is ordered-by user: follow the device order, so that a change of order shows in the plan
+	helpers.SortByDeviceOrder(data.Entries, CommunityListStandardEntries.orderKey, helpers.ListKeyOrderXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/action-community-list"), EntriesKeys[:], nil))
+	for i := range data.Entries {
+		EntriesKeyValues := [...]string{data.Entries[i].Entry.ValueString()}
+		r := EntriesItems[helpers.CompositeKey(EntriesKeyValues[:]...)]
+		if value := helpers.GetFromXPath(r, "action-community-list"); value.Exists() && !data.Entries[i].Entry.IsNull() {
+			data.Entries[i].Entry = types.StringValue(value.String())
+		} else {
+			data.Entries[i].Entry = types.StringNull()
+		}
 	}
 }
 
@@ -139,15 +144,16 @@ func (data *CommunityListStandard) updateFromBodyXML(ctx context.Context, res xm
 // Section below is generated&owned by "gen/generator.go". //template:begin fromBodyXML
 
 func (data *CommunityListStandard) fromBodyXML(ctx context.Context, res xmldot.Result) {
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/deny/deny-list"); value.Exists() {
-		data.DenyEntries = helpers.GetStringSetXML(value.Array())
-	} else {
-		data.DenyEntries = types.SetNull(types.StringType)
-	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/permit/permit-list"); value.Exists() {
-		data.PermitEntries = helpers.GetStringSetXML(value.Array())
-	} else {
-		data.PermitEntries = types.SetNull(types.StringType)
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/action-community-list"); value.Exists() {
+		data.Entries = make([]CommunityListStandardEntries, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := CommunityListStandardEntries{}
+			if cValue := helpers.GetFromXPath(v, "action-community-list"); cValue.Exists() {
+				item.Entry = types.StringValue(cValue.String())
+			}
+			data.Entries = append(data.Entries, item)
+			return true
+		})
 	}
 }
 
@@ -156,15 +162,16 @@ func (data *CommunityListStandard) fromBodyXML(ctx context.Context, res xmldot.R
 // Section below is generated&owned by "gen/generator.go". //template:begin fromBodyDataXML
 
 func (data *CommunityListStandardData) fromBodyXML(ctx context.Context, res xmldot.Result) {
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/deny/deny-list"); value.Exists() {
-		data.DenyEntries = helpers.GetStringSetXML(value.Array())
-	} else {
-		data.DenyEntries = types.SetNull(types.StringType)
-	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/permit/permit-list"); value.Exists() {
-		data.PermitEntries = helpers.GetStringSetXML(value.Array())
-	} else {
-		data.PermitEntries = types.SetNull(types.StringType)
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/action-community-list"); value.Exists() {
+		data.Entries = make([]CommunityListStandardEntriesData, 0)
+		value.ForEach(func(_ int, v xmldot.Result) bool {
+			item := CommunityListStandardEntriesData{}
+			if cValue := helpers.GetFromXPath(v, "action-community-list"); cValue.Exists() {
+				item.Entry = types.StringValue(cValue.String())
+			}
+			data.Entries = append(data.Entries, item)
+			return true
+		})
 	}
 }
 
@@ -174,54 +181,34 @@ func (data *CommunityListStandardData) fromBodyXML(ctx context.Context, res xmld
 
 func (data *CommunityListStandard) addDeletedItemsXML(ctx context.Context, state CommunityListStandard, body string) string {
 	b := netconf.NewBody(body)
-	if !state.PermitEntries.IsNull() {
-		if data.PermitEntries.IsNull() {
-			var values []string
-			state.PermitEntries.ElementsAs(ctx, &values, false)
-			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/permit/permit-list[.=%v]", v))
+	for i := range state.Entries {
+		stateKeys := [...]string{"action-community-list"}
+		stateKeyValues := [...]string{state.Entries[i].Entry.ValueString()}
+		predicates := ""
+		for i := range stateKeys {
+			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
+		}
+
+		emptyKeys := true
+		if !reflect.ValueOf(state.Entries[i].Entry.ValueString()).IsZero() {
+			emptyKeys = false
+		}
+		if emptyKeys {
+			continue
+		}
+
+		found := false
+		for j := range data.Entries {
+			found = true
+			if state.Entries[i].Entry.ValueString() != data.Entries[j].Entry.ValueString() {
+				found = false
 			}
-		} else {
-			var dataValues, stateValues []string
-			data.PermitEntries.ElementsAs(ctx, &dataValues, false)
-			state.PermitEntries.ElementsAs(ctx, &stateValues, false)
-			for _, v := range stateValues {
-				found := false
-				for _, vv := range dataValues {
-					if v == vv {
-						found = true
-						break
-					}
-				}
-				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/permit/permit-list[.=%v]", v))
-				}
+			if found {
+				break
 			}
 		}
-	}
-	if !state.DenyEntries.IsNull() {
-		if data.DenyEntries.IsNull() {
-			var values []string
-			state.DenyEntries.ElementsAs(ctx, &values, false)
-			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/deny/deny-list[.=%v]", v))
-			}
-		} else {
-			var dataValues, stateValues []string
-			data.DenyEntries.ElementsAs(ctx, &dataValues, false)
-			state.DenyEntries.ElementsAs(ctx, &stateValues, false)
-			for _, v := range stateValues {
-				found := false
-				for _, vv := range dataValues {
-					if v == vv {
-						found = true
-						break
-					}
-				}
-				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/deny/deny-list[.=%v]", v))
-				}
-			}
+		if !found {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/action-community-list%v", predicates))
 		}
 	}
 
@@ -235,23 +222,78 @@ func (data *CommunityListStandard) addDeletedItemsXML(ctx context.Context, state
 
 func (data *CommunityListStandard) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
-	if !data.PermitEntries.IsNull() {
-		var values []string
-		data.PermitEntries.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/permit/permit-list[.=%v]", v))
+	for i := range data.Entries {
+		keys := [...]string{"action-community-list"}
+		keyValues := [...]string{data.Entries[i].Entry.ValueString()}
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
-	}
-	if !data.DenyEntries.IsNull() {
-		var values []string
-		data.DenyEntries.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/deny/deny-list[.=%v]", v))
-		}
+
+		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/action-community-list%v", predicates))
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
+}
+
+// orderKey returns the key of an entry of entries, a list that is ordered-by user on the device.
+func (item CommunityListStandardEntries) orderKey() string {
+	values := [...]string{item.Entry.ValueString()}
+	return helpers.CompositeKey(values[:]...)
+}
+
+// reorderEditsXML returns the edits that have to be sent, one by one and in order, before the
+// normal update so that the device order of the ordered-by user lists follows the plan, or
+// nothing if no entry has to move. IOS-XE only moves an entry when it is deleted and then
+// re-added in a separate edit: these edits delete the entries the normal update then re-adds
+// in plan order, preceded, if the new first entry of a list has to be on the device first so
+// that the list is never left empty, by an edit that adds it.
+func (data *CommunityListStandard) reorderEditsXML(ctx context.Context, state CommunityListStandard, config CommunityListStandard) []string {
+	first := *data
+	first.Entries = nil
+	addFirst := false
+	b := netconf.Body{}
+	reorder := false
+	{
+		planKeys := make([]string, 0, len(data.Entries))
+		for _, item := range data.Entries {
+			planKeys = append(planKeys, item.orderKey())
+		}
+		stateKeys := make([]string, 0, len(state.Entries))
+		stateItems := make(map[string]CommunityListStandardEntries, len(state.Entries))
+		for _, item := range state.Entries {
+			stateKeys = append(stateKeys, item.orderKey())
+			stateItems[item.orderKey()] = item
+		}
+		reAdd, add := helpers.OrderedReAddKeys(planKeys, stateKeys)
+		if add {
+			first.Entries = data.Entries[:1]
+			addFirst = true
+		}
+		for _, k := range reAdd {
+			item := stateItems[k]
+			keys := [...]string{"action-community-list"}
+			keyValues := [...]string{item.Entry.ValueString()}
+			predicates := ""
+			for i := range keys {
+				predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+			}
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/action-community-list%v", predicates))
+			reorder = true
+		}
+	}
+	var edits []string
+	if addFirst {
+		// This edit also sends the planned values of the other attributes, which the normal
+		// update sends again. If a later edit fails, the device is partly updated, but the
+		// state is not saved, so the next refresh reads what the device has.
+		edits = append(edits, first.toBodyXML(ctx, config))
+	}
+	if reorder {
+		edits = append(edits, b.Res())
+	}
+	return edits
 }
 
 // End of section. //template:end addDeletePathsXML

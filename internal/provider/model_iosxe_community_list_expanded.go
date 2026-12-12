@@ -131,6 +131,8 @@ func (data *CommunityListExpanded) updateFromBodyXML(ctx context.Context, res xm
 	}
 	EntriesKeys := [...]string{"action", "string"}
 	EntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/extended-grouping/extended_grouping"), EntriesKeys[:])
+	// The list is ordered-by user: follow the device order, so that a change of order shows in the plan
+	helpers.SortByDeviceOrder(data.Entries, CommunityListExpandedEntries.orderKey, helpers.ListKeyOrderXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/extended-grouping/extended_grouping"), EntriesKeys[:], nil))
 	for i := range data.Entries {
 		EntriesKeyValues := [...]string{data.Entries[i].Action.ValueString(), data.Entries[i].Regex.ValueString()}
 		r := EntriesItems[helpers.CompositeKey(EntriesKeyValues[:]...)]
@@ -255,6 +257,65 @@ func (data *CommunityListExpanded) addDeletePathsXML(ctx context.Context, body s
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
+}
+
+// orderKey returns the key of an entry of entries, a list that is ordered-by user on the device.
+func (item CommunityListExpandedEntries) orderKey() string {
+	values := [...]string{item.Action.ValueString(), item.Regex.ValueString()}
+	return helpers.CompositeKey(values[:]...)
+}
+
+// reorderEditsXML returns the edits that have to be sent, one by one and in order, before the
+// normal update so that the device order of the ordered-by user lists follows the plan, or
+// nothing if no entry has to move. IOS-XE only moves an entry when it is deleted and then
+// re-added in a separate edit: these edits delete the entries the normal update then re-adds
+// in plan order, preceded, if the new first entry of a list has to be on the device first so
+// that the list is never left empty, by an edit that adds it.
+func (data *CommunityListExpanded) reorderEditsXML(ctx context.Context, state CommunityListExpanded, config CommunityListExpanded) []string {
+	first := *data
+	first.Entries = nil
+	addFirst := false
+	b := netconf.Body{}
+	reorder := false
+	{
+		planKeys := make([]string, 0, len(data.Entries))
+		for _, item := range data.Entries {
+			planKeys = append(planKeys, item.orderKey())
+		}
+		stateKeys := make([]string, 0, len(state.Entries))
+		stateItems := make(map[string]CommunityListExpandedEntries, len(state.Entries))
+		for _, item := range state.Entries {
+			stateKeys = append(stateKeys, item.orderKey())
+			stateItems[item.orderKey()] = item
+		}
+		reAdd, add := helpers.OrderedReAddKeys(planKeys, stateKeys)
+		if add {
+			first.Entries = data.Entries[:1]
+			addFirst = true
+		}
+		for _, k := range reAdd {
+			item := stateItems[k]
+			keys := [...]string{"action", "string"}
+			keyValues := [...]string{item.Action.ValueString(), item.Regex.ValueString()}
+			predicates := ""
+			for i := range keys {
+				predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+			}
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
+			reorder = true
+		}
+	}
+	var edits []string
+	if addFirst {
+		// This edit also sends the planned values of the other attributes, which the normal
+		// update sends again. If a later edit fails, the device is partly updated, but the
+		// state is not saved, so the next refresh reads what the device has.
+		edits = append(edits, first.toBodyXML(ctx, config))
+	}
+	if reorder {
+		edits = append(edits, b.Res())
+	}
+	return edits
 }
 
 // End of section. //template:end addDeletePathsXML
