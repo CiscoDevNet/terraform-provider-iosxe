@@ -380,7 +380,7 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 				Optional:            true,
 			},
 			"bfd_enable": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Enable BFD under the interface").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable BFD under the interface. `true` is the default, and IOS-XE 17.18 drops it from the NETCONF datastore when it rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change). A plan keeps the configured `true`, but after `terraform import` the value is missing and the next plan sets it again.").String,
 				Optional:            true,
 			},
 			"bfd_local_address": schema.StringAttribute{
@@ -424,7 +424,7 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 				Optional:            true,
 			},
 			"logging_event_link_status_enable": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("UPDOWN and CHANGE messages").String,
+				MarkdownDescription: helpers.NewAttributeDescription("UPDOWN and CHANGE messages. `true` is the default, and IOS-XE 17.18 drops it from the NETCONF datastore when it rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change). A plan keeps the configured `true`, but after `terraform import` the value is missing and the next plan sets it again.").String,
 				Optional:            true,
 			},
 			"tunnel_vrf": schema.StringAttribute{
