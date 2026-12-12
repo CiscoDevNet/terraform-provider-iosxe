@@ -73,7 +73,7 @@ func (d *CommunityListStandardDataSource) Schema(ctx context.Context, req dataso
 				Required:            true,
 			},
 			"entries": schema.ListNestedAttribute{
-				MarkdownDescription: "Entries of the community list, in order; IOS-XE evaluates them top down. New entries are added in the configured order, but IOS-XE keeps the order of entries it already has, so a change that only reorders existing entries is not applied and the plan does not show it. To reorder, recreate the list, for example with `terraform apply -replace`.",
+				MarkdownDescription: "Entries of the community list, in order; IOS-XE evaluates them top down. A change of order is applied by deleting the entries from the first one out of place and adding them again in order.",
 				Computed:            true,
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{

@@ -33,7 +33,7 @@ resource "iosxe_community_list_standard" "example" {
 ### Optional
 
 - `device` (String) A device name from the provider configuration.
-- `entries` (Attributes List) Entries of the community list, in order; IOS-XE evaluates them top down. New entries are added in the configured order, but IOS-XE keeps the order of entries it already has, so a change that only reorders existing entries is not applied and the plan does not show it. To reorder, recreate the list, for example with `terraform apply -replace`. (see [below for nested schema](#nestedatt--entries))
+- `entries` (Attributes List) Entries of the community list, in order; IOS-XE evaluates them top down. A change of order is applied by deleting the entries from the first one out of place and adding them again in order. (see [below for nested schema](#nestedatt--entries))
 
 ### Read-Only
 

@@ -40,6 +40,7 @@ attribute:
   description: str(required=False)  # Description of the attribute
   example: any(str(), int(), bool(), required=False)  # Example value for the attribute
   allow_import_changes: bool(required=False)  # Set to true if the attribute should be allowed to change during import
+  ordered: bool(required=False)  # Top-level List attributes only, for "ordered-by user" YANG lists: reads follow the device order and updates delete and re-add entries so the device order matches the configuration
   enum_values: list(str(), required=False)  # List of possible enum values
   min_int: int(required=False)  # Minimum value for integer attributes
   max_int: int(required=False)  # Maximum value for integer attributes
