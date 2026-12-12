@@ -81,7 +81,7 @@ func (d *CryptoIKEv2ProfileDataSource) Schema(ctx context.Context, req datasourc
 				Computed:            true,
 			},
 			"authentication_local_pre_share": schema.BoolAttribute{
-				MarkdownDescription: "Pre-Shared Key",
+				MarkdownDescription: "Pre-Shared Key. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured').",
 				Computed:            true,
 			},
 			"identity_local_address": schema.StringAttribute{
@@ -175,11 +175,11 @@ func (d *CryptoIKEv2ProfileDataSource) Schema(ctx context.Context, req datasourc
 				},
 			},
 			"authentication_local_ecdsa_sig": schema.BoolAttribute{
-				MarkdownDescription: "ECDSA Signature",
+				MarkdownDescription: "ECDSA Signature. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured').",
 				Computed:            true,
 			},
 			"authentication_local_rsa_sig": schema.BoolAttribute{
-				MarkdownDescription: "Rivest-Shamir-Adleman Signature",
+				MarkdownDescription: "Rivest-Shamir-Adleman Signature. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured').",
 				Computed:            true,
 			},
 			"authentication_remote_ecdsa_sig": schema.BoolAttribute{

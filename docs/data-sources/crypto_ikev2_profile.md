@@ -31,9 +31,9 @@ data "iosxe_crypto_ikev2_profile" "example" {
 
 ### Read-Only
 
-- `authentication_local_ecdsa_sig` (Boolean) ECDSA Signature
-- `authentication_local_pre_share` (Boolean) Pre-Shared Key
-- `authentication_local_rsa_sig` (Boolean) Rivest-Shamir-Adleman Signature
+- `authentication_local_ecdsa_sig` (Boolean) ECDSA Signature. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured').
+- `authentication_local_pre_share` (Boolean) Pre-Shared Key. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured').
+- `authentication_local_rsa_sig` (Boolean) Rivest-Shamir-Adleman Signature. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured').
 - `authentication_remote_ecdsa_sig` (Boolean) ECDSA Signature
 - `authentication_remote_pre_share` (Boolean) Pre-Shared Key
 - `authentication_remote_rsa_sig` (Boolean) Rivest-Shamir-Adleman Signature
