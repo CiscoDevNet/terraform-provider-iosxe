@@ -328,10 +328,10 @@ func removePredicates(path string) string {
 	var out strings.Builder
 	depth := 0
 	var quote rune
-	for _, char := range path {
+	for i, char := range path {
 		switch {
 		case quote != 0:
-			if char == quote {
+			if char == quote && closesQuote(path, i) {
 				quote = 0
 			}
 		case depth > 0 && (char == '\'' || char == '"'):
@@ -474,9 +474,9 @@ func splitXPathSegments(xPath string) []string {
 	// slashes inside a quoted value (for example a regular expression) are part of the value
 	var quote rune
 
-	for _, char := range xPath {
+	for i, char := range xPath {
 		if quote != 0 {
-			if char == quote {
+			if char == quote && closesQuote(xPath, i) {
 				quote = 0
 			}
 			currentSegment.WriteRune(char)
@@ -873,6 +873,17 @@ func parseXPathSegment(segment string) (string, []KeyValue) {
 	return segment, nil
 }
 
+// closesQuote reports whether the quote character at s[i] ends a quoted predicate value. Values
+// are not escaped, so a value can contain its own quote character (for example it's): the quote
+// only ends the value when the predicate ends (]), another condition follows (" and "), or the
+// string ends. A value with its quote character directly before a ] (for example the regular
+// expression [^']x) is still cut there: unescaped '%s' predicates cannot tell that apart from
+// the end of the predicate, so that needs escaping where the predicates are built.
+func closesQuote(s string, i int) bool {
+	rest := s[i+1:]
+	return rest == "" || rest[0] == ']' || strings.HasPrefix(rest, " and ")
+}
+
 // splitPredicates returns the contents of the predicates of s ("[a='1'][b='2']" gives "a='1'"
 // and "b='2'"). Brackets inside a quoted value, such as the character class of a regular
 // expression ("[string='_65000:[0-9]+_']"), belong to the value.
@@ -881,10 +892,10 @@ func splitPredicates(s string) []string {
 	var current strings.Builder
 	depth := 0
 	var quote rune
-	for _, char := range s {
+	for i, char := range s {
 		switch {
 		case quote != 0:
-			if char == quote {
+			if char == quote && closesQuote(s, i) {
 				quote = 0
 			}
 			current.WriteRune(char)
@@ -924,7 +935,7 @@ func splitPredicateConditions(predicate string) []string {
 		c := predicate[i]
 		switch {
 		case quote != 0:
-			if c == quote {
+			if c == quote && closesQuote(predicate, i) {
 				quote = 0
 			}
 		case c == '\'' || c == '"':

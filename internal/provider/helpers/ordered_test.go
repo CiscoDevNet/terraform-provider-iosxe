@@ -84,6 +84,10 @@ func TestRemoveFromXPathBracketInKey(t *testing.T) {
 		{"permit", "_6500[0-9]_ and [a]"},
 		{"permit", "^65000_.*$"},
 		{"permit", "a/b"},
+		{"permit", "x'y"},
+		{"permit", "it's"},
+		{"permit", "ends'"},
+		{"permit", `a"b`},
 	}
 	for _, c := range cases {
 		path := fmt.Sprintf("/Cisco-IOS-XE-native:native/ip/as-path/Cisco-IOS-XE-bgp:access-list[name='10']/extended-grouping/extended_grouping[action='%s'][string='%s']", c.action, c.regex)
@@ -98,6 +102,14 @@ func TestRemoveFromXPathBracketInKey(t *testing.T) {
 		if got := xmldot.Get(res, "native.ip.as-path.access-list.name").String(); got != "10" {
 			t.Errorf("regex %q: name = %q in %s", c.regex, got, res)
 		}
+	}
+}
+
+func TestSetFromXPathApostropheInKey(t *testing.T) {
+	res := SetFromXPath(netconf.Body{}, "/native/list/entry[action='permit'][string='it's']/seq", "5").Res()
+	entry := xmldot.Get(res, "native.list.entry")
+	if entry.Get("string").String() != "it's" || entry.Get("action").String() != "permit" || entry.Get("seq").String() != "5" {
+		t.Errorf("SetFromXPath with an apostrophe in a key = %s", res)
 	}
 }
 
