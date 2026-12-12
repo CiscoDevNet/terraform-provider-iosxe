@@ -293,7 +293,7 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 				Optional:            true,
 			},
 			"arp_timeout": schema.Int64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Set ARP cache timeout").AddIntegerRangeDescription(0, 2147483).String,
+				MarkdownDescription: helpers.NewAttributeDescription("Set ARP cache timeout. IOS-XE accepts `arp timeout` on tunnel interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18). On 17.18 it then also disappears from the NETCONF datastore once the device rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change), and the next plan adds it again.").AddIntegerRangeDescription(0, 2147483).String,
 				Optional:            true,
 				Validators: []validator.Int64{
 					int64validator.Between(0, 2147483),
@@ -365,7 +365,7 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 							Optional:            true,
 						},
 						"vrf": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("VRF name for helper-address (if different from interface VRF)").String,
+							MarkdownDescription: helpers.NewAttributeDescription("VRF name for helper-address, if different from the interface VRF. IOS-XE 17.18 drops the VRF from `ip helper-address vrf <vrf>` when it is the interface's own VRF (`vrf_forwarding`), so the next plan adds it again.").String,
 							Optional:            true,
 						},
 					},

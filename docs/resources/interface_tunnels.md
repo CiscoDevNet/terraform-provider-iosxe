@@ -40,7 +40,6 @@ resource "iosxe_interface_tunnels" "example" {
       ]
       tunnel_destination_ipv4        = "2.2.2.2"
       crypto_map                     = "CMAP1"
-      arp_timeout                    = 300
       ipv4_address                   = "10.2.1.1"
       ipv4_address_mask              = "255.255.255.0"
       ip_mtu                         = 1200
@@ -53,15 +52,15 @@ resource "iosxe_interface_tunnels" "example" {
         {
           address = "10.10.10.10"
           global  = false
-          vrf     = "VRF1"
+          vrf     = "VRF2"
         }
       ]
       bfd_template                     = "bfd_template1"
-      bfd_enable                       = true
+      bfd_enable                       = false
       bfd_local_address                = "1.2.3.4"
       load_interval                    = 30
       snmp_trap_link_status            = false
-      logging_event_link_status_enable = true
+      logging_event_link_status_enable = false
       tunnel_vrf                       = "VRF1"
       ip_igmp_version                  = 3
       ip_tcp_adjust_mss                = 1400
@@ -93,7 +92,7 @@ resource "iosxe_interface_tunnels" "example" {
 
 Optional:
 
-- `arp_timeout` (Number) Set ARP cache timeout
+- `arp_timeout` (Number) Set ARP cache timeout. IOS-XE accepts `arp timeout` on tunnel interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18). On 17.18 it then also disappears from the NETCONF datastore once the device rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change), and the next plan adds it again.
   - Range: `0`-`2147483`
 - `bandwidth` (Number) - Range: `1`-`200000000`
 - `bfd_echo` (Boolean) Use echo adjunct as bfd detection mechanism
@@ -190,7 +189,7 @@ Required:
 Optional:
 
 - `global` (Boolean) Helper-address is global
-- `vrf` (String) VRF name for helper-address (if different from interface VRF)
+- `vrf` (String) VRF name for helper-address, if different from the interface VRF. IOS-XE 17.18 drops the VRF from `ip helper-address vrf <vrf>` when it is the interface's own VRF (`vrf_forwarding`), so the next plan adds it again.
 
 
 <a id="nestedatt--items--ip_flow_monitors"></a>

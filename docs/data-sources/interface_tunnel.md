@@ -31,7 +31,7 @@ data "iosxe_interface_tunnel" "example" {
 
 ### Read-Only
 
-- `arp_timeout` (Number) Set ARP cache timeout
+- `arp_timeout` (Number) Set ARP cache timeout. IOS-XE accepts `arp timeout` on tunnel interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18). On 17.18 it then also disappears from the NETCONF datastore once the device rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change), and the next plan adds it again.
 - `bandwidth` (Number)
 - `bfd_echo` (Boolean) Use echo adjunct as bfd detection mechanism
 - `bfd_enable` (Boolean) Enable BFD under the interface
@@ -113,7 +113,7 @@ Read-Only:
 
 - `address` (String) IP destination address
 - `global` (Boolean) Helper-address is global
-- `vrf` (String) VRF name for helper-address (if different from interface VRF)
+- `vrf` (String) VRF name for helper-address, if different from the interface VRF. IOS-XE 17.18 drops the VRF from `ip helper-address vrf <vrf>` when it is the interface's own VRF (`vrf_forwarding`), so the next plan adds it again.
 
 
 <a id="nestedatt--ip_flow_monitors"></a>

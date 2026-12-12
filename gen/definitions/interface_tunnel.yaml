@@ -138,6 +138,8 @@ attributes:
     description: Assign a crypto map. Only GDOI crypto maps are supported on tunnel interfaces.
     example: CMAP1
   - yang_name: arp/timeout
+    description: "Set ARP cache timeout. IOS-XE accepts `arp timeout` on tunnel interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18). On 17.18 it then also disappears from the NETCONF datastore once the device rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change), and the next plan adds it again."
+    exclude_test: true
     example: 300
   - yang_name: ip/address-choice/address/address/address-choice/fixed-case/primary/address
     xpath: ip/address/primary/address
@@ -196,7 +198,8 @@ attributes:
       - yang_name: helper-choice/vrf/vrf
         xpath: vrf
         tf_name: vrf
-        example: VRF1
+        description: VRF name for helper-address, if different from the interface VRF. IOS-XE 17.18 drops the VRF from `ip helper-address vrf <vrf>` when it is the interface's own VRF (`vrf_forwarding`), so the next plan adds it again.
+        example: VRF2
   # ipsec/ipv4 is deprecated since 17.15 in favor of ipsec/ipv4-mode; removing only
   # ipsec/ipv4 makes DMI stop responding on 17.15.1a.
   - yang_name: Cisco-IOS-XE-tunnel:tunnel/mode/mode-choice/ipsec/ipsec/ipsec-mode/ipv4-mode-case/ipv4-mode
@@ -208,7 +211,7 @@ attributes:
     example: bfd_template1
     no_delete: true
   - yang_name: bfd/Cisco-IOS-XE-bfd:enable
-    example: true
+    example: false
   - yang_name: bfd/Cisco-IOS-XE-bfd:local-address
     example: 1.2.3.4
   - yang_name: bfd/Cisco-IOS-XE-bfd:interval-interface/msecs
@@ -237,7 +240,7 @@ attributes:
   - yang_name: Cisco-IOS-XE-snmp:snmp/trap/link-status
     example: false
   - yang_name: logging/event/link-status-enable
-    example: true
+    example: false
   - yang_name: Cisco-IOS-XE-tunnel:tunnel/vrf-config/vrf-common/vrf
     tf_name: tunnel_vrf
     example: VRF1
@@ -436,3 +439,9 @@ test_prerequisites:
       - name: set/group
         value: CMGROUP1
     dependencies: [3]
+  - path: /Cisco-IOS-XE-native:native/vrf/definition[name=VRF2]
+    attributes:
+      - name: name
+        value: VRF2
+      - name: address-family/ipv4
+        value: ""
