@@ -24,7 +24,6 @@ resource "iosxe_interface_tunnel" "example" {
   ]
   tunnel_destination_ipv4        = "2.2.2.2"
   crypto_map                     = "CMAP1"
-  arp_timeout                    = 300
   ipv4_address                   = "10.2.1.1"
   ipv4_address_mask              = "255.255.255.0"
   ip_mtu                         = 1200
@@ -37,15 +36,15 @@ resource "iosxe_interface_tunnel" "example" {
     {
       address = "10.10.10.10"
       global  = false
-      vrf     = "VRF1"
+      vrf     = "VRF2"
     }
   ]
   bfd_template                     = "bfd_template1"
-  bfd_enable                       = true
+  bfd_enable                       = false
   bfd_local_address                = "1.2.3.4"
   load_interval                    = 30
   snmp_trap_link_status            = false
-  logging_event_link_status_enable = true
+  logging_event_link_status_enable = false
   tunnel_vrf                       = "VRF1"
   ip_igmp_version                  = 3
   ip_tcp_adjust_mss                = 1400

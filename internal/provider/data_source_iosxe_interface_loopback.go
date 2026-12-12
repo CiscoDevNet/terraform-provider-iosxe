@@ -238,7 +238,7 @@ func (d *InterfaceLoopbackDataSource) Schema(ctx context.Context, req datasource
 				},
 			},
 			"arp_timeout": schema.Int64Attribute{
-				MarkdownDescription: "Set ARP cache timeout",
+				MarkdownDescription: "Set ARP cache timeout. IOS-XE accepts `arp timeout` on loopback interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18), and it can disappear from the NETCONF datastore once the device rebuilds the interface from the running configuration, after which the next plan adds it again.",
 				Computed:            true,
 			},
 			"ip_igmp_version": schema.Int64Attribute{
