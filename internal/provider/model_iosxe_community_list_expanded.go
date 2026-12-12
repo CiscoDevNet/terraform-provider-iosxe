@@ -63,22 +63,22 @@ type CommunityListExpandedEntriesData struct {
 // Section below is generated&owned by "gen/generator.go". //template:begin getPath
 
 func (data CommunityListExpanded) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:community-list/expanded=%v", url.QueryEscape(fmt.Sprintf("%v", data.Name.ValueString())))
+	return fmt.Sprintf("Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:ip-community-list/community-list/expanded=%v", url.QueryEscape(fmt.Sprintf("%v", data.Name.ValueString())))
 }
 
 func (data CommunityListExpandedData) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:community-list/expanded=%v", url.QueryEscape(fmt.Sprintf("%v", data.Name.ValueString())))
+	return fmt.Sprintf("Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:ip-community-list/community-list/expanded=%v", url.QueryEscape(fmt.Sprintf("%v", data.Name.ValueString())))
 }
 
 // getXPath returns the XPath for NETCONF operations
 func (data CommunityListExpanded) getXPath() string {
-	path := "/Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:community-list/expanded[name=%v]"
+	path := "/Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:ip-community-list/community-list/expanded[name=%v]"
 	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Name.ValueString()))
 	return path
 }
 
 func (data CommunityListExpandedData) getXPath() string {
-	path := "/Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:community-list/expanded[name=%v]"
+	path := "/Cisco-IOS-XE-native:native/ip/Cisco-IOS-XE-bgp:ip-community-list/community-list/expanded[name=%v]"
 	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Name.ValueString()))
 	return path
 }
