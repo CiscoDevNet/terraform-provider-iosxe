@@ -12,6 +12,7 @@ description: |-
 - BREAKING CHANGE: `levels` of `iosxe_privilege` resource, and `commands` of each level, are now required. A `privilege <mode>` entry, or a level, without commands configures nothing. IOS-XE 17.18 refuses an empty mode ("Device refused one or more commands"), and accepts an empty level over NETCONF without configuring it, then refuses to delete it
 - Fix `iosxe_tacacs` after an import on IOS-XE 17.18, where the first plan replaced the server. 17.18 does not return `encryption` when the key is unencrypted (`0`), so it was missing from the imported state, and a change to `encryption` forced a replacement. Changing `encryption` is now an in-place update (the key is sent with it), and `encryption` is no longer compared after import
 - Fix `iosxe_community_list_expanded` resource and data source on IOS-XE 17.18, which refused every edit (`unknown-element`). The resource used the `ip/community-list` YANG container, which IOS-XE 17.15 deprecates and 17.18 makes obsolete; it now uses `ip/ip-community-list/community-list`, which 17.15 has as well. As that YANG list requires, `name` must now contain a non-digit character (numbered lists are a separate YANG list)
+- Document on `process_ids.ipv4_areas.instance` and `process_ids.ipv6_areas.instance` of `iosxe_interface_ospfv3` that IOS-XE 17.18 does not return the default instance (`64` and `0`), so setting the default shows a change on every plan, and test them with non-default values
 
 ## 1.3.0
 
