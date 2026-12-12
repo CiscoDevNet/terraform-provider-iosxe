@@ -91,7 +91,7 @@ func (r *PrivilegeResource) Schema(ctx context.Context, req resource.SchemaReque
 			},
 			"levels": schema.ListNestedAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Privilege levels and the commands assigned to each.").String,
-				Optional:            true,
+				Required:            true,
 				PlanModifiers: []planmodifier.List{
 					listplanmodifier.RequiresReplace(),
 				},
@@ -106,7 +106,7 @@ func (r *PrivilegeResource) Schema(ctx context.Context, req resource.SchemaReque
 						},
 						"commands": schema.ListNestedAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Commands assigned to this privilege level. IOS-XE also assigns every command whose syntax is a subset of the command (for example `show` for `show interfaces`) to the same level.").String,
-							Optional:            true,
+							Required:            true,
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"command": schema.StringAttribute{

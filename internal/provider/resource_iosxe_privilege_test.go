@@ -87,6 +87,12 @@ func iosxePrivilegeImportStateIdFunc(resourceName string) resource.ImportStateId
 func testAccIosxePrivilegeConfig_minimum() string {
 	config := `resource "iosxe_privilege" "test" {` + "\n"
 	config += `	mode = "exec"` + "\n"
+	config += `	levels = [{` + "\n"
+	config += `		level = 7` + "\n"
+	config += `		commands = [{` + "\n"
+	config += `			command = "ping"` + "\n"
+	config += `		}]` + "\n"
+	config += `	}]` + "\n"
 	config += `}` + "\n"
 	return config
 }
