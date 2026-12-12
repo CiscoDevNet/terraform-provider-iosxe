@@ -1,3 +1,7 @@
+## Unreleased
+
+- Fix the import of `iosxe_tacacs` on IOS-XE 17.18, which does not return `encryption` when the key is unencrypted (`0`). `encryption` is write-only, so it is no longer compared after import
+
 ## 1.3.0
 
 - BREAKING CHANGE: `groups.v3_security` of `iosxe_snmp_server` resource and data source now uses the `security-level-list-config` YANG list, and the new `groups.v3_security_context` list uses `security-level-list-context`. `v3_security.context_node` is removed; configure security levels with a context in `v3_security_context` (`security_level` and `context`). IOS-XE 17.15 deprecates the `security-level-list` YANG list the attribute used, and the device no longer returns `access-config` there, so `access_acl_name`, `access_standard_acl` and `access_ipv6_acl` showed a change on every plan

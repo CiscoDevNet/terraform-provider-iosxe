@@ -54,7 +54,7 @@ func TestAccIosxeTACACS(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeTACACSImportStateIdFunc("iosxe_tacacs.test"),
-				ImportStateVerifyIgnore: []string{"key"},
+				ImportStateVerifyIgnore: []string{"encryption", "key"},
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},
