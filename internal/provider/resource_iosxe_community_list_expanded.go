@@ -81,6 +81,9 @@ func (r *CommunityListExpandedResource) Schema(ctx context.Context, req resource
 			"name": schema.StringAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("").String,
 				Required:            true,
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile(`(([a-zA-Z0-9]*)(([^0-9]+)([a-zA-Z0-9]*))+)`), ""),
+				},
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
