@@ -94,7 +94,7 @@ func (r *CommunityListStandardResource) Schema(ctx context.Context, req resource
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"entry": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("One `ip community-list standard` line after the name: `permit` or `deny` followed by the communities, for example `permit 65000:501 no-export`. Without `ip bgp-community new-format` (`ip_bgp_community_new_format` of `iosxe_system`), IOS-XE stores `aa:nn` communities as numbers (`65000:501` becomes `4259840501`), so an `aa:nn` entry shows a change on every plan.").String,
+							MarkdownDescription: helpers.NewAttributeDescription("One `ip community-list standard` line after the name: `permit` or `deny` followed by the communities, for example `permit 65000:501 no-export`. Without `ip bgp-community new-format` (`ip_bgp_community_new_format` of `iosxe_system`), IOS-XE stores `aa:nn` communities as numbers (`65000:501` becomes `4259840501`), so an `aa:nn` entry shows a change on every plan. IOS-XE also sorts the communities of a line by their numeric value (`aa:nn` is `aa` * 65536 + `nn`, `internet` is 0, `no-export` is 4294967041), so write them in that order, for example `deny 65000:600 65001:700`; otherwise the entry shows a change on every plan.").String,
 							Required:            true,
 							Validators: []validator.String{
 								stringvalidator.RegexMatches(regexp.MustCompile(`(permit|deny)(|\s(([0-9]{1,5}:[0-9]{1,5}|[0-9]{1,10}|(gshut|internet|local-AS|no-advertise|no-export))(\s([0-9]{1,5}:[0-9]{1,5}|[0-9]{1,10}|(gshut|internet|local-AS|no-advertise|no-export)))*))`), ""),

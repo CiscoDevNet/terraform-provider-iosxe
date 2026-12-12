@@ -51,6 +51,7 @@ func TestAccDataSourceIosxeCommunityListStandard(t *testing.T) {
 const testAccDataSourceIosxeCommunityListStandardPrerequisitesConfig = `
 resource "iosxe_yang" "PreReq0" {
 	path = "/Cisco-IOS-XE-native:native/ip/bgp-community"
+	delete = false
 	attributes = {
 		"new-format" = ""
 	}
