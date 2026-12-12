@@ -18,9 +18,11 @@
 package helpers
 
 import (
+	"fmt"
 	"reflect"
 	"testing"
 
+	"github.com/netascode/go-netconf"
 	"github.com/netascode/xmldot"
 )
 
@@ -71,5 +73,49 @@ func TestListKeyOrderXML(t *testing.T) {
 	want := map[string]int{"c": 0, "a": 1, "b": 2}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("ListKeyOrderXML = %v, want %v", got, want)
+	}
+}
+
+// Keys of regex-keyed lists (AS path and expanded community lists) often contain brackets.
+func TestRemoveFromXPathBracketInKey(t *testing.T) {
+	cases := []struct{ action, regex string }{
+		{"permit", "_65000:[0-9]+_"},
+		{"deny", "^[0-9]+$"},
+		{"permit", "_6500[0-9]_ and [a]"},
+		{"permit", "^65000_.*$"},
+		{"permit", "a/b"},
+	}
+	for _, c := range cases {
+		path := fmt.Sprintf("/Cisco-IOS-XE-native:native/ip/as-path/Cisco-IOS-XE-bgp:access-list[name='10']/extended-grouping/extended_grouping[action='%s'][string='%s']", c.action, c.regex)
+		res := RemoveFromXPath(netconf.Body{}, path).Res()
+		entry := xmldot.Get(res, "native.ip.as-path.access-list.extended-grouping.extended_grouping")
+		if got := entry.Get("string").String(); got != c.regex {
+			t.Errorf("regex %q: string = %q in %s", c.regex, got, res)
+		}
+		if got := entry.Get("action").String(); got != c.action {
+			t.Errorf("regex %q: action = %q in %s", c.regex, got, res)
+		}
+		if got := xmldot.Get(res, "native.ip.as-path.access-list.name").String(); got != "10" {
+			t.Errorf("regex %q: name = %q in %s", c.regex, got, res)
+		}
+	}
+}
+
+func TestParseXPathSegmentQuoted(t *testing.T) {
+	name, keys := parseXPathSegment(`entry[action='permit'][string="_6500[0-9]_ and x"]`)
+	want := []KeyValue{{Key: "action", Value: "permit"}, {Key: "string", Value: "_6500[0-9]_ and x"}}
+	if name != "entry" || !reflect.DeepEqual(keys, want) {
+		t.Errorf("parseXPathSegment = %q, %v, want entry, %v", name, keys, want)
+	}
+	_, keys = parseXPathSegment(`entry[a='1' and b='2']`)
+	want = []KeyValue{{Key: "a", Value: "1"}, {Key: "b", Value: "2"}}
+	if !reflect.DeepEqual(keys, want) {
+		t.Errorf("combined predicate = %v, want %v", keys, want)
+	}
+	if got := splitXPathSegments(`a/b[k='x/[y]']/c`); !reflect.DeepEqual(got, []string{"a", "b[k='x/[y]']", "c"}) {
+		t.Errorf("splitXPathSegments = %v", got)
+	}
+	if got := removePredicates(`a/b[k='x]y']/c[name]`); got != "a/b/c" {
+		t.Errorf("removePredicates = %q", got)
 	}
 }

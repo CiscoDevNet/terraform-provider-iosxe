@@ -33,9 +33,7 @@ import (
 
 // Pre-compiled regular expressions for performance
 var (
-	xpathPredicateRegex = regexp.MustCompile(`\[[^\]]*\]`)
-	namespaceRegex      = regexp.MustCompile(`[a-zA-Z0-9\-]+:`)
-	predicatePattern    = regexp.MustCompile(`\[([^\]]+)\]`)
+	namespaceRegex = regexp.MustCompile(`[a-zA-Z0-9\-]+:`)
 )
 
 // Namespace base URL for Cisco YANG models
@@ -316,12 +314,37 @@ type KeyValue struct {
 // Example: "Cisco-IOS-XE-native:interface/GigabitEthernet[name]/description" -> "interface.GigabitEthernet.description"
 func dotPath(path string) string {
 	// Remove XPath predicates like [name='value'] or [name]
-	path = xpathPredicateRegex.ReplaceAllString(path, "")
+	path = removePredicates(path)
 
 	path = strings.ReplaceAll(path, "/", ".")
 
 	// Remove namespace prefixes like "Cisco-IOS-XE-native:" or "Cisco-IOS-XE-bgp:"
 	return namespaceRegex.ReplaceAllString(path, "")
+}
+
+// removePredicates removes the XPath predicates ([name='value'] or [name]) from path. Brackets
+// inside a quoted value belong to the value.
+func removePredicates(path string) string {
+	var out strings.Builder
+	depth := 0
+	var quote rune
+	for _, char := range path {
+		switch {
+		case quote != 0:
+			if char == quote {
+				quote = 0
+			}
+		case depth > 0 && (char == '\'' || char == '"'):
+			quote = char
+		case char == '[':
+			depth++
+		case char == ']' && depth > 0:
+			depth--
+		case depth == 0:
+			out.WriteRune(char)
+		}
+	}
+	return out.String()
 }
 
 // removeNamespacePrefix removes the namespace prefix from a single element or attribute name.
@@ -447,9 +470,24 @@ func splitXPathSegments(xPath string) []string {
 	segments := []string{}
 	var currentSegment strings.Builder
 	bracketDepth := 0
+	// quote is the quote character of the predicate value being read, if any: brackets and
+	// slashes inside a quoted value (for example a regular expression) are part of the value
+	var quote rune
 
 	for _, char := range xPath {
+		if quote != 0 {
+			if char == quote {
+				quote = 0
+			}
+			currentSegment.WriteRune(char)
+			continue
+		}
 		switch char {
+		case '\'', '"':
+			if bracketDepth > 0 {
+				quote = char
+			}
+			currentSegment.WriteRune(char)
 		case '[':
 			bracketDepth++
 			currentSegment.WriteRune(char)
@@ -817,24 +855,13 @@ func parseXPathSegment(segment string) (string, []KeyValue) {
 		// Extract all predicates - handle both [key1='val1'][key2='val2'] and [key1='val1' and key2='val2']
 		remainingPredicates := segment[idx:]
 
-		// Use pre-compiled pattern to match predicates: [anything]
-		predicates := predicatePattern.FindAllStringSubmatch(remainingPredicates, -1)
-
-		for _, match := range predicates {
-			if len(match) > 1 {
-				predicate := match[1]
-
-				// Split by 'and' to handle combined predicates
-				conditions := strings.Split(predicate, " and ")
-				for _, condition := range conditions {
-					// Parse each condition: key='value' or key="value"
-					if eqIdx := strings.Index(condition, "="); eqIdx != -1 {
-						keyName := strings.TrimSpace(condition[:eqIdx])
-						value := condition[eqIdx+1:]
-						// Remove quotes
-						keyValue := strings.Trim(value, `'"`)
-						keys = append(keys, KeyValue{Key: keyName, Value: keyValue})
-					}
+		for _, predicate := range splitPredicates(remainingPredicates) {
+			// Split by 'and' to handle combined predicates
+			for _, condition := range splitPredicateConditions(predicate) {
+				// Parse each condition: key='value' or key="value"
+				if eqIdx := strings.Index(condition, "="); eqIdx != -1 {
+					keyName := strings.TrimSpace(condition[:eqIdx])
+					keys = append(keys, KeyValue{Key: keyName, Value: unquotePredicateValue(condition[eqIdx+1:])})
 				}
 			}
 		}
@@ -844,6 +871,80 @@ func parseXPathSegment(segment string) (string, []KeyValue) {
 
 	// No predicate
 	return segment, nil
+}
+
+// splitPredicates returns the contents of the predicates of s ("[a='1'][b='2']" gives "a='1'"
+// and "b='2'"). Brackets inside a quoted value, such as the character class of a regular
+// expression ("[string='_65000:[0-9]+_']"), belong to the value.
+func splitPredicates(s string) []string {
+	var predicates []string
+	var current strings.Builder
+	depth := 0
+	var quote rune
+	for _, char := range s {
+		switch {
+		case quote != 0:
+			if char == quote {
+				quote = 0
+			}
+			current.WriteRune(char)
+		case char == '\'' || char == '"':
+			quote = char
+			current.WriteRune(char)
+		case char == '[':
+			if depth > 0 {
+				current.WriteRune(char)
+			}
+			depth++
+		case char == ']':
+			depth--
+			if depth == 0 {
+				predicates = append(predicates, current.String())
+				current.Reset()
+			} else if depth > 0 {
+				current.WriteRune(char)
+			} else {
+				depth = 0
+			}
+		default:
+			if depth > 0 {
+				current.WriteRune(char)
+			}
+		}
+	}
+	return predicates
+}
+
+// splitPredicateConditions splits a predicate at " and ", outside quoted values.
+func splitPredicateConditions(predicate string) []string {
+	var conditions []string
+	var quote byte
+	start := 0
+	for i := 0; i < len(predicate); i++ {
+		c := predicate[i]
+		switch {
+		case quote != 0:
+			if c == quote {
+				quote = 0
+			}
+		case c == '\'' || c == '"':
+			quote = c
+		case strings.HasPrefix(predicate[i:], " and "):
+			conditions = append(conditions, predicate[start:i])
+			i += len(" and ") - 1
+			start = i + 1
+		}
+	}
+	return append(conditions, predicate[start:])
+}
+
+// unquotePredicateValue removes the quotes around a predicate value ('value' or "value").
+func unquotePredicateValue(value string) string {
+	value = strings.TrimSpace(value)
+	if len(value) >= 2 && (value[0] == '\'' || value[0] == '"') && value[len(value)-1] == value[0] {
+		return value[1 : len(value)-1]
+	}
+	return strings.Trim(value, `'"`)
 }
 
 // RemoveFromXPath creates all elements in an XPath with an operation="remove" attribute

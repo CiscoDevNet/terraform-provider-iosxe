@@ -113,6 +113,21 @@ func TestAccIosxeASPathAccessListEntryOrder(t *testing.T) {
 		// add a new entry at the top: IOS-XE refuses an AS path access list without entries
 		{"^500$", "^200$", "^100$"},
 	}
+	testAccASPathAccessListOrderTest(t, steps)
+}
+
+// Regular expressions with bracket classes are list keys too, and must survive the delete
+// predicates: add, reorder and remove them. A separate test keeps the number of quick NETCONF
+// sessions per test low.
+func TestAccIosxeASPathAccessListBracketEntryOrder(t *testing.T) {
+	testAccASPathAccessListOrderTest(t, [][]string{
+		{"^500$", "_6500[0-9]_", "^[0-9]+$"},
+		{"^[0-9]+$", "_6500[0-9]_", "^500$"},
+		{"_6500[0-9]_"},
+	})
+}
+
+func testAccASPathAccessListOrderTest(t *testing.T, steps [][]string) {
 	var testSteps []resource.TestStep
 	for _, regexes := range steps {
 		testSteps = append(testSteps, resource.TestStep{
