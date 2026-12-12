@@ -19,7 +19,6 @@ resource "iosxe_crypto_ikev2_profile" "example" {
   dpd_retry                     = 2
   dpd_query                     = "periodic"
   lifetime                      = 28800
-  authentication_local_rsa_sig  = true
   authentication_remote_rsa_sig = true
   match_certificate_maps        = ["map1"]
   pki_trustpoints = [

@@ -102,7 +102,7 @@ func (r *CryptoIKEv2ProfileResource) Schema(ctx context.Context, req resource.Sc
 				Optional:            true,
 			},
 			"authentication_local_pre_share": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Pre-Shared Key").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Pre-Shared Key. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured'). So switching from one method to another in a single apply can fail (rsa-sig to pre-share does on 17.18); remove the old method in one apply and set the new one in the next.").String,
 				Optional:            true,
 			},
 			"identity_local_address": schema.StringAttribute{
@@ -217,11 +217,11 @@ func (r *CryptoIKEv2ProfileResource) Schema(ctx context.Context, req resource.Sc
 				},
 			},
 			"authentication_local_ecdsa_sig": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("ECDSA Signature").String,
+				MarkdownDescription: helpers.NewAttributeDescription("ECDSA Signature. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured'). So switching from one method to another in a single apply can fail (rsa-sig to pre-share does on 17.18); remove the old method in one apply and set the new one in the next.").String,
 				Optional:            true,
 			},
 			"authentication_local_rsa_sig": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Rivest-Shamir-Adleman Signature").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Rivest-Shamir-Adleman Signature. Only one local authentication method can be set (`authentication_local_pre_share`, `authentication_local_rsa_sig`, `authentication_local_ecdsa_sig`): IOS-XE keeps only the last one, and refuses to remove one that it has replaced ('specified local authentication type not configured'). So switching from one method to another in a single apply can fail (rsa-sig to pre-share does on 17.18); remove the old method in one apply and set the new one in the next.").String,
 				Optional:            true,
 			},
 			"authentication_remote_ecdsa_sig": schema.BoolAttribute{
