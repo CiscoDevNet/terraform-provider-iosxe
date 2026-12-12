@@ -9,7 +9,7 @@ description: |-
 
 ## Unreleased
 
-- Fix the import of `iosxe_tacacs` on IOS-XE 17.18, which does not return `encryption` when the key is unencrypted (`0`). `encryption` is write-only, so it is no longer compared after import
+- Fix `iosxe_tacacs` after an import on IOS-XE 17.18, where the first plan replaced the server. 17.18 does not return `encryption` when the key is unencrypted (`0`), so it was missing from the imported state, and a change to `encryption` forced a replacement. Changing `encryption` is now an in-place update (the key is sent with it), and `encryption` is no longer compared after import
 
 ## 1.3.0
 

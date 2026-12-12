@@ -18,7 +18,6 @@ attributes:
     tf_name: encryption
     write_only: true
     example: 0
-    requires_replace: true
     allow_import_changes: true
     delete_parent: true
   - yang_name: key/key
