@@ -268,6 +268,7 @@ func (r *YangResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		defer helpers.CloseNetconfConnection(ctx, device.NetconfClient, device.ReuseConnection)
 
 		body := plan.toBodyXML(ctx)
+		body = plan.addDeletedItemsXML(ctx, state, body)
 		if err := helpers.EditConfig(ctx, device.NetconfClient, body, device.AutoCommit); err != nil {
 			resp.Diagnostics.AddError("Client Error", err.Error())
 			return
