@@ -61,7 +61,7 @@ Read-Only:
 Read-Only:
 
 - `id` (String)
-- `instance` (Number) Set the OSPF instance
+- `instance` (Number) IPv4 address family instance ID (64-95). IOS-XE 17.18 does not return the default `64`, so setting `64` shows a change on every plan; leave it unset for the default.
 
 
 <a id="nestedatt--process_ids--ipv6_areas"></a>
@@ -70,4 +70,4 @@ Read-Only:
 Read-Only:
 
 - `id` (String)
-- `instance` (Number) Set the OSPF instance
+- `instance` (Number) IPv6 address family instance ID (0-31). IOS-XE 17.18 does not return the default `0`, so setting `0` shows a change on every plan; leave it unset for the default.

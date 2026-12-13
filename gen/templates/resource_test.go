@@ -22,10 +22,13 @@ package provider
 
 // Section below is generated&owned by "gen/generator.go". //template:begin imports
 import (
+	"os"
+	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 )
 
 // End of section. //template:end imports

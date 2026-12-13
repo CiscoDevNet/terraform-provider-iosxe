@@ -23,14 +23,17 @@ package provider
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/netascode/go-netconf"
@@ -78,19 +81,27 @@ func (r *CommunityListStandardResource) Schema(ctx context.Context, req resource
 			"name": schema.StringAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("").String,
 				Required:            true,
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile(`(([a-zA-Z0-9]*)(([^0-9]+)([a-zA-Z0-9]*))+)`), ""),
+				},
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
-			"deny_entries": schema.SetAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("").String,
-				ElementType:         types.StringType,
+			"entries": schema.ListNestedAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Entries of the community list, in order; IOS-XE evaluates them top down. A change of order is applied by deleting the entries from the first one out of place and adding them again in order.").String,
 				Optional:            true,
-			},
-			"permit_entries": schema.SetAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("").String,
-				ElementType:         types.StringType,
-				Optional:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"entry": schema.StringAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("One `ip community-list standard` line after the name: `permit` or `deny` followed by the communities, for example `permit 65000:501 no-export`. Without `ip bgp-community new-format` (`ip_bgp_community_new_format` of `iosxe_system`), IOS-XE stores `aa:nn` communities as numbers (`65000:501` becomes `4259840501`), so an `aa:nn` entry shows a change on every plan. IOS-XE also sorts the communities of a line by their numeric value (`aa:nn` is `aa` * 65536 + `nn`, `internet` is 0, `no-export` is 4294967041), so write them in that order, for example `deny 65000:600 65001:700`; otherwise the entry shows a change on every plan.").String,
+							Required:            true,
+							Validators: []validator.String{
+								stringvalidator.RegexMatches(regexp.MustCompile(`(permit|deny)(|\s(([0-9]{1,5}:[0-9]{1,5}|[0-9]{1,10}|(gshut|internet|local-AS|no-advertise|no-export))(\s([0-9]{1,5}:[0-9]{1,5}|[0-9]{1,10}|(gshut|internet|local-AS|no-advertise|no-export)))*))`), ""),
+							},
+						},
+					},
+				},
 			},
 		},
 	}
@@ -269,6 +280,19 @@ func (r *CommunityListStandardResource) Update(ctx context.Context, req resource
 
 		body := plan.toBodyXML(ctx, config)
 		body = plan.addDeletedItemsXML(ctx, state, body)
+
+		// IOS-XE keeps the entries of an ordered-by user list where they are and appends new ones,
+		// so entries only move when they are deleted and then re-added in a separate edit.
+		reorderEdits := plan.reorderEditsXML(ctx, state, config)
+		if len(reorderEdits) > 0 && !device.AutoCommit {
+			resp.Diagnostics.AddWarning("Entry order may not change", "Entries were deleted and re-added to change their order. With auto_commit = false the edits are committed together, and IOS-XE may keep the previous order. Apply the change with auto_commit = true if the order on the device does not follow the configuration.")
+		}
+		for _, edit := range reorderEdits {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, edit, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
+		}
 
 		if err := helpers.EditConfig(ctx, device.NetconfClient, body, device.AutoCommit); err != nil {
 			resp.Diagnostics.AddError("Client Error", err.Error())

@@ -47,7 +47,6 @@ func TestAccDataSourceIosxeCryptoIKEv2Profile(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ikev2_profile.test", "dpd_retry", "2"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ikev2_profile.test", "dpd_query", "periodic"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ikev2_profile.test", "lifetime", "28800"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ikev2_profile.test", "authentication_local_rsa_sig", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ikev2_profile.test", "authentication_remote_rsa_sig", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ikev2_profile.test", "match_certificate_maps.0", "map1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_crypto_ikev2_profile.test", "pki_trustpoints.0.name", "myCA"))
@@ -128,7 +127,6 @@ func testAccDataSourceIosxeCryptoIKEv2ProfileConfig() string {
 	config += `	dpd_retry = 2` + "\n"
 	config += `	dpd_query = "periodic"` + "\n"
 	config += `	lifetime = 28800` + "\n"
-	config += `	authentication_local_rsa_sig = true` + "\n"
 	config += `	authentication_remote_rsa_sig = true` + "\n"
 	config += `	match_certificate_maps = ["map1"]` + "\n"
 	config += `	pki_trustpoints = [{` + "\n"

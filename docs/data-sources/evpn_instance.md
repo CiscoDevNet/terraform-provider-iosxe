@@ -32,7 +32,7 @@ data "iosxe_evpn_instance" "example" {
 ### Read-Only
 
 - `id` (String) The path of the retrieved object.
-- `vlan_based_auto_route_target` (Boolean) Automatically set a route-target
+- `vlan_based_auto_route_target` (Boolean) Automatically set a route-target. `false` (`no auto-route-target`) requires an import and an export route target (`vlan_based_route_target_imports` and `vlan_based_route_target_exports`) that are already configured on the device. IOS-XE refuses `false` in the same edit that adds the route targets, whatever the element order, so a new instance, or an apply that adds the route targets, fails, and repeating that apply fails the same way. Apply the route targets first, with this attribute unset or `true`, then set it to `false` in a later apply.
 - `vlan_based_auto_route_target_legacy` (Boolean) Automatically set a route-target (OBSOLETE, use auto-route-target-boolean)
 - `vlan_based_default_gateway_advertise` (String) Advertise Default Gateway MAC/IP routes
 - `vlan_based_encapsulation` (String) Data encapsulation method

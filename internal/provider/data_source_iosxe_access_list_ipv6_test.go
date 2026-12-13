@@ -23,6 +23,7 @@ package provider
 import (
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -35,7 +36,8 @@ func TestAccDataSourceIosxeAccessListIPv6(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_access_list_ipv6.test", "entries.0.sequence", "10"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_access_list_ipv6.test", "entries.0.ace_rule_action", "permit"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_access_list_ipv6.test", "entries.0.ace_rule_protocol", "tcp"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_access_list_ipv6.test", "entries.0.source_any", "true"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_access_list_ipv6.test", "entries.0.source_address", "2001:DB8::", helpers.NormalizeIPv6Address))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_access_list_ipv6.test", "entries.0.source_wildcard_bits", "::FFFF:FFFF:FFFF:FFFF", helpers.NormalizeIPv6Address))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_access_list_ipv6.test", "entries.0.destination_any", "true"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
@@ -63,7 +65,8 @@ func testAccDataSourceIosxeAccessListIPv6Config() string {
 	config += `		sequence = 10` + "\n"
 	config += `		ace_rule_action = "permit"` + "\n"
 	config += `		ace_rule_protocol = "tcp"` + "\n"
-	config += `		source_any = true` + "\n"
+	config += `		source_address = "2001:DB8::"` + "\n"
+	config += `		source_wildcard_bits = "::FFFF:FFFF:FFFF:FFFF"` + "\n"
 	config += `		destination_any = true` + "\n"
 	config += `	}]` + "\n"
 	config += `}` + "\n"

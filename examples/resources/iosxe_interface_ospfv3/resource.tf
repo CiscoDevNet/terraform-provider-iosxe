@@ -17,13 +17,13 @@ resource "iosxe_interface_ospfv3" "example" {
       ipv4_areas = [
         {
           id       = "0"
-          instance = 64
+          instance = 65
         }
       ]
       ipv6_areas = [
         {
           id       = "0"
-          instance = 0
+          instance = 1
         }
       ]
     }

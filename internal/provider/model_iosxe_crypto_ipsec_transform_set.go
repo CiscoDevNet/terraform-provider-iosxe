@@ -40,6 +40,7 @@ type CryptoIPSecTransformSet struct {
 	Id         types.String `tfsdk:"id"`
 	Name       types.String `tfsdk:"name"`
 	Esp        types.String `tfsdk:"esp"`
+	KeyBit     types.String `tfsdk:"key_bit"`
 	EspHmac    types.String `tfsdk:"esp_hmac"`
 	ModeTunnel types.Bool   `tfsdk:"mode_tunnel"`
 }
@@ -49,6 +50,7 @@ type CryptoIPSecTransformSetData struct {
 	Id         types.String `tfsdk:"id"`
 	Name       types.String `tfsdk:"name"`
 	Esp        types.String `tfsdk:"esp"`
+	KeyBit     types.String `tfsdk:"key_bit"`
 	EspHmac    types.String `tfsdk:"esp_hmac"`
 	ModeTunnel types.Bool   `tfsdk:"mode_tunnel"`
 }
@@ -100,6 +102,9 @@ func (data CryptoIPSecTransformSet) addToBodyXML(ctx context.Context, config Cry
 	if !data.Esp.IsNull() && !data.Esp.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/esp", data.Esp.ValueString())
 	}
+	if !data.KeyBit.IsNull() && !data.KeyBit.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/key-bit", data.KeyBit.ValueString())
+	}
 	if !data.EspHmac.IsNull() && !data.EspHmac.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/esp-hmac", data.EspHmac.ValueString())
 	}
@@ -128,6 +133,11 @@ func (data *CryptoIPSecTransformSet) updateFromBodyXML(ctx context.Context, res 
 	} else {
 		data.Esp = types.StringNull()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/key-bit"); value.Exists() && !data.KeyBit.IsNull() {
+		data.KeyBit = types.StringValue(value.String())
+	} else {
+		data.KeyBit = types.StringNull()
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/esp-hmac"); value.Exists() && !data.EspHmac.IsNull() {
 		data.EspHmac = types.StringValue(value.String())
 	} else {
@@ -152,6 +162,9 @@ func (data *CryptoIPSecTransformSet) fromBodyXML(ctx context.Context, res xmldot
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/esp"); value.Exists() {
 		data.Esp = types.StringValue(value.String())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/key-bit"); value.Exists() {
+		data.KeyBit = types.StringValue(value.String())
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/esp-hmac"); value.Exists() {
 		data.EspHmac = types.StringValue(value.String())
 	}
@@ -169,6 +182,9 @@ func (data *CryptoIPSecTransformSet) fromBodyXML(ctx context.Context, res xmldot
 func (data *CryptoIPSecTransformSetData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/esp"); value.Exists() {
 		data.Esp = types.StringValue(value.String())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/key-bit"); value.Exists() {
+		data.KeyBit = types.StringValue(value.String())
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/esp-hmac"); value.Exists() {
 		data.EspHmac = types.StringValue(value.String())
@@ -192,6 +208,9 @@ func (data *CryptoIPSecTransformSet) addDeletedItemsXML(ctx context.Context, sta
 	if !state.EspHmac.IsNull() && data.EspHmac.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/esp-hmac")
 	}
+	if !state.KeyBit.IsNull() && data.KeyBit.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/key-bit")
+	}
 	if !state.Esp.IsNull() && data.Esp.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/esp")
 	}
@@ -211,6 +230,9 @@ func (data *CryptoIPSecTransformSet) addDeletePathsXML(ctx context.Context, body
 	}
 	if !data.EspHmac.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/esp-hmac")
+	}
+	if !data.KeyBit.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/key-bit")
 	}
 	if !data.Esp.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/esp")

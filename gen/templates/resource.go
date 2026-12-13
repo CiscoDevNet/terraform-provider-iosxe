@@ -22,6 +22,9 @@ package provider
 
 // Section below is generated&owned by "gen/generator.go". //template:begin imports
 import (
+	"strings"
+	"strconv"
+	"regexp"
 	"context"
 	"fmt"
 	"slices"
@@ -43,6 +46,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
+	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
 )
 
 // End of section. //template:end imports
@@ -650,6 +654,25 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 
 		body := plan.toBodyXML(ctx, config)
 		body = plan.addDeletedItemsXML(ctx, state, body)
+		{{- end}}
+		{{- if hasOrdered .Attributes}}
+
+		// IOS-XE keeps the entries of an ordered-by user list where they are and appends new ones,
+		// so entries only move when they are deleted and then re-added in a separate edit.
+		{{- if asnKeyAttribute .Attributes}}
+		reorderEdits := write.reorderEditsXML(ctx, writeState, writeConfig)
+		{{- else}}
+		reorderEdits := plan.reorderEditsXML(ctx, state, config)
+		{{- end}}
+		if len(reorderEdits) > 0 && !device.AutoCommit {
+			resp.Diagnostics.AddWarning("Entry order may not change", "Entries were deleted and re-added to change their order. With auto_commit = false the edits are committed together, and IOS-XE may keep the previous order. Apply the change with auto_commit = true if the order on the device does not follow the configuration.")
+		}
+		for _, edit := range reorderEdits {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, edit, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
+		}
 		{{- end}}
 
 		if err := helpers.EditConfig(ctx, device.NetconfClient, body, device.AutoCommit); err != nil {

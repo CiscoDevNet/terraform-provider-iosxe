@@ -91,9 +91,16 @@ func (r *CryptoIPSecTransformSetResource) Schema(ctx context.Context, req resour
 					stringvalidator.OneOf("esp-192-aes", "esp-256-aes", "esp-3des", "esp-aes", "esp-des", "esp-gcm", "esp-gmac", "esp-null", "esp-seal"),
 				},
 			},
+			"key_bit": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Key size in bits for `esp-aes`, `esp-gcm` and `esp-gmac` (`esp-aes 256`). The device uses 128 bits when it is not set. Not allowed with `esp-3des`, `esp-des`, `esp-null`, `esp-seal`, `esp-192-aes` and `esp-256-aes`").AddStringEnumDescription("128", "192", "256").String,
+				Optional:            true,
+				Validators: []validator.String{
+					stringvalidator.OneOf("128", "192", "256"),
+				},
+			},
 			"esp_hmac": schema.StringAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("").AddStringEnumDescription("esp-md5-hmac", "esp-sha-hmac", "esp-sha256-hmac", "esp-sha384-hmac", "esp-sha512-hmac").String,
-				Required:            true,
+				MarkdownDescription: helpers.NewAttributeDescription("ESP authentication transform. Not allowed with `esp-gcm` and `esp-gmac`").AddStringEnumDescription("esp-md5-hmac", "esp-sha-hmac", "esp-sha256-hmac", "esp-sha384-hmac", "esp-sha512-hmac").String,
+				Optional:            true,
 				Validators: []validator.String{
 					stringvalidator.OneOf("esp-md5-hmac", "esp-sha-hmac", "esp-sha256-hmac", "esp-sha384-hmac", "esp-sha512-hmac"),
 				},

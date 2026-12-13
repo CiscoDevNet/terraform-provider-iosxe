@@ -31,7 +31,7 @@ data "iosxe_interface_loopback" "example" {
 
 ### Read-Only
 
-- `arp_timeout` (Number) Set ARP cache timeout
+- `arp_timeout` (Number) Set ARP cache timeout. IOS-XE accepts `arp timeout` on loopback interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18), and it can disappear from the NETCONF datastore once the device rebuilds the interface from the running configuration, after which the next plan adds it again.
 - `description` (String) Interface specific description
 - `id` (String) The path of the retrieved object.
 - `ip_access_group_in` (String)
