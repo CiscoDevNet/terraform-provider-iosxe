@@ -120,7 +120,11 @@ func (data Yang) toBodyXML(ctx context.Context) string {
 		} else if len(data.Lists[i].Values.Elements()) > 0 {
 			var values []string
 			data.Lists[i].Values.ElementsAs(ctx, &values, false)
-			body = helpers.SetFromXPath(body, data.Path.ValueString()+"/"+data.Lists[i].Name.ValueString(), values)
+			// One AppendFromXPath per value, as the generated resources write leaf-lists:
+			// SetFromXPath can't take a slice and returns an empty body.
+			for _, v := range values {
+				body = helpers.AppendFromXPath(body, data.Path.ValueString()+"/"+data.Lists[i].Name.ValueString(), v)
+			}
 		}
 	}
 
@@ -180,14 +184,16 @@ func (data *Yang) fromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		} else if len(data.Lists[i].Values.Elements()) > 0 {
 			// Simple leaf-list values
+			// A single value comes back as one element, not an array. When the
+			// device has none, read an empty list so the plan shows them missing.
 			listResult := helpers.GetFromXPath(res, yangDataXPath(data.Path.ValueString(), listName))
-			if listResult.IsArray() {
-				values := make([]attr.Value, 0)
+			values := make([]attr.Value, 0)
+			if listResult.Exists() {
 				for _, v := range listResult.Array() {
 					values = append(values, types.StringValue(v.String()))
 				}
-				data.Lists[i].Values = types.ListValueMust(data.Lists[i].Values.ElementType(ctx), values)
 			}
+			data.Lists[i].Values = types.ListValueMust(data.Lists[i].Values.ElementType(ctx), values)
 		}
 	}
 }
