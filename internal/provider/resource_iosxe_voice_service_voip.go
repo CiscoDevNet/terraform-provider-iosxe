@@ -176,15 +176,15 @@ func (r *VoiceServiceVoIPResource) Schema(ctx context.Context, req resource.Sche
 				Optional:            true,
 			},
 			"supplementary_service_sip_moved_temporarily": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("enable/disable sip moved-temporarily").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable/disable sip moved-temporarily. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.").String,
 				Optional:            true,
 			},
 			"supplementary_service_sip_handle_replaces": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Handle INVITE with REPLACES header (SIP-SIP only)").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Handle INVITE with REPLACES header (SIP-SIP only). On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.").String,
 				Optional:            true,
 			},
 			"supplementary_service_sip_refer": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("enable/disable sip refer").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable/disable sip refer. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.").String,
 				Optional:            true,
 			},
 			"supplementary_service_media_renegotiate": schema.BoolAttribute{

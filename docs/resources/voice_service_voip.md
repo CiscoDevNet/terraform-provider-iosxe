@@ -134,9 +134,9 @@ resource "iosxe_voice_service_voip" "example" {
 - `stun_flowdata_boot_count` (Number) Set boot count
   - Range: `0`-`65535`
 - `supplementary_service_media_renegotiate` (Boolean) Enable/disable Media Renegotiation
-- `supplementary_service_sip_handle_replaces` (Boolean) Handle INVITE with REPLACES header (SIP-SIP only)
-- `supplementary_service_sip_moved_temporarily` (Boolean) enable/disable sip moved-temporarily
-- `supplementary_service_sip_refer` (Boolean) enable/disable sip refer
+- `supplementary_service_sip_handle_replaces` (Boolean) Handle INVITE with REPLACES header (SIP-SIP only). On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.
+- `supplementary_service_sip_moved_temporarily` (Boolean) Enable/disable sip moved-temporarily. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.
+- `supplementary_service_sip_refer` (Boolean) Enable/disable sip refer. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.
 - `trace` (Boolean) Voip Trace configuration
 - `trace_shutdown` (Boolean) Shut Voip Trace debugging
 

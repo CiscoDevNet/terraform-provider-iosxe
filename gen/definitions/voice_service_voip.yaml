@@ -86,18 +86,24 @@ attributes:
     example: true
   # --- Supplementary services ---
   # The three SIP supplementary services are on by default: removing the leaf
-  # writes the `no` form, so destroy leaves them as configured (17.15.6).
+  # writes the `no` form, so destroy leaves them as configured (17.15.6). The
+  # device also writes the `no` form of any of them that is not set when `voice
+  # service voip` is configured over NETCONF; configured by CLI, it does not
+  # (17.15.6, 17.16.1a).
   - yang_name: supplementary-service/sip/moved-temporarily
     tf_name: supplementary_service_sip_moved_temporarily
     no_delete: true
+    description: "Enable/disable sip moved-temporarily. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on."
     example: true
   - yang_name: supplementary-service/sip/handle-replaces
     tf_name: supplementary_service_sip_handle_replaces
     no_delete: true
+    description: "Handle INVITE with REPLACES header (SIP-SIP only). On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on."
     example: true
   - yang_name: supplementary-service/sip/refer
     tf_name: supplementary_service_sip_refer
     no_delete: true
+    description: "Enable/disable sip refer. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on."
     exclude_test: true
     example: true
   - yang_name: supplementary-service/media-renegotiate
