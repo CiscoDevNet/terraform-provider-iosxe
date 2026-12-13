@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Fix `iosxe_yang` reading every item of a list back as the first item when the list has more than one, which showed a change on every plan for the other items. Reading large lists is also faster: 500 items took over 2 minutes and now take a few milliseconds
 - Add `delete_mode` attribute to `iosxe_prefix_list` resource. With `delete_mode = "attributes"`, destroy removes only the configured prefix-list entries and descriptions and keeps other IPv4 prefix lists on the device; the default `all` still removes the whole `ip prefix-list` configuration
 - Add `iosxe_voice_service_voip` resource and data source for the global `voice service voip` CUBE/SBC block (mode border-element, allow-connections, address-hiding, media/rtcp, redirect ip2ip, gcid, emergency, HA redundancy-group, trusted IP address list, fax protocol, and the full `sip` sub-block: transport, early-offer, header/error/referto pass-through, asserted-id, srtp negotiate, local registrar, sip-profiles, etc.)
 - Add `iosxe_sip_ua` resource and data source for the global `sip-ua` block (TCP/UDP/TLS transport, retry and signaling timers, connection-reuse, reason-header override, crypto signaling default and remote-addr tls-profile, digest authentication, registration credentials with password encryption type, and primary/secondary/dhcp registrar configuration)
