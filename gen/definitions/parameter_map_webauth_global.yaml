@@ -15,5 +15,5 @@ attributes:
   - yang_name: virtual-ip/ipv6/address
     tf_name: virtual_ip_ipv6
     description: Virtual IPv6 address.
-    normalize_ipv6: true
+    normalize: ipv6
     example: 2001:db8::1

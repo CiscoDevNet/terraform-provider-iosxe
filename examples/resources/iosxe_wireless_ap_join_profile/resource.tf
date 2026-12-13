@@ -60,4 +60,13 @@ resource "iosxe_wireless_ap_join_profile" "example" {
   tcp_adjust_mss_enable                                 = false
   tcp_adjust_mss_size                                   = 1200
   ble_scan                                              = true
+  cisco_dna_grpc                                        = true
+  sensor_environments = [
+    {
+      sensor_type  = "ap-sensor-air-quality"
+      config_state = "sensor-enabled"
+    }
+  ]
+  preferred_mode = "preferred-mode-ipv4"
+  packet_capture = "S3-PCAP-1"
 }

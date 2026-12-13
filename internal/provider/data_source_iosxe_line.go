@@ -130,7 +130,7 @@ func (d *LineDataSource) Schema(ctx context.Context, req datasource.SchemaReques
 							MarkdownDescription: "Define no transport protocols for line",
 							Computed:            true,
 						},
-						"transport_output": schema.ListAttribute{
+						"transport_output": schema.SetAttribute{
 							MarkdownDescription: "Define which protocols to use for outgoing connections",
 							ElementType:         types.StringType,
 							Computed:            true,
@@ -220,7 +220,7 @@ func (d *LineDataSource) Schema(ctx context.Context, req datasource.SchemaReques
 							MarkdownDescription: "Define no transport protocols for line",
 							Computed:            true,
 						},
-						"transport_input": schema.ListAttribute{
+						"transport_input": schema.SetAttribute{
 							MarkdownDescription: "Define which protocols to use when connecting to the terminal server",
 							ElementType:         types.StringType,
 							Computed:            true,
@@ -249,7 +249,7 @@ func (d *LineDataSource) Schema(ctx context.Context, req datasource.SchemaReques
 							MarkdownDescription: "Define no transport protocols for line",
 							Computed:            true,
 						},
-						"transport_output": schema.ListAttribute{
+						"transport_output": schema.SetAttribute{
 							MarkdownDescription: "Define which protocols to use for outgoing connections",
 							ElementType:         types.StringType,
 							Computed:            true,

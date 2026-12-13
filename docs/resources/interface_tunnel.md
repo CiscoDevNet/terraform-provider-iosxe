@@ -3,12 +3,12 @@
 page_title: "iosxe_interface_tunnel (Resource)"
 subcategory: "Interface"
 description: |-
-  This resource can manage the Interface Tunnel configuration. Note: When creating a tunnel with tunnel_mode_gre_multipoint together with tunnel_key or mpls_nhrp, the initial apply may fail because IOS-XE requires GRE multipoint mode to be active before accepting these commands. A second terraform apply will succeed. This is a device-side ordering constraint in the NETCONF-to-CLI translation.
+  This resource can manage the Interface Tunnel configuration. Note: mpls nhrp (mpls_nhrp) requires ip nhrp network-id (ip_nhrp_network_id). IOS-XE refuses mpls nhrp in the same edit that adds ip nhrp network-id, because it applies mpls nhrp first, so setting both in one apply fails, and applying again fails the same way. Add mpls_nhrp in a later apply, once ip_nhrp_network_id is on the device, or set nhrp of iosxe_interface_mpls with a dependency on this resource to configure both in one apply.
 ---
 
 # iosxe_interface_tunnel (Resource)
 
-This resource can manage the Interface Tunnel configuration. Note: When creating a tunnel with `tunnel_mode_gre_multipoint` together with `tunnel_key` or `mpls_nhrp`, the initial apply may fail because IOS-XE requires GRE multipoint mode to be active before accepting these commands. A second `terraform apply` will succeed. This is a device-side ordering constraint in the NETCONF-to-CLI translation.
+This resource can manage the Interface Tunnel configuration. Note: `mpls nhrp` (`mpls_nhrp`) requires `ip nhrp network-id` (`ip_nhrp_network_id`). IOS-XE refuses `mpls nhrp` in the same edit that adds `ip nhrp network-id`, because it applies `mpls nhrp` first, so setting both in one apply fails, and applying again fails the same way. Add `mpls_nhrp` in a later apply, once `ip_nhrp_network_id` is on the device, or set `nhrp` of `iosxe_interface_mpls` with a dependency on this resource to configure both in one apply.
 
 ## Example Usage
 
@@ -38,7 +38,7 @@ resource "iosxe_interface_tunnel" "example" {
     }
   ]
   tunnel_destination_ipv4        = "2.2.2.2"
-  arp_timeout                    = 300
+  crypto_map                     = "CMAP1"
   ipv4_address                   = "10.2.1.1"
   ipv4_address_mask              = "255.255.255.0"
   ip_mtu                         = 1200
@@ -51,15 +51,15 @@ resource "iosxe_interface_tunnel" "example" {
     {
       address = "10.10.10.10"
       global  = false
-      vrf     = "VRF1"
+      vrf     = "VRF2"
     }
   ]
   bfd_template                     = "bfd_template1"
-  bfd_enable                       = true
+  bfd_enable                       = false
   bfd_local_address                = "1.2.3.4"
   load_interval                    = 30
   snmp_trap_link_status            = false
-  logging_event_link_status_enable = true
+  logging_event_link_status_enable = false
   tunnel_vrf                       = "VRF1"
   ip_igmp_version                  = 3
   ip_tcp_adjust_mss                = 1400
@@ -78,11 +78,11 @@ resource "iosxe_interface_tunnel" "example" {
 
 ### Optional
 
-- `arp_timeout` (Number) Set ARP cache timeout
+- `arp_timeout` (Number) Set ARP cache timeout. IOS-XE accepts `arp timeout` on tunnel interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18). On 17.18 it then also disappears from the NETCONF datastore once the device rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change), and the next plan adds it again.
   - Range: `0`-`2147483`
 - `bandwidth` (Number) - Range: `1`-`200000000`
 - `bfd_echo` (Boolean) Use echo adjunct as bfd detection mechanism
-- `bfd_enable` (Boolean) Enable BFD under the interface
+- `bfd_enable` (Boolean) Enable BFD under the interface. `true` is the default, and IOS-XE 17.18 drops it from the NETCONF datastore when it rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change). A plan keeps the configured `true`, but after `terraform import` the value is missing and the next plan sets it again.
 - `bfd_interval` (Number) - Range: `50`-`9999`
 - `bfd_interval_min_rx` (Number) Minimum receive interval capability
   - Range: `50`-`9999`
@@ -92,6 +92,7 @@ resource "iosxe_interface_tunnel" "example" {
 - `bfd_template` (String) BFD template
 - `crypto_ipsec_df_bit` (String) Handling of encapsulated DF bit.
   - Choices: `clear`, `copy`, `set`
+- `crypto_map` (String) Assign a crypto map. Only GDOI crypto maps are supported on tunnel interfaces.
 - `delete_mode` (String) Configure behavior when deleting/destroying the resource. Either delete the entire object (YANG container) being managed, or only delete the individual resource attributes configured explicitly and leave everything else as-is. Default value is `all`.
   - Choices: `all`, `attributes`
 - `description` (String) Interface specific description
@@ -144,8 +145,8 @@ resource "iosxe_interface_tunnel" "example" {
 - `ipv6_nd_ra_suppress_all` (Boolean) Suppress all IPv6 RA
 - `load_interval` (Number) Specify interval for load calculation for an interface
   - Range: `30`-`600`
-- `logging_event_link_status_enable` (Boolean) UPDOWN and CHANGE messages
-- `mpls_nhrp` (Boolean) MPLS NHRP commands
+- `logging_event_link_status_enable` (Boolean) UPDOWN and CHANGE messages. `true` is the default, and IOS-XE 17.18 drops it from the NETCONF datastore when it rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change). A plan keeps the configured `true`, but after `terraform import` the value is missing and the next plan sets it again.
+- `mpls_nhrp` (Boolean) Enable MPLS over DMVPN (`mpls nhrp`). Requires `ip_nhrp_network_id`. The device refuses it in the same edit that adds `ip_nhrp_network_id`, so add it in a later apply, or use `nhrp` of `iosxe_interface_mpls`, depending on this resource, to configure both in one apply. Do not also set `nhrp` of `iosxe_interface_mpls` for the same tunnel, because both manage the same `mpls nhrp` command and removing it from one resource makes the other plan it back.
 - `service_policy_input` (String) Assign policy-map to the input of an interface
 - `service_policy_output` (String) Assign policy-map to the output of an interface
 - `shutdown` (Boolean) Shutdown the selected interface
@@ -181,7 +182,7 @@ Required:
 Optional:
 
 - `global` (Boolean) Helper-address is global
-- `vrf` (String) VRF name for helper-address (if different from interface VRF)
+- `vrf` (String) VRF name for helper-address, if different from the interface VRF. IOS-XE 17.18 drops the VRF from `ip helper-address vrf <vrf>` when it is the interface's own VRF (`vrf_forwarding`), so the next plan adds it again.
 
 
 <a id="nestedatt--ip_flow_monitors"></a>

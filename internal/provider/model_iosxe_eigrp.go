@@ -38,19 +38,22 @@ import (
 
 // Section below is generated&owned by "gen/generator.go". //template:begin types
 type EIGRP struct {
-	Device           types.String        `tfsdk:"device"`
-	Id               types.String        `tfsdk:"id"`
-	DeleteMode       types.String        `tfsdk:"delete_mode"`
-	Name             types.String        `tfsdk:"name"`
-	AutonomousSystem types.Int64         `tfsdk:"autonomous_system"`
-	RouterId         types.String        `tfsdk:"router_id"`
-	Networks         []EIGRPNetworks     `tfsdk:"networks"`
-	TopologyBase     types.String        `tfsdk:"topology_base"`
-	AutoSummary      types.Bool          `tfsdk:"auto_summary"`
-	AfInterfaces     []EIGRPAfInterfaces `tfsdk:"af_interfaces"`
-	StubConnected    types.Bool          `tfsdk:"stub_connected"`
-	StubSummary      types.Bool          `tfsdk:"stub_summary"`
-	Shutdown         types.Bool          `tfsdk:"shutdown"`
+	Device            types.String        `tfsdk:"device"`
+	Id                types.String        `tfsdk:"id"`
+	DeleteMode        types.String        `tfsdk:"delete_mode"`
+	Name              types.String        `tfsdk:"name"`
+	AutonomousSystem  types.Int64         `tfsdk:"autonomous_system"`
+	RouterId          types.String        `tfsdk:"router_id"`
+	Networks          []EIGRPNetworks     `tfsdk:"networks"`
+	TopologyBase      types.String        `tfsdk:"topology_base"`
+	AutoSummary       types.Bool          `tfsdk:"auto_summary"`
+	AfInterfaces      []EIGRPAfInterfaces `tfsdk:"af_interfaces"`
+	StubConnected     types.Bool          `tfsdk:"stub_connected"`
+	StubSummary       types.Bool          `tfsdk:"stub_summary"`
+	StubStatic        types.Bool          `tfsdk:"stub_static"`
+	StubRedistributed types.Bool          `tfsdk:"stub_redistributed"`
+	StubReceiveOnly   types.Bool          `tfsdk:"stub_receive_only"`
+	Shutdown          types.Bool          `tfsdk:"shutdown"`
 }
 type EIGRPNetworks struct {
 	Ip       types.String `tfsdk:"ip"`
@@ -63,18 +66,21 @@ type EIGRPAfInterfaces struct {
 }
 
 type EIGRPData struct {
-	Device           types.String            `tfsdk:"device"`
-	Id               types.String            `tfsdk:"id"`
-	Name             types.String            `tfsdk:"name"`
-	AutonomousSystem types.Int64             `tfsdk:"autonomous_system"`
-	RouterId         types.String            `tfsdk:"router_id"`
-	Networks         []EIGRPNetworksData     `tfsdk:"networks"`
-	TopologyBase     types.String            `tfsdk:"topology_base"`
-	AutoSummary      types.Bool              `tfsdk:"auto_summary"`
-	AfInterfaces     []EIGRPAfInterfacesData `tfsdk:"af_interfaces"`
-	StubConnected    types.Bool              `tfsdk:"stub_connected"`
-	StubSummary      types.Bool              `tfsdk:"stub_summary"`
-	Shutdown         types.Bool              `tfsdk:"shutdown"`
+	Device            types.String            `tfsdk:"device"`
+	Id                types.String            `tfsdk:"id"`
+	Name              types.String            `tfsdk:"name"`
+	AutonomousSystem  types.Int64             `tfsdk:"autonomous_system"`
+	RouterId          types.String            `tfsdk:"router_id"`
+	Networks          []EIGRPNetworksData     `tfsdk:"networks"`
+	TopologyBase      types.String            `tfsdk:"topology_base"`
+	AutoSummary       types.Bool              `tfsdk:"auto_summary"`
+	AfInterfaces      []EIGRPAfInterfacesData `tfsdk:"af_interfaces"`
+	StubConnected     types.Bool              `tfsdk:"stub_connected"`
+	StubSummary       types.Bool              `tfsdk:"stub_summary"`
+	StubStatic        types.Bool              `tfsdk:"stub_static"`
+	StubRedistributed types.Bool              `tfsdk:"stub_redistributed"`
+	StubReceiveOnly   types.Bool              `tfsdk:"stub_receive_only"`
+	Shutdown          types.Bool              `tfsdk:"shutdown"`
 }
 type EIGRPNetworksData struct {
 	Ip       types.String `tfsdk:"ip"`
@@ -134,6 +140,7 @@ func (data EIGRP) addToBodyXML(ctx context.Context, config EIGRP, body netconf.B
 		body = helpers.SetFromXPath(body, data.getXPath()+"/eigrp/router-id", data.RouterId.ValueString())
 	}
 	if len(data.Networks) > 0 {
+		NetworksFragments := make([]string, 0, len(data.Networks))
 		for _, item := range data.Networks {
 			cBody := netconf.Body{}
 			if !item.Ip.IsNull() && !item.Ip.IsUnknown() {
@@ -142,8 +149,9 @@ func (data EIGRP) addToBodyXML(ctx context.Context, config EIGRP, body netconf.B
 			if !item.Wildcard.IsNull() && !item.Wildcard.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "wildcard", item.Wildcard.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/network/address-wildcard", cBody.Res())
+			NetworksFragments = append(NetworksFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/network/address-wildcard", NetworksFragments)
 	}
 	if !data.TopologyBase.IsNull() && !data.TopologyBase.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/topology/topo-base/topology-base", data.TopologyBase.ValueString())
@@ -152,6 +160,7 @@ func (data EIGRP) addToBodyXML(ctx context.Context, config EIGRP, body netconf.B
 		body = helpers.SetFromXPath(body, data.getXPath()+"/topology/topo-base/auto-summary", data.AutoSummary.ValueBool())
 	}
 	if len(data.AfInterfaces) > 0 {
+		AfInterfacesFragments := make([]string, 0, len(data.AfInterfaces))
 		for _, item := range data.AfInterfaces {
 			cBody := netconf.Body{}
 			if !item.Interface.IsNull() && !item.Interface.IsUnknown() {
@@ -163,8 +172,9 @@ func (data EIGRP) addToBodyXML(ctx context.Context, config EIGRP, body netconf.B
 			if !item.SplitHorizon.IsNull() && !item.SplitHorizon.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "split-horizon", item.SplitHorizon.ValueBool())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/af-interface", cBody.Res())
+			AfInterfacesFragments = append(AfInterfacesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/af-interface", AfInterfacesFragments)
 	}
 	if !data.StubConnected.IsNull() && !data.StubConnected.IsUnknown() {
 		if data.StubConnected.ValueBool() {
@@ -178,6 +188,27 @@ func (data EIGRP) addToBodyXML(ctx context.Context, config EIGRP, body netconf.B
 			body = helpers.SetFromXPath(body, data.getXPath()+"/eigrp/stub/advertise/summary", "")
 		} else {
 			body = helpers.RemoveFromXPath(body, data.getXPath()+"/eigrp/stub/advertise/summary")
+		}
+	}
+	if !data.StubStatic.IsNull() && !data.StubStatic.IsUnknown() {
+		if data.StubStatic.ValueBool() {
+			body = helpers.SetFromXPath(body, data.getXPath()+"/eigrp/stub/advertise/static", "")
+		} else {
+			body = helpers.RemoveFromXPath(body, data.getXPath()+"/eigrp/stub/advertise/static")
+		}
+	}
+	if !data.StubRedistributed.IsNull() && !data.StubRedistributed.IsUnknown() {
+		if data.StubRedistributed.ValueBool() {
+			body = helpers.SetFromXPath(body, data.getXPath()+"/eigrp/stub/advertise/redistributed", "")
+		} else {
+			body = helpers.RemoveFromXPath(body, data.getXPath()+"/eigrp/stub/advertise/redistributed")
+		}
+	}
+	if !data.StubReceiveOnly.IsNull() && !data.StubReceiveOnly.IsUnknown() {
+		if data.StubReceiveOnly.ValueBool() {
+			body = helpers.SetFromXPath(body, data.getXPath()+"/eigrp/stub/receive-only", "")
+		} else {
+			body = helpers.RemoveFromXPath(body, data.getXPath()+"/eigrp/stub/receive-only")
 		}
 	}
 	if !data.Shutdown.IsNull() && !data.Shutdown.IsUnknown() {
@@ -201,29 +232,11 @@ func (data *EIGRP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.RouterId = types.StringNull()
 	}
+	NetworksKeys := [...]string{"ipv4-address", "wildcard"}
+	NetworksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/network/address-wildcard"), NetworksKeys[:])
 	for i := range data.Networks {
-		keys := [...]string{"ipv4-address", "wildcard"}
-		keyValues := [...]string{data.Networks[i].Ip.ValueString(), data.Networks[i].Wildcard.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/network/address-wildcard").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		NetworksKeyValues := [...]string{data.Networks[i].Ip.ValueString(), data.Networks[i].Wildcard.ValueString()}
+		r := NetworksItems[helpers.CompositeKey(NetworksKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "ipv4-address"); value.Exists() && !data.Networks[i].Ip.IsNull() {
 			data.Networks[i].Ip = types.StringValue(value.String())
 		} else {
@@ -247,29 +260,11 @@ func (data *EIGRP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.AutoSummary = types.BoolNull()
 	}
+	AfInterfacesKeys := [...]string{"interface"}
+	AfInterfacesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/af-interface"), AfInterfacesKeys[:])
 	for i := range data.AfInterfaces {
-		keys := [...]string{"interface"}
-		keyValues := [...]string{data.AfInterfaces[i].Interface.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/af-interface").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		AfInterfacesKeyValues := [...]string{data.AfInterfaces[i].Interface.ValueString()}
+		r := AfInterfacesItems[helpers.CompositeKey(AfInterfacesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "interface"); value.Exists() && !data.AfInterfaces[i].Interface.IsNull() {
 			data.AfInterfaces[i].Interface = types.StringValue(value.String())
 		} else {
@@ -307,6 +302,33 @@ func (data *EIGRP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 		}
 	} else {
 		data.StubSummary = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/eigrp/stub/advertise/static"); !data.StubStatic.IsNull() {
+		if value.Exists() {
+			data.StubStatic = types.BoolValue(true)
+		} else {
+			data.StubStatic = types.BoolValue(false)
+		}
+	} else {
+		data.StubStatic = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/eigrp/stub/advertise/redistributed"); !data.StubRedistributed.IsNull() {
+		if value.Exists() {
+			data.StubRedistributed = types.BoolValue(true)
+		} else {
+			data.StubRedistributed = types.BoolValue(false)
+		}
+	} else {
+		data.StubRedistributed = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/eigrp/stub/receive-only"); !data.StubReceiveOnly.IsNull() {
+		if value.Exists() {
+			data.StubReceiveOnly = types.BoolValue(true)
+		} else {
+			data.StubReceiveOnly = types.BoolValue(false)
+		}
+	} else {
+		data.StubReceiveOnly = types.BoolNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/shutdown"); !data.Shutdown.IsNull() {
 		if value.Exists() {
@@ -381,6 +403,21 @@ func (data *EIGRP) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.StubSummary = types.BoolValue(false)
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/eigrp/stub/advertise/static"); value.Exists() {
+		data.StubStatic = types.BoolValue(true)
+	} else {
+		data.StubStatic = types.BoolValue(false)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/eigrp/stub/advertise/redistributed"); value.Exists() {
+		data.StubRedistributed = types.BoolValue(true)
+	} else {
+		data.StubRedistributed = types.BoolValue(false)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/eigrp/stub/receive-only"); value.Exists() {
+		data.StubReceiveOnly = types.BoolValue(true)
+	} else {
+		data.StubReceiveOnly = types.BoolValue(false)
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/shutdown"); value.Exists() {
 		data.Shutdown = types.BoolValue(value.Bool())
 	} else {
@@ -452,6 +489,21 @@ func (data *EIGRPData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.StubSummary = types.BoolValue(false)
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/eigrp/stub/advertise/static"); value.Exists() {
+		data.StubStatic = types.BoolValue(true)
+	} else {
+		data.StubStatic = types.BoolValue(false)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/eigrp/stub/advertise/redistributed"); value.Exists() {
+		data.StubRedistributed = types.BoolValue(true)
+	} else {
+		data.StubRedistributed = types.BoolValue(false)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/eigrp/stub/receive-only"); value.Exists() {
+		data.StubReceiveOnly = types.BoolValue(true)
+	} else {
+		data.StubReceiveOnly = types.BoolValue(false)
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/shutdown"); value.Exists() {
 		data.Shutdown = types.BoolValue(value.Bool())
 	} else {
@@ -467,6 +519,15 @@ func (data *EIGRP) addDeletedItemsXML(ctx context.Context, state EIGRP, body str
 	b := netconf.NewBody(body)
 	if !state.Shutdown.IsNull() && data.Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/shutdown")
+	}
+	if !state.StubReceiveOnly.IsNull() && data.StubReceiveOnly.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/eigrp/stub/receive-only")
+	}
+	if !state.StubRedistributed.IsNull() && data.StubRedistributed.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/eigrp/stub/advertise/redistributed")
+	}
+	if !state.StubStatic.IsNull() && data.StubStatic.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/eigrp/stub/advertise/static")
 	}
 	if !state.StubSummary.IsNull() && data.StubSummary.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/eigrp/stub/advertise/summary")
@@ -562,6 +623,15 @@ func (data *EIGRP) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
 	if !data.Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/shutdown")
+	}
+	if !data.StubReceiveOnly.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/eigrp/stub/receive-only")
+	}
+	if !data.StubRedistributed.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/eigrp/stub/advertise/redistributed")
+	}
+	if !data.StubStatic.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/eigrp/stub/advertise/static")
 	}
 	if !data.StubSummary.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/eigrp/stub/advertise/summary")

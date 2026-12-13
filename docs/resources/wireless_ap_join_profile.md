@@ -75,6 +75,15 @@ resource "iosxe_wireless_ap_join_profile" "example" {
   tcp_adjust_mss_enable                                 = false
   tcp_adjust_mss_size                                   = 1200
   ble_scan                                              = true
+  cisco_dna_grpc                                        = true
+  sensor_environments = [
+    {
+      sensor_type  = "ap-sensor-air-quality"
+      config_state = "sensor-enabled"
+    }
+  ]
+  preferred_mode = "preferred-mode-ipv4"
+  packet_capture = "S3-PCAP-1"
 }
 ```
 
@@ -119,6 +128,7 @@ resource "iosxe_wireless_ap_join_profile" "example" {
 - `capwap_window_size` (Number) CAPWAP window size for request packets in multiwindow queue
   - Range: `1`-`50`
 - `cdp` (Boolean) True if CDP enabled for the AP
+- `cisco_dna_grpc` (Boolean) Enable the gRPC server on the AP for Cisco DNA Center telemetry (`cisco-dna grpc`).
 - `country` (String) AP country code
   - Choices: `ad`, `ae`, `af`, `ag`, `ai`, `al`, `am`, `ao`, `aq`, `ar`, `as`, `at`, `au`, `aw`, `ax`, `az`, `ba`, `bb`, `bd`, `be`, `bf`, `bg`, `bh`, `bi`, `bj`, `bl`, `bm`, `bn`, `bo`, `bq`, `br`, `bs`, `bt`, `bv`, `bw`, `by`, `bz`, `ca`, `cc`, `cd`, `cf`, `cg`, `ch`, `ci`, `ck`, `cl`, `cm`, `cn`, `co`, `cr`, `cu`, `cv`, `cw`, `cx`, `cy`, `cz`, `de`, `dj`, `dk`, `dm`, `do`, `dz`, `ec`, `ee`, `eg`, `eh`, `el`, `er`, `es`, `et`, `fi`, `fj`, `fk`, `fm`, `fo`, `fr`, `ga`, `gb`, `gd`, `ge`, `gf`, `gg`, `gh`, `gi`, `gl`, `gm`, `gn`, `gp`, `gq`, `gr`, `gs`, `gt`, `gu`, `gw`, `gy`, `hk`, `hm`, `hn`, `hr`, `ht`, `hu`, `id`, `ie`, `il`, `im`, `in`, `io`, `iq`, `ir`, `is`, `it`, `j2`, `j3`, `j4`, `je`, `jm`, `jo`, `jp`, `ke`, `kg`, `kh`, `ki`, `km`, `kn`, `kp`, `kr`, `kw`, `ky`, `kz`, `la`, `lb`, `lc`, `li`, `lk`, `lr`, `ls`, `lt`, `lu`, `lv`, `ly`, `ma`, `mc`, `md`, `me`, `mf`, `mg`, `mh`, `mk`, `ml`, `mm`, `mn`, `mo`, `mp`, `mq`, `mr`, `ms`, `mt`, `mu`, `mv`, `mw`, `mx`, `my`, `mz`, `na`, `nc`, `ne`, `nf`, `ng`, `ni`, `nl`, `no`, `np`, `nr`, `nu`, `nz`, `om`, `pa`, `pe`, `pf`, `pg`, `ph`, `pk`, `pl`, `pm`, `pn`, `pr`, `ps`, `pt`, `pw`, `py`, `qa`, `re`, `ro`, `rs`, `ru`, `rw`, `sa`, `sb`, `sc`, `sd`, `se`, `sg`, `sh`, `si`, `sj`, `sk`, `sl`, `sm`, `sn`, `so`, `sr`, `ss`, `st`, `sv`, `sx`, `sy`, `sz`, `tc`, `td`, `tf`, `tg`, `th`, `ti`, `tj`, `tk`, `tl`, `tm`, `tn`, `to`, `tr`, `tt`, `tv`, `tw`, `tz`, `ua`, `ug`, `um`, `unconfigured`, `us`, `uy`, `uz`, `va`, `vc`, `ve`, `vg`, `vi`, `vn`, `vu`, `wf`, `ws`, `xk`, `ye`, `yt`, `za`, `zm`, `zw`
 - `description` (String) Description for the ap configuration profile
@@ -148,12 +158,16 @@ resource "iosxe_wireless_ap_join_profile" "example" {
 - `mgmtuser_secret_wo_version` (Number) The write-only version of the attribute.
 - `mgmtuser_username` (String) AP user management username
 - `ntp_ip` (String) NTP server IP address
+- `packet_capture` (String) Name of the AP packet capture profile (`packet-capture <name>`).
+- `preferred_mode` (String) CAPWAP preferred mode (`preferred-mode { ipv4 | ipv6 | disable }`). `preferred-mode-unconfig` is `disable`.
+  - Choices: `preferred-mode-ipv4`, `preferred-mode-ipv6`, `preferred-mode-unconfig`
 - `rogue_detection_enable` (Boolean) rogue AP detection
 - `rogue_detection_min_rssi` (Number) minmum RSSI for AP rogue detection
   - Range: `-128`-`70`
 - `rogue_detection_min_transient_time` (Number) transient interval for AP rogue detection
 - `rogue_detection_report_interval` (Number) time interval at which monitor mode report for AP rogue detection is generated
   - Range: `10`-`300`
+- `sensor_environments` (Attributes List) AP environmental sensor configuration (`sensor environment <type>`). (see [below for nested schema](#nestedatt--sensor_environments))
 - `ssh` (Boolean) This object specifies whether SSH session can be established to the AP
 - `statistics_ap_radio_monitoring_enable` (Boolean) AP radio stats collection and processing enabled
 - `statistics_ap_radio_monitoring_sampling_interval` (Number) Sampling interval of radio statistics
@@ -189,6 +203,19 @@ resource "iosxe_wireless_ap_join_profile" "example" {
 ### Read-Only
 
 - `id` (String) The path of the object.
+
+<a id="nestedatt--sensor_environments"></a>
+### Nested Schema for `sensor_environments`
+
+Required:
+
+- `sensor_type` (String) Type of the sensor. `ap-sensor-air-quality` is `air-quality`, `ap-sensor-temp` is `temperature`, `ap-sensor-pressure` is `pressure` and `ap-sensor-accelerometer` is `accelerometer`.
+  - Choices: `ap-sensor-accelerometer`, `ap-sensor-air-quality`, `ap-sensor-pressure`, `ap-sensor-temp`
+
+Optional:
+
+- `config_state` (String) Sensor configuration state. `sensor-enabled` is `no shutdown`. The default `sensor-disabled` (`shutdown`) is not returned on read, so leave the attribute unset for a disabled sensor; setting `sensor-disabled` shows a change on every plan.
+  - Choices: `sensor-disabled`, `sensor-enabled`
 
 ## Import
 

@@ -319,6 +319,34 @@ func (d *WirelessAPJoinProfileDataSource) Schema(ctx context.Context, req dataso
 				MarkdownDescription: "Set the BLE scan state",
 				Computed:            true,
 			},
+			"cisco_dna_grpc": schema.BoolAttribute{
+				MarkdownDescription: "Enable the gRPC server on the AP for Cisco DNA Center telemetry (`cisco-dna grpc`).",
+				Computed:            true,
+			},
+			"sensor_environments": schema.ListNestedAttribute{
+				MarkdownDescription: "AP environmental sensor configuration (`sensor environment <type>`).",
+				Computed:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"sensor_type": schema.StringAttribute{
+							MarkdownDescription: "Type of the sensor. `ap-sensor-air-quality` is `air-quality`, `ap-sensor-temp` is `temperature`, `ap-sensor-pressure` is `pressure` and `ap-sensor-accelerometer` is `accelerometer`.",
+							Computed:            true,
+						},
+						"config_state": schema.StringAttribute{
+							MarkdownDescription: "Sensor configuration state. `sensor-enabled` is `no shutdown`. The default `sensor-disabled` (`shutdown`) is not returned on read, so leave the attribute unset for a disabled sensor; setting `sensor-disabled` shows a change on every plan.",
+							Computed:            true,
+						},
+					},
+				},
+			},
+			"preferred_mode": schema.StringAttribute{
+				MarkdownDescription: "CAPWAP preferred mode (`preferred-mode { ipv4 | ipv6 | disable }`). `preferred-mode-unconfig` is `disable`.",
+				Computed:            true,
+			},
+			"packet_capture": schema.StringAttribute{
+				MarkdownDescription: "Name of the AP packet capture profile (`packet-capture <name>`).",
+				Computed:            true,
+			},
 		},
 	}
 }

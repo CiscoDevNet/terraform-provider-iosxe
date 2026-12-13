@@ -51,6 +51,29 @@ type YangDataSourceModel struct {
 	Attributes types.Map    `tfsdk:"attributes"`
 }
 
+// yangDataXPath returns the XPath of a node below a user-supplied YANG path inside a
+// get-config reply (<data>...</data>). The path may be given with or without a leading
+// "/", and both forms must resolve to the same node.
+func yangDataXPath(yangPath string, relPath ...string) string {
+	xPath := "data/" + strings.TrimPrefix(yangPath, "/")
+	for _, p := range relPath {
+		xPath += "/" + p
+	}
+	return xPath
+}
+
+// missingYangListKeys returns the keys of a list that an item does not set. Multiple keys
+// are separated by a comma, as in toBodyXML and fromBodyXML.
+func missingYangListKeys(key string, item map[string]string) []string {
+	var missing []string
+	for _, k := range strings.Split(key, ",") {
+		if _, ok := item[k]; !ok {
+			missing = append(missing, k)
+		}
+	}
+	return missing
+}
+
 func (data Yang) toBodyXML(ctx context.Context) string {
 	body := netconf.Body{}
 
@@ -109,7 +132,7 @@ func (data *Yang) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	// Parse attributes
 	attributes := data.Attributes.Elements()
 	for attr := range attributes {
-		value := helpers.GetFromXPath(res, "data"+data.Path.ValueString()+"/"+attr)
+		value := helpers.GetFromXPath(res, yangDataXPath(data.Path.ValueString(), attr))
 		if !value.Exists() || value.String() == "" {
 			attributes[attr] = types.StringValue("")
 		} else {
@@ -143,7 +166,7 @@ func (data *Yang) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				itemXPath := listName + xpathPredicates
 
 				// Find the matching list item in XML response
-				itemResult := helpers.GetFromXPath(res, "data"+data.Path.ValueString()+"/"+itemXPath)
+				itemResult := helpers.GetFromXPath(res, yangDataXPath(data.Path.ValueString(), itemXPath))
 
 				// Parse attributes from the matched item
 				itemAttributes := data.Lists[i].Items[ii].Elements()
@@ -159,7 +182,7 @@ func (data *Yang) fromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		} else if len(data.Lists[i].Values.Elements()) > 0 {
 			// Simple leaf-list values
-			listResult := helpers.GetFromXPath(res, "data"+data.Path.ValueString()+"/"+listName)
+			listResult := helpers.GetFromXPath(res, yangDataXPath(data.Path.ValueString(), listName))
 			if listResult.IsArray() {
 				values := make([]attr.Value, 0)
 				for _, v := range listResult.Array() {

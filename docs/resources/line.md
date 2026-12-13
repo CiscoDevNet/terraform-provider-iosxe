@@ -121,7 +121,7 @@ Optional:
 - `privilege_level` (Number) - Range: `0`-`15`
 - `stopbits` (String) Set async line stop bits
   - Choices: `1`, `1.5`, `2`
-- `transport_output` (List of String) Define which protocols to use for outgoing connections
+- `transport_output` (Set of String) Define which protocols to use for outgoing connections
 - `transport_output_all` (Boolean) All protocols
 - `transport_output_none` (Boolean) Define no transport protocols for line
 
@@ -158,10 +158,10 @@ Optional:
 - `session_timeout` (Number) - Range: `0`-`35791`
 - `stopbits` (String) Set async line stop bits
   - Choices: `1`, `1.5`, `2`
-- `transport_input` (List of String) Define which protocols to use when connecting to the terminal server
+- `transport_input` (Set of String) Define which protocols to use when connecting to the terminal server
 - `transport_input_all` (Boolean) All protocols
 - `transport_input_none` (Boolean) Define no transport protocols for line
-- `transport_output` (List of String) Define which protocols to use for outgoing connections
+- `transport_output` (Set of String) Define which protocols to use for outgoing connections
 - `transport_output_all` (Boolean) All protocols
 - `transport_output_none` (Boolean) Define no transport protocols for line
 - `transport_preferred_protocol` (String) - Choices: `acercon`, `lat`, `mop`, `nasi`, `none`, `pad`, `rlogin`, `ssh`, `telnet`, `udptn`

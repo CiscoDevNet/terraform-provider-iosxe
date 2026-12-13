@@ -16,6 +16,7 @@ This resource can manage the Crypto IPSec Transform Set configuration.
 resource "iosxe_crypto_ipsec_transform_set" "example" {
   name        = "TEST"
   esp         = "esp-aes"
+  key_bit     = "256"
   esp_hmac    = "esp-sha-hmac"
   mode_tunnel = true
 }
@@ -27,12 +28,15 @@ resource "iosxe_crypto_ipsec_transform_set" "example" {
 ### Required
 
 - `esp` (String) - Choices: `esp-192-aes`, `esp-256-aes`, `esp-3des`, `esp-aes`, `esp-des`, `esp-gcm`, `esp-gmac`, `esp-null`, `esp-seal`
-- `esp_hmac` (String) - Choices: `esp-md5-hmac`, `esp-sha-hmac`, `esp-sha256-hmac`, `esp-sha384-hmac`, `esp-sha512-hmac`
 - `name` (String)
 
 ### Optional
 
 - `device` (String) A device name from the provider configuration.
+- `esp_hmac` (String) ESP authentication transform. Not allowed with `esp-gcm` and `esp-gmac`
+  - Choices: `esp-md5-hmac`, `esp-sha-hmac`, `esp-sha256-hmac`, `esp-sha384-hmac`, `esp-sha512-hmac`
+- `key_bit` (String) Key size in bits for `esp-aes`, `esp-gcm` and `esp-gmac` (`esp-aes 256`). The device uses 128 bits when it is not set. Not allowed with `esp-3des`, `esp-des`, `esp-null`, `esp-seal`, `esp-192-aes` and `esp-256-aes`
+  - Choices: `128`, `192`, `256`
 - `mode_tunnel` (Boolean) tunnel (datagram encapsulation) mode
 
 ### Read-Only

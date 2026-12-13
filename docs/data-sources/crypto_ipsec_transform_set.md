@@ -32,6 +32,7 @@ data "iosxe_crypto_ipsec_transform_set" "example" {
 ### Read-Only
 
 - `esp` (String)
-- `esp_hmac` (String)
+- `esp_hmac` (String) ESP authentication transform. Not allowed with `esp-gcm` and `esp-gmac`
 - `id` (String) The path of the retrieved object.
+- `key_bit` (String) Key size in bits for `esp-aes`, `esp-gcm` and `esp-gmac` (`esp-aes 256`). The device uses 128 bits when it is not set. Not allowed with `esp-3des`, `esp-des`, `esp-null`, `esp-seal`, `esp-192-aes` and `esp-256-aes`
 - `mode_tunnel` (Boolean) tunnel (datagram encapsulation) mode

@@ -129,7 +129,7 @@ func (d *WirelessPolicyProfileDataSource) Schema(ctx context.Context, req dataso
 				Computed:            true,
 			},
 			"static_ip_mobility": schema.BoolAttribute{
-				MarkdownDescription: "Configuration of static IP mobility",
+				MarkdownDescription: "Configuration of static IP mobility. The controller rejects it together with `mobility_anchors`.",
 				Computed:            true,
 			},
 			"dhcp_tlv_caching": schema.BoolAttribute{
@@ -164,8 +164,68 @@ func (d *WirelessPolicyProfileDataSource) Schema(ctx context.Context, req dataso
 					},
 				},
 			},
+			"ipv6_flow_monitors_input": schema.ListNestedAttribute{
+				MarkdownDescription: "IPv6 ingress flow monitor associated to policy profile",
+				Computed:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"name": schema.StringAttribute{
+							MarkdownDescription: "Flow monitor name",
+							Computed:            true,
+						},
+					},
+				},
+			},
+			"ipv6_flow_monitors_output": schema.ListNestedAttribute{
+				MarkdownDescription: "IPv6 egress flow monitor associated to policy profile",
+				Computed:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"name": schema.StringAttribute{
+							MarkdownDescription: "Flow monitor name",
+							Computed:            true,
+						},
+					},
+				},
+			},
+			"autoqos_mode": schema.StringAttribute{
+				MarkdownDescription: "AutoQoS mode of the policy profile (`autoqos mode`). `autoqos-enterprise` is `enterprise-avc`, `autoqos-voice` is `voice`, `autoqos-guest` is `guest` and `autoqos-fastlane` is `fastlane`. Setting a mode does not write the per-SSID or per-client service policies. The default `autoqos-disabled` is not returned on read, so leave the attribute unset to disable AutoQoS; setting `autoqos-disabled` shows a change on every plan.",
+				Computed:            true,
+			},
+			"ipv4_dhcp_required": schema.BoolAttribute{
+				MarkdownDescription: "DHCP required for all clients on this WLAN",
+				Computed:            true,
+			},
+			"ipv4_arp_proxy": schema.BoolAttribute{
+				MarkdownDescription: "Enable or disable Address Resolution Protocol (ARP) proxy feature.",
+				Computed:            true,
+			},
+			"radius_profiling": schema.BoolAttribute{
+				MarkdownDescription: "Radius profiling",
+				Computed:            true,
+			},
+			"accounting_interim": schema.BoolAttribute{
+				MarkdownDescription: "Enables interim accounting messages",
+				Computed:            true,
+			},
+			"exclusionlist": schema.BoolAttribute{
+				MarkdownDescription: "This is the flag that can enable or disable the client blacklisting feature for a WLAN.",
+				Computed:            true,
+			},
+			"multicast_vlan": schema.Int64Attribute{
+				MarkdownDescription: "Multicast Vlan Id attached to the wireless lan.",
+				Computed:            true,
+			},
+			"service_policy_client_input": schema.StringAttribute{
+				MarkdownDescription: "This object specifies the ingress service-policy name. It can be system generated policy name or user-defined policy name.",
+				Computed:            true,
+			},
+			"service_policy_client_output": schema.StringAttribute{
+				MarkdownDescription: "This object specifies the egress service-policy name. It can be system generated policy name or user-defined policy name.",
+				Computed:            true,
+			},
 			"mobility_anchors": schema.ListNestedAttribute{
-				MarkdownDescription: "Guest mm DB associated to policy profile",
+				MarkdownDescription: "Guest mm DB associated to policy profile. The controller rejects it together with `static_ip_mobility`.",
 				Computed:            true,
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{

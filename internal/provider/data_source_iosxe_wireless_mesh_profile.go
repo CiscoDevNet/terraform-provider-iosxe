@@ -92,6 +92,14 @@ func (d *WirelessMeshProfileDataSource) Schema(ctx context.Context, req datasour
 				MarkdownDescription: "This value indicates the security method used for Mesh Access Points",
 				Computed:            true,
 			},
+			"method_authentication": schema.StringAttribute{
+				MarkdownDescription: "AAA authentication method list for mesh APs (`method authentication <list>`).",
+				Computed:            true,
+			},
+			"method_authorization": schema.StringAttribute{
+				MarkdownDescription: "AAA authorization method list for mesh APs (`method authorization <list>`).",
+				Computed:            true,
+			},
 		},
 	}
 }

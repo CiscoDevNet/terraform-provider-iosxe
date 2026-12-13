@@ -24,6 +24,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -34,7 +35,10 @@ import (
 
 func TestAccIosxeBGPNeighbor(t *testing.T) {
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_bgp_neighbor.test", "ip", "3.3.3.3"))
+	importNormalizedChecks["ip"] = normalizedCheck{"3.3.3.3", helpers.NormalizeIPv6Address}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_bgp_neighbor.test", "remote_as", "65000"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_bgp_neighbor.test", "description", "BGP Neighbor Description"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_bgp_neighbor.test", "shutdown", "false"))
@@ -66,7 +70,8 @@ func TestAccIosxeBGPNeighbor(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeBGPNeighborImportStateIdFunc("iosxe_bgp_neighbor.test"),
-				ImportStateVerifyIgnore: []string{"fall_over_bfd_multi_hop", "local_as_no_prepend", "local_as_replace_as", "local_as_dual_as", "ebgp_multihop", "ao_include_tcp_options", "ao_accept_mismatch_connections"},
+				ImportStateVerifyIgnore: []string{"ip", "fall_over_bfd_multi_hop", "local_as_no_prepend", "local_as_replace_as", "local_as_dual_as", "ebgp_multihop", "ao_include_tcp_options", "ao_accept_mismatch_connections"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_bgp_neighbor", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},

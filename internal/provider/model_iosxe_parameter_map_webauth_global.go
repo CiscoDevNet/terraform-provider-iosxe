@@ -107,7 +107,10 @@ func (data *ParameterMapWebauthGlobal) updateFromBodyXML(ctx context.Context, re
 		data.VirtualIpIpv4 = types.StringNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/virtual-ip/ipv6/address"); value.Exists() && !data.VirtualIpIpv6.IsNull() {
-		data.VirtualIpIpv6 = types.StringValue(value.String())
+		// Keep the configured form if the device returns the same value in another form (for example another case)
+		if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.VirtualIpIpv6.ValueString()) {
+			data.VirtualIpIpv6 = types.StringValue(value.String())
+		}
 	} else {
 		data.VirtualIpIpv6 = types.StringNull()
 	}

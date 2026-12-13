@@ -122,6 +122,10 @@ type System struct {
 	IpSshSourceInterfaceHundredGigabitEthernet             types.String                                        `tfsdk:"ip_ssh_source_interface_hundred_gigabit_ethernet"`
 	IpSshBulkMode                                          types.Bool                                          `tfsdk:"ip_ssh_bulk_mode"`
 	IpSshBulkModeWindowSize                                types.Int64                                         `tfsdk:"ip_ssh_bulk_mode_window_size"`
+	IpSshServerAlgorithmEncryption                         types.Set                                           `tfsdk:"ip_ssh_server_algorithm_encryption"`
+	IpSshServerAlgorithmMac                                types.Set                                           `tfsdk:"ip_ssh_server_algorithm_mac"`
+	IpSshServerAlgorithmKex                                types.Set                                           `tfsdk:"ip_ssh_server_algorithm_kex"`
+	IpSshServerAlgorithmAuthentication                     types.Set                                           `tfsdk:"ip_ssh_server_algorithm_authentication"`
 	ControlPlaneServicePolicyInput                         types.String                                        `tfsdk:"control_plane_service_policy_input"`
 	PnpProfiles                                            []SystemPnpProfiles                                 `tfsdk:"pnp_profiles"`
 	IpTacacsSourceInterfaceLoopback                        types.Int64                                         `tfsdk:"ip_tacacs_source_interface_loopback"`
@@ -355,6 +359,10 @@ type SystemData struct {
 	IpSshSourceInterfaceHundredGigabitEthernet             types.String                                            `tfsdk:"ip_ssh_source_interface_hundred_gigabit_ethernet"`
 	IpSshBulkMode                                          types.Bool                                              `tfsdk:"ip_ssh_bulk_mode"`
 	IpSshBulkModeWindowSize                                types.Int64                                             `tfsdk:"ip_ssh_bulk_mode_window_size"`
+	IpSshServerAlgorithmEncryption                         types.Set                                               `tfsdk:"ip_ssh_server_algorithm_encryption"`
+	IpSshServerAlgorithmMac                                types.Set                                               `tfsdk:"ip_ssh_server_algorithm_mac"`
+	IpSshServerAlgorithmKex                                types.Set                                               `tfsdk:"ip_ssh_server_algorithm_kex"`
+	IpSshServerAlgorithmAuthentication                     types.Set                                               `tfsdk:"ip_ssh_server_algorithm_authentication"`
 	ControlPlaneServicePolicyInput                         types.String                                            `tfsdk:"control_plane_service_policy_input"`
 	PnpProfiles                                            []SystemPnpProfilesData                                 `tfsdk:"pnp_profiles"`
 	IpTacacsSourceInterfaceLoopback                        types.Int64                                             `tfsdk:"ip_tacacs_source_interface_loopback"`
@@ -633,6 +641,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 		}
 	}
 	if len(data.MulticastRoutingVrfs) > 0 {
+		MulticastRoutingVrfsFragments := make([]string, 0, len(data.MulticastRoutingVrfs))
 		for _, item := range data.MulticastRoutingVrfs {
 			cBody := netconf.Body{}
 			if !item.Vrf.IsNull() && !item.Vrf.IsUnknown() {
@@ -645,8 +654,9 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 					cBody = helpers.RemoveFromXPath(cBody, "distributed")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-multicast:multicast-routing/vrf", cBody.Res())
+			MulticastRoutingVrfsFragments = append(MulticastRoutingVrfsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/Cisco-IOS-XE-multicast:multicast-routing/vrf", MulticastRoutingVrfsFragments)
 	}
 	if !data.IpHttpAccessClass.IsNull() && !data.IpHttpAccessClass.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-http:http/access-class", strconv.FormatInt(data.IpHttpAccessClass.ValueInt64(), 10))
@@ -665,6 +675,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-http:http/authentication/aaa/login-authentication", data.IpHttpAuthenticationAaaLoginAuthentication.ValueString())
 	}
 	if len(data.IpHttpAuthenticationAaaCommandAuthorization) > 0 {
+		IpHttpAuthenticationAaaCommandAuthorizationFragments := make([]string, 0, len(data.IpHttpAuthenticationAaaCommandAuthorization))
 		for _, item := range data.IpHttpAuthenticationAaaCommandAuthorization {
 			cBody := netconf.Body{}
 			if !item.Level.IsNull() && !item.Level.IsUnknown() {
@@ -673,8 +684,9 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "name", item.Name.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-http:http/authentication/aaa/command-authorization", cBody.Res())
+			IpHttpAuthenticationAaaCommandAuthorizationFragments = append(IpHttpAuthenticationAaaCommandAuthorizationFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/Cisco-IOS-XE-http:http/authentication/aaa/command-authorization", IpHttpAuthenticationAaaCommandAuthorizationFragments)
 	}
 	if !data.IpHttpAuthenticationLocal.IsNull() && !data.IpHttpAuthenticationLocal.IsUnknown() {
 		if data.IpHttpAuthenticationLocal.ValueBool() {
@@ -718,6 +730,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 		}
 	}
 	if len(data.IpNameServersVrf) > 0 {
+		IpNameServersVrfFragments := make([]string, 0, len(data.IpNameServersVrf))
 		for _, item := range data.IpNameServersVrf {
 			cBody := netconf.Body{}
 			if !item.Vrf.IsNull() && !item.Vrf.IsUnknown() {
@@ -730,8 +743,9 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 					cBody = helpers.AppendFromXPath(cBody, "server-ip-list-ordered", v)
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/name-server/vrf", cBody.Res())
+			IpNameServersVrfFragments = append(IpNameServersVrfFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/name-server/vrf", IpNameServersVrfFragments)
 	}
 	if !data.IpDomainLookupNsap.IsNull() && !data.IpDomainLookupNsap.IsUnknown() {
 		if data.IpDomainLookupNsap.ValueBool() {
@@ -748,6 +762,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 		}
 	}
 	if len(data.IpDomainLookupVrfs) > 0 {
+		IpDomainLookupVrfsFragments := make([]string, 0, len(data.IpDomainLookupVrfs))
 		for _, item := range data.IpDomainLookupVrfs {
 			cBody := netconf.Body{}
 			if !item.Vrf.IsNull() && !item.Vrf.IsUnknown() {
@@ -780,8 +795,9 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 			if !item.SourceInterfaceHundredGigabitEthernet.IsNull() && !item.SourceInterfaceHundredGigabitEthernet.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "source-interface/HundredGigE", item.SourceInterfaceHundredGigabitEthernet.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/domain/lookup-settings/lookup/vrf", cBody.Res())
+			IpDomainLookupVrfsFragments = append(IpDomainLookupVrfsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/domain/lookup-settings/lookup/vrf", IpDomainLookupVrfsFragments)
 	}
 	if !data.IpDomainLookupSourceInterfaceLoopback.IsNull() && !data.IpDomainLookupSourceInterfaceLoopback.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/domain/lookup-settings/lookup/source-interface/Loopback", strconv.FormatInt(data.IpDomainLookupSourceInterfaceLoopback.ValueInt64(), 10))
@@ -952,10 +968,39 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 	if !data.IpSshBulkModeWindowSize.IsNull() && !data.IpSshBulkModeWindowSize.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/ssh/bulk-mode/window-size", strconv.FormatInt(data.IpSshBulkModeWindowSize.ValueInt64(), 10))
 	}
+	if !data.IpSshServerAlgorithmEncryption.IsNull() && !data.IpSshServerAlgorithmEncryption.IsUnknown() {
+		var values []string
+		data.IpSshServerAlgorithmEncryption.ElementsAs(ctx, &values, false)
+		for _, v := range values {
+			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/ssh/server/algorithm/encryption/encrypt-options", v)
+		}
+	}
+	if !data.IpSshServerAlgorithmMac.IsNull() && !data.IpSshServerAlgorithmMac.IsUnknown() {
+		var values []string
+		data.IpSshServerAlgorithmMac.ElementsAs(ctx, &values, false)
+		for _, v := range values {
+			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/ssh/server/algorithm/mac/mac-options", v)
+		}
+	}
+	if !data.IpSshServerAlgorithmKex.IsNull() && !data.IpSshServerAlgorithmKex.IsUnknown() {
+		var values []string
+		data.IpSshServerAlgorithmKex.ElementsAs(ctx, &values, false)
+		for _, v := range values {
+			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/ssh/server/algorithm/kex/kex-options", v)
+		}
+	}
+	if !data.IpSshServerAlgorithmAuthentication.IsNull() && !data.IpSshServerAlgorithmAuthentication.IsUnknown() {
+		var values []string
+		data.IpSshServerAlgorithmAuthentication.ElementsAs(ctx, &values, false)
+		for _, v := range values {
+			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/ssh/server/algorithm/authentication/authentication-options", v)
+		}
+	}
 	if !data.ControlPlaneServicePolicyInput.IsNull() && !data.ControlPlaneServicePolicyInput.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/control-plane/Cisco-IOS-XE-policy:service-policy/input", data.ControlPlaneServicePolicyInput.ValueString())
 	}
 	if len(data.PnpProfiles) > 0 {
+		PnpProfilesFragments := make([]string, 0, len(data.PnpProfiles))
 		for _, item := range data.PnpProfiles {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -967,8 +1012,9 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 			if !item.TransportHttpsIpv4Port.IsNull() && !item.TransportHttpsIpv4Port.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "transport/https/ipv4/port", strconv.FormatInt(item.TransportHttpsIpv4Port.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-pnp:pnp/profile", cBody.Res())
+			PnpProfilesFragments = append(PnpProfilesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-pnp:pnp/profile", PnpProfilesFragments)
 	}
 	if !data.IpTacacsSourceInterfaceLoopback.IsNull() && !data.IpTacacsSourceInterfaceLoopback.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-aaa:tacacs/source-interface/Loopback", strconv.FormatInt(data.IpTacacsSourceInterfaceLoopback.ValueInt64(), 10))
@@ -1031,22 +1077,26 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-aaa:radius/source-interface/vrf", data.IpRadiusSourceInterfaceVrf.ValueString())
 	}
 	if len(data.BootSystemFlashFiles) > 0 {
+		BootSystemFlashFilesFragments := make([]string, 0, len(data.BootSystemFlashFiles))
 		for _, item := range data.BootSystemFlashFiles {
 			cBody := netconf.Body{}
 			if !item.Path.IsNull() && !item.Path.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "flash-leaf", item.Path.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/boot/system/flash/flash-list-ordered-by-user", cBody.Res())
+			BootSystemFlashFilesFragments = append(BootSystemFlashFilesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/boot/system/flash/flash-list-ordered-by-user", BootSystemFlashFilesFragments)
 	}
 	if len(data.BootSystemBootfiles) > 0 {
+		BootSystemBootfilesFragments := make([]string, 0, len(data.BootSystemBootfiles))
 		for _, item := range data.BootSystemBootfiles {
 			cBody := netconf.Body{}
 			if !item.Path.IsNull() && !item.Path.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "filename", item.Path.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/boot/system/bootfile/filename-list-ordered-by-user", cBody.Res())
+			BootSystemBootfilesFragments = append(BootSystemBootfilesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/boot/system/bootfile/filename-list-ordered-by-user", BootSystemBootfilesFragments)
 	}
 	if !data.EnableSecret.IsNull() && !data.EnableSecret.IsUnknown() {
 		if !config.EnableSecretWO.IsNull() {
@@ -1062,6 +1112,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 		body = helpers.SetFromXPath(body, data.getXPath()+"/enable/secret/level", strconv.FormatInt(data.EnableSecretLevel.ValueInt64(), 10))
 	}
 	if len(data.IpHosts) > 0 {
+		IpHostsFragments := make([]string, 0, len(data.IpHosts))
 		for _, item := range data.IpHosts {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -1074,16 +1125,19 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 					cBody = helpers.AppendFromXPath(cBody, "ip-list-ordered", v)
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/host/host-list", cBody.Res())
+			IpHostsFragments = append(IpHostsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/host/host-list", IpHostsFragments)
 	}
 	if len(data.IpHostsVrf) > 0 {
+		IpHostsVrfFragments := make([]string, 0, len(data.IpHostsVrf))
 		for _, item := range data.IpHostsVrf {
 			cBody := netconf.Body{}
 			if !item.Vrf.IsNull() && !item.Vrf.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "vrf-name", item.Vrf.ValueString())
 			}
 			if len(item.Hosts) > 0 {
+				HostsFragments := make([]string, 0, len(item.Hosts))
 				for _, citem := range item.Hosts {
 					ccBody := netconf.Body{}
 					if !citem.Name.IsNull() && !citem.Name.IsUnknown() {
@@ -1096,11 +1150,13 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 							ccBody = helpers.AppendFromXPath(ccBody, "ip-list", v)
 						}
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "host-name", ccBody.Res())
+					HostsFragments = append(HostsFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "host-name", HostsFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/host/vrf", cBody.Res())
+			IpHostsVrfFragments = append(IpHostsVrfFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/host/vrf", IpHostsVrfFragments)
 	}
 	if !data.DiagnosticEventLogSize.IsNull() && !data.DiagnosticEventLogSize.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-diagnostics:diagnostic/event-log/size", strconv.FormatInt(data.DiagnosticEventLogSize.ValueInt64(), 10))
@@ -1171,6 +1227,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 		body = helpers.SetFromXPath(body, data.getXPath()+"/version", data.Version.ValueString())
 	}
 	if len(data.TrackObjects) > 0 {
+		TrackObjectsFragments := make([]string, 0, len(data.TrackObjects))
 		for _, item := range data.TrackObjects {
 			cBody := netconf.Body{}
 			if !item.Number.IsNull() && !item.Number.IsUnknown() {
@@ -1199,8 +1256,9 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 					cBody = helpers.RemoveFromXPath(cBody, "interface/routing")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/track/Cisco-IOS-XE-track:tracked-object-v2", cBody.Res())
+			TrackObjectsFragments = append(TrackObjectsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/track/Cisco-IOS-XE-track:tracked-object-v2", TrackObjectsFragments)
 	}
 	if !data.IpNbarClassificationDnsClassifyByDomain.IsNull() && !data.IpNbarClassificationDnsClassifyByDomain.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-nbar:nbar/classification/dns/classify-by-domain-with-default", data.IpNbarClassificationDnsClassifyByDomain.ValueBool())
@@ -1311,6 +1369,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 		}
 	}
 	if len(data.TableMaps) > 0 {
+		TableMapsFragments := make([]string, 0, len(data.TableMaps))
 		for _, item := range data.TableMaps {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -1320,6 +1379,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 				cBody = helpers.SetFromXPath(cBody, "Cisco-IOS-XE-qos:default", item.Default.ValueString())
 			}
 			if len(item.Mappings) > 0 {
+				MappingsFragments := make([]string, 0, len(item.Mappings))
 				for _, citem := range item.Mappings {
 					ccBody := netconf.Body{}
 					if !citem.From.IsNull() && !citem.From.IsUnknown() {
@@ -1328,11 +1388,13 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 					if !citem.To.IsNull() && !citem.To.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "to", strconv.FormatInt(citem.To.ValueInt64(), 10))
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "Cisco-IOS-XE-qos:map-list", ccBody.Res())
+					MappingsFragments = append(MappingsFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "Cisco-IOS-XE-qos:map-list", MappingsFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/table-map", cBody.Res())
+			TableMapsFragments = append(TableMapsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/table-map", TableMapsFragments)
 	}
 	if !data.MldSnooping.IsNull() && !data.MldSnooping.IsUnknown() {
 		if data.MldSnooping.ValueBool() {
@@ -1511,29 +1573,11 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpMulticastRoutingDistributed = types.BoolNull()
 	}
+	MulticastRoutingVrfsKeys := [...]string{"name"}
+	MulticastRoutingVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-multicast:multicast-routing/vrf"), MulticastRoutingVrfsKeys[:])
 	for i := range data.MulticastRoutingVrfs {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.MulticastRoutingVrfs[i].Vrf.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-multicast:multicast-routing/vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		MulticastRoutingVrfsKeyValues := [...]string{data.MulticastRoutingVrfs[i].Vrf.ValueString()}
+		r := MulticastRoutingVrfsItems[helpers.CompositeKey(MulticastRoutingVrfsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.MulticastRoutingVrfs[i].Vrf.IsNull() {
 			data.MulticastRoutingVrfs[i].Vrf = types.StringValue(value.String())
 		} else {
@@ -1573,29 +1617,11 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpHttpAuthenticationAaaLoginAuthentication = types.StringNull()
 	}
+	IpHttpAuthenticationAaaCommandAuthorizationKeys := [...]string{"level"}
+	IpHttpAuthenticationAaaCommandAuthorizationItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-http:http/authentication/aaa/command-authorization"), IpHttpAuthenticationAaaCommandAuthorizationKeys[:])
 	for i := range data.IpHttpAuthenticationAaaCommandAuthorization {
-		keys := [...]string{"level"}
-		keyValues := [...]string{strconv.FormatInt(data.IpHttpAuthenticationAaaCommandAuthorization[i].Level.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-http:http/authentication/aaa/command-authorization").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpHttpAuthenticationAaaCommandAuthorizationKeyValues := [...]string{strconv.FormatInt(data.IpHttpAuthenticationAaaCommandAuthorization[i].Level.ValueInt64(), 10)}
+		r := IpHttpAuthenticationAaaCommandAuthorizationItems[helpers.CompositeKey(IpHttpAuthenticationAaaCommandAuthorizationKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "level"); value.Exists() && !data.IpHttpAuthenticationAaaCommandAuthorization[i].Level.IsNull() {
 			data.IpHttpAuthenticationAaaCommandAuthorization[i].Level = types.Int64Value(value.Int())
 		} else {
@@ -1670,29 +1696,11 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpNameServers = types.ListNull(types.StringType)
 	}
+	IpNameServersVrfKeys := [...]string{"word"}
+	IpNameServersVrfItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/name-server/vrf"), IpNameServersVrfKeys[:])
 	for i := range data.IpNameServersVrf {
-		keys := [...]string{"word"}
-		keyValues := [...]string{data.IpNameServersVrf[i].Vrf.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/name-server/vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpNameServersVrfKeyValues := [...]string{data.IpNameServersVrf[i].Vrf.ValueString()}
+		r := IpNameServersVrfItems[helpers.CompositeKey(IpNameServersVrfKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "word"); value.Exists() && !data.IpNameServersVrf[i].Vrf.IsNull() {
 			data.IpNameServersVrf[i].Vrf = types.StringValue(value.String())
 		} else {
@@ -1722,29 +1730,11 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpDomainLookupRecursive = types.BoolNull()
 	}
+	IpDomainLookupVrfsKeys := [...]string{"vrf-name"}
+	IpDomainLookupVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/domain/lookup-settings/lookup/vrf"), IpDomainLookupVrfsKeys[:])
 	for i := range data.IpDomainLookupVrfs {
-		keys := [...]string{"vrf-name"}
-		keyValues := [...]string{data.IpDomainLookupVrfs[i].Vrf.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/domain/lookup-settings/lookup/vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpDomainLookupVrfsKeyValues := [...]string{data.IpDomainLookupVrfs[i].Vrf.ValueString()}
+		r := IpDomainLookupVrfsItems[helpers.CompositeKey(IpDomainLookupVrfsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "vrf-name"); value.Exists() && !data.IpDomainLookupVrfs[i].Vrf.IsNull() {
 			data.IpDomainLookupVrfs[i].Vrf = types.StringValue(value.String())
 		} else {
@@ -2039,34 +2029,36 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpSshBulkModeWindowSize = types.Int64Null()
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/encryption/encrypt-options"); value.Exists() && !data.IpSshServerAlgorithmEncryption.IsNull() {
+		data.IpSshServerAlgorithmEncryption = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmEncryption = types.SetNull(types.StringType)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/mac/mac-options"); value.Exists() && !data.IpSshServerAlgorithmMac.IsNull() {
+		data.IpSshServerAlgorithmMac = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmMac = types.SetNull(types.StringType)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/kex/kex-options"); value.Exists() && !data.IpSshServerAlgorithmKex.IsNull() {
+		data.IpSshServerAlgorithmKex = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmKex = types.SetNull(types.StringType)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/authentication/authentication-options"); value.Exists() && !data.IpSshServerAlgorithmAuthentication.IsNull() {
+		data.IpSshServerAlgorithmAuthentication = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmAuthentication = types.SetNull(types.StringType)
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/control-plane/Cisco-IOS-XE-policy:service-policy/input"); value.Exists() && !data.ControlPlaneServicePolicyInput.IsNull() {
 		data.ControlPlaneServicePolicyInput = types.StringValue(value.String())
 	} else {
 		data.ControlPlaneServicePolicyInput = types.StringNull()
 	}
+	PnpProfilesKeys := [...]string{"name"}
+	PnpProfilesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-pnp:pnp/profile"), PnpProfilesKeys[:])
 	for i := range data.PnpProfiles {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.PnpProfiles[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-pnp:pnp/profile").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		PnpProfilesKeyValues := [...]string{data.PnpProfiles[i].Name.ValueString()}
+		r := PnpProfilesItems[helpers.CompositeKey(PnpProfilesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.PnpProfiles[i].Name.IsNull() {
 			data.PnpProfiles[i].Name = types.StringValue(value.String())
 		} else {
@@ -2183,58 +2175,22 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.IpRadiusSourceInterfaceVrf = types.StringNull()
 	}
+	BootSystemFlashFilesKeys := [...]string{"flash-leaf"}
+	BootSystemFlashFilesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/boot/system/flash/flash-list-ordered-by-user"), BootSystemFlashFilesKeys[:])
 	for i := range data.BootSystemFlashFiles {
-		keys := [...]string{"flash-leaf"}
-		keyValues := [...]string{data.BootSystemFlashFiles[i].Path.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/boot/system/flash/flash-list-ordered-by-user").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		BootSystemFlashFilesKeyValues := [...]string{data.BootSystemFlashFiles[i].Path.ValueString()}
+		r := BootSystemFlashFilesItems[helpers.CompositeKey(BootSystemFlashFilesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "flash-leaf"); value.Exists() && !data.BootSystemFlashFiles[i].Path.IsNull() {
 			data.BootSystemFlashFiles[i].Path = types.StringValue(value.String())
 		} else {
 			data.BootSystemFlashFiles[i].Path = types.StringNull()
 		}
 	}
+	BootSystemBootfilesKeys := [...]string{"filename"}
+	BootSystemBootfilesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/boot/system/bootfile/filename-list-ordered-by-user"), BootSystemBootfilesKeys[:])
 	for i := range data.BootSystemBootfiles {
-		keys := [...]string{"filename"}
-		keyValues := [...]string{data.BootSystemBootfiles[i].Path.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/boot/system/bootfile/filename-list-ordered-by-user").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		BootSystemBootfilesKeyValues := [...]string{data.BootSystemBootfiles[i].Path.ValueString()}
+		r := BootSystemBootfilesItems[helpers.CompositeKey(BootSystemBootfilesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "filename"); value.Exists() && !data.BootSystemBootfiles[i].Path.IsNull() {
 			data.BootSystemBootfiles[i].Path = types.StringValue(value.String())
 		} else {
@@ -2246,29 +2202,11 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.EnableSecretLevel = types.Int64Null()
 	}
+	IpHostsKeys := [...]string{"name"}
+	IpHostsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/host/host-list"), IpHostsKeys[:])
 	for i := range data.IpHosts {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.IpHosts[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/host/host-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpHostsKeyValues := [...]string{data.IpHosts[i].Name.ValueString()}
+		r := IpHostsItems[helpers.CompositeKey(IpHostsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.IpHosts[i].Name.IsNull() {
 			data.IpHosts[i].Name = types.StringValue(value.String())
 		} else {
@@ -2280,57 +2218,21 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.IpHosts[i].Ips = types.ListNull(types.StringType)
 		}
 	}
+	IpHostsVrfKeys := [...]string{"vrf-name"}
+	IpHostsVrfItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/host/vrf"), IpHostsVrfKeys[:])
 	for i := range data.IpHostsVrf {
-		keys := [...]string{"vrf-name"}
-		keyValues := [...]string{data.IpHostsVrf[i].Vrf.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/host/vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpHostsVrfKeyValues := [...]string{data.IpHostsVrf[i].Vrf.ValueString()}
+		r := IpHostsVrfItems[helpers.CompositeKey(IpHostsVrfKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "vrf-name"); value.Exists() && !data.IpHostsVrf[i].Vrf.IsNull() {
 			data.IpHostsVrf[i].Vrf = types.StringValue(value.String())
 		} else {
 			data.IpHostsVrf[i].Vrf = types.StringNull()
 		}
+		HostsKeys := [...]string{"host-name"}
+		HostsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "host-name"), HostsKeys[:])
 		for ci := range data.IpHostsVrf[i].Hosts {
-			keys := [...]string{"host-name"}
-			keyValues := [...]string{data.IpHostsVrf[i].Hosts[ci].Name.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "host-name").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			HostsKeyValues := [...]string{data.IpHostsVrf[i].Hosts[ci].Name.ValueString()}
+			cr := HostsItems[helpers.CompositeKey(HostsKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "host-name"); value.Exists() && !data.IpHostsVrf[i].Hosts[ci].Name.IsNull() {
 				data.IpHostsVrf[i].Hosts[ci].Name = types.StringValue(value.String())
 			} else {
@@ -2455,29 +2357,11 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.Version = types.StringNull()
 	}
+	TrackObjectsKeys := [...]string{"object-number"}
+	TrackObjectsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/track/Cisco-IOS-XE-track:tracked-object-v2"), TrackObjectsKeys[:])
 	for i := range data.TrackObjects {
-		keys := [...]string{"object-number"}
-		keyValues := [...]string{data.TrackObjects[i].Number.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/track/Cisco-IOS-XE-track:tracked-object-v2").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		TrackObjectsKeyValues := [...]string{data.TrackObjects[i].Number.ValueString()}
+		r := TrackObjectsItems[helpers.CompositeKey(TrackObjectsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "object-number"); value.Exists() && !data.TrackObjects[i].Number.IsNull() {
 			data.TrackObjects[i].Number = types.StringValue(value.String())
 		} else {
@@ -2675,29 +2559,11 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.DeviceClassifier = types.BoolNull()
 	}
+	TableMapsKeys := [...]string{"name"}
+	TableMapsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/table-map"), TableMapsKeys[:])
 	for i := range data.TableMaps {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.TableMaps[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/table-map").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		TableMapsKeyValues := [...]string{data.TableMaps[i].Name.ValueString()}
+		r := TableMapsItems[helpers.CompositeKey(TableMapsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.TableMaps[i].Name.IsNull() {
 			data.TableMaps[i].Name = types.StringValue(value.String())
 		} else {
@@ -2708,29 +2574,11 @@ func (data *System) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 		} else {
 			data.TableMaps[i].Default = types.StringNull()
 		}
+		MappingsKeys := [...]string{"from"}
+		MappingsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "Cisco-IOS-XE-qos:map-list"), MappingsKeys[:])
 		for ci := range data.TableMaps[i].Mappings {
-			keys := [...]string{"from"}
-			keyValues := [...]string{strconv.FormatInt(data.TableMaps[i].Mappings[ci].From.ValueInt64(), 10)}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "Cisco-IOS-XE-qos:map-list").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			MappingsKeyValues := [...]string{strconv.FormatInt(data.TableMaps[i].Mappings[ci].From.ValueInt64(), 10)}
+			cr := MappingsItems[helpers.CompositeKey(MappingsKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "from"); value.Exists() && !data.TableMaps[i].Mappings[ci].From.IsNull() {
 				data.TableMaps[i].Mappings[ci].From = types.Int64Value(value.Int())
 			} else {
@@ -3170,6 +3018,26 @@ func (data *System) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/bulk-mode/window-size"); value.Exists() {
 		data.IpSshBulkModeWindowSize = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/encryption/encrypt-options"); value.Exists() {
+		data.IpSshServerAlgorithmEncryption = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmEncryption = types.SetNull(types.StringType)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/mac/mac-options"); value.Exists() {
+		data.IpSshServerAlgorithmMac = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmMac = types.SetNull(types.StringType)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/kex/kex-options"); value.Exists() {
+		data.IpSshServerAlgorithmKex = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmKex = types.SetNull(types.StringType)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/authentication/authentication-options"); value.Exists() {
+		data.IpSshServerAlgorithmAuthentication = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmAuthentication = types.SetNull(types.StringType)
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/control-plane/Cisco-IOS-XE-policy:service-policy/input"); value.Exists() {
 		data.ControlPlaneServicePolicyInput = types.StringValue(value.String())
@@ -3956,6 +3824,26 @@ func (data *SystemData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/bulk-mode/window-size"); value.Exists() {
 		data.IpSshBulkModeWindowSize = types.Int64Value(value.Int())
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/encryption/encrypt-options"); value.Exists() {
+		data.IpSshServerAlgorithmEncryption = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmEncryption = types.SetNull(types.StringType)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/mac/mac-options"); value.Exists() {
+		data.IpSshServerAlgorithmMac = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmMac = types.SetNull(types.StringType)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/kex/kex-options"); value.Exists() {
+		data.IpSshServerAlgorithmKex = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmKex = types.SetNull(types.StringType)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/ssh/server/algorithm/authentication/authentication-options"); value.Exists() {
+		data.IpSshServerAlgorithmAuthentication = helpers.GetStringSetXML(value.Array())
+	} else {
+		data.IpSshServerAlgorithmAuthentication = types.SetNull(types.StringType)
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/control-plane/Cisco-IOS-XE-policy:service-policy/input"); value.Exists() {
 		data.ControlPlaneServicePolicyInput = types.StringValue(value.String())
@@ -4982,6 +4870,106 @@ func (data *System) addDeletedItemsXML(ctx context.Context, state System, body s
 	if !state.ControlPlaneServicePolicyInput.IsNull() && data.ControlPlaneServicePolicyInput.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/control-plane/Cisco-IOS-XE-policy:service-policy/input")
 	}
+	if !state.IpSshServerAlgorithmAuthentication.IsNull() {
+		if data.IpSshServerAlgorithmAuthentication.IsNull() {
+			var values []string
+			state.IpSshServerAlgorithmAuthentication.ElementsAs(ctx, &values, false)
+			for _, v := range values {
+				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/ssh/server/algorithm/authentication/authentication-options[.=%v]", v))
+			}
+		} else {
+			var dataValues, stateValues []string
+			data.IpSshServerAlgorithmAuthentication.ElementsAs(ctx, &dataValues, false)
+			state.IpSshServerAlgorithmAuthentication.ElementsAs(ctx, &stateValues, false)
+			for _, v := range stateValues {
+				found := false
+				for _, vv := range dataValues {
+					if v == vv {
+						found = true
+						break
+					}
+				}
+				if !found {
+					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/ssh/server/algorithm/authentication/authentication-options[.=%v]", v))
+				}
+			}
+		}
+	}
+	if !state.IpSshServerAlgorithmKex.IsNull() {
+		if data.IpSshServerAlgorithmKex.IsNull() {
+			var values []string
+			state.IpSshServerAlgorithmKex.ElementsAs(ctx, &values, false)
+			for _, v := range values {
+				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/ssh/server/algorithm/kex/kex-options[.=%v]", v))
+			}
+		} else {
+			var dataValues, stateValues []string
+			data.IpSshServerAlgorithmKex.ElementsAs(ctx, &dataValues, false)
+			state.IpSshServerAlgorithmKex.ElementsAs(ctx, &stateValues, false)
+			for _, v := range stateValues {
+				found := false
+				for _, vv := range dataValues {
+					if v == vv {
+						found = true
+						break
+					}
+				}
+				if !found {
+					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/ssh/server/algorithm/kex/kex-options[.=%v]", v))
+				}
+			}
+		}
+	}
+	if !state.IpSshServerAlgorithmMac.IsNull() {
+		if data.IpSshServerAlgorithmMac.IsNull() {
+			var values []string
+			state.IpSshServerAlgorithmMac.ElementsAs(ctx, &values, false)
+			for _, v := range values {
+				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/ssh/server/algorithm/mac/mac-options[.=%v]", v))
+			}
+		} else {
+			var dataValues, stateValues []string
+			data.IpSshServerAlgorithmMac.ElementsAs(ctx, &dataValues, false)
+			state.IpSshServerAlgorithmMac.ElementsAs(ctx, &stateValues, false)
+			for _, v := range stateValues {
+				found := false
+				for _, vv := range dataValues {
+					if v == vv {
+						found = true
+						break
+					}
+				}
+				if !found {
+					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/ssh/server/algorithm/mac/mac-options[.=%v]", v))
+				}
+			}
+		}
+	}
+	if !state.IpSshServerAlgorithmEncryption.IsNull() {
+		if data.IpSshServerAlgorithmEncryption.IsNull() {
+			var values []string
+			state.IpSshServerAlgorithmEncryption.ElementsAs(ctx, &values, false)
+			for _, v := range values {
+				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/ssh/server/algorithm/encryption/encrypt-options[.=%v]", v))
+			}
+		} else {
+			var dataValues, stateValues []string
+			data.IpSshServerAlgorithmEncryption.ElementsAs(ctx, &dataValues, false)
+			state.IpSshServerAlgorithmEncryption.ElementsAs(ctx, &stateValues, false)
+			for _, v := range stateValues {
+				found := false
+				for _, vv := range dataValues {
+					if v == vv {
+						found = true
+						break
+					}
+				}
+				if !found {
+					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/ssh/server/algorithm/encryption/encrypt-options[.=%v]", v))
+				}
+			}
+		}
+	}
 	if !state.IpSshBulkModeWindowSize.IsNull() && data.IpSshBulkModeWindowSize.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/ssh/bulk-mode/window-size")
 	}
@@ -5723,6 +5711,34 @@ func (data *System) addDeletePathsXML(ctx context.Context, body string) string {
 	}
 	if !data.ControlPlaneServicePolicyInput.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/control-plane/Cisco-IOS-XE-policy:service-policy/input")
+	}
+	if !data.IpSshServerAlgorithmAuthentication.IsNull() {
+		var values []string
+		data.IpSshServerAlgorithmAuthentication.ElementsAs(ctx, &values, false)
+		for _, v := range values {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/ssh/server/algorithm/authentication/authentication-options[.=%v]", v))
+		}
+	}
+	if !data.IpSshServerAlgorithmKex.IsNull() {
+		var values []string
+		data.IpSshServerAlgorithmKex.ElementsAs(ctx, &values, false)
+		for _, v := range values {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/ssh/server/algorithm/kex/kex-options[.=%v]", v))
+		}
+	}
+	if !data.IpSshServerAlgorithmMac.IsNull() {
+		var values []string
+		data.IpSshServerAlgorithmMac.ElementsAs(ctx, &values, false)
+		for _, v := range values {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/ssh/server/algorithm/mac/mac-options[.=%v]", v))
+		}
+	}
+	if !data.IpSshServerAlgorithmEncryption.IsNull() {
+		var values []string
+		data.IpSshServerAlgorithmEncryption.ElementsAs(ctx, &values, false)
+		for _, v := range values {
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/ssh/server/algorithm/encryption/encrypt-options[.=%v]", v))
+		}
 	}
 	if !data.IpSshBulkModeWindowSize.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/ssh/bulk-mode/window-size")

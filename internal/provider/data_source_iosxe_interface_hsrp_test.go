@@ -44,7 +44,7 @@ func TestAccDataSourceIosxeInterfaceHSRP(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_hsrp.test", "use_bia", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_hsrp.test", "use_bia_scope_interface", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_hsrp.test", "standby_list.0.group_number", "10"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_hsrp.test", "standby_list.0.authentication_text", "MySecret"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_hsrp.test", "standby_list.0.authentication_word", "SECRET12"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_hsrp.test", "standby_list.0.ip", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_hsrp.test", "standby_list.0.ip_address", "192.0.2.254"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_hsrp.test", "standby_list.0.ip_secondary_addresses.0.address", "192.0.2.253"))
@@ -110,7 +110,7 @@ func testAccDataSourceIosxeInterfaceHSRPConfig() string {
 	config += `	use_bia_scope_interface = false` + "\n"
 	config += `	standby_list = [{` + "\n"
 	config += `		group_number = 10` + "\n"
-	config += `		authentication_text = "MySecret"` + "\n"
+	config += `		authentication_word = "SECRET12"` + "\n"
 	config += `		ip = true` + "\n"
 	config += `		ip_address = "192.0.2.254"` + "\n"
 	config += `		ip_secondary_addresses = [{` + "\n"

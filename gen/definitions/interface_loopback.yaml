@@ -1,6 +1,7 @@
 ---
 name: Interface Loopback
 path: /Cisco-IOS-XE-native:native/interface/Loopback[name=%v]
+bulk_resource: true
 doc_category: Interface
 attributes:
   - yang_name: name
@@ -133,7 +134,7 @@ attributes:
     attributes:
       - yang_name: address
         id: true
-        normalize_ipv6: true
+        normalize: ipv6
         example: fe80::9656:d028:8652:66b7
       - yang_name: link-local
         example: true
@@ -143,16 +144,18 @@ attributes:
     attributes:
       - yang_name: prefix
         id: true
-        normalize_ipv6: true
+        normalize: ipv6
         example: 2002:DB8::/32
       - yang_name: eui-64
         example: true
   - yang_name: arp/timeout
+    description: "Set ARP cache timeout. IOS-XE accepts `arp timeout` on loopback interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18), and it can disappear from the NETCONF datastore once the device rebuilds the interface from the running configuration, after which the next plan adds it again."
     example: 2147
   - yang_name: ip/Cisco-IOS-XE-igmp:igmp/version
     example: 3
   - yang_name: ip/router/Cisco-IOS-XE-isis:isis/tag
     tf_name: ip_router_isis
+    delete_parent: true
     example: TEST
     exclude_test: true
   - yang_name: ip/Cisco-IOS-XE-nat:nat/nat-choice/inside/inside
@@ -189,4 +192,6 @@ test_prerequisites:
       - name: name
         value: VRF1
       - name: address-family/ipv4
+        value: ""
+      - name: address-family/ipv6
         value: ""

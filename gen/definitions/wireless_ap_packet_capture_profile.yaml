@@ -1,0 +1,11 @@
+---
+name: Wireless AP Packet Capture Profile
+path: /Cisco-IOS-XE-wireless-site-cfg:site-cfg-data/ap-packet-capture-profiles/ap-packet-capture-profile[profile-name=%s]
+test_tags: [C9800]
+doc_category: Wireless
+res_description: This resource can manage a C9800 AP packet capture profile (`wireless profile ap packet-capture <name>`), which an AP join profile references with `packet_capture`. Only the profile name is managed.
+attributes:
+  - yang_name: profile-name
+    tf_name: name
+    id: true
+    example: S3-PCAP-2

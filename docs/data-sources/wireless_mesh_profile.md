@@ -34,6 +34,8 @@ data "iosxe_wireless_mesh_profile" "example" {
 - `convergence_method` (String) This value indicates Convergence method used in the Mesh Access Points
 - `description` (String) This value indicates the name of the Mesh profile description
 - `id` (String) The path of the retrieved object.
+- `method_authentication` (String) AAA authentication method list for mesh APs (`method authentication <list>`).
+- `method_authorization` (String) AAA authorization method list for mesh APs (`method authorization <list>`).
 - `multicast_mode` (String) This value indicates the multicast mode over mesh network for Ethernet bridged multicast traffic
 - `range` (Number) This value indicates the maximum range between outdoor root and mesh Access Points
 - `security_mode` (String) This value indicates the security method used for Mesh Access Points

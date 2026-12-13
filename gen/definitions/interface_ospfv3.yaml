@@ -73,7 +73,8 @@ attributes:
             id: true
             example: 0
           - yang_name: instance
-            example: 64
+            description: "IPv4 address family instance ID (64-95). IOS-XE 17.18 does not return the default `64`, so setting `64` shows a change on every plan; leave it unset for the default."
+            example: 65
       - yang_name: ipv6/area
         tf_name: ipv6_areas
         type: List
@@ -82,7 +83,8 @@ attributes:
             id: true
             example: 0
           - yang_name: instance
-            example: 0
+            description: "IPv6 address family instance ID (0-31). IOS-XE 17.18 does not return the default `0`, so setting `0` shows a change on every plan; leave it unset for the default."
+            example: 1
 
 test_prerequisites:
   - path: /Cisco-IOS-XE-native:native/ipv6

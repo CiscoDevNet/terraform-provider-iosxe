@@ -1,0 +1,13 @@
+---
+name: Wireless Rogue
+path: /Cisco-IOS-XE-wireless-rogue-cfg:rogue-cfg-data/rogue-global
+no_delete: true
+# C9800_GLOBAL: controller-wide settings, so the test only runs against a dedicated controller.
+test_tags: [C9800_GLOBAL]
+doc_category: Wireless
+res_description: This resource can manage the global rogue settings of a C9800, currently the network assurance rogue events (`wireless wps rogue network-assurance enable`). Destroying the resource only removes the attributes it configured, which returns them to their defaults.
+attributes:
+  - yang_name: rogue-wsa-events-enabled
+    tf_name: network_assurance
+    description: Send rogue events to network assurance (`wireless wps rogue network-assurance enable`). Default `false`.
+    example: true

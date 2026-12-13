@@ -60,7 +60,7 @@ resource "iosxe_interface_loopback" "example" {
 
 ### Optional
 
-- `arp_timeout` (Number) Set ARP cache timeout
+- `arp_timeout` (Number) Set ARP cache timeout. IOS-XE accepts `arp timeout` on loopback interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18), and it can disappear from the NETCONF datastore once the device rebuilds the interface from the running configuration, after which the next plan adds it again.
   - Range: `0`-`2147483`
 - `delete_mode` (String) Configure behavior when deleting/destroying the resource. Either delete the entire object (YANG container) being managed, or only delete the individual resource attributes configured explicitly and leave everything else as-is. Default value is `all`.
   - Choices: `all`, `attributes`

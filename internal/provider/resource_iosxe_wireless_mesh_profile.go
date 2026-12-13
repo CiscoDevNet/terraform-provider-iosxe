@@ -123,6 +123,14 @@ func (r *WirelessMeshProfileResource) Schema(ctx context.Context, req resource.S
 					stringvalidator.OneOf("mesh-security-mode-eap", "mesh-security-mode-psk"),
 				},
 			},
+			"method_authentication": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("AAA authentication method list for mesh APs (`method authentication <list>`).").String,
+				Optional:            true,
+			},
+			"method_authorization": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("AAA authorization method list for mesh APs (`method authorization <list>`).").String,
+				Optional:            true,
+			},
 		},
 	}
 }

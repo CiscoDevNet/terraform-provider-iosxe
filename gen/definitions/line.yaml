@@ -59,6 +59,7 @@ attributes:
       - yang_name: transport/output/output-protocol/other-protocol/output
         xpath: transport/output/output
         tf_name: transport_output
+        type: StringSet
         example: none
         exclude_test: true
   - yang_name: vty
@@ -132,7 +133,7 @@ attributes:
       - yang_name: transport/input/input-protocol/other-protocol/input
         xpath: transport/input/input
         tf_name: transport_input
-        type: StringList
+        type: StringSet
         description: Define which protocols to use when connecting to the terminal server
         example: ssh
         no_augment_config: true
@@ -158,6 +159,7 @@ attributes:
       - yang_name: transport/output/output-protocol/other-protocol/output
         xpath: transport/output/output
         tf_name: transport_output
+        type: StringSet
         example: none
         exclude_test: true
   - yang_name: aux

@@ -21,7 +21,7 @@ resource "iosxe_evpn_ethernet_segment" "example" {
   identifier_types = [
     {
       type       = 3
-      system_mac = "0011.2233.4455"
+      system_mac = "0011.2233.44AA"
     }
   ]
 }

@@ -136,6 +136,10 @@ func (d *WirelessRFProfileDataSource) Schema(ctx context.Context, req datasource
 				MarkdownDescription: "Configure minimum mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile stations having RSSI below this value will not be recorded in the suppressed table. This configuration filters out far away mobile stations with weaker signal strength. This will limit the number of mobile stations on the table to a reasonable amount.",
 				Computed:            true,
 			},
+			"band_select_client_mid_rssi": schema.Int64Attribute{
+				MarkdownDescription: "Configure medium mobile station Received Signal Strength Indicator(RSSI) threshold in dBm. Mobile station between this value and cldband_select_client_rssi will be recorded in suppressed table but will not be denied. The mobile station having RSSI stronger this value will be recorded and denied.",
+				Computed:            true,
+			},
 			"band_select_cycle_count": schema.Int64Attribute{
 				MarkdownDescription: "Configure maximum number of cycles not responding.",
 				Computed:            true,
@@ -151,6 +155,22 @@ func (d *WirelessRFProfileDataSource) Schema(ctx context.Context, req datasource
 			"band_select_expire_suppression": schema.Int64Attribute{
 				MarkdownDescription: "Configure expire of suppression in secs.",
 				Computed:            true,
+			},
+			"mcs_rates": schema.ListNestedAttribute{
+				MarkdownDescription: "802.11n MCS data rates of a 2.4 or 5 GHz profile. On 17.18 an enabled 2.4 or 5 GHz profile needs at least one entry.",
+				Computed:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"index": schema.Int64Attribute{
+							MarkdownDescription: "Identifies the Modulation and Coding Scheme (MCS) data rate for a particular RF(Radio-Frequency) profile.",
+							Computed:            true,
+						},
+						"enable": schema.BoolAttribute{
+							MarkdownDescription: "Enable or disable the data rate. When this object is set to 'true' the Modulation and Coding Scheme (MCS) support is enabled. When this object is set to 'false' the MCS support is disabled",
+							Computed:            true,
+						},
+					},
+				},
 			},
 			"dca_allowed_channels": schema.ListNestedAttribute{
 				MarkdownDescription: "List of configurations related to allowed Dynamic Channel Assignment (DCA) channels in a named Radio-Frequency(rf)-profile",
@@ -210,6 +230,66 @@ func (d *WirelessRFProfileDataSource) Schema(ctx context.Context, req datasource
 			},
 			"trap_threshold_noise": schema.Int64Attribute{
 				MarkdownDescription: "Configure threshold number of noise threshold between -127 and 0 dBm.",
+				Computed:            true,
+			},
+			"trap_threshold_utilization": schema.Int64Attribute{
+				MarkdownDescription: "Configure threshold of bandwidth (%) being utilized by an access-point. Traps are sent when this value is exceeded",
+				Computed:            true,
+			},
+			"high_density_rx_sop_threshold": schema.StringAttribute{
+				MarkdownDescription: "Configure the Receiver Start of Packet(RX-SOP) sensitivity threshold",
+				Computed:            true,
+			},
+			"high_density_rx_sop_threshold_custom": schema.Int64Attribute{
+				MarkdownDescription: "Rx SOP custom values configured between -85 dBm (default) and -60 dBm. This configured value takes effect only when rx sop threshold is set to custom",
+				Computed:            true,
+			},
+			"dca_removed_channels": schema.ListNestedAttribute{
+				MarkdownDescription: "A list of configurations related to removed Dynamic Channel Assignment (DCA) channels in a named Radio-Frequency(rf)-profile",
+				Computed:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"channel": schema.Int64Attribute{
+							MarkdownDescription: "Configure the channel number in removed channel list",
+							Computed:            true,
+						},
+					},
+				},
+			},
+			"channel_foreign": schema.BoolAttribute{
+				MarkdownDescription: "Configure Dynamic Channel Assignment (DCA) for Radio-Frequency(RF)-Profiles.",
+				Computed:            true,
+			},
+			"channel_chan_width": schema.StringAttribute{
+				MarkdownDescription: "Specify the system Dynamic Channel Assignment (DCA) channel width selection for the Radio-Frequency(RF)-Profile Possible values: rf-dca-chan-width-20-mhz  =  Channel width will be set to 20 Mhz rf-dca-chan-width-40-mhz  =  Channel width will be set to 40 Mhz rf-dca-chan-width-80-mhz  =  Channel width will be set to 80 Mhz rf-dca-chan-width-best    =  Best channel width will be selected by Dynamic Channel Assignment (DCA) algorithm rf-dca-chan-width-160-mhz =  Channel width will be set to 160 Mhz",
+				Computed:            true,
+			},
+			"channel_zero_wait_dfs": schema.BoolAttribute{
+				MarkdownDescription: "Enable/Disable 802.11a Zero wait DFS feature",
+				Computed:            true,
+			},
+			"channel_chan_width_minimum": schema.StringAttribute{
+				MarkdownDescription: "Minimum Channel Width Allowed for Dynamic Bandwidth Selection. Possible values are 20,40,80 and Maximum allowed",
+				Computed:            true,
+			},
+			"channel_chan_width_maximum": schema.StringAttribute{
+				MarkdownDescription: "Maximum Channel Width Allowed for Dynamic Bandwidth Selection. Possible values are 20,40,80 and Maximum allowed",
+				Computed:            true,
+			},
+			"channel_psc": schema.BoolAttribute{
+				MarkdownDescription: "Enable or disable preferred scanning channel bias for 6 GHz DCA",
+				Computed:            true,
+			},
+			"dot11ax_multi_bssid_profile": schema.StringAttribute{
+				MarkdownDescription: "802.11ax Multi BSSID profile name",
+				Computed:            true,
+			},
+			"dot11ax_6ghz_feature": schema.StringAttribute{
+				MarkdownDescription: "802.11ax 6GHz specific feature",
+				Computed:            true,
+			},
+			"dot11ax_bcast_probe_response_interval": schema.Int64Attribute{
+				MarkdownDescription: "802.11ax broadcast probe response interval",
 				Computed:            true,
 			},
 		},

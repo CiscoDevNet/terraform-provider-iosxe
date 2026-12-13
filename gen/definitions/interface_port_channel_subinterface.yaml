@@ -2,6 +2,7 @@
 name: Interface Port Channel Subinterface
 path: /Cisco-IOS-XE-native:native/interface/Port-channel-subinterface/Port-channel[name=%v]
 test_tags: [C9000V]
+bulk_resource: true
 doc_category: Interface
 attributes:
   - yang_name: name
@@ -156,7 +157,7 @@ attributes:
     attributes:
       - yang_name: address
         id: true
-        normalize_ipv6: true
+        normalize: ipv6
         example: fe80::9656:d028:8652:66b8
       - yang_name: link-local
         example: true
@@ -166,7 +167,7 @@ attributes:
     attributes:
       - yang_name: prefix
         id: true
-        normalize_ipv6: true
+        normalize: ipv6
         example: 2003:DB8::/32
       - yang_name: eui-64
         example: true
@@ -195,6 +196,7 @@ attributes:
     example: 3
   - yang_name: ip/router/Cisco-IOS-XE-isis:isis/tag
     tf_name: ip_router_isis
+    delete_parent: true
     example: TEST
     exclude_test: true
   - yang_name: ip/Cisco-IOS-XE-nat:nat/nat-choice/inside/inside

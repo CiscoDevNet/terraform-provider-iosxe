@@ -24,6 +24,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -40,7 +41,7 @@ func TestAccDataSourceIosxeEVPNEthernetSegment(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_evpn_ethernet_segment.test", "redundancy_all_active", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_evpn_ethernet_segment.test", "redundancy_single_active", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_evpn_ethernet_segment.test", "identifier_types.0.type", "3"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_evpn_ethernet_segment.test", "identifier_types.0.system_mac", "0011.2233.4455"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_evpn_ethernet_segment.test", "identifier_types.0.system_mac", "0011.2233.44AA", helpers.NormalizeMACAddress))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -68,7 +69,7 @@ func testAccDataSourceIosxeEVPNEthernetSegmentConfig() string {
 	config += `	redundancy_single_active = true` + "\n"
 	config += `	identifier_types = [{` + "\n"
 	config += `		type = 3` + "\n"
-	config += `		system_mac = "0011.2233.4455"` + "\n"
+	config += `		system_mac = "0011.2233.44AA"` + "\n"
 	config += `	}]` + "\n"
 	config += `}` + "\n"
 

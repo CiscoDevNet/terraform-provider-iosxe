@@ -44,6 +44,8 @@ func TestAccIosxeWirelessMeshProfile(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mesh_profile.test", "multicast_mode", "mesh-multicast-mode-in"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mesh_profile.test", "range", "20000"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mesh_profile.test", "security_mode", "mesh-security-mode-psk"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mesh_profile.test", "method_authentication", "S1-MESH-AUTHC"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_wireless_mesh_profile.test", "method_authorization", "S1-MESH-AUTHZ"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -106,6 +108,8 @@ func testAccIosxeWirelessMeshProfileConfig_all() string {
 	config += `	multicast_mode = "mesh-multicast-mode-in"` + "\n"
 	config += `	range = 20000` + "\n"
 	config += `	security_mode = "mesh-security-mode-psk"` + "\n"
+	config += `	method_authentication = "S1-MESH-AUTHC"` + "\n"
+	config += `	method_authorization = "S1-MESH-AUTHZ"` + "\n"
 	config += `}` + "\n"
 	return config
 }

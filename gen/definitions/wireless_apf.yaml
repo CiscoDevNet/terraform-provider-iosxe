@@ -1,0 +1,73 @@
+---
+name: Wireless APF
+path: /Cisco-IOS-XE-wireless-apf-cfg:apf-cfg-data/apf
+no_delete: true
+# C9800_GLOBAL: controller-wide settings, so the test only runs against a dedicated controller.
+test_tags: [C9800_GLOBAL]
+doc_category: Wireless
+res_description: This resource can manage the controller-wide wireless client and AP settings of a C9800 in `apf-cfg-data/apf`, including the RF network name, probe limit, AP load balancing, client onboarding events, management via wireless, 802.1X EAPOL timers, the FRA interval and the priming controller. Destroying the resource only removes the attributes it configured, which returns them to their defaults.
+attributes:
+  - yang_name: network-name
+    tf_name: rf_network
+    description: RF network name (`wireless rf-network`). Default `default`. IOS-XE 17.18 limits it to 19 characters.
+    example: NAC-TEST
+  - yang_name: probe-limit
+    tf_name: probe_limit
+    description: Number of probe requests forwarded per client per interval (`wireless probe limit <count> <interval>`). Default `2`.
+    min_int: 1
+    max_int: 100
+    example: 10
+  - yang_name: probe-interval
+    tf_name: probe_limit_interval
+    description: Probe limit interval in milliseconds (`wireless probe limit <count> <interval>`). Default `500`.
+    min_int: 100
+    max_int: 64000
+    example: 1000
+  - yang_name: ap-neighborhood/ap-loadbalance-method-rf
+    tf_name: load_balance_ap_method_rf
+    description: Use RF-based AP neighbor load balancing (`wireless load-balance ap method rf`). Default `false`.
+    example: true
+  - yang_name: enable-client-onboarding-event
+    tf_name: client_onboarding_event
+    description: Enable client onboarding events (`wireless client onboarding-event`). Default `false`.
+    example: true
+  - yang_name: system-mgmt-via-wireless
+    tf_name: mgmt_via_wireless
+    description: Allow controller management from wireless clients (`wireless mgmt-via-wireless`). Default `false`.
+    example: true
+  - yang_name: dot1x-eapol-key-timeout
+    tf_name: security_dot1x_eapol_key_timeout
+    description: EAPOL key timeout in milliseconds (`wireless security dot1x eapol-key timeout`). Default `1000`.
+    min_int: 200
+    max_int: 5000
+    example: 2000
+  - yang_name: dot1x-eapol-key-max-retries
+    tf_name: security_dot1x_eapol_key_retries
+    description: EAPOL key retries (`wireless security dot1x eapol-key retries`). Default `2`.
+    min_int: 0
+    max_int: 4
+    example: 3
+  - yang_name: dot1x-eap-broadcast-interval
+    tf_name: security_dot1x_group_key_interval
+    description: EAP broadcast (group) key rotation interval in seconds (`wireless security dot1x group-key interval`). Default `3600`.
+    min_int: 120
+    max_int: 86400
+    example: 7200
+  - yang_name: dot1x-login-count-check
+    tf_name: security_dot1x_max_login_ignore_identity_response
+    description: Apply the maximum login count check only after the identity response (`wireless security dot1x max-login-ignore-identity-response`). Absent (`false`) by default.
+    example: true
+  - yang_name: fra-interval
+    tf_name: fra_interval
+    description: Flexible Radio Assignment interval in hours (`ap fra interval`). Default `1`.
+    min_int: 1
+    max_int: 24
+    example: 4
+  - yang_name: is-priming-ctrlr
+    tf_name: priming_controller
+    description: Make the controller a priming controller (`wireless priming-controller`). Absent (`false`) by default.
+    example: true
+  - yang_name: tag-persist-enabled
+    tf_name: tag_persistency
+    description: Store the tags learned by an AP on the AP, so that it keeps them across rejoins and controller reloads (`ap tag persistency enable`). Default `false`.
+    example: true
