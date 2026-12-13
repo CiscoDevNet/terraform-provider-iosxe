@@ -39,6 +39,7 @@ import (
 type IPv6PrefixList struct {
 	Device                types.String                          `tfsdk:"device"`
 	Id                    types.String                          `tfsdk:"id"`
+	DeleteMode            types.String                          `tfsdk:"delete_mode"`
 	Prefixes              []IPv6PrefixListPrefixes              `tfsdk:"prefixes"`
 	PrefixListDescription []IPv6PrefixListPrefixListDescription `tfsdk:"prefix_list_description"`
 }

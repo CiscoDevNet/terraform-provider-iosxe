@@ -62,6 +62,7 @@ func TestAccDataSourceIosxeIPv6PrefixList(t *testing.T) {
 
 func testAccDataSourceIosxeIPv6PrefixListConfig() string {
 	config := `resource "iosxe_ipv6_prefix_list" "test" {` + "\n"
+	config += `	delete_mode = "attributes"` + "\n"
 	config += `	prefixes = [{` + "\n"
 	config += `		name = "PREFIX_LIST_1"` + "\n"
 	config += `		seq = 10` + "\n"
