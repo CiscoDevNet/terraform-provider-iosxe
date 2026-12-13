@@ -26,7 +26,7 @@ resource "iosxe_interface_hsrp" "example" {
   standby_list = [
     {
       group_number        = 10
-      authentication_text = "MySecret"
+      authentication_word = "SECRET12"
       ip                  = true
       ip_address          = "192.0.2.254"
       ip_secondary_addresses = [

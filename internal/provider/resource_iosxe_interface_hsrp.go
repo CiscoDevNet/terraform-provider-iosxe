@@ -191,6 +191,9 @@ func (r *InterfaceHSRPResource) Schema(ctx context.Context, req resource.SchemaR
 							MarkdownDescription: helpers.NewAttributeDescription("Plain text authentication string (`standby <group> authentication <string>`). Prefer it to `authentication_text`, as it is the form that reads back unchanged after the device rebuilds its NETCONF datastore from the running configuration").String,
 							Optional:            true,
 							Sensitive:           true,
+							Validators: []validator.String{
+								stringvalidator.LengthBetween(0, 8),
+							},
 						},
 						"authentication_word_wo": schema.StringAttribute{
 							MarkdownDescription: "The write-only value of the attribute.",
@@ -205,6 +208,9 @@ func (r *InterfaceHSRPResource) Schema(ctx context.Context, req resource.SchemaR
 							MarkdownDescription: helpers.NewAttributeDescription("Plain text authentication string (`standby <group> authentication text <string>`). The device shows it in the running configuration as `standby <group> authentication <string>`, so once it rebuilds its NETCONF datastore from the running configuration (after a `sync-from` or a `configure replace`, for example) the string is stored as `authentication_word`, and the next plan adds `authentication_text` again. Use `authentication_word` instead").String,
 							Optional:            true,
 							Sensitive:           true,
+							Validators: []validator.String{
+								stringvalidator.LengthBetween(0, 8),
+							},
 						},
 						"authentication_text_wo": schema.StringAttribute{
 							MarkdownDescription: "The write-only value of the attribute.",

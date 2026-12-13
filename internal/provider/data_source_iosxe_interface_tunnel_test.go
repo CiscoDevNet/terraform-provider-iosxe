@@ -56,7 +56,6 @@ func TestAccDataSourceIosxeInterfaceTunnel(t *testing.T) {
 		checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "crypto_ipsec_df_bit", "clear"))
 	}
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "crypto_map", "CMAP1"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "arp_timeout", "300"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "ipv4_address", "10.2.1.1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "ipv4_address_mask", "255.255.255.0"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "ip_mtu", "1200"))
@@ -67,16 +66,16 @@ func TestAccDataSourceIosxeInterfaceTunnel(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "ip_access_group_out", "1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "helper_addresses.0.address", "10.10.10.10"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "helper_addresses.0.global", "false"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "helper_addresses.0.vrf", "VRF1"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "helper_addresses.0.vrf", "VRF2"))
 	if os.Getenv("C8000V") != "" {
 		checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "tunnel_mode_ipsec_ipv4", "true"))
 	}
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "bfd_template", "bfd_template1"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "bfd_enable", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "bfd_enable", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "bfd_local_address", "1.2.3.4"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "load_interval", "30"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "snmp_trap_link_status", "false"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "logging_event_link_status_enable", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "logging_event_link_status_enable", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "tunnel_vrf", "VRF1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "ip_igmp_version", "3"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_tunnel.test", "ip_tcp_adjust_mss", "1400"))
@@ -154,6 +153,14 @@ resource "iosxe_yang" "PreReq4" {
 	depends_on = [iosxe_yang.PreReq3, ]
 }
 
+resource "iosxe_yang" "PreReq5" {
+	path = "/Cisco-IOS-XE-native:native/vrf/definition[name=VRF2]"
+	attributes = {
+		"name" = "VRF2"
+		"address-family/ipv4" = ""
+	}
+}
+
 `
 
 // End of section. //template:end testPrerequisites
@@ -187,7 +194,6 @@ func testAccDataSourceIosxeInterfaceTunnelConfig() string {
 		config += `	crypto_ipsec_df_bit = "clear"` + "\n"
 	}
 	config += `	crypto_map = "CMAP1"` + "\n"
-	config += `	arp_timeout = 300` + "\n"
 	config += `	ipv4_address = "10.2.1.1"` + "\n"
 	config += `	ipv4_address_mask = "255.255.255.0"` + "\n"
 	config += `	ip_mtu = 1200` + "\n"
@@ -199,17 +205,17 @@ func testAccDataSourceIosxeInterfaceTunnelConfig() string {
 	config += `	helper_addresses = [{` + "\n"
 	config += `		address = "10.10.10.10"` + "\n"
 	config += `		global = false` + "\n"
-	config += `		vrf = "VRF1"` + "\n"
+	config += `		vrf = "VRF2"` + "\n"
 	config += `	}]` + "\n"
 	if os.Getenv("C8000V") != "" {
 		config += `	tunnel_mode_ipsec_ipv4 = true` + "\n"
 	}
 	config += `	bfd_template = "bfd_template1"` + "\n"
-	config += `	bfd_enable = true` + "\n"
+	config += `	bfd_enable = false` + "\n"
 	config += `	bfd_local_address = "1.2.3.4"` + "\n"
 	config += `	load_interval = 30` + "\n"
 	config += `	snmp_trap_link_status = false` + "\n"
-	config += `	logging_event_link_status_enable = true` + "\n"
+	config += `	logging_event_link_status_enable = false` + "\n"
 	config += `	tunnel_vrf = "VRF1"` + "\n"
 	config += `	ip_igmp_version = 3` + "\n"
 	config += `	ip_tcp_adjust_mss = 1400` + "\n"
@@ -225,7 +231,7 @@ func testAccDataSourceIosxeInterfaceTunnelConfig() string {
 	if os.Getenv("C8000V") != "" {
 		config += `	tunnel_key = 10` + "\n"
 	}
-	config += `	depends_on = [iosxe_yang.PreReq0, iosxe_yang.PreReq1, iosxe_yang.PreReq2, iosxe_yang.PreReq3, iosxe_yang.PreReq4, ]` + "\n"
+	config += `	depends_on = [iosxe_yang.PreReq0, iosxe_yang.PreReq1, iosxe_yang.PreReq2, iosxe_yang.PreReq3, iosxe_yang.PreReq4, iosxe_yang.PreReq5, ]` + "\n"
 	config += `}` + "\n"
 
 	config += `

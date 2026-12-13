@@ -94,16 +94,19 @@ attributes:
         description: Plain text authentication string (`standby <group> authentication <string>`). Prefer it to `authentication_text`, as it is the form that reads back unchanged after the device rebuilds its NETCONF datastore from the running configuration
         type: String
         sensitive: true
-        example: SECRET123
-        # word and text are arms of the same YANG choice auth; can't set both in one test config
-        exclude_test: true
+        string_max_length: 8
+        example: SECRET12
       - yang_name: authentication/auth/text
         xpath: authentication/text
         tf_name: authentication_text
         description: Plain text authentication string (`standby <group> authentication text <string>`). The device shows it in the running configuration as `standby <group> authentication <string>`, so once it rebuilds its NETCONF datastore from the running configuration (after a `sync-from` or a `configure replace`, for example) the string is stored as `authentication_word`, and the next plan adds `authentication_text` again. Use `authentication_word` instead
         type: String
         sensitive: true
+        string_max_length: 8
         example: MySecret
+        # word and text are arms of the same YANG choice auth; can't set both in one test config.
+        # Test word: text is stored as word once the device rebuilds its datastore (17.18).
+        exclude_test: true
       - yang_name: follow
         description: Name of HSRP group to follow
         type: String

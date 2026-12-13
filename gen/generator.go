@@ -183,6 +183,7 @@ type YamlConfigAttribute struct {
 	Description        string                `yaml:"description"`
 	Example            string                `yaml:"example"`
 	AllowImportChanges bool                  `yaml:"allow_import_changes"`
+	Ordered            bool                  `yaml:"ordered"`
 	EnumValues         []string              `yaml:"enum_values"`
 	MinInt             int64                 `yaml:"min_int"`
 	MaxInt             int64                 `yaml:"max_int"`
@@ -714,8 +715,55 @@ func validateBulkConfig(config YamlConfig) {
 	}
 }
 
+// validateOrderedConfig verifies the 'ordered' option. It is supported on top-level List
+// attributes that are identified by key attributes, outside bulk resources. The YANG check
+// (ordered-by user) is done in augmentConfig.
+func validateOrderedConfig(config YamlConfig) {
+	var walk func(attrs []YamlConfigAttribute, topLevel bool)
+	walk = func(attrs []YamlConfigAttribute, topLevel bool) {
+		for _, attr := range attrs {
+			if attr.Ordered {
+				if !topLevel {
+					log.Fatalf("%q: 'ordered' is only supported on top-level attributes, not on %q", config.Name, attr.TfName)
+				}
+				if attr.Type != "List" {
+					log.Fatalf("%q: 'ordered' requires type List, %q is %s", config.Name, attr.TfName, attr.Type)
+				}
+				if config.BulkResource {
+					log.Fatalf("%q: 'ordered' is not supported with 'bulk_resource' (%q)", config.Name, attr.TfName)
+				}
+				ids := 0
+				for _, a := range attr.Attributes {
+					if a.Id {
+						ids++
+						if a.WriteOnly {
+							log.Fatalf("%q: 'ordered' list %q cannot have a write-only key", config.Name, attr.TfName)
+						}
+					}
+				}
+				if ids == 0 {
+					log.Fatalf("%q: 'ordered' list %q needs at least one 'id' attribute", config.Name, attr.TfName)
+				}
+			}
+			walk(attr.Attributes, false)
+		}
+	}
+	walk(config.Attributes, true)
+}
+
+// HasOrdered returns true if any top-level attribute has the 'ordered' option.
+func HasOrdered(attributes []YamlConfigAttribute) bool {
+	for _, attr := range attributes {
+		if attr.Ordered {
+			return true
+		}
+	}
+	return false
+}
+
 // Map of templating functions
 var functions = template.FuncMap{
+	"hasOrdered":               HasOrdered,
 	"toGoName":                 ToGoName,
 	"camelCase":                CamelCase,
 	"snakeCase":                SnakeCase,
@@ -1021,6 +1069,9 @@ func augmentConfig(config *YamlConfig, yangModules *yang.Modules) {
 		parseAttribute(e, &config.Attributes[ia])
 		if config.Attributes[ia].Type == "List" || config.Attributes[ia].Type == "Set" {
 			el := resolvePath(e, config.Attributes[ia].YangName)
+			if config.Attributes[ia].Ordered && (el.ListAttr == nil || !el.ListAttr.OrderedByUser) {
+				log.Fatalf("%q: 'ordered' attribute %q is not an ordered-by user list in the YANG model", config.Name, config.Attributes[ia].TfName)
+			}
 			for iaa := range config.Attributes[ia].Attributes {
 				if config.Attributes[ia].Attributes[iaa].NoAugmentConfig {
 					continue
@@ -1231,6 +1282,7 @@ func main() {
 			augmentConfig(&configs[i], yangModules)
 		}
 		validateBulkConfig(configs[i])
+		validateOrderedConfig(configs[i])
 		normalizeErrs = append(normalizeErrs, validateNormalize(configs[i])...)
 
 		fmt.Printf("Augmented %d/%d: %v\n", i+1, len(configs), configs[i].Name)
