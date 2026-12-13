@@ -19,6 +19,7 @@ package provider
 
 import (
 	"context"
+	"sort"
 	"strings"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
@@ -190,4 +191,155 @@ func (data *Yang) fromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
+}
+
+// yangItemPredicates returns the key predicates of a list item, for example
+// "[sequence='10']" or "[name='a'][value='b']". It returns false when the item
+// does not set every key, or sets one to "".
+func yangItemPredicates(keys []string, item map[string]string) (string, bool) {
+	predicates := ""
+	for _, key := range keys {
+		value, ok := item[key]
+		if !ok || value == "" {
+			return "", false
+		}
+		predicates += "[" + key + "='" + value + "']"
+	}
+	return predicates, true
+}
+
+func sortedYangKeys(m map[string]string) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+// yangStringMap converts a Terraform string map. A null or unknown map is empty.
+// It returns false when an element can't be converted (for example a null
+// element), so the caller can skip removals rather than remove what it can't see.
+func yangStringMap(ctx context.Context, m types.Map) (map[string]string, bool) {
+	values := map[string]string{}
+	if m.IsNull() || m.IsUnknown() {
+		return values, true
+	}
+	if diags := m.ElementsAs(ctx, &values, false); diags.HasError() {
+		return nil, false
+	}
+	return values, true
+}
+
+// addDeletedItemsXML adds a remove operation to body for everything in state
+// that the plan no longer has: top-level attributes, list items (matched by
+// their key values), attributes of a kept list item, leaf-list values, and
+// every item or value of a list that was removed from lists. Without it an
+// update only merges the plan, and whatever was removed from the
+// configuration stays on the device.
+//
+// It fails safe: when the plan or the state of a scope can't be read (for
+// example a map with a null element), that scope removes nothing.
+func (data *Yang) addDeletedItemsXML(ctx context.Context, state Yang, body string) string {
+	b := netconf.NewBody(body)
+	base := state.Path.ValueString()
+
+	planAttributes, planOK := yangStringMap(ctx, data.Attributes)
+	stateAttributes, stateOK := yangStringMap(ctx, state.Attributes)
+	if planOK && stateOK {
+		for _, attr := range sortedYangKeys(stateAttributes) {
+			if _, ok := planAttributes[attr]; !ok {
+				b = helpers.RemoveFromXPath(b, base+"/"+attr)
+			}
+		}
+	}
+
+	for i := range state.Lists {
+		name := state.Lists[i].Name.ValueString()
+		var planList *YangList
+		for j := range data.Lists {
+			if data.Lists[j].Name.ValueString() == name {
+				planList = &data.Lists[j]
+				break
+			}
+		}
+
+		if len(state.Lists[i].Items) > 0 {
+			// A changed key definition can't be matched item by item.
+			if planList != nil && planList.Key.ValueString() != state.Lists[i].Key.ValueString() {
+				continue
+			}
+			keys := strings.Split(state.Lists[i].Key.ValueString(), ",")
+			planItems := map[string]map[string]string{}
+			readable := true
+			if planList != nil {
+				for _, item := range planList.Items {
+					values, ok := yangStringMap(ctx, item)
+					if !ok {
+						readable = false
+						break
+					}
+					if predicates, ok := yangItemPredicates(keys, values); ok {
+						planItems[predicates] = values
+					}
+				}
+			}
+			if !readable {
+				continue
+			}
+			var removedItems []string
+			for _, item := range state.Lists[i].Items {
+				stateValues, ok := yangStringMap(ctx, item)
+				if !ok {
+					continue
+				}
+				predicates, ok := yangItemPredicates(keys, stateValues)
+				if !ok {
+					continue
+				}
+				itemPath := base + "/" + name + predicates
+				planValues, found := planItems[predicates]
+				if !found {
+					removedItems = append(removedItems, itemPath)
+					continue
+				}
+				for _, attr := range sortedYangKeys(stateValues) {
+					isKey := false
+					for _, key := range keys {
+						if attr == key {
+							isKey = true
+							break
+						}
+					}
+					if _, ok := planValues[attr]; !ok && !isKey {
+						b = helpers.RemoveFromXPath(b, itemPath+"/"+attr)
+					}
+				}
+			}
+			b = helpers.RemoveFromXPathMulti(b, removedItems)
+		} else if len(state.Lists[i].Values.Elements()) > 0 {
+			var stateValues, planValues []string
+			if diags := state.Lists[i].Values.ElementsAs(ctx, &stateValues, false); diags.HasError() {
+				continue
+			}
+			if planList != nil && !planList.Values.IsNull() && !planList.Values.IsUnknown() {
+				if diags := planList.Values.ElementsAs(ctx, &planValues, false); diags.HasError() {
+					continue
+				}
+			}
+			kept := make(map[string]bool, len(planValues))
+			for _, v := range planValues {
+				kept[v] = true
+			}
+			var removedValues []string
+			for _, v := range stateValues {
+				if !kept[v] {
+					removedValues = append(removedValues, base+"/"+name+"[.="+v+"]")
+				}
+			}
+			b = helpers.RemoveFromXPathMulti(b, removedValues)
+		}
+	}
+
+	return b.Res()
 }
