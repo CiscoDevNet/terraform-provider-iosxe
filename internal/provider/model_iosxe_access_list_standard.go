@@ -404,6 +404,7 @@ func (data *AccessListStandardData) fromBodyXML(ctx context.Context, res xmldot.
 
 func (data *AccessListStandard) addDeletedItemsXML(ctx context.Context, state AccessListStandard, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsEntries []string
 	for i := range state.Entries {
 		stateKeys := [...]string{"sequence"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Entries[i].Sequence.ValueInt64(), 10)}
@@ -428,45 +429,46 @@ func (data *AccessListStandard) addDeletedItemsXML(ctx context.Context, state Ac
 			}
 			if found {
 				if !state.Entries[i].PermitLog.IsNull() && data.Entries[j].PermitLog.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/permit/std-ace/log", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/permit/std-ace/log", predicates))
 				}
 				if !state.Entries[i].PermitHost.IsNull() && data.Entries[j].PermitHost.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/permit/std-ace/host-address", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/permit/std-ace/host-address", predicates))
 				}
 				if !state.Entries[i].PermitAny.IsNull() && data.Entries[j].PermitAny.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/permit/std-ace/any", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/permit/std-ace/any", predicates))
 				}
 				if !state.Entries[i].PermitPrefixMask.IsNull() && data.Entries[j].PermitPrefixMask.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/permit/std-ace/mask", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/permit/std-ace/mask", predicates))
 				}
 				if !state.Entries[i].PermitPrefix.IsNull() && data.Entries[j].PermitPrefix.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/permit/std-ace/ipv4-address-prefix", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/permit/std-ace/ipv4-address-prefix", predicates))
 				}
 				if !state.Entries[i].DenyLog.IsNull() && data.Entries[j].DenyLog.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/deny/std-ace/log", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/deny/std-ace/log", predicates))
 				}
 				if !state.Entries[i].DenyHost.IsNull() && data.Entries[j].DenyHost.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/deny/std-ace/host-address", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/deny/std-ace/host-address", predicates))
 				}
 				if !state.Entries[i].DenyAny.IsNull() && data.Entries[j].DenyAny.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/deny/std-ace/any", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/deny/std-ace/any", predicates))
 				}
 				if !state.Entries[i].DenyPrefixMask.IsNull() && data.Entries[j].DenyPrefixMask.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/deny/std-ace/mask", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/deny/std-ace/mask", predicates))
 				}
 				if !state.Entries[i].DenyPrefix.IsNull() && data.Entries[j].DenyPrefix.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/deny/std-ace/ipv4-address-prefix", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/deny/std-ace/ipv4-address-prefix", predicates))
 				}
 				if !state.Entries[i].Remark.IsNull() && data.Entries[j].Remark.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/remark", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/remark", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v", predicates))
+			removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -478,6 +480,7 @@ func (data *AccessListStandard) addDeletedItemsXML(ctx context.Context, state Ac
 
 func (data *AccessListStandard) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsEntries := make([]string, 0, len(data.Entries))
 	for i := range data.Entries {
 		keys := [...]string{"sequence"}
 		keyValues := [...]string{strconv.FormatInt(data.Entries[i].Sequence.ValueInt64(), 10)}
@@ -486,8 +489,9 @@ func (data *AccessListStandard) addDeletePathsXML(ctx context.Context, body stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/access-list-seq-rule%v", predicates))
+		removePathsEntries = append(removePathsEntries, fmt.Sprintf(data.getXPath()+"/access-list-seq-rule%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

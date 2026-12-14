@@ -1090,6 +1090,7 @@ func (data *DeviceSensor) addDeletedItemsXML(ctx context.Context, state DeviceSe
 	if !state.NotifyAllChanges.IsNull() && data.NotifyAllChanges.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/notify/all-changes")
 	}
+	var removePathsFilterSpecCdpExcludes []string
 	for i := range state.FilterSpecCdpExcludes {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.FilterSpecCdpExcludes[i].Name.ValueString()}
@@ -1117,9 +1118,11 @@ func (data *DeviceSensor) addDeletedItemsXML(ctx context.Context, state DeviceSe
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-spec/cdp/exclude/list%v", predicates))
+			removePathsFilterSpecCdpExcludes = append(removePathsFilterSpecCdpExcludes, fmt.Sprintf(state.getXPath()+"/filter-spec/cdp/exclude/list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecCdpExcludes)
+	var removePathsFilterSpecCdpIncludes []string
 	for i := range state.FilterSpecCdpIncludes {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.FilterSpecCdpIncludes[i].Name.ValueString()}
@@ -1147,9 +1150,11 @@ func (data *DeviceSensor) addDeletedItemsXML(ctx context.Context, state DeviceSe
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-spec/cdp/include/list%v", predicates))
+			removePathsFilterSpecCdpIncludes = append(removePathsFilterSpecCdpIncludes, fmt.Sprintf(state.getXPath()+"/filter-spec/cdp/include/list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecCdpIncludes)
+	var removePathsFilterSpecLldpExcludes []string
 	for i := range state.FilterSpecLldpExcludes {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.FilterSpecLldpExcludes[i].Name.ValueString()}
@@ -1177,9 +1182,11 @@ func (data *DeviceSensor) addDeletedItemsXML(ctx context.Context, state DeviceSe
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-spec/lldp/exclude/list%v", predicates))
+			removePathsFilterSpecLldpExcludes = append(removePathsFilterSpecLldpExcludes, fmt.Sprintf(state.getXPath()+"/filter-spec/lldp/exclude/list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecLldpExcludes)
+	var removePathsFilterSpecLldpIncludes []string
 	for i := range state.FilterSpecLldpIncludes {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.FilterSpecLldpIncludes[i].Name.ValueString()}
@@ -1207,9 +1214,11 @@ func (data *DeviceSensor) addDeletedItemsXML(ctx context.Context, state DeviceSe
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-spec/lldp/include/list%v", predicates))
+			removePathsFilterSpecLldpIncludes = append(removePathsFilterSpecLldpIncludes, fmt.Sprintf(state.getXPath()+"/filter-spec/lldp/include/list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecLldpIncludes)
+	var removePathsFilterSpecDhcpExcludes []string
 	for i := range state.FilterSpecDhcpExcludes {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.FilterSpecDhcpExcludes[i].Name.ValueString()}
@@ -1237,9 +1246,11 @@ func (data *DeviceSensor) addDeletedItemsXML(ctx context.Context, state DeviceSe
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-spec/dhcp/exclude/list%v", predicates))
+			removePathsFilterSpecDhcpExcludes = append(removePathsFilterSpecDhcpExcludes, fmt.Sprintf(state.getXPath()+"/filter-spec/dhcp/exclude/list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecDhcpExcludes)
+	var removePathsFilterSpecDhcpIncludes []string
 	for i := range state.FilterSpecDhcpIncludes {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.FilterSpecDhcpIncludes[i].Name.ValueString()}
@@ -1267,9 +1278,11 @@ func (data *DeviceSensor) addDeletedItemsXML(ctx context.Context, state DeviceSe
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-spec/dhcp/include/list%v", predicates))
+			removePathsFilterSpecDhcpIncludes = append(removePathsFilterSpecDhcpIncludes, fmt.Sprintf(state.getXPath()+"/filter-spec/dhcp/include/list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecDhcpIncludes)
+	var removePathsFilterListsCdp []string
 	for i := range state.FilterListsCdp {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.FilterListsCdp[i].Name.ValueString()}
@@ -1294,27 +1307,29 @@ func (data *DeviceSensor) addDeletedItemsXML(ctx context.Context, state DeviceSe
 			}
 			if found {
 				if !state.FilterListsCdp[i].TlvNamePlatformType.IsNull() && data.FilterListsCdp[j].TlvNamePlatformType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v/tlv/name/platform-type", predicates))
+					removePathsFilterListsCdp = append(removePathsFilterListsCdp, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v/tlv/name/platform-type", predicates))
 				}
 				if !state.FilterListsCdp[i].TlvNameCapabilitiesType.IsNull() && data.FilterListsCdp[j].TlvNameCapabilitiesType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v/tlv/name/capabilities-type", predicates))
+					removePathsFilterListsCdp = append(removePathsFilterListsCdp, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v/tlv/name/capabilities-type", predicates))
 				}
 				if !state.FilterListsCdp[i].TlvNamePortIdType.IsNull() && data.FilterListsCdp[j].TlvNamePortIdType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v/tlv/name/port-id-type", predicates))
+					removePathsFilterListsCdp = append(removePathsFilterListsCdp, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v/tlv/name/port-id-type", predicates))
 				}
 				if !state.FilterListsCdp[i].TlvNameAddressType.IsNull() && data.FilterListsCdp[j].TlvNameAddressType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v/tlv/name/address-type", predicates))
+					removePathsFilterListsCdp = append(removePathsFilterListsCdp, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v/tlv/name/address-type", predicates))
 				}
 				if !state.FilterListsCdp[i].TlvNameDeviceName.IsNull() && data.FilterListsCdp[j].TlvNameDeviceName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v/tlv/name/device-name", predicates))
+					removePathsFilterListsCdp = append(removePathsFilterListsCdp, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v/tlv/name/device-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v", predicates))
+			removePathsFilterListsCdp = append(removePathsFilterListsCdp, fmt.Sprintf(state.getXPath()+"/filter-list/cdp/list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterListsCdp)
+	var removePathsFilterListsDhcp []string
 	for i := range state.FilterListsDhcp {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.FilterListsDhcp[i].Name.ValueString()}
@@ -1339,33 +1354,35 @@ func (data *DeviceSensor) addDeletedItemsXML(ctx context.Context, state DeviceSe
 			}
 			if found {
 				if !state.FilterListsDhcp[i].OptionNameClientFqdn.IsNull() && data.FilterListsDhcp[j].OptionNameClientFqdn.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/client-fqdn", predicates))
+					removePathsFilterListsDhcp = append(removePathsFilterListsDhcp, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/client-fqdn", predicates))
 				}
 				if !state.FilterListsDhcp[i].OptionNameClientIdentifier.IsNull() && data.FilterListsDhcp[j].OptionNameClientIdentifier.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/client-identifier", predicates))
+					removePathsFilterListsDhcp = append(removePathsFilterListsDhcp, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/client-identifier", predicates))
 				}
 				if !state.FilterListsDhcp[i].OptionNameClassIdentifier.IsNull() && data.FilterListsDhcp[j].OptionNameClassIdentifier.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/class-identifier", predicates))
+					removePathsFilterListsDhcp = append(removePathsFilterListsDhcp, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/class-identifier", predicates))
 				}
 				if !state.FilterListsDhcp[i].OptionNameParameterRequestList.IsNull() && data.FilterListsDhcp[j].OptionNameParameterRequestList.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/parameter-request-list", predicates))
+					removePathsFilterListsDhcp = append(removePathsFilterListsDhcp, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/parameter-request-list", predicates))
 				}
 				if !state.FilterListsDhcp[i].OptionNameRequestedAddress.IsNull() && data.FilterListsDhcp[j].OptionNameRequestedAddress.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/requested-address", predicates))
+					removePathsFilterListsDhcp = append(removePathsFilterListsDhcp, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/requested-address", predicates))
 				}
 				if !state.FilterListsDhcp[i].OptionNameDefaultIpTtl.IsNull() && data.FilterListsDhcp[j].OptionNameDefaultIpTtl.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/default-ip-ttl", predicates))
+					removePathsFilterListsDhcp = append(removePathsFilterListsDhcp, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/default-ip-ttl", predicates))
 				}
 				if !state.FilterListsDhcp[i].OptionNameHostName.IsNull() && data.FilterListsDhcp[j].OptionNameHostName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/host-name", predicates))
+					removePathsFilterListsDhcp = append(removePathsFilterListsDhcp, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v/option/name/host-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v", predicates))
+			removePathsFilterListsDhcp = append(removePathsFilterListsDhcp, fmt.Sprintf(state.getXPath()+"/filter-list/dhcp/list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterListsDhcp)
+	var removePathsFilterListsLldp []string
 	for i := range state.FilterListsLldp {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.FilterListsLldp[i].Name.ValueString()}
@@ -1390,27 +1407,28 @@ func (data *DeviceSensor) addDeletedItemsXML(ctx context.Context, state DeviceSe
 			}
 			if found {
 				if !state.FilterListsLldp[i].TlvNameSystemCapabilities.IsNull() && data.FilterListsLldp[j].TlvNameSystemCapabilities.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v/tlv/name/system-capabilities", predicates))
+					removePathsFilterListsLldp = append(removePathsFilterListsLldp, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v/tlv/name/system-capabilities", predicates))
 				}
 				if !state.FilterListsLldp[i].TlvNameSystemDescription.IsNull() && data.FilterListsLldp[j].TlvNameSystemDescription.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v/tlv/name/system-description", predicates))
+					removePathsFilterListsLldp = append(removePathsFilterListsLldp, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v/tlv/name/system-description", predicates))
 				}
 				if !state.FilterListsLldp[i].TlvNameSystemName.IsNull() && data.FilterListsLldp[j].TlvNameSystemName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v/tlv/name/system-name", predicates))
+					removePathsFilterListsLldp = append(removePathsFilterListsLldp, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v/tlv/name/system-name", predicates))
 				}
 				if !state.FilterListsLldp[i].TlvNamePortDescription.IsNull() && data.FilterListsLldp[j].TlvNamePortDescription.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v/tlv/name/port-description", predicates))
+					removePathsFilterListsLldp = append(removePathsFilterListsLldp, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v/tlv/name/port-description", predicates))
 				}
 				if !state.FilterListsLldp[i].TlvNamePortId.IsNull() && data.FilterListsLldp[j].TlvNamePortId.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v/tlv/name/port-id", predicates))
+					removePathsFilterListsLldp = append(removePathsFilterListsLldp, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v/tlv/name/port-id", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v", predicates))
+			removePathsFilterListsLldp = append(removePathsFilterListsLldp, fmt.Sprintf(state.getXPath()+"/filter-list/lldp/list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterListsLldp)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -1425,6 +1443,7 @@ func (data *DeviceSensor) addDeletePathsXML(ctx context.Context, body string) st
 	if !data.NotifyAllChanges.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/notify/all-changes")
 	}
+	removePathsFilterSpecCdpExcludes := make([]string, 0, len(data.FilterSpecCdpExcludes))
 	for i := range data.FilterSpecCdpExcludes {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.FilterSpecCdpExcludes[i].Name.ValueString()}
@@ -1433,8 +1452,10 @@ func (data *DeviceSensor) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/filter-spec/cdp/exclude/list%v", predicates))
+		removePathsFilterSpecCdpExcludes = append(removePathsFilterSpecCdpExcludes, fmt.Sprintf(data.getXPath()+"/filter-spec/cdp/exclude/list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecCdpExcludes)
+	removePathsFilterSpecCdpIncludes := make([]string, 0, len(data.FilterSpecCdpIncludes))
 	for i := range data.FilterSpecCdpIncludes {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.FilterSpecCdpIncludes[i].Name.ValueString()}
@@ -1443,8 +1464,10 @@ func (data *DeviceSensor) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/filter-spec/cdp/include/list%v", predicates))
+		removePathsFilterSpecCdpIncludes = append(removePathsFilterSpecCdpIncludes, fmt.Sprintf(data.getXPath()+"/filter-spec/cdp/include/list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecCdpIncludes)
+	removePathsFilterSpecLldpExcludes := make([]string, 0, len(data.FilterSpecLldpExcludes))
 	for i := range data.FilterSpecLldpExcludes {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.FilterSpecLldpExcludes[i].Name.ValueString()}
@@ -1453,8 +1476,10 @@ func (data *DeviceSensor) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/filter-spec/lldp/exclude/list%v", predicates))
+		removePathsFilterSpecLldpExcludes = append(removePathsFilterSpecLldpExcludes, fmt.Sprintf(data.getXPath()+"/filter-spec/lldp/exclude/list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecLldpExcludes)
+	removePathsFilterSpecLldpIncludes := make([]string, 0, len(data.FilterSpecLldpIncludes))
 	for i := range data.FilterSpecLldpIncludes {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.FilterSpecLldpIncludes[i].Name.ValueString()}
@@ -1463,8 +1488,10 @@ func (data *DeviceSensor) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/filter-spec/lldp/include/list%v", predicates))
+		removePathsFilterSpecLldpIncludes = append(removePathsFilterSpecLldpIncludes, fmt.Sprintf(data.getXPath()+"/filter-spec/lldp/include/list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecLldpIncludes)
+	removePathsFilterSpecDhcpExcludes := make([]string, 0, len(data.FilterSpecDhcpExcludes))
 	for i := range data.FilterSpecDhcpExcludes {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.FilterSpecDhcpExcludes[i].Name.ValueString()}
@@ -1473,8 +1500,10 @@ func (data *DeviceSensor) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/filter-spec/dhcp/exclude/list%v", predicates))
+		removePathsFilterSpecDhcpExcludes = append(removePathsFilterSpecDhcpExcludes, fmt.Sprintf(data.getXPath()+"/filter-spec/dhcp/exclude/list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecDhcpExcludes)
+	removePathsFilterSpecDhcpIncludes := make([]string, 0, len(data.FilterSpecDhcpIncludes))
 	for i := range data.FilterSpecDhcpIncludes {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.FilterSpecDhcpIncludes[i].Name.ValueString()}
@@ -1483,8 +1512,10 @@ func (data *DeviceSensor) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/filter-spec/dhcp/include/list%v", predicates))
+		removePathsFilterSpecDhcpIncludes = append(removePathsFilterSpecDhcpIncludes, fmt.Sprintf(data.getXPath()+"/filter-spec/dhcp/include/list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterSpecDhcpIncludes)
+	removePathsFilterListsCdp := make([]string, 0, len(data.FilterListsCdp))
 	for i := range data.FilterListsCdp {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.FilterListsCdp[i].Name.ValueString()}
@@ -1493,8 +1524,10 @@ func (data *DeviceSensor) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/filter-list/cdp/list%v", predicates))
+		removePathsFilterListsCdp = append(removePathsFilterListsCdp, fmt.Sprintf(data.getXPath()+"/filter-list/cdp/list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterListsCdp)
+	removePathsFilterListsDhcp := make([]string, 0, len(data.FilterListsDhcp))
 	for i := range data.FilterListsDhcp {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.FilterListsDhcp[i].Name.ValueString()}
@@ -1503,8 +1536,10 @@ func (data *DeviceSensor) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/filter-list/dhcp/list%v", predicates))
+		removePathsFilterListsDhcp = append(removePathsFilterListsDhcp, fmt.Sprintf(data.getXPath()+"/filter-list/dhcp/list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterListsDhcp)
+	removePathsFilterListsLldp := make([]string, 0, len(data.FilterListsLldp))
 	for i := range data.FilterListsLldp {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.FilterListsLldp[i].Name.ValueString()}
@@ -1513,8 +1548,9 @@ func (data *DeviceSensor) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/filter-list/lldp/list%v", predicates))
+		removePathsFilterListsLldp = append(removePathsFilterListsLldp, fmt.Sprintf(data.getXPath()+"/filter-list/lldp/list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFilterListsLldp)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

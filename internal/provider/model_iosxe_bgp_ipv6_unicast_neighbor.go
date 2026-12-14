@@ -333,6 +333,7 @@ func (data *BGPIPv6UnicastNeighborData) fromBodyXML(ctx context.Context, res xml
 
 func (data *BGPIPv6UnicastNeighbor) addDeletedItemsXML(ctx context.Context, state BGPIPv6UnicastNeighbor, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsRouteMaps []string
 	for i := range state.RouteMaps {
 		stateKeys := [...]string{"inout"}
 		stateKeyValues := [...]string{state.RouteMaps[i].InOut.ValueString()}
@@ -357,15 +358,16 @@ func (data *BGPIPv6UnicastNeighbor) addDeletedItemsXML(ctx context.Context, stat
 			}
 			if found {
 				if !state.RouteMaps[i].RouteMapName.IsNull() && data.RouteMaps[j].RouteMapName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-map%v/route-map-name", predicates))
+					removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(state.getXPath()+"/route-map%v/route-map-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-map%v", predicates))
+			removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(state.getXPath()+"/route-map%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteMaps)
 	if !state.DefaultOriginateRouteMap.IsNull() && data.DefaultOriginateRouteMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/default-originate/route-map")
 	}
@@ -392,6 +394,7 @@ func (data *BGPIPv6UnicastNeighbor) addDeletedItemsXML(ctx context.Context, stat
 
 func (data *BGPIPv6UnicastNeighbor) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsRouteMaps := make([]string, 0, len(data.RouteMaps))
 	for i := range data.RouteMaps {
 		keys := [...]string{"inout"}
 		keyValues := [...]string{data.RouteMaps[i].InOut.ValueString()}
@@ -400,8 +403,9 @@ func (data *BGPIPv6UnicastNeighbor) addDeletePathsXML(ctx context.Context, body 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/route-map%v", predicates))
+		removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(data.getXPath()+"/route-map%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteMaps)
 	if !data.DefaultOriginateRouteMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/default-originate/route-map")
 	}

@@ -935,6 +935,7 @@ func (data *BFD) addDeletedItemsXML(ctx context.Context, state BFD, body string)
 	if !state.SlowTimers.IsNull() && data.SlowTimers.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-bfd:slow-timers")
 	}
+	var removePathsIpv6WithDstVrfs []string
 	for i := range state.Ipv6WithDstVrfs {
 		stateKeys := [...]string{"dst-vrf", "dest-ipv6", "src-ipv6"}
 		stateKeyValues := [...]string{state.Ipv6WithDstVrfs[i].DstVrf.ValueString(), state.Ipv6WithDstVrfs[i].DestIpv6.ValueString(), state.Ipv6WithDstVrfs[i].SrcIpv6.ValueString()}
@@ -971,15 +972,17 @@ func (data *BFD) addDeletedItemsXML(ctx context.Context, state BFD, body string)
 			}
 			if found {
 				if !state.Ipv6WithDstVrfs[i].TemplateName.IsNull() && data.Ipv6WithDstVrfs[j].TemplateName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-dst-vrf/ipv6%v/template-name", predicates))
+					removePathsIpv6WithDstVrfs = append(removePathsIpv6WithDstVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-dst-vrf/ipv6%v/template-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-dst-vrf/ipv6%v", predicates))
+			removePathsIpv6WithDstVrfs = append(removePathsIpv6WithDstVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-dst-vrf/ipv6%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6WithDstVrfs)
+	var removePathsIpv6WithSrcVrfs []string
 	for i := range state.Ipv6WithSrcVrfs {
 		stateKeys := [...]string{"dest-ipv6", "src-vrf", "src-ipv6"}
 		stateKeyValues := [...]string{state.Ipv6WithSrcVrfs[i].DestIpv6.ValueString(), state.Ipv6WithSrcVrfs[i].SrcVrf.ValueString(), state.Ipv6WithSrcVrfs[i].SrcIpv6.ValueString()}
@@ -1016,15 +1019,17 @@ func (data *BFD) addDeletedItemsXML(ctx context.Context, state BFD, body string)
 			}
 			if found {
 				if !state.Ipv6WithSrcVrfs[i].TemplateName.IsNull() && data.Ipv6WithSrcVrfs[j].TemplateName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-src-vrf/ipv6%v/template-name", predicates))
+					removePathsIpv6WithSrcVrfs = append(removePathsIpv6WithSrcVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-src-vrf/ipv6%v/template-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-src-vrf/ipv6%v", predicates))
+			removePathsIpv6WithSrcVrfs = append(removePathsIpv6WithSrcVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-src-vrf/ipv6%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6WithSrcVrfs)
+	var removePathsIpv6WithoutVrfs []string
 	for i := range state.Ipv6WithoutVrfs {
 		stateKeys := [...]string{"dest-ipv6", "src-ipv6"}
 		stateKeyValues := [...]string{state.Ipv6WithoutVrfs[i].DestIpv6.ValueString(), state.Ipv6WithoutVrfs[i].SrcIpv6.ValueString()}
@@ -1055,15 +1060,17 @@ func (data *BFD) addDeletedItemsXML(ctx context.Context, state BFD, body string)
 			}
 			if found {
 				if !state.Ipv6WithoutVrfs[i].TemplateName.IsNull() && data.Ipv6WithoutVrfs[j].TemplateName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-without-vrf/ipv6%v/template-name", predicates))
+					removePathsIpv6WithoutVrfs = append(removePathsIpv6WithoutVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-without-vrf/ipv6%v/template-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-without-vrf/ipv6%v", predicates))
+			removePathsIpv6WithoutVrfs = append(removePathsIpv6WithoutVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-without-vrf/ipv6%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6WithoutVrfs)
+	var removePathsIpv6WithBothVrfs []string
 	for i := range state.Ipv6WithBothVrfs {
 		stateKeys := [...]string{"dst-vrf", "dest-ipv6", "src-vrf", "src-ipv6"}
 		stateKeyValues := [...]string{state.Ipv6WithBothVrfs[i].DstVrf.ValueString(), state.Ipv6WithBothVrfs[i].DestIpv6.ValueString(), state.Ipv6WithBothVrfs[i].SrcVrf.ValueString(), state.Ipv6WithBothVrfs[i].SrcIpv6.ValueString()}
@@ -1106,15 +1113,17 @@ func (data *BFD) addDeletedItemsXML(ctx context.Context, state BFD, body string)
 			}
 			if found {
 				if !state.Ipv6WithBothVrfs[i].TemplateName.IsNull() && data.Ipv6WithBothVrfs[j].TemplateName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-both-vrf/ipv6%v/template-name", predicates))
+					removePathsIpv6WithBothVrfs = append(removePathsIpv6WithBothVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-both-vrf/ipv6%v/template-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-both-vrf/ipv6%v", predicates))
+			removePathsIpv6WithBothVrfs = append(removePathsIpv6WithBothVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-both-vrf/ipv6%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6WithBothVrfs)
+	var removePathsIpv4WithDstVrfs []string
 	for i := range state.Ipv4WithDstVrfs {
 		stateKeys := [...]string{"dst-vrf", "dest-ip", "src-ip"}
 		stateKeyValues := [...]string{state.Ipv4WithDstVrfs[i].DstVrf.ValueString(), state.Ipv4WithDstVrfs[i].DestIp.ValueString(), state.Ipv4WithDstVrfs[i].SrcIp.ValueString()}
@@ -1151,15 +1160,17 @@ func (data *BFD) addDeletedItemsXML(ctx context.Context, state BFD, body string)
 			}
 			if found {
 				if !state.Ipv4WithDstVrfs[i].TemplateName.IsNull() && data.Ipv4WithDstVrfs[j].TemplateName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-dst-vrf/ipv4%v/template-name", predicates))
+					removePathsIpv4WithDstVrfs = append(removePathsIpv4WithDstVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-dst-vrf/ipv4%v/template-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-dst-vrf/ipv4%v", predicates))
+			removePathsIpv4WithDstVrfs = append(removePathsIpv4WithDstVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-dst-vrf/ipv4%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4WithDstVrfs)
+	var removePathsIpv4WithSrcVrfs []string
 	for i := range state.Ipv4WithSrcVrfs {
 		stateKeys := [...]string{"dest-ip", "src-vrf", "src-ip"}
 		stateKeyValues := [...]string{state.Ipv4WithSrcVrfs[i].DestIp.ValueString(), state.Ipv4WithSrcVrfs[i].SrcVrf.ValueString(), state.Ipv4WithSrcVrfs[i].SrcIp.ValueString()}
@@ -1196,15 +1207,17 @@ func (data *BFD) addDeletedItemsXML(ctx context.Context, state BFD, body string)
 			}
 			if found {
 				if !state.Ipv4WithSrcVrfs[i].TemplateName.IsNull() && data.Ipv4WithSrcVrfs[j].TemplateName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-src-vrf/ipv4%v/template-name", predicates))
+					removePathsIpv4WithSrcVrfs = append(removePathsIpv4WithSrcVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-src-vrf/ipv4%v/template-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-src-vrf/ipv4%v", predicates))
+			removePathsIpv4WithSrcVrfs = append(removePathsIpv4WithSrcVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-src-vrf/ipv4%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4WithSrcVrfs)
+	var removePathsIpv4WithoutVrfs []string
 	for i := range state.Ipv4WithoutVrfs {
 		stateKeys := [...]string{"dest-ip", "src-ip"}
 		stateKeyValues := [...]string{state.Ipv4WithoutVrfs[i].DestIp.ValueString(), state.Ipv4WithoutVrfs[i].SrcIp.ValueString()}
@@ -1235,15 +1248,17 @@ func (data *BFD) addDeletedItemsXML(ctx context.Context, state BFD, body string)
 			}
 			if found {
 				if !state.Ipv4WithoutVrfs[i].TemplateName.IsNull() && data.Ipv4WithoutVrfs[j].TemplateName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-without-vrf/ipv4%v/template-name", predicates))
+					removePathsIpv4WithoutVrfs = append(removePathsIpv4WithoutVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-without-vrf/ipv4%v/template-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-without-vrf/ipv4%v", predicates))
+			removePathsIpv4WithoutVrfs = append(removePathsIpv4WithoutVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-without-vrf/ipv4%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4WithoutVrfs)
+	var removePathsIpv4BothVrfs []string
 	for i := range state.Ipv4BothVrfs {
 		stateKeys := [...]string{"dst-vrf", "dest-ip", "src-vrf", "src-ip"}
 		stateKeyValues := [...]string{state.Ipv4BothVrfs[i].DstVrf.ValueString(), state.Ipv4BothVrfs[i].DestIp.ValueString(), state.Ipv4BothVrfs[i].SrcVrf.ValueString(), state.Ipv4BothVrfs[i].SrcIp.ValueString()}
@@ -1286,15 +1301,16 @@ func (data *BFD) addDeletedItemsXML(ctx context.Context, state BFD, body string)
 			}
 			if found {
 				if !state.Ipv4BothVrfs[i].TemplateName.IsNull() && data.Ipv4BothVrfs[j].TemplateName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-both-vrf/ipv4%v/template-name", predicates))
+					removePathsIpv4BothVrfs = append(removePathsIpv4BothVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-both-vrf/ipv4%v/template-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-both-vrf/ipv4%v", predicates))
+			removePathsIpv4BothVrfs = append(removePathsIpv4BothVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-both-vrf/ipv4%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4BothVrfs)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -1309,6 +1325,7 @@ func (data *BFD) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.SlowTimers.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-bfd:slow-timers")
 	}
+	removePathsIpv6WithDstVrfs := make([]string, 0, len(data.Ipv6WithDstVrfs))
 	for i := range data.Ipv6WithDstVrfs {
 		keys := [...]string{"dst-vrf", "dest-ipv6", "src-ipv6"}
 		keyValues := [...]string{data.Ipv6WithDstVrfs[i].DstVrf.ValueString(), data.Ipv6WithDstVrfs[i].DestIpv6.ValueString(), data.Ipv6WithDstVrfs[i].SrcIpv6.ValueString()}
@@ -1317,8 +1334,10 @@ func (data *BFD) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-dst-vrf/ipv6%v", predicates))
+		removePathsIpv6WithDstVrfs = append(removePathsIpv6WithDstVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-dst-vrf/ipv6%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6WithDstVrfs)
+	removePathsIpv6WithSrcVrfs := make([]string, 0, len(data.Ipv6WithSrcVrfs))
 	for i := range data.Ipv6WithSrcVrfs {
 		keys := [...]string{"dest-ipv6", "src-vrf", "src-ipv6"}
 		keyValues := [...]string{data.Ipv6WithSrcVrfs[i].DestIpv6.ValueString(), data.Ipv6WithSrcVrfs[i].SrcVrf.ValueString(), data.Ipv6WithSrcVrfs[i].SrcIpv6.ValueString()}
@@ -1327,8 +1346,10 @@ func (data *BFD) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-src-vrf/ipv6%v", predicates))
+		removePathsIpv6WithSrcVrfs = append(removePathsIpv6WithSrcVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-src-vrf/ipv6%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6WithSrcVrfs)
+	removePathsIpv6WithoutVrfs := make([]string, 0, len(data.Ipv6WithoutVrfs))
 	for i := range data.Ipv6WithoutVrfs {
 		keys := [...]string{"dest-ipv6", "src-ipv6"}
 		keyValues := [...]string{data.Ipv6WithoutVrfs[i].DestIpv6.ValueString(), data.Ipv6WithoutVrfs[i].SrcIpv6.ValueString()}
@@ -1337,8 +1358,10 @@ func (data *BFD) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-without-vrf/ipv6%v", predicates))
+		removePathsIpv6WithoutVrfs = append(removePathsIpv6WithoutVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-without-vrf/ipv6%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6WithoutVrfs)
+	removePathsIpv6WithBothVrfs := make([]string, 0, len(data.Ipv6WithBothVrfs))
 	for i := range data.Ipv6WithBothVrfs {
 		keys := [...]string{"dst-vrf", "dest-ipv6", "src-vrf", "src-ipv6"}
 		keyValues := [...]string{data.Ipv6WithBothVrfs[i].DstVrf.ValueString(), data.Ipv6WithBothVrfs[i].DestIpv6.ValueString(), data.Ipv6WithBothVrfs[i].SrcVrf.ValueString(), data.Ipv6WithBothVrfs[i].SrcIpv6.ValueString()}
@@ -1347,8 +1370,10 @@ func (data *BFD) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-both-vrf/ipv6%v", predicates))
+		removePathsIpv6WithBothVrfs = append(removePathsIpv6WithBothVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv6-list-with-both-vrf/ipv6%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6WithBothVrfs)
+	removePathsIpv4WithDstVrfs := make([]string, 0, len(data.Ipv4WithDstVrfs))
 	for i := range data.Ipv4WithDstVrfs {
 		keys := [...]string{"dst-vrf", "dest-ip", "src-ip"}
 		keyValues := [...]string{data.Ipv4WithDstVrfs[i].DstVrf.ValueString(), data.Ipv4WithDstVrfs[i].DestIp.ValueString(), data.Ipv4WithDstVrfs[i].SrcIp.ValueString()}
@@ -1357,8 +1382,10 @@ func (data *BFD) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-dst-vrf/ipv4%v", predicates))
+		removePathsIpv4WithDstVrfs = append(removePathsIpv4WithDstVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-dst-vrf/ipv4%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4WithDstVrfs)
+	removePathsIpv4WithSrcVrfs := make([]string, 0, len(data.Ipv4WithSrcVrfs))
 	for i := range data.Ipv4WithSrcVrfs {
 		keys := [...]string{"dest-ip", "src-vrf", "src-ip"}
 		keyValues := [...]string{data.Ipv4WithSrcVrfs[i].DestIp.ValueString(), data.Ipv4WithSrcVrfs[i].SrcVrf.ValueString(), data.Ipv4WithSrcVrfs[i].SrcIp.ValueString()}
@@ -1367,8 +1394,10 @@ func (data *BFD) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-src-vrf/ipv4%v", predicates))
+		removePathsIpv4WithSrcVrfs = append(removePathsIpv4WithSrcVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-src-vrf/ipv4%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4WithSrcVrfs)
+	removePathsIpv4WithoutVrfs := make([]string, 0, len(data.Ipv4WithoutVrfs))
 	for i := range data.Ipv4WithoutVrfs {
 		keys := [...]string{"dest-ip", "src-ip"}
 		keyValues := [...]string{data.Ipv4WithoutVrfs[i].DestIp.ValueString(), data.Ipv4WithoutVrfs[i].SrcIp.ValueString()}
@@ -1377,8 +1406,10 @@ func (data *BFD) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-without-vrf/ipv4%v", predicates))
+		removePathsIpv4WithoutVrfs = append(removePathsIpv4WithoutVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-without-vrf/ipv4%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4WithoutVrfs)
+	removePathsIpv4BothVrfs := make([]string, 0, len(data.Ipv4BothVrfs))
 	for i := range data.Ipv4BothVrfs {
 		keys := [...]string{"dst-vrf", "dest-ip", "src-vrf", "src-ip"}
 		keyValues := [...]string{data.Ipv4BothVrfs[i].DstVrf.ValueString(), data.Ipv4BothVrfs[i].DestIp.ValueString(), data.Ipv4BothVrfs[i].SrcVrf.ValueString(), data.Ipv4BothVrfs[i].SrcIp.ValueString()}
@@ -1387,8 +1418,9 @@ func (data *BFD) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-both-vrf/ipv4%v", predicates))
+		removePathsIpv4BothVrfs = append(removePathsIpv4BothVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-bfd:map/ipv4-list-with-both-vrf/ipv4%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4BothVrfs)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

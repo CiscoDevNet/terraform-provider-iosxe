@@ -494,6 +494,7 @@ func (data *WirelessGeneralData) fromBodyXML(ctx context.Context, res xmldot.Res
 
 func (data *WirelessGeneral) addDeletedItemsXML(ctx context.Context, state WirelessGeneral, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsExclusionlist []string
 	for i := range state.Exclusionlist {
 		stateKeys := [...]string{"mac-addr"}
 		stateKeyValues := [...]string{state.Exclusionlist[i].Mac.ValueString()}
@@ -518,15 +519,16 @@ func (data *WirelessGeneral) addDeletedItemsXML(ctx context.Context, state Wirel
 			}
 			if found {
 				if !state.Exclusionlist[i].Description.IsNull() && data.Exclusionlist[j].Description.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record%v/description", predicates))
+					removePathsExclusionlist = append(removePathsExclusionlist, fmt.Sprintf(state.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record%v/description", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record%v", predicates))
+			removePathsExclusionlist = append(removePathsExclusionlist, fmt.Sprintf(state.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsExclusionlist)
 	if !state.Broadcast.IsNull() && data.Broadcast.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/multicast-config/is-broadcast-enabled")
 	}
@@ -583,6 +585,7 @@ func (data *WirelessGeneral) addDeletedItemsXML(ctx context.Context, state Wirel
 
 func (data *WirelessGeneral) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsExclusionlist := make([]string, 0, len(data.Exclusionlist))
 	for i := range data.Exclusionlist {
 		keys := [...]string{"mac-addr"}
 		keyValues := [...]string{data.Exclusionlist[i].Mac.ValueString()}
@@ -591,8 +594,9 @@ func (data *WirelessGeneral) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record%v", predicates))
+		removePathsExclusionlist = append(removePathsExclusionlist, fmt.Sprintf(data.getXPath()+"/exclusion-list-file-records/exclusion-list-file-record%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsExclusionlist)
 	if !data.Broadcast.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/multicast-config/is-broadcast-enabled")
 	}

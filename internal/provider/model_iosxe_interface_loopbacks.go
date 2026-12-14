@@ -267,6 +267,7 @@ func (data *InterfaceLoopbacks) fromBodyXML(ctx context.Context, res xmldot.Resu
 // Section below is generated&owned by "gen/generator.go". //template:begin addDeletedItemsXML
 
 func (data *InterfaceLoopbacks) addDeletedItemsXML(ctx context.Context, state InterfaceLoopbacks, body string) string {
+	var removePaths []string
 	for _, key := range state.itemKeys() {
 		stateSingle := state.toSingle(key, state.Items[key])
 		if planItem, ok := data.Items[key]; ok {
@@ -275,9 +276,10 @@ func (data *InterfaceLoopbacks) addDeletedItemsXML(ctx context.Context, state In
 			continue
 		}
 		// The whole item was removed from the map
-		b := netconf.NewBody(body)
-		b = helpers.RemoveFromXPath(b, stateSingle.getXPath())
-		body = b.Res()
+		removePaths = append(removePaths, stateSingle.getXPath())
+	}
+	if len(removePaths) > 0 {
+		body = helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths).Res()
 	}
 	return body
 }
@@ -296,11 +298,12 @@ func (data *InterfaceLoopbacks) addDeletePathsXML(ctx context.Context, body stri
 
 // deleteAllXML removes every managed item entirely.
 func (data *InterfaceLoopbacks) deleteAllXML(ctx context.Context, body string) string {
-	b := netconf.NewBody(body)
-	for _, key := range data.itemKeys() {
-		b = helpers.RemoveFromXPath(b, data.getItemXPath(key))
+	keys := data.itemKeys()
+	removePaths := make([]string, 0, len(keys))
+	for _, key := range keys {
+		removePaths = append(removePaths, data.getItemXPath(key))
 	}
-	return b.Res()
+	return helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths).Res()
 }
 
 // End of section. //template:end addDeletePathsXML

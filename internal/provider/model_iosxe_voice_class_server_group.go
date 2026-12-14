@@ -347,6 +347,7 @@ func (data *VoiceClassServerGroupData) fromBodyXML(ctx context.Context, res xmld
 
 func (data *VoiceClassServerGroup) addDeletedItemsXML(ctx context.Context, state VoiceClassServerGroup, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsIpv4WithPort []string
 	for i := range state.Ipv4WithPort {
 		stateKeys := [...]string{"address", "port"}
 		stateKeyValues := [...]string{state.Ipv4WithPort[i].Address.ValueString(), strconv.FormatInt(state.Ipv4WithPort[i].Port.ValueInt64(), 10)}
@@ -377,15 +378,17 @@ func (data *VoiceClassServerGroup) addDeletedItemsXML(ctx context.Context, state
 			}
 			if found {
 				if !state.Ipv4WithPort[i].Preference.IsNull() && data.Ipv4WithPort[j].Preference.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-address/ipv4-addr-port/ipv4%v/preference", predicates))
+					removePathsIpv4WithPort = append(removePathsIpv4WithPort, fmt.Sprintf(state.getXPath()+"/ipv4-address/ipv4-addr-port/ipv4%v/preference", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-address/ipv4-addr-port/ipv4%v", predicates))
+			removePathsIpv4WithPort = append(removePathsIpv4WithPort, fmt.Sprintf(state.getXPath()+"/ipv4-address/ipv4-addr-port/ipv4%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4WithPort)
+	var removePathsIpv4 []string
 	for i := range state.Ipv4 {
 		stateKeys := [...]string{"address"}
 		stateKeyValues := [...]string{state.Ipv4[i].Address.ValueString()}
@@ -410,15 +413,16 @@ func (data *VoiceClassServerGroup) addDeletedItemsXML(ctx context.Context, state
 			}
 			if found {
 				if !state.Ipv4[i].Preference.IsNull() && data.Ipv4[j].Preference.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-address/ipv4%v/preference", predicates))
+					removePathsIpv4 = append(removePathsIpv4, fmt.Sprintf(state.getXPath()+"/ipv4-address/ipv4%v/preference", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv4-address/ipv4%v", predicates))
+			removePathsIpv4 = append(removePathsIpv4, fmt.Sprintf(state.getXPath()+"/ipv4-address/ipv4%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4)
 	if !state.HuntSchemeRoundRobin.IsNull() && data.HuntSchemeRoundRobin.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/hunt-scheme/round-robin")
 	}
@@ -439,6 +443,7 @@ func (data *VoiceClassServerGroup) addDeletedItemsXML(ctx context.Context, state
 
 func (data *VoiceClassServerGroup) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsIpv4WithPort := make([]string, 0, len(data.Ipv4WithPort))
 	for i := range data.Ipv4WithPort {
 		keys := [...]string{"address", "port"}
 		keyValues := [...]string{data.Ipv4WithPort[i].Address.ValueString(), strconv.FormatInt(data.Ipv4WithPort[i].Port.ValueInt64(), 10)}
@@ -447,8 +452,10 @@ func (data *VoiceClassServerGroup) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv4-address/ipv4-addr-port/ipv4%v", predicates))
+		removePathsIpv4WithPort = append(removePathsIpv4WithPort, fmt.Sprintf(data.getXPath()+"/ipv4-address/ipv4-addr-port/ipv4%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4WithPort)
+	removePathsIpv4 := make([]string, 0, len(data.Ipv4))
 	for i := range data.Ipv4 {
 		keys := [...]string{"address"}
 		keyValues := [...]string{data.Ipv4[i].Address.ValueString()}
@@ -457,8 +464,9 @@ func (data *VoiceClassServerGroup) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv4-address/ipv4%v", predicates))
+		removePathsIpv4 = append(removePathsIpv4, fmt.Sprintf(data.getXPath()+"/ipv4-address/ipv4%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4)
 	if !data.HuntSchemeRoundRobin.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/hunt-scheme/round-robin")
 	}

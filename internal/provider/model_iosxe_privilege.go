@@ -232,6 +232,7 @@ func (data *PrivilegeData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *Privilege) addDeletedItemsXML(ctx context.Context, state Privilege, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsLevels []string
 	for i := range state.Levels {
 		stateKeys := [...]string{"privilege"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Levels[i].Level.ValueInt64(), 10)}
@@ -282,16 +283,17 @@ func (data *Privilege) addDeletedItemsXML(ctx context.Context, state Privilege, 
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/level%v/command-list%v", predicates, cpredicates))
+						removePathsLevels = append(removePathsLevels, fmt.Sprintf(state.getXPath()+"/level%v/command-list%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/level%v", predicates))
+			removePathsLevels = append(removePathsLevels, fmt.Sprintf(state.getXPath()+"/level%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsLevels)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -303,6 +305,7 @@ func (data *Privilege) addDeletedItemsXML(ctx context.Context, state Privilege, 
 
 func (data *Privilege) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsLevels := make([]string, 0, len(data.Levels))
 	for i := range data.Levels {
 		keys := [...]string{"privilege"}
 		keyValues := [...]string{strconv.FormatInt(data.Levels[i].Level.ValueInt64(), 10)}
@@ -311,8 +314,9 @@ func (data *Privilege) addDeletePathsXML(ctx context.Context, body string) strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/level%v", predicates))
+		removePathsLevels = append(removePathsLevels, fmt.Sprintf(data.getXPath()+"/level%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsLevels)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

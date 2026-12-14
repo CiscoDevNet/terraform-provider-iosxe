@@ -621,6 +621,7 @@ func (data *EVPNInstance) addDeletedItemsXML(ctx context.Context, state EVPNInst
 	if !state.VlanBasedIpLocalLearningDisable.IsNull() && data.VlanBasedIpLocalLearningDisable.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/vlan-based/ip/local-learning/disable")
 	}
+	var removePathsVlanBasedRouteTargetImports []string
 	for i := range state.VlanBasedRouteTargetImports {
 		stateKeys := [...]string{"rt-value"}
 		stateKeyValues := [...]string{state.VlanBasedRouteTargetImports[i].RouteTarget.ValueString()}
@@ -648,9 +649,11 @@ func (data *EVPNInstance) addDeletedItemsXML(ctx context.Context, state EVPNInst
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vlan-based/route-target-v2/import%v", predicates))
+			removePathsVlanBasedRouteTargetImports = append(removePathsVlanBasedRouteTargetImports, fmt.Sprintf(state.getXPath()+"/vlan-based/route-target-v2/import%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVlanBasedRouteTargetImports)
+	var removePathsVlanBasedRouteTargetExports []string
 	for i := range state.VlanBasedRouteTargetExports {
 		stateKeys := [...]string{"rt-value"}
 		stateKeyValues := [...]string{state.VlanBasedRouteTargetExports[i].RouteTarget.ValueString()}
@@ -678,9 +681,10 @@ func (data *EVPNInstance) addDeletedItemsXML(ctx context.Context, state EVPNInst
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vlan-based/route-target-v2/export%v", predicates))
+			removePathsVlanBasedRouteTargetExports = append(removePathsVlanBasedRouteTargetExports, fmt.Sprintf(state.getXPath()+"/vlan-based/route-target-v2/export%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVlanBasedRouteTargetExports)
 	if !state.VlanBasedRouteTargetExportLegacy.IsNull() && data.VlanBasedRouteTargetExportLegacy.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/vlan-based/route-target/export/rt-value")
 	}
@@ -743,6 +747,7 @@ func (data *EVPNInstance) addDeletePathsXML(ctx context.Context, body string) st
 	if !data.VlanBasedIpLocalLearningDisable.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/vlan-based/ip/local-learning/disable")
 	}
+	removePathsVlanBasedRouteTargetImports := make([]string, 0, len(data.VlanBasedRouteTargetImports))
 	for i := range data.VlanBasedRouteTargetImports {
 		keys := [...]string{"rt-value"}
 		keyValues := [...]string{data.VlanBasedRouteTargetImports[i].RouteTarget.ValueString()}
@@ -751,8 +756,10 @@ func (data *EVPNInstance) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/vlan-based/route-target-v2/import%v", predicates))
+		removePathsVlanBasedRouteTargetImports = append(removePathsVlanBasedRouteTargetImports, fmt.Sprintf(data.getXPath()+"/vlan-based/route-target-v2/import%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVlanBasedRouteTargetImports)
+	removePathsVlanBasedRouteTargetExports := make([]string, 0, len(data.VlanBasedRouteTargetExports))
 	for i := range data.VlanBasedRouteTargetExports {
 		keys := [...]string{"rt-value"}
 		keyValues := [...]string{data.VlanBasedRouteTargetExports[i].RouteTarget.ValueString()}
@@ -761,8 +768,9 @@ func (data *EVPNInstance) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/vlan-based/route-target-v2/export%v", predicates))
+		removePathsVlanBasedRouteTargetExports = append(removePathsVlanBasedRouteTargetExports, fmt.Sprintf(data.getXPath()+"/vlan-based/route-target-v2/export%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVlanBasedRouteTargetExports)
 	if !data.VlanBasedRouteTargetExportLegacy.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/vlan-based/route-target/export/rt-value")
 	}

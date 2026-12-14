@@ -264,6 +264,7 @@ func (data *MonitorSessionData) fromBodyXML(ctx context.Context, res xmldot.Resu
 
 func (data *MonitorSession) addDeletedItemsXML(ctx context.Context, state MonitorSession, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsSourceInterface []string
 	for i := range state.SourceInterface {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.SourceInterface[i].Name.ValueString()}
@@ -288,15 +289,17 @@ func (data *MonitorSession) addDeletedItemsXML(ctx context.Context, state Monito
 			}
 			if found {
 				if !state.SourceInterface[i].Direction.IsNull() && data.SourceInterface[j].Direction.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/source/interface%v/direction", predicates))
+					removePathsSourceInterface = append(removePathsSourceInterface, fmt.Sprintf(state.getXPath()+"/source/interface%v/direction", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/source/interface%v", predicates))
+			removePathsSourceInterface = append(removePathsSourceInterface, fmt.Sprintf(state.getXPath()+"/source/interface%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSourceInterface)
+	var removePathsDestinationInterface []string
 	for i := range state.DestinationInterface {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.DestinationInterface[i].Name.ValueString()}
@@ -321,15 +324,16 @@ func (data *MonitorSession) addDeletedItemsXML(ctx context.Context, state Monito
 			}
 			if found {
 				if !state.DestinationInterface[i].Encapsulation.IsNull() && data.DestinationInterface[j].Encapsulation.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/destination/interface%v/encapsulation", predicates))
+					removePathsDestinationInterface = append(removePathsDestinationInterface, fmt.Sprintf(state.getXPath()+"/destination/interface%v/encapsulation", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/destination/interface%v", predicates))
+			removePathsDestinationInterface = append(removePathsDestinationInterface, fmt.Sprintf(state.getXPath()+"/destination/interface%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDestinationInterface)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -341,6 +345,7 @@ func (data *MonitorSession) addDeletedItemsXML(ctx context.Context, state Monito
 
 func (data *MonitorSession) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsSourceInterface := make([]string, 0, len(data.SourceInterface))
 	for i := range data.SourceInterface {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.SourceInterface[i].Name.ValueString()}
@@ -349,8 +354,10 @@ func (data *MonitorSession) addDeletePathsXML(ctx context.Context, body string) 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/source/interface%v", predicates))
+		removePathsSourceInterface = append(removePathsSourceInterface, fmt.Sprintf(data.getXPath()+"/source/interface%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSourceInterface)
+	removePathsDestinationInterface := make([]string, 0, len(data.DestinationInterface))
 	for i := range data.DestinationInterface {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.DestinationInterface[i].Name.ValueString()}
@@ -359,8 +366,9 @@ func (data *MonitorSession) addDeletePathsXML(ctx context.Context, body string) 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/destination/interface%v", predicates))
+		removePathsDestinationInterface = append(removePathsDestinationInterface, fmt.Sprintf(data.getXPath()+"/destination/interface%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDestinationInterface)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

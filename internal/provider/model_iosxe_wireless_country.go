@@ -166,6 +166,7 @@ func (data *WirelessCountryData) fromBodyXML(ctx context.Context, res xmldot.Res
 
 func (data *WirelessCountry) addDeletedItemsXML(ctx context.Context, state WirelessCountry, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsCountries []string
 	for i := range state.Countries {
 		stateKeys := [...]string{"country-code"}
 		stateKeyValues := [...]string{state.Countries[i].CountryCode.ValueString()}
@@ -193,9 +194,10 @@ func (data *WirelessCountry) addDeletedItemsXML(ctx context.Context, state Wirel
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/configured-country%v", predicates))
+			removePathsCountries = append(removePathsCountries, fmt.Sprintf(state.getXPath()+"/configured-country%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCountries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

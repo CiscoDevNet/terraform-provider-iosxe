@@ -183,6 +183,7 @@ func (data *WirelessAPFilterPriorityData) fromBodyXML(ctx context.Context, res x
 
 func (data *WirelessAPFilterPriority) addDeletedItemsXML(ctx context.Context, state WirelessAPFilterPriority, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsPriorities []string
 	for i := range state.Priorities {
 		stateKeys := [...]string{"priority"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Priorities[i].Priority.ValueInt64(), 10)}
@@ -207,15 +208,16 @@ func (data *WirelessAPFilterPriority) addDeletedItemsXML(ctx context.Context, st
 			}
 			if found {
 				if !state.Priorities[i].FilterName.IsNull() && data.Priorities[j].FilterName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ap-rule-priority-cfg-entry%v/filter-name", predicates))
+					removePathsPriorities = append(removePathsPriorities, fmt.Sprintf(state.getXPath()+"/ap-rule-priority-cfg-entry%v/filter-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ap-rule-priority-cfg-entry%v", predicates))
+			removePathsPriorities = append(removePathsPriorities, fmt.Sprintf(state.getXPath()+"/ap-rule-priority-cfg-entry%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPriorities)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -227,6 +229,7 @@ func (data *WirelessAPFilterPriority) addDeletedItemsXML(ctx context.Context, st
 
 func (data *WirelessAPFilterPriority) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsPriorities := make([]string, 0, len(data.Priorities))
 	for i := range data.Priorities {
 		keys := [...]string{"priority"}
 		keyValues := [...]string{strconv.FormatInt(data.Priorities[i].Priority.ValueInt64(), 10)}
@@ -235,8 +238,9 @@ func (data *WirelessAPFilterPriority) addDeletePathsXML(ctx context.Context, bod
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ap-rule-priority-cfg-entry%v", predicates))
+		removePathsPriorities = append(removePathsPriorities, fmt.Sprintf(data.getXPath()+"/ap-rule-priority-cfg-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPriorities)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

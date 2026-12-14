@@ -249,6 +249,7 @@ func (data *BridgeDomainData) fromBodyXML(ctx context.Context, res xmldot.Result
 
 func (data *BridgeDomain) addDeletedItemsXML(ctx context.Context, state BridgeDomain, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsMemberInterfaces []string
 	for i := range state.MemberInterfaces {
 		stateKeys := [...]string{"interface"}
 		stateKeyValues := [...]string{state.MemberInterfaces[i].Interface.ValueString()}
@@ -299,16 +300,17 @@ func (data *BridgeDomain) addDeletedItemsXML(ctx context.Context, state BridgeDo
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/member/member-interface%v/service-instance-list%v", predicates, cpredicates))
+						removePathsMemberInterfaces = append(removePathsMemberInterfaces, fmt.Sprintf(state.getXPath()+"/member/member-interface%v/service-instance-list%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/member/member-interface%v", predicates))
+			removePathsMemberInterfaces = append(removePathsMemberInterfaces, fmt.Sprintf(state.getXPath()+"/member/member-interface%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMemberInterfaces)
 	if !state.MemberVni.IsNull() && data.MemberVni.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/member/vni")
 	}
@@ -323,6 +325,7 @@ func (data *BridgeDomain) addDeletedItemsXML(ctx context.Context, state BridgeDo
 
 func (data *BridgeDomain) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsMemberInterfaces := make([]string, 0, len(data.MemberInterfaces))
 	for i := range data.MemberInterfaces {
 		keys := [...]string{"interface"}
 		keyValues := [...]string{data.MemberInterfaces[i].Interface.ValueString()}
@@ -331,8 +334,9 @@ func (data *BridgeDomain) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/member/member-interface%v", predicates))
+		removePathsMemberInterfaces = append(removePathsMemberInterfaces, fmt.Sprintf(data.getXPath()+"/member/member-interface%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMemberInterfaces)
 	if !data.MemberVni.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/member/vni")
 	}

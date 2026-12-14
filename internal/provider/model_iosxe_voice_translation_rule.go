@@ -213,6 +213,7 @@ func (data *VoiceTranslationRuleData) fromBodyXML(ctx context.Context, res xmldo
 
 func (data *VoiceTranslationRule) addDeletedItemsXML(ctx context.Context, state VoiceTranslationRule, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsRules []string
 	for i := range state.Rules {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Rules[i].RuleId.ValueInt64(), 10)}
@@ -237,18 +238,19 @@ func (data *VoiceTranslationRule) addDeletedItemsXML(ctx context.Context, state 
 			}
 			if found {
 				if !state.Rules[i].Reject.IsNull() && data.Rules[j].Reject.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/reject", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/reject", predicates))
 				}
 				if !state.Rules[i].MatchingReplacementPattern.IsNull() && data.Rules[j].MatchingReplacementPattern.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v/matching-replacement-pattern", predicates))
+					removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v/matching-replacement-pattern", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rule%v", predicates))
+			removePathsRules = append(removePathsRules, fmt.Sprintf(state.getXPath()+"/rule%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRules)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -260,6 +262,7 @@ func (data *VoiceTranslationRule) addDeletedItemsXML(ctx context.Context, state 
 
 func (data *VoiceTranslationRule) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsRules := make([]string, 0, len(data.Rules))
 	for i := range data.Rules {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.Rules[i].RuleId.ValueInt64(), 10)}
@@ -268,8 +271,9 @@ func (data *VoiceTranslationRule) addDeletePathsXML(ctx context.Context, body st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rule%v", predicates))
+		removePathsRules = append(removePathsRules, fmt.Sprintf(data.getXPath()+"/rule%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRules)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
