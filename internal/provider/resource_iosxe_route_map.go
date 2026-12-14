@@ -320,17 +320,17 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							MarkdownDescription: helpers.NewAttributeDescription("Specify prefix-list").String,
 							Optional:            true,
 						},
-						"set_ip_default_global_next_hop_address": schema.ListAttribute{
+						"set_ip_default_global_next_hop_address": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"set_ip_default_next_hop_address": schema.ListAttribute{
+						"set_ip_default_next_hop_address": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"set_ip_global_next_hop_address": schema.ListAttribute{
+						"set_ip_global_next_hop_address": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
@@ -801,6 +801,16 @@ func (r *RouteMapResource) Update(ctx context.Context, req resource.UpdateReques
 		if err := helpers.EditConfig(ctx, device.NetconfClient, body, device.AutoCommit); err != nil {
 			resp.Diagnostics.AddError("Client Error", err.Error())
 			return
+		}
+
+		// IOS-XE appends the values added to an ordered-by user leaf-list and keeps the others where
+		// they are, so values that are out of place are moved with yang:insert now that all are on the device.
+		leafListMoves := plan.reorderLeafListsXML(ctx, state)
+		for _, edit := range leafListMoves {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, edit, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
 		}
 	}
 

@@ -159,12 +159,17 @@ attributes:
         tf_name: set_ip_address
         example: PFL1
       - yang_name: set/ip/default/global/next-hop/address
+        type: StringSet
         example: 1.2.3.4
       - yang_name: set/ip/default/next-hop/address
+        type: StringSet
         example: 1.2.3.4
       - yang_name: set/ip/global/next-hop/address
+        type: StringSet
         example: 1.2.3.4
-      - yang_name: set/ip/next-hop/address
+      - yang_name: set/ip/next-hop/address-ordered
+        tf_name: set_ip_next_hop_address
+        ordered: true
         example: 1.2.3.4
       - yang_name: set/ip/next-hop/self
         exclude_test: true

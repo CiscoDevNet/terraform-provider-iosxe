@@ -90,9 +90,9 @@ type RouteMapEntries struct {
 	SetGlobal                              types.Bool                          `tfsdk:"set_global"`
 	SetInterfaces                          types.List                          `tfsdk:"set_interfaces"`
 	SetIpAddress                           types.String                        `tfsdk:"set_ip_address"`
-	SetIpDefaultGlobalNextHopAddress       types.List                          `tfsdk:"set_ip_default_global_next_hop_address"`
-	SetIpDefaultNextHopAddress             types.List                          `tfsdk:"set_ip_default_next_hop_address"`
-	SetIpGlobalNextHopAddress              types.List                          `tfsdk:"set_ip_global_next_hop_address"`
+	SetIpDefaultGlobalNextHopAddress       types.Set                           `tfsdk:"set_ip_default_global_next_hop_address"`
+	SetIpDefaultNextHopAddress             types.Set                           `tfsdk:"set_ip_default_next_hop_address"`
+	SetIpGlobalNextHopAddress              types.Set                           `tfsdk:"set_ip_global_next_hop_address"`
 	SetIpNextHopAddress                    types.List                          `tfsdk:"set_ip_next_hop_address"`
 	SetIpNextHopSelf                       types.Bool                          `tfsdk:"set_ip_next_hop_self"`
 	SetIpNextHopUnchanged                  types.Bool                          `tfsdk:"set_ip_next_hop_unchanged"`
@@ -203,9 +203,9 @@ type RouteMapEntriesData struct {
 	SetGlobal                              types.Bool                              `tfsdk:"set_global"`
 	SetInterfaces                          types.List                              `tfsdk:"set_interfaces"`
 	SetIpAddress                           types.String                            `tfsdk:"set_ip_address"`
-	SetIpDefaultGlobalNextHopAddress       types.List                              `tfsdk:"set_ip_default_global_next_hop_address"`
-	SetIpDefaultNextHopAddress             types.List                              `tfsdk:"set_ip_default_next_hop_address"`
-	SetIpGlobalNextHopAddress              types.List                              `tfsdk:"set_ip_global_next_hop_address"`
+	SetIpDefaultGlobalNextHopAddress       types.Set                               `tfsdk:"set_ip_default_global_next_hop_address"`
+	SetIpDefaultNextHopAddress             types.Set                               `tfsdk:"set_ip_default_next_hop_address"`
+	SetIpGlobalNextHopAddress              types.Set                               `tfsdk:"set_ip_global_next_hop_address"`
 	SetIpNextHopAddress                    types.List                              `tfsdk:"set_ip_next_hop_address"`
 	SetIpNextHopSelf                       types.Bool                              `tfsdk:"set_ip_next_hop_self"`
 	SetIpNextHopUnchanged                  types.Bool                              `tfsdk:"set_ip_next_hop_unchanged"`
@@ -622,7 +622,7 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 				var values []string
 				item.SetIpNextHopAddress.ElementsAs(ctx, &values, false)
 				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "set/ip/next-hop/address", v)
+					cBody = helpers.AppendFromXPath(cBody, "set/ip/next-hop/address-ordered", v)
 				}
 			}
 			if !item.SetIpNextHopSelf.IsNull() && !item.SetIpNextHopSelf.IsUnknown() {
@@ -1176,21 +1176,21 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 			data.Entries[i].SetIpAddress = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "set/ip/default/global/next-hop/address"); value.Exists() && !data.Entries[i].SetIpDefaultGlobalNextHopAddress.IsNull() {
-			data.Entries[i].SetIpDefaultGlobalNextHopAddress = helpers.GetStringListXML(value.Array())
+			data.Entries[i].SetIpDefaultGlobalNextHopAddress = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].SetIpDefaultGlobalNextHopAddress = types.ListNull(types.StringType)
+			data.Entries[i].SetIpDefaultGlobalNextHopAddress = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "set/ip/default/next-hop/address"); value.Exists() && !data.Entries[i].SetIpDefaultNextHopAddress.IsNull() {
-			data.Entries[i].SetIpDefaultNextHopAddress = helpers.GetStringListXML(value.Array())
+			data.Entries[i].SetIpDefaultNextHopAddress = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].SetIpDefaultNextHopAddress = types.ListNull(types.StringType)
+			data.Entries[i].SetIpDefaultNextHopAddress = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "set/ip/global/next-hop/address"); value.Exists() && !data.Entries[i].SetIpGlobalNextHopAddress.IsNull() {
-			data.Entries[i].SetIpGlobalNextHopAddress = helpers.GetStringListXML(value.Array())
+			data.Entries[i].SetIpGlobalNextHopAddress = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].SetIpGlobalNextHopAddress = types.ListNull(types.StringType)
+			data.Entries[i].SetIpGlobalNextHopAddress = types.SetNull(types.StringType)
 		}
-		if value := helpers.GetFromXPath(r, "set/ip/next-hop/address"); value.Exists() && !data.Entries[i].SetIpNextHopAddress.IsNull() {
+		if value := helpers.GetFromXPath(r, "set/ip/next-hop/address-ordered"); value.Exists() && !data.Entries[i].SetIpNextHopAddress.IsNull() {
 			data.Entries[i].SetIpNextHopAddress = helpers.GetStringListXML(value.Array())
 		} else {
 			data.Entries[i].SetIpNextHopAddress = types.ListNull(types.StringType)
@@ -1718,21 +1718,21 @@ func (data *RouteMap) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.SetIpAddress = types.StringValue(cValue.String())
 			}
 			if cValue := helpers.GetFromXPath(v, "set/ip/default/global/next-hop/address"); cValue.Exists() {
-				item.SetIpDefaultGlobalNextHopAddress = helpers.GetStringListXML(cValue.Array())
+				item.SetIpDefaultGlobalNextHopAddress = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.SetIpDefaultGlobalNextHopAddress = types.ListNull(types.StringType)
+				item.SetIpDefaultGlobalNextHopAddress = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/ip/default/next-hop/address"); cValue.Exists() {
-				item.SetIpDefaultNextHopAddress = helpers.GetStringListXML(cValue.Array())
+				item.SetIpDefaultNextHopAddress = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.SetIpDefaultNextHopAddress = types.ListNull(types.StringType)
+				item.SetIpDefaultNextHopAddress = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/ip/global/next-hop/address"); cValue.Exists() {
-				item.SetIpGlobalNextHopAddress = helpers.GetStringListXML(cValue.Array())
+				item.SetIpGlobalNextHopAddress = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.SetIpGlobalNextHopAddress = types.ListNull(types.StringType)
+				item.SetIpGlobalNextHopAddress = types.SetNull(types.StringType)
 			}
-			if cValue := helpers.GetFromXPath(v, "set/ip/next-hop/address"); cValue.Exists() {
+			if cValue := helpers.GetFromXPath(v, "set/ip/next-hop/address-ordered"); cValue.Exists() {
 				item.SetIpNextHopAddress = helpers.GetStringListXML(cValue.Array())
 			} else {
 				item.SetIpNextHopAddress = types.ListNull(types.StringType)
@@ -2159,21 +2159,21 @@ func (data *RouteMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.SetIpAddress = types.StringValue(cValue.String())
 			}
 			if cValue := helpers.GetFromXPath(v, "set/ip/default/global/next-hop/address"); cValue.Exists() {
-				item.SetIpDefaultGlobalNextHopAddress = helpers.GetStringListXML(cValue.Array())
+				item.SetIpDefaultGlobalNextHopAddress = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.SetIpDefaultGlobalNextHopAddress = types.ListNull(types.StringType)
+				item.SetIpDefaultGlobalNextHopAddress = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/ip/default/next-hop/address"); cValue.Exists() {
-				item.SetIpDefaultNextHopAddress = helpers.GetStringListXML(cValue.Array())
+				item.SetIpDefaultNextHopAddress = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.SetIpDefaultNextHopAddress = types.ListNull(types.StringType)
+				item.SetIpDefaultNextHopAddress = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/ip/global/next-hop/address"); cValue.Exists() {
-				item.SetIpGlobalNextHopAddress = helpers.GetStringListXML(cValue.Array())
+				item.SetIpGlobalNextHopAddress = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.SetIpGlobalNextHopAddress = types.ListNull(types.StringType)
+				item.SetIpGlobalNextHopAddress = types.SetNull(types.StringType)
 			}
-			if cValue := helpers.GetFromXPath(v, "set/ip/next-hop/address"); cValue.Exists() {
+			if cValue := helpers.GetFromXPath(v, "set/ip/next-hop/address-ordered"); cValue.Exists() {
 				item.SetIpNextHopAddress = helpers.GetStringListXML(cValue.Array())
 			} else {
 				item.SetIpNextHopAddress = types.ListNull(types.StringType)
@@ -2734,7 +2734,7 @@ func (data *RouteMap) addDeletedItemsXML(ctx context.Context, state RouteMap, bo
 						var values []string
 						state.Entries[i].SetIpNextHopAddress.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/ip/next-hop/address[.=%v]", predicates, v))
+							removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/ip/next-hop/address-ordered[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -2749,7 +2749,7 @@ func (data *RouteMap) addDeletedItemsXML(ctx context.Context, state RouteMap, bo
 								}
 							}
 							if !found {
-								removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/ip/next-hop/address[.=%v]", predicates, v))
+								removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/ip/next-hop/address-ordered[.=%v]", predicates, v))
 							}
 						}
 					}
@@ -3443,6 +3443,48 @@ func (data *RouteMap) addDeletePathsXML(ctx context.Context, body string) string
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
+}
+
+// reorderLeafListsXML returns the edits that have to be sent, one by one and after the normal
+// update, so that the device order of the ordered-by user leaf-lists in list entries follows
+// the plan, or nothing if no value has to move. IOS-XE keeps the values of such a leaf-list
+// where they are and appends the added ones, so out-of-place values are moved with yang:insert
+// once the normal update has added them. No value is deleted to move it. There is one edit per
+// list entry.
+func (data *RouteMap) reorderLeafListsXML(ctx context.Context, state RouteMap) []string {
+	var edits []string
+	{
+		keys := [...]string{"seq_no"}
+		keyValues := func(item RouteMapEntries) []string {
+			return []string{strconv.FormatInt(item.Seq.ValueInt64(), 10)}
+		}
+		entryKey := func(item RouteMapEntries) string {
+			return helpers.CompositeKey(keyValues(item)...)
+		}
+		values := func(item RouteMapEntries) []string {
+			var v []string
+			item.SetIpNextHopAddress.ElementsAs(ctx, &v, false)
+			return v
+		}
+		current := make(map[string][]string, len(state.Entries))
+		for _, item := range state.Entries {
+			current[entryKey(item)] = values(item)
+		}
+		for _, item := range data.Entries {
+			onDevice, ok := current[entryKey(item)]
+			planned := values(item)
+			if !ok || !helpers.LeafListNeedsMove(planned, onDevice) {
+				continue
+			}
+			kv := keyValues(item)
+			predicates := ""
+			for i := range keys {
+				predicates += fmt.Sprintf("[%s='%s']", keys[i], kv[i])
+			}
+			edits = append(edits, helpers.LeafListMoveXML(data.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq"+predicates+"/set/ip/next-hop/address-ordered", planned))
+		}
+	}
+	return edits
 }
 
 // End of section. //template:end addDeletePathsXML

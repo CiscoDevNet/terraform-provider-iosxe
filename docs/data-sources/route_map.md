@@ -107,9 +107,9 @@ Read-Only:
 - `set_global` (Boolean)
 - `set_interfaces` (List of String) Interface specific information
 - `set_ip_address` (String) Specify prefix-list
-- `set_ip_default_global_next_hop_address` (List of String)
-- `set_ip_default_next_hop_address` (List of String)
-- `set_ip_global_next_hop_address` (List of String)
+- `set_ip_default_global_next_hop_address` (Set of String)
+- `set_ip_default_next_hop_address` (Set of String)
+- `set_ip_global_next_hop_address` (Set of String)
 - `set_ip_next_hop_address` (List of String) IP address of next hop
 - `set_ip_next_hop_self` (Boolean) Use self address (for BGP only)
 - `set_ip_next_hop_unchanged` (Boolean) Propagate next hop unchanged
