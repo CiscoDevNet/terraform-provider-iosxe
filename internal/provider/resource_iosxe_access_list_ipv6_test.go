@@ -24,6 +24,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -34,11 +35,16 @@ import (
 
 func TestAccIosxeAccessListIPv6(t *testing.T) {
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_access_list_ipv6.test", "name", "V6ACL1"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_access_list_ipv6.test", "entries.0.sequence", "10"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_access_list_ipv6.test", "entries.0.ace_rule_action", "permit"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_access_list_ipv6.test", "entries.0.ace_rule_protocol", "tcp"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_access_list_ipv6.test", "entries.0.source_any", "true"))
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_access_list_ipv6.test", "entries.0.source_address", "2001:DB8::"))
+	importNormalizedChecks["entries.0.source_address"] = normalizedCheck{"2001:DB8::", helpers.NormalizeIPv6Address}
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_access_list_ipv6.test", "entries.0.source_wildcard_bits", "::FFFF:FFFF:FFFF:FFFF"))
+	importNormalizedChecks["entries.0.source_wildcard_bits"] = normalizedCheck{"::FFFF:FFFF:FFFF:FFFF", helpers.NormalizeIPv6Address}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_access_list_ipv6.test", "entries.0.destination_any", "true"))
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
@@ -56,7 +62,8 @@ func TestAccIosxeAccessListIPv6(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeAccessListIPv6ImportStateIdFunc("iosxe_access_list_ipv6.test"),
-				ImportStateVerifyIgnore: []string{"entries.0.ack", "entries.0.fin", "entries.0.psh", "entries.0.rst", "entries.0.syn", "entries.0.urg", "entries.0.established", "entries.0.fragments", "entries.0.log", "entries.0.log_input"},
+				ImportStateVerifyIgnore: []string{"entries.0.source_any", "entries.0.source_address", "entries.0.source_wildcard_bits", "entries.0.ack", "entries.0.fin", "entries.0.psh", "entries.0.rst", "entries.0.syn", "entries.0.urg", "entries.0.established", "entries.0.fragments", "entries.0.log", "entries.0.log_input"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_access_list_ipv6", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},
@@ -101,7 +108,8 @@ func testAccIosxeAccessListIPv6Config_all() string {
 	config += `		sequence = 10` + "\n"
 	config += `		ace_rule_action = "permit"` + "\n"
 	config += `		ace_rule_protocol = "tcp"` + "\n"
-	config += `		source_any = true` + "\n"
+	config += `		source_address = "2001:DB8::"` + "\n"
+	config += `		source_wildcard_bits = "::FFFF:FFFF:FFFF:FFFF"` + "\n"
 	config += `		destination_any = true` + "\n"
 	config += `	}]` + "\n"
 	config += `}` + "\n"

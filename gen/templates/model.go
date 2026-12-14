@@ -22,6 +22,7 @@ package provider
 
 // Section below is generated&owned by "gen/generator.go". //template:begin imports
 import (
+	"sort"
 	"context"
 	"fmt"
 	"net/url"
@@ -34,6 +35,7 @@ import (
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/netascode/go-netconf"
 	"github.com/netascode/xmldot"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 )
 
 // End of section. //template:end imports
@@ -210,7 +212,7 @@ type {{$name}}{{$cname}}{{$ccname}}{{toGoName .TfName}}Data struct {
 
 func (data {{camelCase .Name}}) getPath() string {
 {{- if hasId .Attributes}}
-	return fmt.Sprintf("{{toRestconfPath .Path}}"{{range .Attributes}}{{if or .Id .Reference}}, url.QueryEscape(fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}())){{end}}{{end}})
+	return fmt.Sprintf("{{toRestconfPath .Path}}"{{range .Attributes}}{{if or .Id .Reference}}, url.QueryEscape({{if .Normalize}}{{normalizer .Normalize}}(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}){{end}}{{end}})
 {{- else}}
 	return "{{toRestconfPath .Path}}"
 {{- end}}
@@ -218,7 +220,7 @@ func (data {{camelCase .Name}}) getPath() string {
 
 func (data {{camelCase .Name}}Data) getPath() string {
 {{- if hasId .Attributes}}
-	return fmt.Sprintf("{{toRestconfPath .Path}}"{{range .Attributes}}{{if or .Id .Reference}}, url.QueryEscape(fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}())){{end}}{{end}})
+	return fmt.Sprintf("{{toRestconfPath .Path}}"{{range .Attributes}}{{if or .Id .Reference}}, url.QueryEscape({{if .Normalize}}{{normalizer .Normalize}}(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}){{end}}{{end}})
 {{- else}}
 	return "{{toRestconfPath .Path}}"
 {{- end}}
@@ -228,7 +230,7 @@ func (data {{camelCase .Name}}Data) getPath() string {
 func (data {{camelCase .Name}}) getXPath() string {
 	path := "{{.Path}}"
 {{- if hasId .Attributes}}
-	path = fmt.Sprintf(path{{range .Attributes}}{{if or .Id .Reference}}, fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}{{end}})
+	path = fmt.Sprintf(path{{range .Attributes}}{{if or .Id .Reference}}, {{if .Normalize}}{{normalizer .Normalize}}(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}{{end}}{{end}})
 {{- end}}
 	return path
 }
@@ -236,7 +238,7 @@ func (data {{camelCase .Name}}) getXPath() string {
 func (data {{camelCase .Name}}Data) getXPath() string {
 	path := "{{.Path}}"
 {{- if hasId .Attributes}}
-	path = fmt.Sprintf(path{{range .Attributes}}{{if or .Id .Reference}}, fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}{{end}})
+	path = fmt.Sprintf(path{{range .Attributes}}{{if or .Id .Reference}}, {{if .Normalize}}{{normalizer .Normalize}}(data.{{toGoName .TfName}}.ValueString()){{else}}fmt.Sprintf("%v", data.{{toGoName .TfName}}.Value{{.Type}}()){{end}}{{end}}{{end}})
 {{- end}}
 	return path
 }
@@ -300,6 +302,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 	{{- else if or (eq .Type "List") (eq .Type "Set")}}
 	{{- $listGoName := toGoName .TfName }}
 	if len(data.{{toGoName .TfName}}) > 0 {
+		{{$listGoName}}Fragments := make([]string, 0, len(data.{{toGoName .TfName}}))
 		for _, item := range data.{{toGoName .TfName}} {
 			{{- if hasSensitiveAttr .Attributes}}
 			var configItem {{$name}}{{$listGoName}}
@@ -354,6 +357,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 			{{- else if or (eq .Type "List") (eq .Type "Set")}}
 			{{- $clistGoName := toGoName .TfName }}
 			if len(item.{{toGoName .TfName}}) > 0 {
+				{{$clistGoName}}Fragments := make([]string, 0, len(item.{{toGoName .TfName}}))
 				for _, citem := range item.{{toGoName .TfName}} {
 					{{- if hasSensitiveAttr .Attributes}}
 					var cConfigItem {{$name}}{{$listGoName}}{{$clistGoName}}
@@ -368,7 +372,9 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 					ccBody := netconf.Body{}
 					{{- range (xpathAttributes .Attributes)}}
 					{{- if or (eq .Type "List") (eq .Type "Set")}}
+					{{- $ccclistGoName := toGoName .TfName }}
 					if len(citem.{{toGoName .TfName}}) > 0 {
+						{{$ccclistGoName}}Fragments := make([]string, 0, len(citem.{{toGoName .TfName}}))
 						for _, ccitem := range citem.{{toGoName .TfName}} {
 							cccBody := netconf.Body{}
 							{{- range (xpathAttributes .Attributes)}}
@@ -394,8 +400,9 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 								{{- end}}
 							}
 							{{- end}}
-							ccBody = helpers.SetRawFromXPath(ccBody, "{{.XPath}}", cccBody.Res())
+							{{$ccclistGoName}}Fragments = append({{$ccclistGoName}}Fragments, cccBody.Res())
 						}
+						ccBody = helpers.SetRawFromXPathMulti(ccBody, "{{.XPath}}", {{$ccclistGoName}}Fragments)
 					}
 					{{- else}}
 					if !citem.{{toGoName .TfName}}.IsNull() && !citem.{{toGoName .TfName}}.IsUnknown() {
@@ -437,13 +444,15 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 					}
 					{{- end}}
 					{{- end}}
-					cBody = helpers.SetRawFromXPath(cBody, "{{.XPath}}", ccBody.Res())
+					{{$clistGoName}}Fragments = append({{$clistGoName}}Fragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "{{.XPath}}", {{$clistGoName}}Fragments)
 			}
 			{{- end}}
 			{{- end}}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/{{.XPath}}", cBody.Res())
+			{{$listGoName}}Fragments = append({{$listGoName}}Fragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/{{.XPath}}", {{$listGoName}}Fragments)
 	}
 	{{- end}}
 	{{- end}}
@@ -488,7 +497,14 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 	}
 	{{- else if eq .Type "String"}}
 	if value := helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"); value.Exists() && !data.{{toGoName .TfName}}.IsNull() {
+		{{- if .Normalize}}
+		// Keep the configured form if the device returns the same value in another form (for example another case)
+		if {{normalizer .Normalize}}(value.String()) != {{normalizer .Normalize}}(data.{{toGoName .TfName}}.ValueString()) {
+			data.{{toGoName .TfName}} = types.StringValue(value.String())
+		}
+		{{- else}}
 		data.{{toGoName .TfName}} = types.StringValue(value.String())
+		{{- end}}
 	} else {
 		data.{{toGoName .TfName}} = types.StringNull()
 	}
@@ -519,29 +535,25 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 	{{- else if or (eq .Type "List") (eq .Type "Set")}}
 	{{- $list := (toGoName .TfName)}}
 	{{- if not (hasWriteOnlyId .Attributes)}}
+	{{$list}}Keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
+	{{- if hasNormalizeId .Attributes}}
+	// Keys with a normalize option match when they are the same value in another form (for example another case)
+	{{$list}}KeyNormalize := [...]func(string) string{ {{range .Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
+	{{$list}}Items := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"), {{$list}}Keys[:], {{$list}}KeyNormalize[:])
+	{{- else}}
+	{{$list}}Items := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"), {{$list}}Keys[:])
+	{{- end}}
+	{{- if .Ordered}}
+	// The list is ordered-by user: follow the device order, so that a change of order shows in the plan
+	helpers.SortByDeviceOrder(data.{{$list}}, {{camelCase $.Name}}{{$list}}.orderKey, helpers.ListKeyOrderXML(helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}"), {{$list}}Keys[:], {{if hasNormalizeId .Attributes}}{{$list}}KeyNormalize[:]{{else}}nil{{end}}))
+	{{- end}}
 	for i := range data.{{$list}} {
-		keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
-		keyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data" + data.getXPath() + "/{{.XPath}}").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		{{$list}}KeyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+		{{- if hasNormalizeId .Attributes}}
+		r := {{$list}}Items[helpers.NormalizedCompositeKey({{$list}}KeyNormalize[:], {{$list}}KeyValues[:]...)]
+		{{- else}}
+		r := {{$list}}Items[helpers.CompositeKey({{$list}}KeyValues[:]...)]
+		{{- end}}
 
 		{{- range (xpathAttributes .Attributes)}}
 		{{- if not .WriteOnly}}
@@ -575,7 +587,14 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 		}
 		{{- else if eq .Type "String"}}
 		if value := helpers.GetFromXPath(r, "{{.XPath}}"); value.Exists() && !data.{{$list}}[i].{{toGoName .TfName}}.IsNull() {
+			{{- if .Normalize}}
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if {{normalizer .Normalize}}(value.String()) != {{normalizer .Normalize}}(data.{{$list}}[i].{{toGoName .TfName}}.ValueString()) {
+				data.{{$list}}[i].{{toGoName .TfName}} = types.StringValue(value.String())
+			}
+			{{- else}}
 			data.{{$list}}[i].{{toGoName .TfName}} = types.StringValue(value.String())
+			{{- end}}
 		} else {
 			data.{{$list}}[i].{{toGoName .TfName}} = types.StringNull()
 		}
@@ -606,29 +625,21 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 		{{- else if or (eq .Type "List") (eq .Type "Set")}}
 		{{- $clist := (toGoName .TfName)}}
 		{{- if not (hasWriteOnlyId .Attributes)}}
+		{{$clist}}Keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
+		{{- if hasNormalizeId .Attributes}}
+		// Keys with a normalize option match when they are the same value in another form (for example another case)
+		{{$clist}}KeyNormalize := [...]func(string) string{ {{range .Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
+		{{$clist}}Items := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(r, "{{.XPath}}"), {{$clist}}Keys[:], {{$clist}}KeyNormalize[:])
+		{{- else}}
+		{{$clist}}Items := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "{{.XPath}}"), {{$clist}}Keys[:])
+		{{- end}}
 		for ci := range data.{{$list}}[i].{{$clist}} {
-			keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
-			keyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "{{.XPath}}").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			{{$clist}}KeyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+			{{- if hasNormalizeId .Attributes}}
+			cr := {{$clist}}Items[helpers.NormalizedCompositeKey({{$clist}}KeyNormalize[:], {{$clist}}KeyValues[:]...)]
+			{{- else}}
+			cr := {{$clist}}Items[helpers.CompositeKey({{$clist}}KeyValues[:]...)]
+			{{- end}}
 
 			{{- range (xpathAttributes .Attributes)}}
 			{{- if not .WriteOnly}}
@@ -662,7 +673,14 @@ func (data *{{camelCase .Name}}) updateFromBodyXML(ctx context.Context, res xmld
 			}
 			{{- else if eq .Type "String"}}
 			if value := helpers.GetFromXPath(cr, "{{.XPath}}"); value.Exists() && !data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.IsNull() {
+				{{- if .Normalize}}
+				// Keep the configured form if the device returns the same value in another form (for example another case)
+				if {{normalizer .Normalize}}(value.String()) != {{normalizer .Normalize}}(data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ValueString()) {
+					data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}} = types.StringValue(value.String())
+				}
+				{{- else}}
 				data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}} = types.StringValue(value.String())
+				{{- end}}
 			} else {
 				data.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}} = types.StringNull()
 			}
@@ -1099,11 +1117,12 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 	{{- range (xpathAttributes (reverseAttributes .Attributes))}}
 	{{- if or (eq .Type "StringList") (eq .Type "Int64List") (eq .Type "StringSet") (eq .Type "Int64Set")}}
 	if !state.{{toGoName .TfName}}.IsNull() {
+		var removePaths []string
 		if data.{{toGoName .TfName}}.IsNull() {
 			var values []string
 			state.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{.XPath}}[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/{{.XPath}}[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []{{ if or (eq .Type "StringList") (eq .Type "StringSet") }}string{{else}}int{{end}}
@@ -1118,10 +1137,11 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{.XPath}}[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/{{.XPath}}[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	{{- else if and (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
 	if !state.{{toGoName .TfName}}.IsNull() && data.{{toGoName .TfName}}.IsNull() {
@@ -1129,8 +1149,9 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 	}
 	{{- else if or (eq .Type "List") (eq .Type "Set")}}
 	{{- $xpath := .XPath}}
+	{{- $list := (toGoName .TfName)}}
+	var removePaths{{$list}} []string
 	for i := range state.{{toGoName .TfName}} {
-		{{- $list := (toGoName .TfName)}}
 		stateKeys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
 		stateKeyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(state.{{$list}}[i].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(state.{{$list}}[i].{{toGoName .TfName}}.ValueBool()), {{else}}state.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
 		predicates := ""
@@ -1168,7 +1189,7 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 						var values []string
 						state.{{$list}}[i].{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{.XPath}}[.=%v]", predicates, v))
+							removePaths{{$list}} = append(removePaths{{$list}}, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{.XPath}}[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []{{ if or (eq .Type "StringList") (eq .Type "StringSet") }}string{{else}}int{{end}}
@@ -1183,14 +1204,14 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{.XPath}}[.=%v]", predicates, v))
+								removePaths{{$list}} = append(removePaths{{$list}}, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{.XPath}}[.=%v]", predicates, v))
 							}
 						}
 					}
 				}
 				{{- else if and (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
 				if !state.{{$list}}[i].{{toGoName .TfName}}.IsNull() && data.{{$list}}[j].{{toGoName .TfName}}.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{getDeletePath .}}", predicates))
+					removePaths{{$list}} = append(removePaths{{$list}}, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{getDeletePath .}}", predicates))
 				}
 				{{- else if or (eq .Type "List") (eq .Type "Set")}}
 				{{- $cXpath := .XPath}}
@@ -1233,7 +1254,7 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 									var values []string
 									state.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
 									for _, v := range values {
-										b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{$cXpath}}%v/{{.XPath}}[.=%v]", predicates, cpredicates, v))
+										removePaths{{$list}} = append(removePaths{{$list}}, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{$cXpath}}%v/{{.XPath}}[.=%v]", predicates, cpredicates, v))
 									}
 								} else {
 									var dataValues, stateValues []{{ if or (eq .Type "StringList") (eq .Type "StringSet") }}string{{else}}int{{end}}
@@ -1248,14 +1269,14 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 											}
 										}
 										if !found {
-											b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{$cXpath}}%v/{{.XPath}}[.=%v]", predicates, cpredicates, v))
+											removePaths{{$list}} = append(removePaths{{$list}}, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{$cXpath}}%v/{{.XPath}}[.=%v]", predicates, cpredicates, v))
 										}
 									}
 								}
 							}
 							{{- else if and (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
 							if !state.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.IsNull() && data.{{$list}}[j].{{$clist}}[cj].{{toGoName .TfName}}.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{$cXpath}}%v/{{getDeletePath .}}", predicates, cpredicates))
+								removePaths{{$list}} = append(removePaths{{$list}}, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{$cXpath}}%v/{{getDeletePath .}}", predicates, cpredicates))
 							}
 							{{- end}}
 							{{- end}}
@@ -1263,7 +1284,7 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{.XPath}}%v", predicates, cpredicates))
+						removePaths{{$list}} = append(removePaths{{$list}}, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{.XPath}}%v", predicates, cpredicates))
 					}
 				}
 				{{- end}}
@@ -1272,9 +1293,10 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{.XPath}}%v", predicates))
+			removePaths{{$list}} = append(removePaths{{$list}}, fmt.Sprintf(state.getXPath()+"/{{.XPath}}%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePaths{{$list}})
 	{{- end}}
 	{{- end}}
 
@@ -1295,23 +1317,28 @@ func (data *{{camelCase .Name}}) addDeletePathsXML(ctx context.Context, body str
 	if !data.{{toGoName .TfName}}.IsNull() {
 		var values []string
 		data.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/{{.XPath}}[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/{{.XPath}}[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	{{- else if and (or (eq .Type "Int64List") (eq .Type "Int64Set")) (not .NoDelete)}}
 	if !data.{{toGoName .TfName}}.IsNull() {
 		var values []int64
 		data.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/{{.XPath}}[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/{{.XPath}}[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	{{- else if and (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
 	if !data.{{toGoName .TfName}}.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/{{getDeletePath .}}")
 	}
 	{{- else if and (or (eq .Type "List") (eq .Type "Set")) (not .NoDelete)}}
+	removePaths{{toGoName .TfName}} := make([]string, 0, len(data.{{toGoName .TfName}}))
 	for i := range data.{{toGoName .TfName}} {
 		{{- $list := (toGoName .TfName)}}
 		keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
@@ -1321,13 +1348,149 @@ func (data *{{camelCase .Name}}) addDeletePathsXML(ctx context.Context, body str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/{{getDeletePath .}}%v", predicates))
+		removePaths{{toGoName .TfName}} = append(removePaths{{toGoName .TfName}}, fmt.Sprintf(data.getXPath()+"/{{getDeletePath .}}%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePaths{{toGoName .TfName}})
 	{{- end}}
 	{{- end}}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
 }
+
+{{- if len .BuiltinObjects}}
+
+// addBuiltinDeletePathsXML is addDeletePathsXML for the device's built-in objects, which cannot be
+// deleted: it skips attributes marked builtin_keep so destroying one never disables it.
+func (data *{{camelCase .Name}}) addBuiltinDeletePathsXML(ctx context.Context, body string) string {
+	b := netconf.NewBody(body)
+	{{- range (xpathAttributes (reverseAttributes .Attributes))}}
+	{{- if and (or (eq .Type "StringList") (eq .Type "StringSet")) (not .NoDelete) (not .BuiltinKeep)}}
+	if !data.{{toGoName .TfName}}.IsNull() {
+		var values []string
+		data.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
+		for _, v := range values {
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/{{.XPath}}[.=%v]", v))
+		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
+	}
+	{{- else if and (or (eq .Type "Int64List") (eq .Type "Int64Set")) (not .NoDelete) (not .BuiltinKeep)}}
+	if !data.{{toGoName .TfName}}.IsNull() {
+		var values []int64
+		data.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
+		for _, v := range values {
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/{{.XPath}}[.=%v]", v))
+		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
+	}
+	{{- else if and (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete) (not .BuiltinKeep)}}
+	if !data.{{toGoName .TfName}}.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/{{getDeletePath .}}")
+	}
+	{{- else if and (or (eq .Type "List") (eq .Type "Set")) (not .NoDelete) (not .BuiltinKeep)}}
+	removePaths{{toGoName .TfName}} := make([]string, 0, len(data.{{toGoName .TfName}}))
+	for i := range data.{{toGoName .TfName}} {
+		{{- $list := (toGoName .TfName)}}
+		keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
+		keyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(data.{{$list}}[i].{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(data.{{$list}}[i].{{toGoName .TfName}}.ValueBool()), {{else}}data.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+		predicates := ""
+		for i := range keys {
+			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+		}
+
+		removePaths{{toGoName .TfName}} = append(removePaths{{toGoName .TfName}}, fmt.Sprintf(data.getXPath()+"/{{getDeletePath .}}%v", predicates))
+	}
+	b = helpers.RemoveFromXPathMulti(b, removePaths{{toGoName .TfName}})
+	{{- end}}
+	{{- end}}
+
+	b = helpers.CleanupRedundantRemoveOperations(b)
+	return b.Res()
+}
+{{- end}}
+
+{{- if hasOrdered .Attributes}}
+{{- $name := camelCase .Name}}
+{{- range .Attributes}}
+{{- if .Ordered}}
+{{- $list := toGoName .TfName}}
+
+// orderKey returns the key of an entry of {{.TfName}}, a list that is ordered-by user on the device.
+func (item {{$name}}{{$list}}) orderKey() string {
+	values := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(item.{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(item.{{toGoName .TfName}}.ValueBool()), {{else}}item.{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+	{{- if hasNormalizeId .Attributes}}
+	normalize := [...]func(string) string{ {{range .Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
+	return helpers.NormalizedCompositeKey(normalize[:], values[:]...)
+	{{- else}}
+	return helpers.CompositeKey(values[:]...)
+	{{- end}}
+}
+{{- end}}
+{{- end}}
+
+// reorderEditsXML returns the edits that have to be sent, one by one and in order, before the
+// normal update so that the device order of the ordered-by user lists follows the plan, or
+// nothing if no entry has to move. IOS-XE only moves an entry when it is deleted and then
+// re-added in a separate edit: these edits delete the entries the normal update then re-adds
+// in plan order, preceded, if the new first entry of a list has to be on the device first so
+// that the list is never left empty, by an edit that adds it.
+func (data *{{$name}}) reorderEditsXML(ctx context.Context, state {{$name}}, config {{$name}}) []string {
+	first := *data
+	{{- range .Attributes}}
+	{{- if .Ordered}}
+	first.{{toGoName .TfName}} = nil
+	{{- end}}
+	{{- end}}
+	addFirst := false
+	b := netconf.Body{}
+	reorder := false
+	{{- range .Attributes}}
+	{{- if .Ordered}}
+	{{- $list := toGoName .TfName}}
+	{
+		planKeys := make([]string, 0, len(data.{{$list}}))
+		for _, item := range data.{{$list}} {
+			planKeys = append(planKeys, item.orderKey())
+		}
+		stateKeys := make([]string, 0, len(state.{{$list}}))
+		stateItems := make(map[string]{{$name}}{{$list}}, len(state.{{$list}}))
+		for _, item := range state.{{$list}} {
+			stateKeys = append(stateKeys, item.orderKey())
+			stateItems[item.orderKey()] = item
+		}
+		reAdd, add := helpers.OrderedReAddKeys(planKeys, stateKeys)
+		if add {
+			first.{{$list}} = data.{{$list}}[:1]
+			addFirst = true
+		}
+		for _, k := range reAdd {
+			item := stateItems[k]
+			keys := [...]string{ {{range .Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
+			keyValues := [...]string{ {{range .Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(item.{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(item.{{toGoName .TfName}}.ValueBool()), {{else}}item.{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+			predicates := ""
+			for i := range keys {
+				predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+			}
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/{{.XPath}}%v", predicates))
+			reorder = true
+		}
+	}
+	{{- end}}
+	{{- end}}
+	var edits []string
+	if addFirst {
+		// This edit also sends the planned values of the other attributes, which the normal
+		// update sends again. If a later edit fails, the device is partly updated, but the
+		// state is not saved, so the next refresh reads what the device has.
+		edits = append(edits, first.toBodyXML(ctx, config))
+	}
+	if reorder {
+		edits = append(edits, b.Res())
+	}
+	return edits
+}
+{{- end}}
 
 // End of section. //template:end addDeletePathsXML

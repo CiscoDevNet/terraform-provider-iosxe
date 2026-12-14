@@ -180,7 +180,7 @@ func (r *InterfaceOSPFv3Resource) Schema(ctx context.Context, req resource.Schem
 										Required:            true,
 									},
 									"instance": schema.Int64Attribute{
-										MarkdownDescription: helpers.NewAttributeDescription("Set the OSPF instance").AddIntegerRangeDescription(64, 95).String,
+										MarkdownDescription: helpers.NewAttributeDescription("IPv4 address family instance ID (64-95). IOS-XE 17.18 does not return the default `64`, so setting `64` shows a change on every plan; leave it unset for the default.").AddIntegerRangeDescription(64, 95).String,
 										Optional:            true,
 										Validators: []validator.Int64{
 											int64validator.Between(64, 95),
@@ -199,7 +199,7 @@ func (r *InterfaceOSPFv3Resource) Schema(ctx context.Context, req resource.Schem
 										Required:            true,
 									},
 									"instance": schema.Int64Attribute{
-										MarkdownDescription: helpers.NewAttributeDescription("Set the OSPF instance").AddIntegerRangeDescription(0, 31).String,
+										MarkdownDescription: helpers.NewAttributeDescription("IPv6 address family instance ID (0-31). IOS-XE 17.18 does not return the default `0`, so setting `0` shows a change on every plan; leave it unset for the default.").AddIntegerRangeDescription(0, 31).String,
 										Optional:            true,
 										Validators: []validator.Int64{
 											int64validator.Between(0, 31),

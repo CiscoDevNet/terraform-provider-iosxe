@@ -203,6 +203,7 @@ func (data PolicyMap) addToBodyXML(ctx context.Context, config PolicyMap, body n
 		body = helpers.SetFromXPath(body, data.getXPath()+"/description", data.Description.ValueString())
 	}
 	if len(data.Classes) > 0 {
+		ClassesFragments := make([]string, 0, len(data.Classes))
 		for _, item := range data.Classes {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -225,6 +226,7 @@ func (data PolicyMap) addToBodyXML(ctx context.Context, config PolicyMap, body n
 				cBody = helpers.SetFromXPath(cBody, "policy/parameter-map", item.PolicyParameterMap.ValueString())
 			}
 			if len(item.Actions) > 0 {
+				ActionsFragments := make([]string, 0, len(item.Actions))
 				for _, citem := range item.Actions {
 					ccBody := netconf.Body{}
 					if !citem.Type.IsNull() && !citem.Type.IsUnknown() {
@@ -357,11 +359,13 @@ func (data PolicyMap) addToBodyXML(ctx context.Context, config PolicyMap, body n
 					if !citem.ServicePolicy.IsNull() && !citem.ServicePolicy.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "service-policy", citem.ServicePolicy.ValueString())
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "action-list", ccBody.Res())
+					ActionsFragments = append(ActionsFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "action-list", ActionsFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/class", cBody.Res())
+			ClassesFragments = append(ClassesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/class", ClassesFragments)
 	}
 	return body
 }
@@ -395,29 +399,11 @@ func (data *PolicyMap) updateFromBodyXML(ctx context.Context, res xmldot.Result)
 	} else {
 		data.Description = types.StringNull()
 	}
+	ClassesKeys := [...]string{"name"}
+	ClassesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/class"), ClassesKeys[:])
 	for i := range data.Classes {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.Classes[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/class").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		ClassesKeyValues := [...]string{data.Classes[i].Name.ValueString()}
+		r := ClassesItems[helpers.CompositeKey(ClassesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Classes[i].Name.IsNull() {
 			data.Classes[i].Name = types.StringValue(value.String())
 		} else {
@@ -447,29 +433,11 @@ func (data *PolicyMap) updateFromBodyXML(ctx context.Context, res xmldot.Result)
 		} else {
 			data.Classes[i].PolicyParameterMap = types.StringNull()
 		}
+		ActionsKeys := [...]string{"action-type"}
+		ActionsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "action-list"), ActionsKeys[:])
 		for ci := range data.Classes[i].Actions {
-			keys := [...]string{"action-type"}
-			keyValues := [...]string{data.Classes[i].Actions[ci].Type.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "action-list").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			ActionsKeyValues := [...]string{data.Classes[i].Actions[ci].Type.ValueString()}
+			cr := ActionsItems[helpers.CompositeKey(ActionsKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "action-type"); value.Exists() && !data.Classes[i].Actions[ci].Type.IsNull() {
 				data.Classes[i].Actions[ci].Type = types.StringValue(value.String())
 			} else {
@@ -1012,6 +980,7 @@ func (data *PolicyMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *PolicyMap) addDeletedItemsXML(ctx context.Context, state PolicyMap, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsClasses []string
 	for i := range state.Classes {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Classes[i].Name.ValueString()}
@@ -1059,130 +1028,131 @@ func (data *PolicyMap) addDeletedItemsXML(ctx context.Context, state PolicyMap, 
 						}
 						if found {
 							if !state.Classes[i].Actions[ci].ServicePolicy.IsNull() && data.Classes[j].Actions[cj].ServicePolicy.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/service-policy", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/service-policy", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].SetDscp.IsNull() && data.Classes[j].Actions[cj].SetDscp.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/set/dscp/dscp-val", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/set/dscp/dscp-val", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].QueueBuffersRatio.IsNull() && data.Classes[j].Actions[cj].QueueBuffersRatio.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/queue-buffers/ratio", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/queue-buffers/ratio", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceRatePercent.IsNull() && data.Classes[j].Actions[cj].PoliceRatePercent.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-rate-percent/police/rate/percent/percentage", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-rate-percent/police/rate/percent/percentage", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceCirExceedTransmit.IsNull() && data.Classes[j].Actions[cj].PoliceCirExceedTransmit.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/actions/exceed-transmit/exceed-action/transmit", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/actions/exceed-transmit/exceed-action/transmit", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceCirExceedDrop.IsNull() && data.Classes[j].Actions[cj].PoliceCirExceedDrop.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/actions/exceed-drop/exceed-action/drop", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/actions/exceed-drop/exceed-action/drop", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceCirConformTransmit.IsNull() && data.Classes[j].Actions[cj].PoliceCirConformTransmit.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/actions/conform-transmit/conform-action/transmit", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/actions/conform-transmit/conform-action/transmit", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PolicePirBe.IsNull() && data.Classes[j].Actions[cj].PolicePirBe.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/pir-be/be", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/pir-be/be", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PolicePir.IsNull() && data.Classes[j].Actions[cj].PolicePir.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/pir", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/pir", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceBe.IsNull() && data.Classes[j].Actions[cj].PoliceBe.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/be", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/be", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceBc.IsNull() && data.Classes[j].Actions[cj].PoliceBc.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/bc", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/bc", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceCir.IsNull() && data.Classes[j].Actions[cj].PoliceCir.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/cir", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-policy-map/police/cir", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceTargetBitrateExceedDrop.IsNull() && data.Classes[j].Actions[cj].PoliceTargetBitrateExceedDrop.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/actions/exceed-drop/exceed-action/drop", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/actions/exceed-drop/exceed-action/drop", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceTargetBitrateExcessBurstByte.IsNull() && data.Classes[j].Actions[cj].PoliceTargetBitrateExcessBurstByte.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/excess_burst-byte", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/excess_burst-byte", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceTargetBitrateConformBurstByte.IsNull() && data.Classes[j].Actions[cj].PoliceTargetBitrateConformBurstByte.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/confirm_burst-byte", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/confirm_burst-byte", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceTargetBitrate.IsNull() && data.Classes[j].Actions[cj].PoliceTargetBitrate.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/bit-rate", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/bit-rate", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceTargetBitrateExceedTransmit.IsNull() && data.Classes[j].Actions[cj].PoliceTargetBitrateExceedTransmit.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/actions/exceed-transmit/exceed-action/transmit", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/actions/exceed-transmit/exceed-action/transmit", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PoliceTargetBitrateConformTransmit.IsNull() && data.Classes[j].Actions[cj].PoliceTargetBitrateConformTransmit.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/actions/conform-transmit/conform-action/transmit", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/police-target-bitrate/police/actions/conform-transmit/conform-action/transmit", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].ShapeAverageMs.IsNull() && data.Classes[j].Actions[cj].ShapeAverageMs.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/ms", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/ms", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].ShapeAverageBurstSizeSustained.IsNull() && data.Classes[j].Actions[cj].ShapeAverageBurstSizeSustained.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/burst-size-sustained", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/burst-size-sustained", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].ShapeAveragePercent.IsNull() && data.Classes[j].Actions[cj].ShapeAveragePercent.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/percent", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/percent", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].ShapeAverageBitsPerIntervalExcess.IsNull() && data.Classes[j].Actions[cj].ShapeAverageBitsPerIntervalExcess.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/bits-per-interval-excess", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/bits-per-interval-excess", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].ShapeAverageBitsPerIntervalSustained.IsNull() && data.Classes[j].Actions[cj].ShapeAverageBitsPerIntervalSustained.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/bits-per-interval-sustained", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/bits-per-interval-sustained", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].ShapeAverageBitRate.IsNull() && data.Classes[j].Actions[cj].ShapeAverageBitRate.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/bit-rate", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/shape/average/bit-rate", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].QueueLimitType.IsNull() && data.Classes[j].Actions[cj].QueueLimitType.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/queue-limit/queue-limit-type", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/queue-limit/queue-limit-type", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].QueueLimit.IsNull() && data.Classes[j].Actions[cj].QueueLimit.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/queue-limit/queue-limit-value", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/queue-limit/queue-limit-value", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PriorityBurst.IsNull() && data.Classes[j].Actions[cj].PriorityBurst.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/priority/burst", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/priority/burst", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].PriorityLevel.IsNull() && data.Classes[j].Actions[cj].PriorityLevel.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/priority/level", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/priority/level", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].BandwidthRemainingRatio.IsNull() && data.Classes[j].Actions[cj].BandwidthRemainingRatio.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/bandwidth/remaining/ratio", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/bandwidth/remaining/ratio", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].BandwidthRemainingPercent.IsNull() && data.Classes[j].Actions[cj].BandwidthRemainingPercent.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/bandwidth/remaining/percent", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/bandwidth/remaining/percent", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].BandwidthRemainingOption.IsNull() && data.Classes[j].Actions[cj].BandwidthRemainingOption.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/bandwidth/remaining/rem-option", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/bandwidth/remaining/rem-option", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].BandwidthPercent.IsNull() && data.Classes[j].Actions[cj].BandwidthPercent.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/bandwidth/percent", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/bandwidth/percent", predicates, cpredicates))
 							}
 							if !state.Classes[i].Actions[ci].BandwidthBits.IsNull() && data.Classes[j].Actions[cj].BandwidthBits.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/bandwidth/bits", predicates, cpredicates))
+								removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v/bandwidth/bits", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v", predicates, cpredicates))
+						removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/action-list%v", predicates, cpredicates))
 					}
 				}
 				if !state.Classes[i].PolicyParameterMap.IsNull() && data.Classes[j].PolicyParameterMap.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/policy/parameter-map", predicates))
+					removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/policy/parameter-map", predicates))
 				}
 				if !state.Classes[i].PolicyLog.IsNull() && data.Classes[j].PolicyLog.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/policy/log", predicates))
+					removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/policy/log", predicates))
 				}
 				if !state.Classes[i].PolicyAction.IsNull() && data.Classes[j].PolicyAction.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/policy/action", predicates))
+					removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/policy/action", predicates))
 				}
 				if !state.Classes[i].ClassType.IsNull() && data.Classes[j].ClassType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v/type", predicates))
+					removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v/type", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/class%v", predicates))
+			removePathsClasses = append(removePathsClasses, fmt.Sprintf(state.getXPath()+"/class%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsClasses)
 	if !state.Description.IsNull() && data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/description")
 	}
@@ -1203,6 +1173,7 @@ func (data *PolicyMap) addDeletedItemsXML(ctx context.Context, state PolicyMap, 
 
 func (data *PolicyMap) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsClasses := make([]string, 0, len(data.Classes))
 	for i := range data.Classes {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Classes[i].Name.ValueString()}
@@ -1211,8 +1182,9 @@ func (data *PolicyMap) addDeletePathsXML(ctx context.Context, body string) strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/class%v", predicates))
+		removePathsClasses = append(removePathsClasses, fmt.Sprintf(data.getXPath()+"/class%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsClasses)
 	if !data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/description")
 	}

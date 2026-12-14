@@ -25,6 +25,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -38,8 +39,11 @@ func TestAccIosxeBGPIPv4MVPNNeighbor(t *testing.T) {
 		t.Skip("skipping test, set environment variable IOSXE1715")
 	}
 	var checks []resource.TestCheckFunc
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
 	if os.Getenv("IOSXE1715") != "" {
 		checks = append(checks, resource.TestCheckResourceAttr("iosxe_bgp_ipv4_mvpn_neighbor.test", "ip", "172.16.255.4"))
+		importNormalizedChecks["ip"] = normalizedCheck{"172.16.255.4", helpers.NormalizeIPv6Address}
 	}
 	if os.Getenv("IOSXE1715") != "" {
 		checks = append(checks, resource.TestCheckResourceAttr("iosxe_bgp_ipv4_mvpn_neighbor.test", "activate", "true"))
@@ -63,7 +67,8 @@ func TestAccIosxeBGPIPv4MVPNNeighbor(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeBGPIPv4MVPNNeighborImportStateIdFunc("iosxe_bgp_ipv4_mvpn_neighbor.test"),
-				ImportStateVerifyIgnore: []string{"activate"},
+				ImportStateVerifyIgnore: []string{"ip", "activate"},
+				ImportStateCheck:        testAccCheckImportStateNormalized("iosxe_bgp_ipv4_mvpn_neighbor", importNormalizedChecks),
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},

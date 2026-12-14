@@ -1,0 +1,11 @@
+---
+name: SNMP
+path: /Cisco-IOS-XE-native:native/snmp
+doc_category: Management
+res_description: "This resource can manage the global `snmp` configuration (as opposed to `snmp-server`, see `iosxe_snmp_server`). Destroying the resource only removes the attributes it manages, so other `snmp` configuration on the device is left in place."
+default_delete_attributes: true
+attributes:
+  - yang_name: Cisco-IOS-XE-snmp:ifmib/ifindex/persist
+    tf_name: ifindex_persist
+    description: Persist interface indices (`snmp ifmib ifindex persist`).
+    example: true

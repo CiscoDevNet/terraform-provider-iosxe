@@ -113,13 +113,15 @@ func (data ZoneSecurity) addToBodyXML(ctx context.Context, config ZoneSecurity, 
 		body = helpers.SetFromXPath(body, data.getXPath()+"/protection", data.Protection.ValueString())
 	}
 	if len(data.Vpns) > 0 {
+		VpnsFragments := make([]string, 0, len(data.Vpns))
 		for _, item := range data.Vpns {
 			cBody := netconf.Body{}
 			if !item.Id.IsNull() && !item.Id.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "id", strconv.FormatInt(item.Id.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/vpn", cBody.Res())
+			VpnsFragments = append(VpnsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/vpn", VpnsFragments)
 	}
 	return body
 }
@@ -144,29 +146,11 @@ func (data *ZoneSecurity) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 	} else {
 		data.Protection = types.StringNull()
 	}
+	VpnsKeys := [...]string{"id"}
+	VpnsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/vpn"), VpnsKeys[:])
 	for i := range data.Vpns {
-		keys := [...]string{"id"}
-		keyValues := [...]string{strconv.FormatInt(data.Vpns[i].Id.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/vpn").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		VpnsKeyValues := [...]string{strconv.FormatInt(data.Vpns[i].Id.ValueInt64(), 10)}
+		r := VpnsItems[helpers.CompositeKey(VpnsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "id"); value.Exists() && !data.Vpns[i].Id.IsNull() {
 			data.Vpns[i].Id = types.Int64Value(value.Int())
 		} else {
@@ -229,6 +213,7 @@ func (data *ZoneSecurityData) fromBodyXML(ctx context.Context, res xmldot.Result
 
 func (data *ZoneSecurity) addDeletedItemsXML(ctx context.Context, state ZoneSecurity, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsVpns []string
 	for i := range state.Vpns {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Vpns[i].Id.ValueInt64(), 10)}
@@ -256,9 +241,10 @@ func (data *ZoneSecurity) addDeletedItemsXML(ctx context.Context, state ZoneSecu
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vpn%v", predicates))
+			removePathsVpns = append(removePathsVpns, fmt.Sprintf(state.getXPath()+"/vpn%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVpns)
 	if !state.Protection.IsNull() && data.Protection.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/protection")
 	}
@@ -276,6 +262,7 @@ func (data *ZoneSecurity) addDeletedItemsXML(ctx context.Context, state ZoneSecu
 
 func (data *ZoneSecurity) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsVpns := make([]string, 0, len(data.Vpns))
 	for i := range data.Vpns {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.Vpns[i].Id.ValueInt64(), 10)}
@@ -284,8 +271,9 @@ func (data *ZoneSecurity) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/vpn%v", predicates))
+		removePathsVpns = append(removePathsVpns, fmt.Sprintf(data.getXPath()+"/vpn%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVpns)
 	if !data.Protection.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/protection")
 	}

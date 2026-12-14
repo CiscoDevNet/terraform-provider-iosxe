@@ -114,6 +114,7 @@ func (data L2VFI) addToBodyXML(ctx context.Context, config L2VFI, body netconf.B
 		body = helpers.SetFromXPath(body, data.getXPath()+"/vpn/id", strconv.FormatInt(data.VpnId.ValueInt64(), 10))
 	}
 	if len(data.Neighbors) > 0 {
+		NeighborsFragments := make([]string, 0, len(data.Neighbors))
 		for _, item := range data.Neighbors {
 			cBody := netconf.Body{}
 			if !item.IpAddress.IsNull() && !item.IpAddress.IsUnknown() {
@@ -122,8 +123,9 @@ func (data L2VFI) addToBodyXML(ctx context.Context, config L2VFI, body netconf.B
 			if !item.Encapsulation.IsNull() && !item.Encapsulation.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "encapsulation", item.Encapsulation.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/neighbor", cBody.Res())
+			NeighborsFragments = append(NeighborsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/neighbor", NeighborsFragments)
 	}
 	return body
 }
@@ -148,29 +150,11 @@ func (data *L2VFI) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.VpnId = types.Int64Null()
 	}
+	NeighborsKeys := [...]string{"router-id"}
+	NeighborsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/neighbor"), NeighborsKeys[:])
 	for i := range data.Neighbors {
-		keys := [...]string{"router-id"}
-		keyValues := [...]string{data.Neighbors[i].IpAddress.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/neighbor").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		NeighborsKeyValues := [...]string{data.Neighbors[i].IpAddress.ValueString()}
+		r := NeighborsItems[helpers.CompositeKey(NeighborsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "router-id"); value.Exists() && !data.Neighbors[i].IpAddress.IsNull() {
 			data.Neighbors[i].IpAddress = types.StringValue(value.String())
 		} else {
@@ -244,6 +228,7 @@ func (data *L2VFIData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *L2VFI) addDeletedItemsXML(ctx context.Context, state L2VFI, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsNeighbors []string
 	for i := range state.Neighbors {
 		stateKeys := [...]string{"router-id"}
 		stateKeyValues := [...]string{state.Neighbors[i].IpAddress.ValueString()}
@@ -268,15 +253,16 @@ func (data *L2VFI) addDeletedItemsXML(ctx context.Context, state L2VFI, body str
 			}
 			if found {
 				if !state.Neighbors[i].Encapsulation.IsNull() && data.Neighbors[j].Encapsulation.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/neighbor%v/encapsulation", predicates))
+					removePathsNeighbors = append(removePathsNeighbors, fmt.Sprintf(state.getXPath()+"/neighbor%v/encapsulation", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/neighbor%v", predicates))
+			removePathsNeighbors = append(removePathsNeighbors, fmt.Sprintf(state.getXPath()+"/neighbor%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNeighbors)
 	if !state.VpnId.IsNull() && data.VpnId.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/vpn/id")
 	}
@@ -294,6 +280,7 @@ func (data *L2VFI) addDeletedItemsXML(ctx context.Context, state L2VFI, body str
 
 func (data *L2VFI) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsNeighbors := make([]string, 0, len(data.Neighbors))
 	for i := range data.Neighbors {
 		keys := [...]string{"router-id"}
 		keyValues := [...]string{data.Neighbors[i].IpAddress.ValueString()}
@@ -302,8 +289,9 @@ func (data *L2VFI) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/neighbor%v", predicates))
+		removePathsNeighbors = append(removePathsNeighbors, fmt.Sprintf(data.getXPath()+"/neighbor%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNeighbors)
 	if !data.VpnId.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/vpn/id")
 	}

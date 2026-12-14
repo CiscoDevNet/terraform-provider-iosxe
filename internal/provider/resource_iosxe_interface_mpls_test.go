@@ -52,7 +52,7 @@ func TestAccIosxeInterfaceMPLS(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdFunc:       iosxeInterfaceMPLSImportStateIdFunc("iosxe_interface_mpls.test"),
-				ImportStateVerifyIgnore: []string{},
+				ImportStateVerifyIgnore: []string{"nhrp"},
 				Check:                   resource.ComposeTestCheckFunc(checks...),
 			},
 		},

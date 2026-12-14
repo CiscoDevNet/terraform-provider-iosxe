@@ -112,6 +112,7 @@ func (data Multicast) addToBodyXML(ctx context.Context, config Multicast, body n
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-multicast:multipath/s-g-hash", data.MultipathSGHash.ValueString())
 	}
 	if len(data.Vrfs) > 0 {
+		VrfsFragments := make([]string, 0, len(data.Vrfs))
 		for _, item := range data.Vrfs {
 			cBody := netconf.Body{}
 			if !item.Vrf.IsNull() && !item.Vrf.IsUnknown() {
@@ -127,8 +128,9 @@ func (data Multicast) addToBodyXML(ctx context.Context, config Multicast, body n
 			if !item.MultipathSGHash.IsNull() && !item.MultipathSGHash.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "multipath/s-g-hash", item.MultipathSGHash.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-multicast:vrf", cBody.Res())
+			VrfsFragments = append(VrfsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-multicast:vrf", VrfsFragments)
 	}
 	return body
 }
@@ -152,29 +154,11 @@ func (data *Multicast) updateFromBodyXML(ctx context.Context, res xmldot.Result)
 	} else {
 		data.MultipathSGHash = types.StringNull()
 	}
+	VrfsKeys := [...]string{"name"}
+	VrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-multicast:vrf"), VrfsKeys[:])
 	for i := range data.Vrfs {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.Vrfs[i].Vrf.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-multicast:vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		VrfsKeyValues := [...]string{data.Vrfs[i].Vrf.ValueString()}
+		r := VrfsItems[helpers.CompositeKey(VrfsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Vrfs[i].Vrf.IsNull() {
 			data.Vrfs[i].Vrf = types.StringValue(value.String())
 		} else {
@@ -271,6 +255,7 @@ func (data *MulticastData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *Multicast) addDeletedItemsXML(ctx context.Context, state Multicast, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsVrfs []string
 	for i := range state.Vrfs {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Vrfs[i].Vrf.ValueString()}
@@ -295,18 +280,19 @@ func (data *Multicast) addDeletedItemsXML(ctx context.Context, state Multicast, 
 			}
 			if found {
 				if !state.Vrfs[i].MultipathSGHash.IsNull() && data.Vrfs[j].MultipathSGHash.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-multicast:vrf%v/multipath/s-g-hash", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-multicast:vrf%v/multipath/s-g-hash", predicates))
 				}
 				if !state.Vrfs[i].Multipath.IsNull() && data.Vrfs[j].Multipath.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-multicast:vrf%v/multipath", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-multicast:vrf%v/multipath", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-multicast:vrf%v", predicates))
+			removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-multicast:vrf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVrfs)
 	if !state.MultipathSGHash.IsNull() && data.MultipathSGHash.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-multicast:multipath/s-g-hash")
 	}
@@ -324,6 +310,7 @@ func (data *Multicast) addDeletedItemsXML(ctx context.Context, state Multicast, 
 
 func (data *Multicast) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsVrfs := make([]string, 0, len(data.Vrfs))
 	for i := range data.Vrfs {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Vrfs[i].Vrf.ValueString()}
@@ -332,8 +319,9 @@ func (data *Multicast) addDeletePathsXML(ctx context.Context, body string) strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-multicast:vrf%v", predicates))
+		removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-multicast:vrf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVrfs)
 	if !data.MultipathSGHash.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-multicast:multipath/s-g-hash")
 	}

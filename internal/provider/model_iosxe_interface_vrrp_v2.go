@@ -138,6 +138,7 @@ func (data InterfaceVRRPV2) addToBodyXML(ctx context.Context, config InterfaceVR
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/primary/address", data.IpPrimaryAddress.ValueString())
 	}
 	if len(data.IpSecondaryAddresses) > 0 {
+		IpSecondaryAddressesFragments := make([]string, 0, len(data.IpSecondaryAddresses))
 		for _, item := range data.IpSecondaryAddresses {
 			cBody := netconf.Body{}
 			if !item.Address.IsNull() && !item.Address.IsUnknown() {
@@ -150,8 +151,9 @@ func (data InterfaceVRRPV2) addToBodyXML(ctx context.Context, config InterfaceVR
 					cBody = helpers.RemoveFromXPath(cBody, "secondary")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/secondary", cBody.Res())
+			IpSecondaryAddressesFragments = append(IpSecondaryAddressesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/secondary", IpSecondaryAddressesFragments)
 	}
 	if !data.Priority.IsNull() && !data.Priority.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/priority", strconv.FormatInt(data.Priority.ValueInt64(), 10))
@@ -172,6 +174,7 @@ func (data InterfaceVRRPV2) addToBodyXML(ctx context.Context, config InterfaceVR
 		body = helpers.SetFromXPath(body, data.getXPath()+"/description", data.Description.ValueString())
 	}
 	if len(data.Tracks) > 0 {
+		TracksFragments := make([]string, 0, len(data.Tracks))
 		for _, item := range data.Tracks {
 			cBody := netconf.Body{}
 			if !item.ObjectId.IsNull() && !item.ObjectId.IsUnknown() {
@@ -180,8 +183,9 @@ func (data InterfaceVRRPV2) addToBodyXML(ctx context.Context, config InterfaceVR
 			if !item.Decrement.IsNull() && !item.Decrement.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "decrement", strconv.FormatInt(item.Decrement.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/track/event", cBody.Res())
+			TracksFragments = append(TracksFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/track/event", TracksFragments)
 	}
 	if !data.Shutdown.IsNull() && !data.Shutdown.IsUnknown() {
 		if data.Shutdown.ValueBool() {
@@ -208,29 +212,11 @@ func (data *InterfaceVRRPV2) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.IpPrimaryAddress = types.StringNull()
 	}
+	IpSecondaryAddressesKeys := [...]string{"address"}
+	IpSecondaryAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/secondary"), IpSecondaryAddressesKeys[:])
 	for i := range data.IpSecondaryAddresses {
-		keys := [...]string{"address"}
-		keyValues := [...]string{data.IpSecondaryAddresses[i].Address.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/secondary").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpSecondaryAddressesKeyValues := [...]string{data.IpSecondaryAddresses[i].Address.ValueString()}
+		r := IpSecondaryAddressesItems[helpers.CompositeKey(IpSecondaryAddressesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "address"); value.Exists() && !data.IpSecondaryAddresses[i].Address.IsNull() {
 			data.IpSecondaryAddresses[i].Address = types.StringValue(value.String())
 		} else {
@@ -278,29 +264,11 @@ func (data *InterfaceVRRPV2) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Description = types.StringNull()
 	}
+	TracksKeys := [...]string{"object-id"}
+	TracksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/track/event"), TracksKeys[:])
 	for i := range data.Tracks {
-		keys := [...]string{"object-id"}
-		keyValues := [...]string{strconv.FormatInt(data.Tracks[i].ObjectId.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/track/event").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		TracksKeyValues := [...]string{strconv.FormatInt(data.Tracks[i].ObjectId.ValueInt64(), 10)}
+		r := TracksItems[helpers.CompositeKey(TracksKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "object-id"); value.Exists() && !data.Tracks[i].ObjectId.IsNull() {
 			data.Tracks[i].ObjectId = types.Int64Value(value.Int())
 		} else {
@@ -462,6 +430,7 @@ func (data *InterfaceVRRPV2) addDeletedItemsXML(ctx context.Context, state Inter
 	if !state.Shutdown.IsNull() && data.Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/shutdown")
 	}
+	var removePathsTracks []string
 	for i := range state.Tracks {
 		stateKeys := [...]string{"object-id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Tracks[i].ObjectId.ValueInt64(), 10)}
@@ -486,15 +455,16 @@ func (data *InterfaceVRRPV2) addDeletedItemsXML(ctx context.Context, state Inter
 			}
 			if found {
 				if !state.Tracks[i].Decrement.IsNull() && data.Tracks[j].Decrement.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/track/event%v/decrement", predicates))
+					removePathsTracks = append(removePathsTracks, fmt.Sprintf(state.getXPath()+"/track/event%v/decrement", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/track/event%v", predicates))
+			removePathsTracks = append(removePathsTracks, fmt.Sprintf(state.getXPath()+"/track/event%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTracks)
 	if !state.Description.IsNull() && data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/description")
 	}
@@ -513,6 +483,7 @@ func (data *InterfaceVRRPV2) addDeletedItemsXML(ctx context.Context, state Inter
 	if !state.Priority.IsNull() && data.Priority.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/priority")
 	}
+	var removePathsIpSecondaryAddresses []string
 	for i := range state.IpSecondaryAddresses {
 		stateKeys := [...]string{"address"}
 		stateKeyValues := [...]string{state.IpSecondaryAddresses[i].Address.ValueString()}
@@ -537,15 +508,16 @@ func (data *InterfaceVRRPV2) addDeletedItemsXML(ctx context.Context, state Inter
 			}
 			if found {
 				if !state.IpSecondaryAddresses[i].Secondary.IsNull() && data.IpSecondaryAddresses[j].Secondary.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/secondary%v/secondary", predicates))
+					removePathsIpSecondaryAddresses = append(removePathsIpSecondaryAddresses, fmt.Sprintf(state.getXPath()+"/ip/secondary%v/secondary", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/secondary%v", predicates))
+			removePathsIpSecondaryAddresses = append(removePathsIpSecondaryAddresses, fmt.Sprintf(state.getXPath()+"/ip/secondary%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpSecondaryAddresses)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -560,6 +532,7 @@ func (data *InterfaceVRRPV2) addDeletePathsXML(ctx context.Context, body string)
 	if !data.Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/shutdown")
 	}
+	removePathsTracks := make([]string, 0, len(data.Tracks))
 	for i := range data.Tracks {
 		keys := [...]string{"object-id"}
 		keyValues := [...]string{strconv.FormatInt(data.Tracks[i].ObjectId.ValueInt64(), 10)}
@@ -568,8 +541,9 @@ func (data *InterfaceVRRPV2) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/track/event%v", predicates))
+		removePathsTracks = append(removePathsTracks, fmt.Sprintf(data.getXPath()+"/track/event%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTracks)
 	if !data.Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/description")
 	}
@@ -588,6 +562,7 @@ func (data *InterfaceVRRPV2) addDeletePathsXML(ctx context.Context, body string)
 	if !data.Priority.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/priority")
 	}
+	removePathsIpSecondaryAddresses := make([]string, 0, len(data.IpSecondaryAddresses))
 	for i := range data.IpSecondaryAddresses {
 		keys := [...]string{"address"}
 		keyValues := [...]string{data.IpSecondaryAddresses[i].Address.ValueString()}
@@ -596,8 +571,9 @@ func (data *InterfaceVRRPV2) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/secondary%v", predicates))
+		removePathsIpSecondaryAddresses = append(removePathsIpSecondaryAddresses, fmt.Sprintf(data.getXPath()+"/ip/secondary%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpSecondaryAddresses)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

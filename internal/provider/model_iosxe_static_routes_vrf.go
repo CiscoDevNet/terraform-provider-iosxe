@@ -140,6 +140,7 @@ func (data StaticRoutesVRF) addToBodyXML(ctx context.Context, config StaticRoute
 		body = helpers.SetFromXPath(body, data.getXPath()+"/name", data.Vrf.ValueString())
 	}
 	if len(data.Routes) > 0 {
+		RoutesFragments := make([]string, 0, len(data.Routes))
 		for _, item := range data.Routes {
 			cBody := netconf.Body{}
 			if !item.Prefix.IsNull() && !item.Prefix.IsUnknown() {
@@ -149,6 +150,7 @@ func (data StaticRoutesVRF) addToBodyXML(ctx context.Context, config StaticRoute
 				cBody = helpers.SetFromXPath(cBody, "mask", item.Mask.ValueString())
 			}
 			if len(item.NextHops) > 0 {
+				NextHopsFragments := make([]string, 0, len(item.NextHops))
 				for _, citem := range item.NextHops {
 					ccBody := netconf.Body{}
 					if !citem.NextHop.IsNull() && !citem.NextHop.IsUnknown() {
@@ -177,10 +179,12 @@ func (data StaticRoutesVRF) addToBodyXML(ctx context.Context, config StaticRoute
 					if !citem.Tag.IsNull() && !citem.Tag.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "tag", strconv.FormatInt(citem.Tag.ValueInt64(), 10))
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "fwd-list", ccBody.Res())
+					NextHopsFragments = append(NextHopsFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "fwd-list", NextHopsFragments)
 			}
 			if len(item.NextHopsWithTrack) > 0 {
+				NextHopsWithTrackFragments := make([]string, 0, len(item.NextHopsWithTrack))
 				for _, citem := range item.NextHopsWithTrack {
 					ccBody := netconf.Body{}
 					if !citem.NextHop.IsNull() && !citem.NextHop.IsUnknown() {
@@ -205,11 +209,13 @@ func (data StaticRoutesVRF) addToBodyXML(ctx context.Context, config StaticRoute
 							ccBody = helpers.RemoveFromXPath(ccBody, "permanent")
 						}
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "fwd-list-with-track", ccBody.Res())
+					NextHopsWithTrackFragments = append(NextHopsWithTrackFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "fwd-list-with-track", NextHopsWithTrackFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip-route-interface-forwarding-list", cBody.Res())
+			RoutesFragments = append(RoutesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip-route-interface-forwarding-list", RoutesFragments)
 	}
 	return body
 }
@@ -224,29 +230,11 @@ func (data *StaticRoutesVRF) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Vrf = types.StringNull()
 	}
+	RoutesKeys := [...]string{"prefix", "mask"}
+	RoutesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip-route-interface-forwarding-list"), RoutesKeys[:])
 	for i := range data.Routes {
-		keys := [...]string{"prefix", "mask"}
-		keyValues := [...]string{data.Routes[i].Prefix.ValueString(), data.Routes[i].Mask.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip-route-interface-forwarding-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		RoutesKeyValues := [...]string{data.Routes[i].Prefix.ValueString(), data.Routes[i].Mask.ValueString()}
+		r := RoutesItems[helpers.CompositeKey(RoutesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "prefix"); value.Exists() && !data.Routes[i].Prefix.IsNull() {
 			data.Routes[i].Prefix = types.StringValue(value.String())
 		} else {
@@ -257,29 +245,11 @@ func (data *StaticRoutesVRF) updateFromBodyXML(ctx context.Context, res xmldot.R
 		} else {
 			data.Routes[i].Mask = types.StringNull()
 		}
+		NextHopsKeys := [...]string{"fwd"}
+		NextHopsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "fwd-list"), NextHopsKeys[:])
 		for ci := range data.Routes[i].NextHops {
-			keys := [...]string{"fwd"}
-			keyValues := [...]string{data.Routes[i].NextHops[ci].NextHop.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "fwd-list").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			NextHopsKeyValues := [...]string{data.Routes[i].NextHops[ci].NextHop.ValueString()}
+			cr := NextHopsItems[helpers.CompositeKey(NextHopsKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "fwd"); value.Exists() && !data.Routes[i].NextHops[ci].NextHop.IsNull() {
 				data.Routes[i].NextHops[ci].NextHop = types.StringValue(value.String())
 			} else {
@@ -319,29 +289,11 @@ func (data *StaticRoutesVRF) updateFromBodyXML(ctx context.Context, res xmldot.R
 				data.Routes[i].NextHops[ci].Tag = types.Int64Null()
 			}
 		}
+		NextHopsWithTrackKeys := [...]string{"fwd"}
+		NextHopsWithTrackItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "fwd-list-with-track"), NextHopsWithTrackKeys[:])
 		for ci := range data.Routes[i].NextHopsWithTrack {
-			keys := [...]string{"fwd"}
-			keyValues := [...]string{data.Routes[i].NextHopsWithTrack[ci].NextHop.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "fwd-list-with-track").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			NextHopsWithTrackKeyValues := [...]string{data.Routes[i].NextHopsWithTrack[ci].NextHop.ValueString()}
+			cr := NextHopsWithTrackItems[helpers.CompositeKey(NextHopsWithTrackKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "fwd"); value.Exists() && !data.Routes[i].NextHopsWithTrack[ci].NextHop.IsNull() {
 				data.Routes[i].NextHopsWithTrack[ci].NextHop = types.StringValue(value.String())
 			} else {
@@ -544,6 +496,7 @@ func (data *StaticRoutesVRFData) fromBodyXML(ctx context.Context, res xmldot.Res
 
 func (data *StaticRoutesVRF) addDeletedItemsXML(ctx context.Context, state StaticRoutesVRF, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsRoutes []string
 	for i := range state.Routes {
 		stateKeys := [...]string{"prefix", "mask"}
 		stateKeyValues := [...]string{state.Routes[i].Prefix.ValueString(), state.Routes[i].Mask.ValueString()}
@@ -597,25 +550,25 @@ func (data *StaticRoutesVRF) addDeletedItemsXML(ctx context.Context, state Stati
 						}
 						if found {
 							if !state.Routes[i].NextHopsWithTrack[ci].Permanent.IsNull() && data.Routes[j].NextHopsWithTrack[cj].Permanent.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v/permanent", predicates, cpredicates))
+								removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v/permanent", predicates, cpredicates))
 							}
 							if !state.Routes[i].NextHopsWithTrack[ci].Tag.IsNull() && data.Routes[j].NextHopsWithTrack[cj].Tag.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v/tag", predicates, cpredicates))
+								removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v/tag", predicates, cpredicates))
 							}
 							if !state.Routes[i].NextHopsWithTrack[ci].Distance.IsNull() && data.Routes[j].NextHopsWithTrack[cj].Distance.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v/metric", predicates, cpredicates))
+								removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v/metric", predicates, cpredicates))
 							}
 							if !state.Routes[i].NextHopsWithTrack[ci].TrackIdName.IsNull() && data.Routes[j].NextHopsWithTrack[cj].TrackIdName.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v/track-id-name/id", predicates, cpredicates))
+								removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v/track-id-name/id", predicates, cpredicates))
 							}
 							if !state.Routes[i].NextHopsWithTrack[ci].Name.IsNull() && data.Routes[j].NextHopsWithTrack[cj].Name.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v/name", predicates, cpredicates))
+								removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v/name", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v", predicates, cpredicates))
+						removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list-with-track%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Routes[i].NextHops {
@@ -642,34 +595,35 @@ func (data *StaticRoutesVRF) addDeletedItemsXML(ctx context.Context, state Stati
 						}
 						if found {
 							if !state.Routes[i].NextHops[ci].Tag.IsNull() && data.Routes[j].NextHops[cj].Tag.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v/tag", predicates, cpredicates))
+								removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v/tag", predicates, cpredicates))
 							}
 							if !state.Routes[i].NextHops[ci].Permanent.IsNull() && data.Routes[j].NextHops[cj].Permanent.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v/permanent", predicates, cpredicates))
+								removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v/permanent", predicates, cpredicates))
 							}
 							if !state.Routes[i].NextHops[ci].Name.IsNull() && data.Routes[j].NextHops[cj].Name.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v/name", predicates, cpredicates))
+								removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v/name", predicates, cpredicates))
 							}
 							if !state.Routes[i].NextHops[ci].Global.IsNull() && data.Routes[j].NextHops[cj].Global.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v/global", predicates, cpredicates))
+								removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v/global", predicates, cpredicates))
 							}
 							if !state.Routes[i].NextHops[ci].Distance.IsNull() && data.Routes[j].NextHops[cj].Distance.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v/metric", predicates, cpredicates))
+								removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v/metric", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v", predicates, cpredicates))
+						removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v/fwd-list%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v", predicates))
+			removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(state.getXPath()+"/ip-route-interface-forwarding-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRoutes)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -681,6 +635,7 @@ func (data *StaticRoutesVRF) addDeletedItemsXML(ctx context.Context, state Stati
 
 func (data *StaticRoutesVRF) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsRoutes := make([]string, 0, len(data.Routes))
 	for i := range data.Routes {
 		keys := [...]string{"prefix", "mask"}
 		keyValues := [...]string{data.Routes[i].Prefix.ValueString(), data.Routes[i].Mask.ValueString()}
@@ -689,8 +644,9 @@ func (data *StaticRoutesVRF) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip-route-interface-forwarding-list%v", predicates))
+		removePathsRoutes = append(removePathsRoutes, fmt.Sprintf(data.getXPath()+"/ip-route-interface-forwarding-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRoutes)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

@@ -103,6 +103,7 @@ type InterfaceEthernetsItems struct {
 	Ipv6LinkLocalAddresses                              []InterfaceEthernetIpv6LinkLocalAddresses         `tfsdk:"ipv6_link_local_addresses"`
 	Ipv6Addresses                                       []InterfaceEthernetIpv6Addresses                  `tfsdk:"ipv6_addresses"`
 	Ipv6FlowMonitors                                    []InterfaceEthernetIpv6FlowMonitors               `tfsdk:"ipv6_flow_monitors"`
+	CryptoMap                                           types.String                                      `tfsdk:"crypto_map"`
 	ArpTimeout                                          types.Int64                                       `tfsdk:"arp_timeout"`
 	SpanningTreeLinkType                                types.String                                      `tfsdk:"spanning_tree_link_type"`
 	BpduguardEnable                                     types.Bool                                        `tfsdk:"bpduguard_enable"`
@@ -191,6 +192,8 @@ type InterfaceEthernetsItems struct {
 	IpIgmpVersion                                       types.Int64                                       `tfsdk:"ip_igmp_version"`
 	IpRouterIsis                                        types.String                                      `tfsdk:"ip_router_isis"`
 	ZoneMemberSecurity                                  types.String                                      `tfsdk:"zone_member_security"`
+	RedundancyRiiId                                     types.Int64                                       `tfsdk:"redundancy_rii_id"`
+	RedundancyGroups                                    []InterfaceEthernetRedundancyGroups               `tfsdk:"redundancy_groups"`
 }
 
 // End of section. //template:end types
@@ -294,6 +297,7 @@ func (data InterfaceEthernets) toSingle(key string, item InterfaceEthernetsItems
 	single.Ipv6LinkLocalAddresses = item.Ipv6LinkLocalAddresses
 	single.Ipv6Addresses = item.Ipv6Addresses
 	single.Ipv6FlowMonitors = item.Ipv6FlowMonitors
+	single.CryptoMap = item.CryptoMap
 	single.ArpTimeout = item.ArpTimeout
 	single.SpanningTreeLinkType = item.SpanningTreeLinkType
 	single.BpduguardEnable = item.BpduguardEnable
@@ -382,6 +386,8 @@ func (data InterfaceEthernets) toSingle(key string, item InterfaceEthernetsItems
 	single.IpIgmpVersion = item.IpIgmpVersion
 	single.IpRouterIsis = item.IpRouterIsis
 	single.ZoneMemberSecurity = item.ZoneMemberSecurity
+	single.RedundancyRiiId = item.RedundancyRiiId
+	single.RedundancyGroups = item.RedundancyGroups
 	single.Id = types.StringValue(single.getPath())
 	return single
 }
@@ -447,6 +453,7 @@ func (data InterfaceEthernets) toItem(single InterfaceEthernet) InterfaceEtherne
 	item.Ipv6LinkLocalAddresses = single.Ipv6LinkLocalAddresses
 	item.Ipv6Addresses = single.Ipv6Addresses
 	item.Ipv6FlowMonitors = single.Ipv6FlowMonitors
+	item.CryptoMap = single.CryptoMap
 	item.ArpTimeout = single.ArpTimeout
 	item.SpanningTreeLinkType = single.SpanningTreeLinkType
 	item.BpduguardEnable = single.BpduguardEnable
@@ -535,6 +542,8 @@ func (data InterfaceEthernets) toItem(single InterfaceEthernet) InterfaceEtherne
 	item.IpIgmpVersion = single.IpIgmpVersion
 	item.IpRouterIsis = single.IpRouterIsis
 	item.ZoneMemberSecurity = single.ZoneMemberSecurity
+	item.RedundancyRiiId = single.RedundancyRiiId
+	item.RedundancyGroups = single.RedundancyGroups
 	return item
 }
 
@@ -624,11 +633,12 @@ func (data *InterfaceEthernets) addDeletePathsXML(ctx context.Context, body stri
 
 // deleteAllXML removes every managed item entirely.
 func (data *InterfaceEthernets) deleteAllXML(ctx context.Context, body string) string {
-	b := netconf.NewBody(body)
-	for _, key := range data.itemKeys() {
-		b = helpers.RemoveFromXPath(b, data.getItemXPath(key))
+	keys := data.itemKeys()
+	removePaths := make([]string, 0, len(keys))
+	for _, key := range keys {
+		removePaths = append(removePaths, data.getItemXPath(key))
 	}
-	return b.Res()
+	return helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths).Res()
 }
 
 // End of section. //template:end addDeletePathsXML

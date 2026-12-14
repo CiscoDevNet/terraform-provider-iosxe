@@ -1,6 +1,7 @@
 ---
 name: Interface Port Channel
 path: /Cisco-IOS-XE-native:native/interface/Port-channel[name=%v]
+bulk_resource: true
 doc_category: Interface
 default_delete_attributes: true
 test_tags: [C9000V]
@@ -226,7 +227,7 @@ attributes:
     attributes:
       - yang_name: address
         id: true
-        normalize_ipv6: true
+        normalize: ipv6
         example: fe80::64
       - yang_name: link-local
         example: true
@@ -236,7 +237,7 @@ attributes:
     attributes:
       - yang_name: prefix
         id: true
-        normalize_ipv6: true
+        normalize: ipv6
         example: 2224:DB8::/32
       - yang_name: eui-64
         example: true
@@ -251,6 +252,11 @@ attributes:
       - yang_name: direction
         id: true
         example: input
+  - yang_name: Cisco-IOS-XE-crypto:crypto/map/tag
+    tf_name: crypto_map
+    description: Assign a crypto map. Only GDOI crypto maps are supported on port-channel interfaces.
+    example: CMAP1
+    exclude_test: true
   - yang_name: arp/timeout
     example: 2147
   - yang_name: ip/arp/inspection/trust
@@ -331,6 +337,7 @@ attributes:
     example: 3
   - yang_name: ip/router/Cisco-IOS-XE-isis:isis/tag
     tf_name: ip_router_isis
+    delete_parent: true
     example: TEST
     exclude_test: true
   - yang_name: ip/Cisco-IOS-XE-nat:nat/nat-choice/inside/inside

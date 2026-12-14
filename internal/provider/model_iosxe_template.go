@@ -366,6 +366,7 @@ func (data Template) addToBodyXML(ctx context.Context, config Template, body net
 		}
 	}
 	if len(data.SwitchportPortSecurityMaximumRange) > 0 {
+		SwitchportPortSecurityMaximumRangeFragments := make([]string, 0, len(data.SwitchportPortSecurityMaximumRange))
 		for _, item := range data.SwitchportPortSecurityMaximumRange {
 			cBody := netconf.Body{}
 			if !item.Range.IsNull() && !item.Range.IsUnknown() {
@@ -385,8 +386,9 @@ func (data Template) addToBodyXML(ctx context.Context, config Template, body net
 					cBody = helpers.RemoveFromXPath(cBody, "vlan/access")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/switchport/port-security/maximum/range", cBody.Res())
+			SwitchportPortSecurityMaximumRangeFragments = append(SwitchportPortSecurityMaximumRangeFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/switchport/port-security/maximum/range", SwitchportPortSecurityMaximumRangeFragments)
 	}
 	if !data.SwitchportPortSecurityViolationProtect.IsNull() && !data.SwitchportPortSecurityViolationProtect.IsUnknown() {
 		if data.SwitchportPortSecurityViolationProtect.ValueBool() {
@@ -592,6 +594,7 @@ func (data Template) addToBodyXML(ctx context.Context, config Template, body net
 		}
 	}
 	if len(data.IpAccessGroup) > 0 {
+		IpAccessGroupFragments := make([]string, 0, len(data.IpAccessGroup))
 		for _, item := range data.IpAccessGroup {
 			cBody := netconf.Body{}
 			if !item.Direction.IsNull() && !item.Direction.IsUnknown() {
@@ -600,8 +603,9 @@ func (data Template) addToBodyXML(ctx context.Context, config Template, body net
 			if !item.AccessList.IsNull() && !item.AccessList.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "access-list", item.AccessList.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/access-group", cBody.Res())
+			IpAccessGroupFragments = append(IpAccessGroupFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/access-group", IpAccessGroupFragments)
 	}
 	if !data.SubscriberAgingInactivityTimerValue.IsNull() && !data.SubscriberAgingInactivityTimerValue.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/subscriber/aging/inactivity-timer/value", strconv.FormatInt(data.SubscriberAgingInactivityTimerValue.ValueInt64(), 10))
@@ -628,6 +632,7 @@ func (data Template) addToBodyXML(ctx context.Context, config Template, body net
 		}
 	}
 	if len(data.DeviceTrackingAttachPolicy) > 0 {
+		DeviceTrackingAttachPolicyFragments := make([]string, 0, len(data.DeviceTrackingAttachPolicy))
 		for _, item := range data.DeviceTrackingAttachPolicy {
 			cBody := netconf.Body{}
 			if !item.PolicyName.IsNull() && !item.PolicyName.IsUnknown() {
@@ -636,8 +641,9 @@ func (data Template) addToBodyXML(ctx context.Context, config Template, body net
 			if !item.VlanRange.IsNull() && !item.VlanRange.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "vlan/vlan-range", item.VlanRange.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/device-tracking/attach-policy/policy-name", cBody.Res())
+			DeviceTrackingAttachPolicyFragments = append(DeviceTrackingAttachPolicyFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/device-tracking/attach-policy/policy-name", DeviceTrackingAttachPolicyFragments)
 	}
 	if !data.DeviceTrackingVlanRange.IsNull() && !data.DeviceTrackingVlanRange.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/device-tracking/vlan/vlan-range", data.DeviceTrackingVlanRange.ValueString())
@@ -815,29 +821,11 @@ func (data *Template) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.SwitchportPortSecurityAgingTypeInactivity = types.BoolNull()
 	}
+	SwitchportPortSecurityMaximumRangeKeys := [...]string{"range"}
+	SwitchportPortSecurityMaximumRangeItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/switchport/port-security/maximum/range"), SwitchportPortSecurityMaximumRangeKeys[:])
 	for i := range data.SwitchportPortSecurityMaximumRange {
-		keys := [...]string{"range"}
-		keyValues := [...]string{strconv.FormatInt(data.SwitchportPortSecurityMaximumRange[i].Range.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/switchport/port-security/maximum/range").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		SwitchportPortSecurityMaximumRangeKeyValues := [...]string{strconv.FormatInt(data.SwitchportPortSecurityMaximumRange[i].Range.ValueInt64(), 10)}
+		r := SwitchportPortSecurityMaximumRangeItems[helpers.CompositeKey(SwitchportPortSecurityMaximumRangeKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "range"); value.Exists() && !data.SwitchportPortSecurityMaximumRange[i].Range.IsNull() {
 			data.SwitchportPortSecurityMaximumRange[i].Range = types.Int64Value(value.Int())
 		} else {
@@ -1151,29 +1139,11 @@ func (data *Template) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.IpDhcpSnoopingTrust = types.BoolNull()
 	}
+	IpAccessGroupKeys := [...]string{"direction"}
+	IpAccessGroupItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/access-group"), IpAccessGroupKeys[:])
 	for i := range data.IpAccessGroup {
-		keys := [...]string{"direction"}
-		keyValues := [...]string{data.IpAccessGroup[i].Direction.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/access-group").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpAccessGroupKeyValues := [...]string{data.IpAccessGroup[i].Direction.ValueString()}
+		r := IpAccessGroupItems[helpers.CompositeKey(IpAccessGroupKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "direction"); value.Exists() && !data.IpAccessGroup[i].Direction.IsNull() {
 			data.IpAccessGroup[i].Direction = types.StringValue(value.String())
 		} else {
@@ -1217,29 +1187,11 @@ func (data *Template) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.DeviceTracking = types.BoolNull()
 	}
+	DeviceTrackingAttachPolicyKeys := [...]string{"policy-name"}
+	DeviceTrackingAttachPolicyItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/device-tracking/attach-policy/policy-name"), DeviceTrackingAttachPolicyKeys[:])
 	for i := range data.DeviceTrackingAttachPolicy {
-		keys := [...]string{"policy-name"}
-		keyValues := [...]string{data.DeviceTrackingAttachPolicy[i].PolicyName.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/device-tracking/attach-policy/policy-name").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		DeviceTrackingAttachPolicyKeyValues := [...]string{data.DeviceTrackingAttachPolicy[i].PolicyName.ValueString()}
+		r := DeviceTrackingAttachPolicyItems[helpers.CompositeKey(DeviceTrackingAttachPolicyKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "policy-name"); value.Exists() && !data.DeviceTrackingAttachPolicy[i].PolicyName.IsNull() {
 			data.DeviceTrackingAttachPolicy[i].PolicyName = types.StringValue(value.String())
 		} else {
@@ -2011,6 +1963,7 @@ func (data *Template) addDeletedItemsXML(ctx context.Context, state Template, bo
 	if !state.DeviceTrackingVlanRange.IsNull() && data.DeviceTrackingVlanRange.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/device-tracking/vlan/vlan-range")
 	}
+	var removePathsDeviceTrackingAttachPolicy []string
 	for i := range state.DeviceTrackingAttachPolicy {
 		stateKeys := [...]string{"policy-name"}
 		stateKeyValues := [...]string{state.DeviceTrackingAttachPolicy[i].PolicyName.ValueString()}
@@ -2035,15 +1988,16 @@ func (data *Template) addDeletedItemsXML(ctx context.Context, state Template, bo
 			}
 			if found {
 				if !state.DeviceTrackingAttachPolicy[i].VlanRange.IsNull() && data.DeviceTrackingAttachPolicy[j].VlanRange.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/device-tracking/attach-policy/policy-name%v/vlan/vlan-range", predicates))
+					removePathsDeviceTrackingAttachPolicy = append(removePathsDeviceTrackingAttachPolicy, fmt.Sprintf(state.getXPath()+"/device-tracking/attach-policy/policy-name%v/vlan/vlan-range", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/device-tracking/attach-policy/policy-name%v", predicates))
+			removePathsDeviceTrackingAttachPolicy = append(removePathsDeviceTrackingAttachPolicy, fmt.Sprintf(state.getXPath()+"/device-tracking/attach-policy/policy-name%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDeviceTrackingAttachPolicy)
 	if !state.DeviceTracking.IsNull() && data.DeviceTracking.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/device-tracking")
 	}
@@ -2056,6 +2010,7 @@ func (data *Template) addDeletedItemsXML(ctx context.Context, state Template, bo
 	if !state.SubscriberAgingInactivityTimerValue.IsNull() && data.SubscriberAgingInactivityTimerValue.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/subscriber/aging/inactivity-timer/value")
 	}
+	var removePathsIpAccessGroup []string
 	for i := range state.IpAccessGroup {
 		stateKeys := [...]string{"direction"}
 		stateKeyValues := [...]string{state.IpAccessGroup[i].Direction.ValueString()}
@@ -2080,15 +2035,16 @@ func (data *Template) addDeletedItemsXML(ctx context.Context, state Template, bo
 			}
 			if found {
 				if !state.IpAccessGroup[i].AccessList.IsNull() && data.IpAccessGroup[j].AccessList.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/access-group%v/access-list", predicates))
+					removePathsIpAccessGroup = append(removePathsIpAccessGroup, fmt.Sprintf(state.getXPath()+"/ip/access-group%v/access-list", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/access-group%v", predicates))
+			removePathsIpAccessGroup = append(removePathsIpAccessGroup, fmt.Sprintf(state.getXPath()+"/ip/access-group%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpAccessGroup)
 	if !state.IpDhcpSnoopingTrust.IsNull() && data.IpDhcpSnoopingTrust.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/dhcp/snooping/trust")
 	}
@@ -2209,6 +2165,7 @@ func (data *Template) addDeletedItemsXML(ctx context.Context, state Template, bo
 	if !state.SwitchportPortSecurityViolationProtect.IsNull() && data.SwitchportPortSecurityViolationProtect.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/switchport/port-security/violation/protect")
 	}
+	var removePathsSwitchportPortSecurityMaximumRange []string
 	for i := range state.SwitchportPortSecurityMaximumRange {
 		stateKeys := [...]string{"range"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.SwitchportPortSecurityMaximumRange[i].Range.ValueInt64(), 10)}
@@ -2233,18 +2190,19 @@ func (data *Template) addDeletedItemsXML(ctx context.Context, state Template, bo
 			}
 			if found {
 				if !state.SwitchportPortSecurityMaximumRange[i].VlanAccess.IsNull() && data.SwitchportPortSecurityMaximumRange[j].VlanAccess.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/switchport/port-security/maximum/range%v/vlan/access", predicates))
+					removePathsSwitchportPortSecurityMaximumRange = append(removePathsSwitchportPortSecurityMaximumRange, fmt.Sprintf(state.getXPath()+"/switchport/port-security/maximum/range%v/vlan/access", predicates))
 				}
 				if !state.SwitchportPortSecurityMaximumRange[i].Vlan.IsNull() && data.SwitchportPortSecurityMaximumRange[j].Vlan.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/switchport/port-security/maximum/range%v/vlan", predicates))
+					removePathsSwitchportPortSecurityMaximumRange = append(removePathsSwitchportPortSecurityMaximumRange, fmt.Sprintf(state.getXPath()+"/switchport/port-security/maximum/range%v/vlan", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/switchport/port-security/maximum/range%v", predicates))
+			removePathsSwitchportPortSecurityMaximumRange = append(removePathsSwitchportPortSecurityMaximumRange, fmt.Sprintf(state.getXPath()+"/switchport/port-security/maximum/range%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSwitchportPortSecurityMaximumRange)
 	if !state.SwitchportPortSecurityAgingTypeInactivity.IsNull() && data.SwitchportPortSecurityAgingTypeInactivity.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/switchport/port-security/aging/type")
 	}
@@ -2337,6 +2295,7 @@ func (data *Template) addDeletePathsXML(ctx context.Context, body string) string
 	if !data.DeviceTrackingVlanRange.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/device-tracking/vlan/vlan-range")
 	}
+	removePathsDeviceTrackingAttachPolicy := make([]string, 0, len(data.DeviceTrackingAttachPolicy))
 	for i := range data.DeviceTrackingAttachPolicy {
 		keys := [...]string{"policy-name"}
 		keyValues := [...]string{data.DeviceTrackingAttachPolicy[i].PolicyName.ValueString()}
@@ -2345,8 +2304,9 @@ func (data *Template) addDeletePathsXML(ctx context.Context, body string) string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/device-tracking/attach-policy/policy-name%v", predicates))
+		removePathsDeviceTrackingAttachPolicy = append(removePathsDeviceTrackingAttachPolicy, fmt.Sprintf(data.getXPath()+"/device-tracking/attach-policy/policy-name%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDeviceTrackingAttachPolicy)
 	if !data.DeviceTracking.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/device-tracking")
 	}
@@ -2359,6 +2319,7 @@ func (data *Template) addDeletePathsXML(ctx context.Context, body string) string
 	if !data.SubscriberAgingInactivityTimerValue.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/subscriber/aging/inactivity-timer/value")
 	}
+	removePathsIpAccessGroup := make([]string, 0, len(data.IpAccessGroup))
 	for i := range data.IpAccessGroup {
 		keys := [...]string{"direction"}
 		keyValues := [...]string{data.IpAccessGroup[i].Direction.ValueString()}
@@ -2367,8 +2328,9 @@ func (data *Template) addDeletePathsXML(ctx context.Context, body string) string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/access-group%v", predicates))
+		removePathsIpAccessGroup = append(removePathsIpAccessGroup, fmt.Sprintf(data.getXPath()+"/ip/access-group%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpAccessGroup)
 	if !data.IpDhcpSnoopingTrust.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/dhcp/snooping/trust")
 	}
@@ -2489,6 +2451,7 @@ func (data *Template) addDeletePathsXML(ctx context.Context, body string) string
 	if !data.SwitchportPortSecurityViolationProtect.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/switchport/port-security/violation/protect")
 	}
+	removePathsSwitchportPortSecurityMaximumRange := make([]string, 0, len(data.SwitchportPortSecurityMaximumRange))
 	for i := range data.SwitchportPortSecurityMaximumRange {
 		keys := [...]string{"range"}
 		keyValues := [...]string{strconv.FormatInt(data.SwitchportPortSecurityMaximumRange[i].Range.ValueInt64(), 10)}
@@ -2497,8 +2460,9 @@ func (data *Template) addDeletePathsXML(ctx context.Context, body string) string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/switchport/port-security/maximum/range%v", predicates))
+		removePathsSwitchportPortSecurityMaximumRange = append(removePathsSwitchportPortSecurityMaximumRange, fmt.Sprintf(data.getXPath()+"/switchport/port-security/maximum/range%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSwitchportPortSecurityMaximumRange)
 	if !data.SwitchportPortSecurityAgingTypeInactivity.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/switchport/port-security/aging/type")
 	}

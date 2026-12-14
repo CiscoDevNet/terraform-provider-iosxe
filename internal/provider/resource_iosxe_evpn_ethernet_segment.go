@@ -128,6 +128,9 @@ func (r *EVPNEthernetSegmentResource) Schema(ctx context.Context, req resource.S
 							Validators: []validator.String{
 								stringvalidator.RegexMatches(regexp.MustCompile(`[0-9a-fA-F]+\.[0-9a-fA-F]+\.[0-9a-fA-F]+`), ""),
 							},
+							PlanModifiers: []planmodifier.String{
+								helpers.UseMACNormalization(),
+							},
 						},
 					},
 				},

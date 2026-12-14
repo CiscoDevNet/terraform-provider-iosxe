@@ -208,13 +208,15 @@ func (data InterfaceSwitchport) addToBodyXML(ctx context.Context, config Interfa
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/vlan-choices/all", data.TrunkAllowedVlansAll.ValueBool())
 	}
 	if len(data.TrunkAllowedVlansAdd) > 0 {
+		TrunkAllowedVlansAddFragments := make([]string, 0, len(data.TrunkAllowedVlansAdd))
 		for _, item := range data.TrunkAllowedVlansAdd {
 			cBody := netconf.Body{}
 			if !item.Vlans.IsNull() && !item.Vlans.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "vlans", item.Vlans.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/add-vlans/add", cBody.Res())
+			TrunkAllowedVlansAddFragments = append(TrunkAllowedVlansAddFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/add-vlans/add", TrunkAllowedVlansAddFragments)
 	}
 	if !data.TrunkAllowedVlansExcept.IsNull() && !data.TrunkAllowedVlansExcept.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/except", data.TrunkAllowedVlansExcept.ValueString())
@@ -609,6 +611,7 @@ func (data *InterfaceSwitchport) addDeletedItemsXML(ctx context.Context, state I
 	if !state.TrunkAllowedVlansExcept.IsNull() && data.TrunkAllowedVlansExcept.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/except")
 	}
+	var removePathsTrunkAllowedVlansAdd []string
 	for i := range state.TrunkAllowedVlansAdd {
 		stateKeys := [...]string{"vlans"}
 		stateKeyValues := [...]string{state.TrunkAllowedVlansAdd[i].Vlans.ValueString()}
@@ -636,9 +639,10 @@ func (data *InterfaceSwitchport) addDeletedItemsXML(ctx context.Context, state I
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/add-vlans/add%v", predicates))
+			removePathsTrunkAllowedVlansAdd = append(removePathsTrunkAllowedVlansAdd, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/add-vlans/add%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTrunkAllowedVlansAdd)
 	if !state.TrunkAllowedVlansAll.IsNull() && data.TrunkAllowedVlansAll.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/vlan-choices/all")
 	}
@@ -707,6 +711,7 @@ func (data *InterfaceSwitchport) addDeletePathsXML(ctx context.Context, body str
 	if !data.TrunkAllowedVlansExcept.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/except")
 	}
+	removePathsTrunkAllowedVlansAdd := make([]string, 0, len(data.TrunkAllowedVlansAdd))
 	for i := range data.TrunkAllowedVlansAdd {
 		keys := [...]string{"vlans"}
 		keyValues := [...]string{data.TrunkAllowedVlansAdd[i].Vlans.ValueString()}
@@ -715,8 +720,9 @@ func (data *InterfaceSwitchport) addDeletePathsXML(ctx context.Context, body str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/add-vlans/add%v", predicates))
+		removePathsTrunkAllowedVlansAdd = append(removePathsTrunkAllowedVlansAdd, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/add-vlans/add%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTrunkAllowedVlansAdd)
 	if !data.TrunkAllowedVlansAll.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-switch:trunk/allowed/vlan-v2/vlan-choices/all")
 	}

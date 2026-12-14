@@ -120,6 +120,7 @@ func (data RadiusServer) toBodyXML(ctx context.Context, config RadiusServer) str
 // resources use this to serialize all of their items into a single NETCONF payload.
 func (data RadiusServer) addToBodyXML(ctx context.Context, config RadiusServer, body netconf.Body) netconf.Body {
 	if len(data.Attributes) > 0 {
+		AttributesFragments := make([]string, 0, len(data.Attributes))
 		for _, item := range data.Attributes {
 			cBody := netconf.Body{}
 			if !item.Number.IsNull() && !item.Number.IsUnknown() {
@@ -133,6 +134,7 @@ func (data RadiusServer) addToBodyXML(ctx context.Context, config RadiusServer, 
 				}
 			}
 			if len(item.Attribute31Parameters) > 0 {
+				Attribute31ParametersFragments := make([]string, 0, len(item.Attribute31Parameters))
 				for _, citem := range item.Attribute31Parameters {
 					ccBody := netconf.Body{}
 					if !citem.CallingStationId.IsNull() && !citem.CallingStationId.IsUnknown() {
@@ -158,8 +160,9 @@ func (data RadiusServer) addToBodyXML(ctx context.Context, config RadiusServer, 
 							ccBody = helpers.RemoveFromXPath(ccBody, "id-send/mac-only")
 						}
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "attri31/attri31-list", ccBody.Res())
+					Attribute31ParametersFragments = append(Attribute31ParametersFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "attri31/attri31-list", Attribute31ParametersFragments)
 			}
 			if !item.SendAttributes.IsNull() && !item.SendAttributes.IsUnknown() {
 				var values []string
@@ -168,8 +171,9 @@ func (data RadiusServer) addToBodyXML(ctx context.Context, config RadiusServer, 
 					cBody = helpers.AppendFromXPath(cBody, "send-attribute", v)
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-aaa:attribute", cBody.Res())
+			AttributesFragments = append(AttributesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-aaa:attribute", AttributesFragments)
 	}
 	if !data.DeadCriteriaTime.IsNull() && !data.DeadCriteriaTime.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-aaa:dead-criteria/time", strconv.FormatInt(data.DeadCriteriaTime.ValueInt64(), 10))
@@ -188,29 +192,11 @@ func (data RadiusServer) addToBodyXML(ctx context.Context, config RadiusServer, 
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *RadiusServer) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
+	AttributesKeys := [...]string{"number"}
+	AttributesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-aaa:attribute"), AttributesKeys[:])
 	for i := range data.Attributes {
-		keys := [...]string{"number"}
-		keyValues := [...]string{data.Attributes[i].Number.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-aaa:attribute").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		AttributesKeyValues := [...]string{data.Attributes[i].Number.ValueString()}
+		r := AttributesItems[helpers.CompositeKey(AttributesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "number"); value.Exists() && !data.Attributes[i].Number.IsNull() {
 			data.Attributes[i].Number = types.StringValue(value.String())
 		} else {
@@ -225,29 +211,11 @@ func (data *RadiusServer) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 		} else {
 			data.Attributes[i].AccessRequestInclude = types.BoolNull()
 		}
+		Attribute31ParametersKeys := [...]string{"calling-station-id"}
+		Attribute31ParametersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "attri31/attri31-list"), Attribute31ParametersKeys[:])
 		for ci := range data.Attributes[i].Attribute31Parameters {
-			keys := [...]string{"calling-station-id"}
-			keyValues := [...]string{data.Attributes[i].Attribute31Parameters[ci].CallingStationId.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "attri31/attri31-list").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			Attribute31ParametersKeyValues := [...]string{data.Attributes[i].Attribute31Parameters[ci].CallingStationId.ValueString()}
+			cr := Attribute31ParametersItems[helpers.CompositeKey(Attribute31ParametersKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "calling-station-id"); value.Exists() && !data.Attributes[i].Attribute31Parameters[ci].CallingStationId.IsNull() {
 				data.Attributes[i].Attribute31Parameters[ci].CallingStationId = types.StringValue(value.String())
 			} else {
@@ -448,6 +416,7 @@ func (data *RadiusServer) addDeletedItemsXML(ctx context.Context, state RadiusSe
 	if !state.DeadCriteriaTime.IsNull() && data.DeadCriteriaTime.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-aaa:dead-criteria/time")
 	}
+	var removePathsAttributes []string
 	for i := range state.Attributes {
 		stateKeys := [...]string{"number"}
 		stateKeyValues := [...]string{state.Attributes[i].Number.ValueString()}
@@ -476,7 +445,7 @@ func (data *RadiusServer) addDeletedItemsXML(ctx context.Context, state RadiusSe
 						var values []string
 						state.Attributes[i].SendAttributes.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/send-attribute[.=%v]", predicates, v))
+							removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/send-attribute[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -491,7 +460,7 @@ func (data *RadiusServer) addDeletedItemsXML(ctx context.Context, state RadiusSe
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/send-attribute[.=%v]", predicates, v))
+								removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/send-attribute[.=%v]", predicates, v))
 							}
 						}
 					}
@@ -520,34 +489,35 @@ func (data *RadiusServer) addDeletedItemsXML(ctx context.Context, state RadiusSe
 						}
 						if found {
 							if !state.Attributes[i].Attribute31Parameters[ci].IdSendMacOnly.IsNull() && data.Attributes[j].Attribute31Parameters[cj].IdSendMacOnly.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-send/mac-only", predicates, cpredicates))
+								removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-send/mac-only", predicates, cpredicates))
 							}
 							if !state.Attributes[i].Attribute31Parameters[ci].IdSendNasPortDetail.IsNull() && data.Attributes[j].Attribute31Parameters[cj].IdSendNasPortDetail.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-send/nas-port-detail", predicates, cpredicates))
+								removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-send/nas-port-detail", predicates, cpredicates))
 							}
 							if !state.Attributes[i].Attribute31Parameters[ci].IdMacLuCase.IsNull() && data.Attributes[j].Attribute31Parameters[cj].IdMacLuCase.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-mac/lu-case", predicates, cpredicates))
+								removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-mac/lu-case", predicates, cpredicates))
 							}
 							if !state.Attributes[i].Attribute31Parameters[ci].IdMacFormat.IsNull() && data.Attributes[j].Attribute31Parameters[cj].IdMacFormat.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-mac/format", predicates, cpredicates))
+								removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v/id-mac/format", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v", predicates, cpredicates))
+						removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/attri31/attri31-list%v", predicates, cpredicates))
 					}
 				}
 				if !state.Attributes[i].AccessRequestInclude.IsNull() && data.Attributes[j].AccessRequestInclude.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/access-request/include", predicates))
+					removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v/access-request/include", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v", predicates))
+			removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAttributes)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -568,6 +538,7 @@ func (data *RadiusServer) addDeletePathsXML(ctx context.Context, body string) st
 	if !data.DeadCriteriaTime.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-aaa:dead-criteria/time")
 	}
+	removePathsAttributes := make([]string, 0, len(data.Attributes))
 	for i := range data.Attributes {
 		keys := [...]string{"number"}
 		keyValues := [...]string{data.Attributes[i].Number.ValueString()}
@@ -576,8 +547,9 @@ func (data *RadiusServer) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v", predicates))
+		removePathsAttributes = append(removePathsAttributes, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-aaa:attribute%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAttributes)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

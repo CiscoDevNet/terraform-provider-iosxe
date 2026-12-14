@@ -66,6 +66,7 @@ type InterfaceTunnel struct {
 	TunnelProtectionIpsecProfileLegacy types.String                               `tfsdk:"tunnel_protection_ipsec_profile_legacy"`
 	TunnelProtectionIpsecProfile       types.String                               `tfsdk:"tunnel_protection_ipsec_profile"`
 	CryptoIpsecDfBit                   types.String                               `tfsdk:"crypto_ipsec_df_bit"`
+	CryptoMap                          types.String                               `tfsdk:"crypto_map"`
 	ArpTimeout                         types.Int64                                `tfsdk:"arp_timeout"`
 	Ipv4Address                        types.String                               `tfsdk:"ipv4_address"`
 	Ipv4AddressMask                    types.String                               `tfsdk:"ipv4_address_mask"`
@@ -108,6 +109,8 @@ type InterfaceTunnel struct {
 	IpNhrpAuthentication               types.String                               `tfsdk:"ip_nhrp_authentication"`
 	IpNhrpNetworkId                    types.Int64                                `tfsdk:"ip_nhrp_network_id"`
 	IpNhrpNhs                          []InterfaceTunnelIpNhrpNhs                 `tfsdk:"ip_nhrp_nhs"`
+	IpNhrpMapMulticastDynamic          types.Bool                                 `tfsdk:"ip_nhrp_map_multicast_dynamic"`
+	IpNhrpMapMulticastNbmaIpv4         types.List                                 `tfsdk:"ip_nhrp_map_multicast_nbma_ipv4"`
 	IpNhrpMaps                         []InterfaceTunnelIpNhrpMaps                `tfsdk:"ip_nhrp_maps"`
 	IpNhrpRedirect                     types.Bool                                 `tfsdk:"ip_nhrp_redirect"`
 	IpNhrpShortcut                     types.Bool                                 `tfsdk:"ip_nhrp_shortcut"`
@@ -145,11 +148,18 @@ type InterfaceTunnelIpv6FlowMonitors struct {
 	Direction types.String `tfsdk:"direction"`
 }
 type InterfaceTunnelIpNhrpNhs struct {
-	Ipv4 types.String `tfsdk:"ipv4"`
+	Ipv4      types.String                        `tfsdk:"ipv4"`
+	NbmaIpv4s []InterfaceTunnelIpNhrpNhsNbmaIpv4s `tfsdk:"nbma_ipv4s"`
 }
 type InterfaceTunnelIpNhrpMaps struct {
-	DestIpv4 types.String `tfsdk:"dest_ipv4"`
-	NbmaIpv4 types.String `tfsdk:"nbma_ipv4"`
+	DestIpv4  types.String                         `tfsdk:"dest_ipv4"`
+	NbmaIpv4s []InterfaceTunnelIpNhrpMapsNbmaIpv4s `tfsdk:"nbma_ipv4s"`
+}
+type InterfaceTunnelIpNhrpNhsNbmaIpv4s struct {
+	Ipv4 types.String `tfsdk:"ipv4"`
+}
+type InterfaceTunnelIpNhrpMapsNbmaIpv4s struct {
+	Ipv4 types.String `tfsdk:"ipv4"`
 }
 
 type InterfaceTunnelData struct {
@@ -180,6 +190,7 @@ type InterfaceTunnelData struct {
 	TunnelProtectionIpsecProfileLegacy types.String                                   `tfsdk:"tunnel_protection_ipsec_profile_legacy"`
 	TunnelProtectionIpsecProfile       types.String                                   `tfsdk:"tunnel_protection_ipsec_profile"`
 	CryptoIpsecDfBit                   types.String                                   `tfsdk:"crypto_ipsec_df_bit"`
+	CryptoMap                          types.String                                   `tfsdk:"crypto_map"`
 	ArpTimeout                         types.Int64                                    `tfsdk:"arp_timeout"`
 	Ipv4Address                        types.String                                   `tfsdk:"ipv4_address"`
 	Ipv4AddressMask                    types.String                                   `tfsdk:"ipv4_address_mask"`
@@ -222,6 +233,8 @@ type InterfaceTunnelData struct {
 	IpNhrpAuthentication               types.String                                   `tfsdk:"ip_nhrp_authentication"`
 	IpNhrpNetworkId                    types.Int64                                    `tfsdk:"ip_nhrp_network_id"`
 	IpNhrpNhs                          []InterfaceTunnelIpNhrpNhsData                 `tfsdk:"ip_nhrp_nhs"`
+	IpNhrpMapMulticastDynamic          types.Bool                                     `tfsdk:"ip_nhrp_map_multicast_dynamic"`
+	IpNhrpMapMulticastNbmaIpv4         types.List                                     `tfsdk:"ip_nhrp_map_multicast_nbma_ipv4"`
 	IpNhrpMaps                         []InterfaceTunnelIpNhrpMapsData                `tfsdk:"ip_nhrp_maps"`
 	IpNhrpRedirect                     types.Bool                                     `tfsdk:"ip_nhrp_redirect"`
 	IpNhrpShortcut                     types.Bool                                     `tfsdk:"ip_nhrp_shortcut"`
@@ -259,11 +272,18 @@ type InterfaceTunnelIpv6FlowMonitorsData struct {
 	Direction types.String `tfsdk:"direction"`
 }
 type InterfaceTunnelIpNhrpNhsData struct {
-	Ipv4 types.String `tfsdk:"ipv4"`
+	Ipv4      types.String                            `tfsdk:"ipv4"`
+	NbmaIpv4s []InterfaceTunnelIpNhrpNhsNbmaIpv4sData `tfsdk:"nbma_ipv4s"`
 }
 type InterfaceTunnelIpNhrpMapsData struct {
-	DestIpv4 types.String `tfsdk:"dest_ipv4"`
-	NbmaIpv4 types.String `tfsdk:"nbma_ipv4"`
+	DestIpv4  types.String                             `tfsdk:"dest_ipv4"`
+	NbmaIpv4s []InterfaceTunnelIpNhrpMapsNbmaIpv4sData `tfsdk:"nbma_ipv4s"`
+}
+type InterfaceTunnelIpNhrpNhsNbmaIpv4sData struct {
+	Ipv4 types.String `tfsdk:"ipv4"`
+}
+type InterfaceTunnelIpNhrpMapsNbmaIpv4sData struct {
+	Ipv4 types.String `tfsdk:"ipv4"`
 }
 
 // End of section. //template:end types
@@ -364,6 +384,7 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 		}
 	}
 	if len(data.Ipv6DhcpServers) > 0 {
+		Ipv6DhcpServersFragments := make([]string, 0, len(data.Ipv6DhcpServers))
 		for _, item := range data.Ipv6DhcpServers {
 			cBody := netconf.Body{}
 			if !item.PoolName.IsNull() && !item.PoolName.IsUnknown() {
@@ -386,8 +407,9 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 			if !item.Preference.IsNull() && !item.Preference.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "preference", strconv.FormatInt(item.Preference.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server", cBody.Res())
+			Ipv6DhcpServersFragments = append(Ipv6DhcpServersFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server", Ipv6DhcpServersFragments)
 	}
 	if !data.Ipv6DhcpClientPd.IsNull() && !data.Ipv6DhcpClientPd.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:client/pd/pd-prefix/prefix-name", data.Ipv6DhcpClientPd.ValueString())
@@ -400,6 +422,7 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 		}
 	}
 	if len(data.Ipv6DhcpRelayDestinations) > 0 {
+		Ipv6DhcpRelayDestinationsFragments := make([]string, 0, len(data.Ipv6DhcpRelayDestinations))
 		for _, item := range data.Ipv6DhcpRelayDestinations {
 			cBody := netconf.Body{}
 			if !item.Address.IsNull() && !item.Address.IsUnknown() {
@@ -412,8 +435,9 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 					cBody = helpers.AppendFromXPath(cBody, "interface-list", v)
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address", cBody.Res())
+			Ipv6DhcpRelayDestinationsFragments = append(Ipv6DhcpRelayDestinationsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address", Ipv6DhcpRelayDestinationsFragments)
 	}
 	if !data.Ipv6DhcpRelayTrust.IsNull() && !data.Ipv6DhcpRelayTrust.IsUnknown() {
 		if data.Ipv6DhcpRelayTrust.ValueBool() {
@@ -430,6 +454,7 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 		}
 	}
 	if len(data.Ipv6LinkLocalAddresses) > 0 {
+		Ipv6LinkLocalAddressesFragments := make([]string, 0, len(data.Ipv6LinkLocalAddresses))
 		for _, item := range data.Ipv6LinkLocalAddresses {
 			cBody := netconf.Body{}
 			if !item.Address.IsNull() && !item.Address.IsUnknown() {
@@ -442,10 +467,12 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 					cBody = helpers.RemoveFromXPath(cBody, "link-local")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ipv6/address/link-local-address", cBody.Res())
+			Ipv6LinkLocalAddressesFragments = append(Ipv6LinkLocalAddressesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ipv6/address/link-local-address", Ipv6LinkLocalAddressesFragments)
 	}
 	if len(data.Ipv6Addresses) > 0 {
+		Ipv6AddressesFragments := make([]string, 0, len(data.Ipv6Addresses))
 		for _, item := range data.Ipv6Addresses {
 			cBody := netconf.Body{}
 			if !item.Prefix.IsNull() && !item.Prefix.IsUnknown() {
@@ -458,8 +485,9 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 					cBody = helpers.RemoveFromXPath(cBody, "eui-64")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ipv6/address/prefix-list", cBody.Res())
+			Ipv6AddressesFragments = append(Ipv6AddressesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ipv6/address/prefix-list", Ipv6AddressesFragments)
 	}
 	if !data.TunnelSource.IsNull() && !data.TunnelSource.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/source", data.TunnelSource.ValueString())
@@ -475,6 +503,9 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 	}
 	if !data.CryptoIpsecDfBit.IsNull() && !data.CryptoIpsecDfBit.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-crypto:crypto/ipsec/df-bit", data.CryptoIpsecDfBit.ValueString())
+	}
+	if !data.CryptoMap.IsNull() && !data.CryptoMap.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-crypto:crypto/map/tag", data.CryptoMap.ValueString())
 	}
 	if !data.ArpTimeout.IsNull() && !data.ArpTimeout.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/arp/timeout", strconv.FormatInt(data.ArpTimeout.ValueInt64(), 10))
@@ -522,6 +553,7 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/access-group/out/acl/acl-name", data.IpAccessGroupOut.ValueString())
 	}
 	if len(data.HelperAddresses) > 0 {
+		HelperAddressesFragments := make([]string, 0, len(data.HelperAddresses))
 		for _, item := range data.HelperAddresses {
 			cBody := netconf.Body{}
 			if !item.Address.IsNull() && !item.Address.IsUnknown() {
@@ -537,14 +569,15 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 			if !item.Vrf.IsNull() && !item.Vrf.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "vrf", item.Vrf.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/helper-address", cBody.Res())
+			HelperAddressesFragments = append(HelperAddressesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/helper-address", HelperAddressesFragments)
 	}
 	if !data.TunnelModeIpsecIpv4.IsNull() && !data.TunnelModeIpsecIpv4.IsUnknown() {
 		if data.TunnelModeIpsecIpv4.ValueBool() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4", "")
+			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4-mode", "")
 		} else {
-			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4")
+			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4-mode")
 		}
 	}
 	if !data.BfdTemplate.IsNull() && !data.BfdTemplate.IsUnknown() {
@@ -604,6 +637,7 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 		}
 	}
 	if len(data.IpFlowMonitors) > 0 {
+		IpFlowMonitorsFragments := make([]string, 0, len(data.IpFlowMonitors))
 		for _, item := range data.IpFlowMonitors {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -612,10 +646,12 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 			if !item.Direction.IsNull() && !item.Direction.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "direction", item.Direction.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new", cBody.Res())
+			IpFlowMonitorsFragments = append(IpFlowMonitorsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new", IpFlowMonitorsFragments)
 	}
 	if len(data.Ipv6FlowMonitors) > 0 {
+		Ipv6FlowMonitorsFragments := make([]string, 0, len(data.Ipv6FlowMonitors))
 		for _, item := range data.Ipv6FlowMonitors {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -624,8 +660,9 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 			if !item.Direction.IsNull() && !item.Direction.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "direction", item.Direction.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new", cBody.Res())
+			Ipv6FlowMonitorsFragments = append(Ipv6FlowMonitorsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new", Ipv6FlowMonitorsFragments)
 	}
 	if !data.Bandwidth.IsNull() && !data.Bandwidth.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/bandwidth/kilobits", strconv.FormatInt(data.Bandwidth.ValueInt64(), 10))
@@ -662,25 +699,58 @@ func (data InterfaceTunnel) addToBodyXML(ctx context.Context, config InterfaceTu
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/network-id", strconv.FormatInt(data.IpNhrpNetworkId.ValueInt64(), 10))
 	}
 	if len(data.IpNhrpNhs) > 0 {
+		IpNhrpNhsFragments := make([]string, 0, len(data.IpNhrpNhs))
 		for _, item := range data.IpNhrpNhs {
 			cBody := netconf.Body{}
 			if !item.Ipv4.IsNull() && !item.Ipv4.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "ipv4", item.Ipv4.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/nhs/ipv4", cBody.Res())
+			if len(item.NbmaIpv4s) > 0 {
+				NbmaIpv4sFragments := make([]string, 0, len(item.NbmaIpv4s))
+				for _, citem := range item.NbmaIpv4s {
+					ccBody := netconf.Body{}
+					if !citem.Ipv4.IsNull() && !citem.Ipv4.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "ipv4", citem.Ipv4.ValueString())
+					}
+					NbmaIpv4sFragments = append(NbmaIpv4sFragments, ccBody.Res())
+				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "nbma/ipv4", NbmaIpv4sFragments)
+			}
+			IpNhrpNhsFragments = append(IpNhrpNhsFragments, cBody.Res())
+		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/nhs/ipv4", IpNhrpNhsFragments)
+	}
+	if !data.IpNhrpMapMulticastDynamic.IsNull() && !data.IpNhrpMapMulticastDynamic.IsUnknown() {
+		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/dynamic_new", data.IpNhrpMapMulticastDynamic.ValueBool())
+	}
+	if !data.IpNhrpMapMulticastNbmaIpv4.IsNull() && !data.IpNhrpMapMulticastNbmaIpv4.IsUnknown() {
+		var values []string
+		data.IpNhrpMapMulticastNbmaIpv4.ElementsAs(ctx, &values, false)
+		for _, v := range values {
+			body = helpers.AppendFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/nbma_ipv4", v)
 		}
 	}
 	if len(data.IpNhrpMaps) > 0 {
+		IpNhrpMapsFragments := make([]string, 0, len(data.IpNhrpMaps))
 		for _, item := range data.IpNhrpMaps {
 			cBody := netconf.Body{}
 			if !item.DestIpv4.IsNull() && !item.DestIpv4.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "dest-ipv4", item.DestIpv4.ValueString())
 			}
-			if !item.NbmaIpv4.IsNull() && !item.NbmaIpv4.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "nbma-ipv4/nbma-ipv4", item.NbmaIpv4.ValueString())
+			if len(item.NbmaIpv4s) > 0 {
+				NbmaIpv4sFragments := make([]string, 0, len(item.NbmaIpv4s))
+				for _, citem := range item.NbmaIpv4s {
+					ccBody := netconf.Body{}
+					if !citem.Ipv4.IsNull() && !citem.Ipv4.IsUnknown() {
+						ccBody = helpers.SetFromXPath(ccBody, "nbma-ipv4", citem.Ipv4.ValueString())
+					}
+					NbmaIpv4sFragments = append(NbmaIpv4sFragments, ccBody.Res())
+				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "nbma-ipv4", NbmaIpv4sFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4", cBody.Res())
+			IpNhrpMapsFragments = append(IpNhrpMapsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4", IpNhrpMapsFragments)
 	}
 	if !data.IpNhrpRedirect.IsNull() && !data.IpNhrpRedirect.IsUnknown() {
 		if data.IpNhrpRedirect.ValueBool() {
@@ -797,29 +867,11 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Ipv6AddressDhcp = types.BoolNull()
 	}
+	Ipv6DhcpServersKeys := [...]string{"word"}
+	Ipv6DhcpServersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server"), Ipv6DhcpServersKeys[:])
 	for i := range data.Ipv6DhcpServers {
-		keys := [...]string{"word"}
-		keyValues := [...]string{data.Ipv6DhcpServers[i].PoolName.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6DhcpServersKeyValues := [...]string{data.Ipv6DhcpServers[i].PoolName.ValueString()}
+		r := Ipv6DhcpServersItems[helpers.CompositeKey(Ipv6DhcpServersKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "word"); value.Exists() && !data.Ipv6DhcpServers[i].PoolName.IsNull() {
 			data.Ipv6DhcpServers[i].PoolName = types.StringValue(value.String())
 		} else {
@@ -863,29 +915,11 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Ipv6DhcpClientPdRapidCommit = types.BoolNull()
 	}
+	Ipv6DhcpRelayDestinationsKeys := [...]string{"ipv6-address"}
+	Ipv6DhcpRelayDestinationsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address"), Ipv6DhcpRelayDestinationsKeys[:])
 	for i := range data.Ipv6DhcpRelayDestinations {
-		keys := [...]string{"ipv6-address"}
-		keyValues := [...]string{data.Ipv6DhcpRelayDestinations[i].Address.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6DhcpRelayDestinationsKeyValues := [...]string{data.Ipv6DhcpRelayDestinations[i].Address.ValueString()}
+		r := Ipv6DhcpRelayDestinationsItems[helpers.CompositeKey(Ipv6DhcpRelayDestinationsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "ipv6-address"); value.Exists() && !data.Ipv6DhcpRelayDestinations[i].Address.IsNull() {
 			data.Ipv6DhcpRelayDestinations[i].Address = types.StringValue(value.String())
 		} else {
@@ -915,31 +949,18 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.Ipv6DhcpRelayOptionVpn = types.BoolNull()
 	}
+	Ipv6LinkLocalAddressesKeys := [...]string{"address"}
+	// Keys with a normalize option match when they are the same value in another form (for example another case)
+	Ipv6LinkLocalAddressesKeyNormalize := [...]func(string) string{helpers.NormalizeIPv6Address}
+	Ipv6LinkLocalAddressesItems := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/link-local-address"), Ipv6LinkLocalAddressesKeys[:], Ipv6LinkLocalAddressesKeyNormalize[:])
 	for i := range data.Ipv6LinkLocalAddresses {
-		keys := [...]string{"address"}
-		keyValues := [...]string{data.Ipv6LinkLocalAddresses[i].Address.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/link-local-address").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6LinkLocalAddressesKeyValues := [...]string{data.Ipv6LinkLocalAddresses[i].Address.ValueString()}
+		r := Ipv6LinkLocalAddressesItems[helpers.NormalizedCompositeKey(Ipv6LinkLocalAddressesKeyNormalize[:], Ipv6LinkLocalAddressesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "address"); value.Exists() && !data.Ipv6LinkLocalAddresses[i].Address.IsNull() {
-			data.Ipv6LinkLocalAddresses[i].Address = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Ipv6LinkLocalAddresses[i].Address.ValueString()) {
+				data.Ipv6LinkLocalAddresses[i].Address = types.StringValue(value.String())
+			}
 		} else {
 			data.Ipv6LinkLocalAddresses[i].Address = types.StringNull()
 		}
@@ -953,31 +974,18 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 			data.Ipv6LinkLocalAddresses[i].LinkLocal = types.BoolNull()
 		}
 	}
+	Ipv6AddressesKeys := [...]string{"prefix"}
+	// Keys with a normalize option match when they are the same value in another form (for example another case)
+	Ipv6AddressesKeyNormalize := [...]func(string) string{helpers.NormalizeIPv6Address}
+	Ipv6AddressesItems := helpers.CollectListItemsXMLNormalized(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/prefix-list"), Ipv6AddressesKeys[:], Ipv6AddressesKeyNormalize[:])
 	for i := range data.Ipv6Addresses {
-		keys := [...]string{"prefix"}
-		keyValues := [...]string{data.Ipv6Addresses[i].Prefix.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/address/prefix-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6AddressesKeyValues := [...]string{data.Ipv6Addresses[i].Prefix.ValueString()}
+		r := Ipv6AddressesItems[helpers.NormalizedCompositeKey(Ipv6AddressesKeyNormalize[:], Ipv6AddressesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "prefix"); value.Exists() && !data.Ipv6Addresses[i].Prefix.IsNull() {
-			data.Ipv6Addresses[i].Prefix = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Ipv6Addresses[i].Prefix.ValueString()) {
+				data.Ipv6Addresses[i].Prefix = types.StringValue(value.String())
+			}
 		} else {
 			data.Ipv6Addresses[i].Prefix = types.StringNull()
 		}
@@ -1015,6 +1023,11 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 		data.CryptoIpsecDfBit = types.StringValue(value.String())
 	} else {
 		data.CryptoIpsecDfBit = types.StringNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-crypto:crypto/map/tag"); value.Exists() && !data.CryptoMap.IsNull() {
+		data.CryptoMap = types.StringValue(value.String())
+	} else {
+		data.CryptoMap = types.StringNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/arp/timeout"); value.Exists() && !data.ArpTimeout.IsNull() {
 		data.ArpTimeout = types.Int64Value(value.Int())
@@ -1083,29 +1096,11 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.IpAccessGroupOut = types.StringNull()
 	}
+	HelperAddressesKeys := [...]string{"address"}
+	HelperAddressesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/helper-address"), HelperAddressesKeys[:])
 	for i := range data.HelperAddresses {
-		keys := [...]string{"address"}
-		keyValues := [...]string{data.HelperAddresses[i].Address.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/helper-address").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		HelperAddressesKeyValues := [...]string{data.HelperAddresses[i].Address.ValueString()}
+		r := HelperAddressesItems[helpers.CompositeKey(HelperAddressesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "address"); value.Exists() && !data.HelperAddresses[i].Address.IsNull() {
 			data.HelperAddresses[i].Address = types.StringValue(value.String())
 		} else {
@@ -1126,7 +1121,7 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 			data.HelperAddresses[i].Vrf = types.StringNull()
 		}
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4"); !data.TunnelModeIpsecIpv4.IsNull() {
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4-mode"); !data.TunnelModeIpsecIpv4.IsNull() {
 		if value.Exists() {
 			data.TunnelModeIpsecIpv4 = types.BoolValue(true)
 		} else {
@@ -1231,29 +1226,11 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.IpNatOutside = types.BoolNull()
 	}
+	IpFlowMonitorsKeys := [...]string{"name", "direction"}
+	IpFlowMonitorsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new"), IpFlowMonitorsKeys[:])
 	for i := range data.IpFlowMonitors {
-		keys := [...]string{"name", "direction"}
-		keyValues := [...]string{data.IpFlowMonitors[i].Name.ValueString(), data.IpFlowMonitors[i].Direction.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpFlowMonitorsKeyValues := [...]string{data.IpFlowMonitors[i].Name.ValueString(), data.IpFlowMonitors[i].Direction.ValueString()}
+		r := IpFlowMonitorsItems[helpers.CompositeKey(IpFlowMonitorsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.IpFlowMonitors[i].Name.IsNull() {
 			data.IpFlowMonitors[i].Name = types.StringValue(value.String())
 		} else {
@@ -1265,29 +1242,11 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 			data.IpFlowMonitors[i].Direction = types.StringNull()
 		}
 	}
+	Ipv6FlowMonitorsKeys := [...]string{"name", "direction"}
+	Ipv6FlowMonitorsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new"), Ipv6FlowMonitorsKeys[:])
 	for i := range data.Ipv6FlowMonitors {
-		keys := [...]string{"name", "direction"}
-		keyValues := [...]string{data.Ipv6FlowMonitors[i].Name.ValueString(), data.Ipv6FlowMonitors[i].Direction.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6FlowMonitorsKeyValues := [...]string{data.Ipv6FlowMonitors[i].Name.ValueString(), data.Ipv6FlowMonitors[i].Direction.ValueString()}
+		r := Ipv6FlowMonitorsItems[helpers.CompositeKey(Ipv6FlowMonitorsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Ipv6FlowMonitors[i].Name.IsNull() {
 			data.Ipv6FlowMonitors[i].Name = types.StringValue(value.String())
 		} else {
@@ -1348,67 +1307,60 @@ func (data *InterfaceTunnel) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.IpNhrpNetworkId = types.Int64Null()
 	}
+	IpNhrpNhsKeys := [...]string{"ipv4"}
+	IpNhrpNhsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/nhs/ipv4"), IpNhrpNhsKeys[:])
 	for i := range data.IpNhrpNhs {
-		keys := [...]string{"ipv4"}
-		keyValues := [...]string{data.IpNhrpNhs[i].Ipv4.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/nhs/ipv4").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpNhrpNhsKeyValues := [...]string{data.IpNhrpNhs[i].Ipv4.ValueString()}
+		r := IpNhrpNhsItems[helpers.CompositeKey(IpNhrpNhsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "ipv4"); value.Exists() && !data.IpNhrpNhs[i].Ipv4.IsNull() {
 			data.IpNhrpNhs[i].Ipv4 = types.StringValue(value.String())
 		} else {
 			data.IpNhrpNhs[i].Ipv4 = types.StringNull()
 		}
+		NbmaIpv4sKeys := [...]string{"ipv4"}
+		NbmaIpv4sItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "nbma/ipv4"), NbmaIpv4sKeys[:])
+		for ci := range data.IpNhrpNhs[i].NbmaIpv4s {
+			NbmaIpv4sKeyValues := [...]string{data.IpNhrpNhs[i].NbmaIpv4s[ci].Ipv4.ValueString()}
+			cr := NbmaIpv4sItems[helpers.CompositeKey(NbmaIpv4sKeyValues[:]...)]
+			if value := helpers.GetFromXPath(cr, "ipv4"); value.Exists() && !data.IpNhrpNhs[i].NbmaIpv4s[ci].Ipv4.IsNull() {
+				data.IpNhrpNhs[i].NbmaIpv4s[ci].Ipv4 = types.StringValue(value.String())
+			} else {
+				data.IpNhrpNhs[i].NbmaIpv4s[ci].Ipv4 = types.StringNull()
+			}
+		}
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/dynamic_new"); !data.IpNhrpMapMulticastDynamic.IsNull() {
+		if value.Exists() {
+			data.IpNhrpMapMulticastDynamic = types.BoolValue(value.Bool())
+		}
+	} else {
+		data.IpNhrpMapMulticastDynamic = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/nbma_ipv4"); value.Exists() && !data.IpNhrpMapMulticastNbmaIpv4.IsNull() {
+		data.IpNhrpMapMulticastNbmaIpv4 = helpers.GetStringListXML(value.Array())
+	} else {
+		data.IpNhrpMapMulticastNbmaIpv4 = types.ListNull(types.StringType)
+	}
+	IpNhrpMapsKeys := [...]string{"dest-ipv4"}
+	IpNhrpMapsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4"), IpNhrpMapsKeys[:])
 	for i := range data.IpNhrpMaps {
-		keys := [...]string{"dest-ipv4"}
-		keyValues := [...]string{data.IpNhrpMaps[i].DestIpv4.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IpNhrpMapsKeyValues := [...]string{data.IpNhrpMaps[i].DestIpv4.ValueString()}
+		r := IpNhrpMapsItems[helpers.CompositeKey(IpNhrpMapsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "dest-ipv4"); value.Exists() && !data.IpNhrpMaps[i].DestIpv4.IsNull() {
 			data.IpNhrpMaps[i].DestIpv4 = types.StringValue(value.String())
 		} else {
 			data.IpNhrpMaps[i].DestIpv4 = types.StringNull()
 		}
-		if value := helpers.GetFromXPath(r, "nbma-ipv4/nbma-ipv4"); value.Exists() && !data.IpNhrpMaps[i].NbmaIpv4.IsNull() {
-			data.IpNhrpMaps[i].NbmaIpv4 = types.StringValue(value.String())
-		} else {
-			data.IpNhrpMaps[i].NbmaIpv4 = types.StringNull()
+		NbmaIpv4sKeys := [...]string{"nbma-ipv4"}
+		NbmaIpv4sItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "nbma-ipv4"), NbmaIpv4sKeys[:])
+		for ci := range data.IpNhrpMaps[i].NbmaIpv4s {
+			NbmaIpv4sKeyValues := [...]string{data.IpNhrpMaps[i].NbmaIpv4s[ci].Ipv4.ValueString()}
+			cr := NbmaIpv4sItems[helpers.CompositeKey(NbmaIpv4sKeyValues[:]...)]
+			if value := helpers.GetFromXPath(cr, "nbma-ipv4"); value.Exists() && !data.IpNhrpMaps[i].NbmaIpv4s[ci].Ipv4.IsNull() {
+				data.IpNhrpMaps[i].NbmaIpv4s[ci].Ipv4 = types.StringValue(value.String())
+			} else {
+				data.IpNhrpMaps[i].NbmaIpv4s[ci].Ipv4 = types.StringNull()
+			}
 		}
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/redirect"); !data.IpNhrpRedirect.IsNull() {
@@ -1599,6 +1551,9 @@ func (data *InterfaceTunnel) fromBodyXML(ctx context.Context, res xmldot.Result)
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-crypto:crypto/ipsec/df-bit"); value.Exists() {
 		data.CryptoIpsecDfBit = types.StringValue(value.String())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-crypto:crypto/map/tag"); value.Exists() {
+		data.CryptoMap = types.StringValue(value.String())
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/arp/timeout"); value.Exists() {
 		data.ArpTimeout = types.Int64Value(value.Int())
 	}
@@ -1657,7 +1612,7 @@ func (data *InterfaceTunnel) fromBodyXML(ctx context.Context, res xmldot.Result)
 			return true
 		})
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4"); value.Exists() {
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4-mode"); value.Exists() {
 		data.TunnelModeIpsecIpv4 = types.BoolValue(true)
 	} else {
 		data.TunnelModeIpsecIpv4 = types.BoolValue(false)
@@ -1789,9 +1744,30 @@ func (data *InterfaceTunnel) fromBodyXML(ctx context.Context, res xmldot.Result)
 			if cValue := helpers.GetFromXPath(v, "ipv4"); cValue.Exists() {
 				item.Ipv4 = types.StringValue(cValue.String())
 			}
+			if cValue := helpers.GetFromXPath(v, "nbma/ipv4"); cValue.Exists() {
+				item.NbmaIpv4s = make([]InterfaceTunnelIpNhrpNhsNbmaIpv4s, 0)
+				cValue.ForEach(func(_ int, cv xmldot.Result) bool {
+					cItem := InterfaceTunnelIpNhrpNhsNbmaIpv4s{}
+					if ccValue := helpers.GetFromXPath(cv, "ipv4"); ccValue.Exists() {
+						cItem.Ipv4 = types.StringValue(ccValue.String())
+					}
+					item.NbmaIpv4s = append(item.NbmaIpv4s, cItem)
+					return true
+				})
+			}
 			data.IpNhrpNhs = append(data.IpNhrpNhs, item)
 			return true
 		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/dynamic_new"); value.Exists() {
+		data.IpNhrpMapMulticastDynamic = types.BoolValue(value.Bool())
+	} else {
+		data.IpNhrpMapMulticastDynamic = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/nbma_ipv4"); value.Exists() {
+		data.IpNhrpMapMulticastNbmaIpv4 = helpers.GetStringListXML(value.Array())
+	} else {
+		data.IpNhrpMapMulticastNbmaIpv4 = types.ListNull(types.StringType)
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4"); value.Exists() {
 		data.IpNhrpMaps = make([]InterfaceTunnelIpNhrpMaps, 0)
@@ -1800,8 +1776,16 @@ func (data *InterfaceTunnel) fromBodyXML(ctx context.Context, res xmldot.Result)
 			if cValue := helpers.GetFromXPath(v, "dest-ipv4"); cValue.Exists() {
 				item.DestIpv4 = types.StringValue(cValue.String())
 			}
-			if cValue := helpers.GetFromXPath(v, "nbma-ipv4/nbma-ipv4"); cValue.Exists() {
-				item.NbmaIpv4 = types.StringValue(cValue.String())
+			if cValue := helpers.GetFromXPath(v, "nbma-ipv4"); cValue.Exists() {
+				item.NbmaIpv4s = make([]InterfaceTunnelIpNhrpMapsNbmaIpv4s, 0)
+				cValue.ForEach(func(_ int, cv xmldot.Result) bool {
+					cItem := InterfaceTunnelIpNhrpMapsNbmaIpv4s{}
+					if ccValue := helpers.GetFromXPath(cv, "nbma-ipv4"); ccValue.Exists() {
+						cItem.Ipv4 = types.StringValue(ccValue.String())
+					}
+					item.NbmaIpv4s = append(item.NbmaIpv4s, cItem)
+					return true
+				})
 			}
 			data.IpNhrpMaps = append(data.IpNhrpMaps, item)
 			return true
@@ -1983,6 +1967,9 @@ func (data *InterfaceTunnelData) fromBodyXML(ctx context.Context, res xmldot.Res
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-crypto:crypto/ipsec/df-bit"); value.Exists() {
 		data.CryptoIpsecDfBit = types.StringValue(value.String())
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-crypto:crypto/map/tag"); value.Exists() {
+		data.CryptoMap = types.StringValue(value.String())
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/arp/timeout"); value.Exists() {
 		data.ArpTimeout = types.Int64Value(value.Int())
 	}
@@ -2041,7 +2028,7 @@ func (data *InterfaceTunnelData) fromBodyXML(ctx context.Context, res xmldot.Res
 			return true
 		})
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4"); value.Exists() {
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4-mode"); value.Exists() {
 		data.TunnelModeIpsecIpv4 = types.BoolValue(true)
 	} else {
 		data.TunnelModeIpsecIpv4 = types.BoolValue(false)
@@ -2173,9 +2160,30 @@ func (data *InterfaceTunnelData) fromBodyXML(ctx context.Context, res xmldot.Res
 			if cValue := helpers.GetFromXPath(v, "ipv4"); cValue.Exists() {
 				item.Ipv4 = types.StringValue(cValue.String())
 			}
+			if cValue := helpers.GetFromXPath(v, "nbma/ipv4"); cValue.Exists() {
+				item.NbmaIpv4s = make([]InterfaceTunnelIpNhrpNhsNbmaIpv4sData, 0)
+				cValue.ForEach(func(_ int, cv xmldot.Result) bool {
+					cItem := InterfaceTunnelIpNhrpNhsNbmaIpv4sData{}
+					if ccValue := helpers.GetFromXPath(cv, "ipv4"); ccValue.Exists() {
+						cItem.Ipv4 = types.StringValue(ccValue.String())
+					}
+					item.NbmaIpv4s = append(item.NbmaIpv4s, cItem)
+					return true
+				})
+			}
 			data.IpNhrpNhs = append(data.IpNhrpNhs, item)
 			return true
 		})
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/dynamic_new"); value.Exists() {
+		data.IpNhrpMapMulticastDynamic = types.BoolValue(value.Bool())
+	} else {
+		data.IpNhrpMapMulticastDynamic = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/nbma_ipv4"); value.Exists() {
+		data.IpNhrpMapMulticastNbmaIpv4 = helpers.GetStringListXML(value.Array())
+	} else {
+		data.IpNhrpMapMulticastNbmaIpv4 = types.ListNull(types.StringType)
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4"); value.Exists() {
 		data.IpNhrpMaps = make([]InterfaceTunnelIpNhrpMapsData, 0)
@@ -2184,8 +2192,16 @@ func (data *InterfaceTunnelData) fromBodyXML(ctx context.Context, res xmldot.Res
 			if cValue := helpers.GetFromXPath(v, "dest-ipv4"); cValue.Exists() {
 				item.DestIpv4 = types.StringValue(cValue.String())
 			}
-			if cValue := helpers.GetFromXPath(v, "nbma-ipv4/nbma-ipv4"); cValue.Exists() {
-				item.NbmaIpv4 = types.StringValue(cValue.String())
+			if cValue := helpers.GetFromXPath(v, "nbma-ipv4"); cValue.Exists() {
+				item.NbmaIpv4s = make([]InterfaceTunnelIpNhrpMapsNbmaIpv4sData, 0)
+				cValue.ForEach(func(_ int, cv xmldot.Result) bool {
+					cItem := InterfaceTunnelIpNhrpMapsNbmaIpv4sData{}
+					if ccValue := helpers.GetFromXPath(cv, "nbma-ipv4"); ccValue.Exists() {
+						cItem.Ipv4 = types.StringValue(ccValue.String())
+					}
+					item.NbmaIpv4s = append(item.NbmaIpv4s, cItem)
+					return true
+				})
 			}
 			data.IpNhrpMaps = append(data.IpNhrpMaps, item)
 			return true
@@ -2223,6 +2239,7 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 	if !state.IpNhrpRedirect.IsNull() && data.IpNhrpRedirect.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/redirect")
 	}
+	var removePathsIpNhrpMaps []string
 	for i := range state.IpNhrpMaps {
 		stateKeys := [...]string{"dest-ipv4"}
 		stateKeyValues := [...]string{state.IpNhrpMaps[i].DestIpv4.ValueString()}
@@ -2246,16 +2263,75 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 				found = false
 			}
 			if found {
-				if !state.IpNhrpMaps[i].NbmaIpv4.IsNull() && data.IpNhrpMaps[j].NbmaIpv4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4%v/nbma-ipv4/nbma-ipv4", predicates))
+				for ci := range state.IpNhrpMaps[i].NbmaIpv4s {
+					cstateKeys := [...]string{"nbma-ipv4"}
+					cstateKeyValues := [...]string{state.IpNhrpMaps[i].NbmaIpv4s[ci].Ipv4.ValueString()}
+					cpredicates := ""
+					for i := range cstateKeys {
+						cpredicates += fmt.Sprintf("[%s='%s']", cstateKeys[i], cstateKeyValues[i])
+					}
+
+					cemptyKeys := true
+					if !reflect.ValueOf(state.IpNhrpMaps[i].NbmaIpv4s[ci].Ipv4.ValueString()).IsZero() {
+						cemptyKeys = false
+					}
+					if cemptyKeys {
+						continue
+					}
+
+					found := false
+					for cj := range data.IpNhrpMaps[j].NbmaIpv4s {
+						found = true
+						if state.IpNhrpMaps[i].NbmaIpv4s[ci].Ipv4.ValueString() != data.IpNhrpMaps[j].NbmaIpv4s[cj].Ipv4.ValueString() {
+							found = false
+						}
+						if found {
+							break
+						}
+					}
+					if !found {
+						removePathsIpNhrpMaps = append(removePathsIpNhrpMaps, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4%v/nbma-ipv4%v", predicates, cpredicates))
+					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4%v", predicates))
+			removePathsIpNhrpMaps = append(removePathsIpNhrpMaps, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpNhrpMaps)
+	if !state.IpNhrpMapMulticastNbmaIpv4.IsNull() {
+		var removePaths []string
+		if data.IpNhrpMapMulticastNbmaIpv4.IsNull() {
+			var values []string
+			state.IpNhrpMapMulticastNbmaIpv4.ElementsAs(ctx, &values, false)
+			for _, v := range values {
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/nbma_ipv4[.=%v]", v))
+			}
+		} else {
+			var dataValues, stateValues []string
+			data.IpNhrpMapMulticastNbmaIpv4.ElementsAs(ctx, &dataValues, false)
+			state.IpNhrpMapMulticastNbmaIpv4.ElementsAs(ctx, &stateValues, false)
+			for _, v := range stateValues {
+				found := false
+				for _, vv := range dataValues {
+					if v == vv {
+						found = true
+						break
+					}
+				}
+				if !found {
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/nbma_ipv4[.=%v]", v))
+				}
+			}
+		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
+	}
+	if !state.IpNhrpMapMulticastDynamic.IsNull() && data.IpNhrpMapMulticastDynamic.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/dynamic_new")
+	}
+	var removePathsIpNhrpNhs []string
 	for i := range state.IpNhrpNhs {
 		stateKeys := [...]string{"ipv4"}
 		stateKeyValues := [...]string{state.IpNhrpNhs[i].Ipv4.ValueString()}
@@ -2279,13 +2355,44 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 				found = false
 			}
 			if found {
+				for ci := range state.IpNhrpNhs[i].NbmaIpv4s {
+					cstateKeys := [...]string{"ipv4"}
+					cstateKeyValues := [...]string{state.IpNhrpNhs[i].NbmaIpv4s[ci].Ipv4.ValueString()}
+					cpredicates := ""
+					for i := range cstateKeys {
+						cpredicates += fmt.Sprintf("[%s='%s']", cstateKeys[i], cstateKeyValues[i])
+					}
+
+					cemptyKeys := true
+					if !reflect.ValueOf(state.IpNhrpNhs[i].NbmaIpv4s[ci].Ipv4.ValueString()).IsZero() {
+						cemptyKeys = false
+					}
+					if cemptyKeys {
+						continue
+					}
+
+					found := false
+					for cj := range data.IpNhrpNhs[j].NbmaIpv4s {
+						found = true
+						if state.IpNhrpNhs[i].NbmaIpv4s[ci].Ipv4.ValueString() != data.IpNhrpNhs[j].NbmaIpv4s[cj].Ipv4.ValueString() {
+							found = false
+						}
+						if found {
+							break
+						}
+					}
+					if !found {
+						removePathsIpNhrpNhs = append(removePathsIpNhrpNhs, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/nhs/ipv4%v/nbma/ipv4%v", predicates, cpredicates))
+					}
+				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/nhs/ipv4%v", predicates))
+			removePathsIpNhrpNhs = append(removePathsIpNhrpNhs, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/nhs/ipv4%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpNhrpNhs)
 	if !state.IpNhrpNetworkId.IsNull() && data.IpNhrpNetworkId.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/network-id")
 	}
@@ -2316,6 +2423,7 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 	if !state.Bandwidth.IsNull() && data.Bandwidth.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/bandwidth/kilobits")
 	}
+	var removePathsIpv6FlowMonitors []string
 	for i := range state.Ipv6FlowMonitors {
 		stateKeys := [...]string{"name", "direction"}
 		stateKeyValues := [...]string{state.Ipv6FlowMonitors[i].Name.ValueString(), state.Ipv6FlowMonitors[i].Direction.ValueString()}
@@ -2349,9 +2457,11 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
+			removePathsIpv6FlowMonitors = append(removePathsIpv6FlowMonitors, fmt.Sprintf(state.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6FlowMonitors)
+	var removePathsIpFlowMonitors []string
 	for i := range state.IpFlowMonitors {
 		stateKeys := [...]string{"name", "direction"}
 		stateKeyValues := [...]string{state.IpFlowMonitors[i].Name.ValueString(), state.IpFlowMonitors[i].Direction.ValueString()}
@@ -2385,9 +2495,10 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
+			removePathsIpFlowMonitors = append(removePathsIpFlowMonitors, fmt.Sprintf(state.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpFlowMonitors)
 	if !state.IpNatOutside.IsNull() && data.IpNatOutside.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/Cisco-IOS-XE-nat:nat/outside")
 	}
@@ -2398,7 +2509,7 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/tcp/adjust-mss")
 	}
 	if !state.IpRouterIsis.IsNull() && data.IpRouterIsis.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/router/Cisco-IOS-XE-isis:isis/tag")
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/router/Cisco-IOS-XE-isis:isis")
 	}
 	if !state.IpIgmpVersion.IsNull() && data.IpIgmpVersion.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/Cisco-IOS-XE-igmp:igmp/version")
@@ -2434,8 +2545,9 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/bfd/Cisco-IOS-XE-bfd:enable")
 	}
 	if !state.TunnelModeIpsecIpv4.IsNull() && data.TunnelModeIpsecIpv4.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4")
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4-mode")
 	}
+	var removePathsHelperAddresses []string
 	for i := range state.HelperAddresses {
 		stateKeys := [...]string{"address"}
 		stateKeyValues := [...]string{state.HelperAddresses[i].Address.ValueString()}
@@ -2460,18 +2572,19 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 			}
 			if found {
 				if !state.HelperAddresses[i].Vrf.IsNull() && data.HelperAddresses[j].Vrf.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v/vrf", predicates))
+					removePathsHelperAddresses = append(removePathsHelperAddresses, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v/vrf", predicates))
 				}
 				if !state.HelperAddresses[i].Global.IsNull() && data.HelperAddresses[j].Global.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v/global", predicates))
+					removePathsHelperAddresses = append(removePathsHelperAddresses, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v/global", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v", predicates))
+			removePathsHelperAddresses = append(removePathsHelperAddresses, fmt.Sprintf(state.getXPath()+"/ip/helper-address%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsHelperAddresses)
 	if !state.IpAccessGroupOut.IsNull() && data.IpAccessGroupOut.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/access-group/out/acl")
 	}
@@ -2505,6 +2618,9 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 	if !state.ArpTimeout.IsNull() && data.ArpTimeout.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/arp/timeout")
 	}
+	if !state.CryptoMap.IsNull() && data.CryptoMap.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-crypto:crypto/map/tag")
+	}
 	if !state.CryptoIpsecDfBit.IsNull() && data.CryptoIpsecDfBit.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-crypto:crypto/ipsec/df-bit")
 	}
@@ -2520,6 +2636,7 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 	if !state.TunnelSource.IsNull() && data.TunnelSource.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/source")
 	}
+	var removePathsIpv6Addresses []string
 	for i := range state.Ipv6Addresses {
 		stateKeys := [...]string{"prefix"}
 		stateKeyValues := [...]string{state.Ipv6Addresses[i].Prefix.ValueString()}
@@ -2544,15 +2661,17 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 			}
 			if found {
 				if !state.Ipv6Addresses[i].Eui64.IsNull() && data.Ipv6Addresses[j].Eui64.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/address/prefix-list%v/eui-64", predicates))
+					removePathsIpv6Addresses = append(removePathsIpv6Addresses, fmt.Sprintf(state.getXPath()+"/ipv6/address/prefix-list%v/eui-64", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/address/prefix-list%v", predicates))
+			removePathsIpv6Addresses = append(removePathsIpv6Addresses, fmt.Sprintf(state.getXPath()+"/ipv6/address/prefix-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Addresses)
+	var removePathsIpv6LinkLocalAddresses []string
 	for i := range state.Ipv6LinkLocalAddresses {
 		stateKeys := [...]string{"address"}
 		stateKeyValues := [...]string{state.Ipv6LinkLocalAddresses[i].Address.ValueString()}
@@ -2577,21 +2696,23 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 			}
 			if found {
 				if !state.Ipv6LinkLocalAddresses[i].LinkLocal.IsNull() && data.Ipv6LinkLocalAddresses[j].LinkLocal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/address/link-local-address%v/link-local", predicates))
+					removePathsIpv6LinkLocalAddresses = append(removePathsIpv6LinkLocalAddresses, fmt.Sprintf(state.getXPath()+"/ipv6/address/link-local-address%v/link-local", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/address/link-local-address%v", predicates))
+			removePathsIpv6LinkLocalAddresses = append(removePathsIpv6LinkLocalAddresses, fmt.Sprintf(state.getXPath()+"/ipv6/address/link-local-address%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6LinkLocalAddresses)
 	if !state.Ipv6DhcpRelayOptionVpn.IsNull() && data.Ipv6DhcpRelayOptionVpn.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/option/vpn")
 	}
 	if !state.Ipv6DhcpRelayTrust.IsNull() && data.Ipv6DhcpRelayTrust.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/trust")
 	}
+	var removePathsIpv6DhcpRelayDestinations []string
 	for i := range state.Ipv6DhcpRelayDestinations {
 		stateKeys := [...]string{"ipv6-address"}
 		stateKeyValues := [...]string{state.Ipv6DhcpRelayDestinations[i].Address.ValueString()}
@@ -2620,7 +2741,7 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 						var values []string
 						state.Ipv6DhcpRelayDestinations[i].Interface.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v/interface-list[.=%v]", predicates, v))
+							removePathsIpv6DhcpRelayDestinations = append(removePathsIpv6DhcpRelayDestinations, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v/interface-list[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -2635,7 +2756,7 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v/interface-list[.=%v]", predicates, v))
+								removePathsIpv6DhcpRelayDestinations = append(removePathsIpv6DhcpRelayDestinations, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v/interface-list[.=%v]", predicates, v))
 							}
 						}
 					}
@@ -2644,15 +2765,17 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v", predicates))
+			removePathsIpv6DhcpRelayDestinations = append(removePathsIpv6DhcpRelayDestinations, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6DhcpRelayDestinations)
 	if !state.Ipv6DhcpClientPdRapidCommit.IsNull() && data.Ipv6DhcpClientPdRapidCommit.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:client/pd/pd-prefix/rapid-commit")
 	}
 	if !state.Ipv6DhcpClientPd.IsNull() && data.Ipv6DhcpClientPd.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:client/pd/pd-prefix/prefix-name")
 	}
+	var removePathsIpv6DhcpServers []string
 	for i := range state.Ipv6DhcpServers {
 		stateKeys := [...]string{"word"}
 		stateKeyValues := [...]string{state.Ipv6DhcpServers[i].PoolName.ValueString()}
@@ -2677,21 +2800,22 @@ func (data *InterfaceTunnel) addDeletedItemsXML(ctx context.Context, state Inter
 			}
 			if found {
 				if !state.Ipv6DhcpServers[i].Preference.IsNull() && data.Ipv6DhcpServers[j].Preference.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/preference", predicates))
+					removePathsIpv6DhcpServers = append(removePathsIpv6DhcpServers, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/preference", predicates))
 				}
 				if !state.Ipv6DhcpServers[i].RapidCommit.IsNull() && data.Ipv6DhcpServers[j].RapidCommit.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/rapid-commit", predicates))
+					removePathsIpv6DhcpServers = append(removePathsIpv6DhcpServers, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/rapid-commit", predicates))
 				}
 				if !state.Ipv6DhcpServers[i].AllowHint.IsNull() && data.Ipv6DhcpServers[j].AllowHint.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/allow-hint", predicates))
+					removePathsIpv6DhcpServers = append(removePathsIpv6DhcpServers, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v/allow-hint", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v", predicates))
+			removePathsIpv6DhcpServers = append(removePathsIpv6DhcpServers, fmt.Sprintf(state.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6DhcpServers)
 	if !state.Ipv6AddressDhcp.IsNull() && data.Ipv6AddressDhcp.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ipv6/address/dhcp")
 	}
@@ -2745,6 +2869,7 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 	if !data.IpNhrpRedirect.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/redirect")
 	}
+	removePathsIpNhrpMaps := make([]string, 0, len(data.IpNhrpMaps))
 	for i := range data.IpNhrpMaps {
 		keys := [...]string{"dest-ipv4"}
 		keyValues := [...]string{data.IpNhrpMaps[i].DestIpv4.ValueString()}
@@ -2753,8 +2878,22 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4%v", predicates))
+		removePathsIpNhrpMaps = append(removePathsIpNhrpMaps, fmt.Sprintf(data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/dest-ipv4%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpNhrpMaps)
+	if !data.IpNhrpMapMulticastNbmaIpv4.IsNull() {
+		var values []string
+		data.IpNhrpMapMulticastNbmaIpv4.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
+		for _, v := range values {
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/nbma_ipv4[.=%v]", v))
+		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
+	}
+	if !data.IpNhrpMapMulticastDynamic.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/map/multicast/dynamic_new")
+	}
+	removePathsIpNhrpNhs := make([]string, 0, len(data.IpNhrpNhs))
 	for i := range data.IpNhrpNhs {
 		keys := [...]string{"ipv4"}
 		keyValues := [...]string{data.IpNhrpNhs[i].Ipv4.ValueString()}
@@ -2763,8 +2902,9 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/nhs/ipv4%v", predicates))
+		removePathsIpNhrpNhs = append(removePathsIpNhrpNhs, fmt.Sprintf(data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/nhs/ipv4%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpNhrpNhs)
 	if !data.IpNhrpNetworkId.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/Cisco-IOS-XE-nhrp:nhrp-v4/nhrp/network-id")
 	}
@@ -2795,6 +2935,7 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 	if !data.Bandwidth.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/bandwidth/kilobits")
 	}
+	removePathsIpv6FlowMonitors := make([]string, 0, len(data.Ipv6FlowMonitors))
 	for i := range data.Ipv6FlowMonitors {
 		keys := [...]string{"name", "direction"}
 		keyValues := [...]string{data.Ipv6FlowMonitors[i].Name.ValueString(), data.Ipv6FlowMonitors[i].Direction.ValueString()}
@@ -2803,8 +2944,10 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
+		removePathsIpv6FlowMonitors = append(removePathsIpv6FlowMonitors, fmt.Sprintf(data.getXPath()+"/ipv6/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6FlowMonitors)
+	removePathsIpFlowMonitors := make([]string, 0, len(data.IpFlowMonitors))
 	for i := range data.IpFlowMonitors {
 		keys := [...]string{"name", "direction"}
 		keyValues := [...]string{data.IpFlowMonitors[i].Name.ValueString(), data.IpFlowMonitors[i].Direction.ValueString()}
@@ -2813,8 +2956,9 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
+		removePathsIpFlowMonitors = append(removePathsIpFlowMonitors, fmt.Sprintf(data.getXPath()+"/ip/Cisco-IOS-XE-flow:flow/monitor-new%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpFlowMonitors)
 	if !data.IpNatOutside.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/Cisco-IOS-XE-nat:nat/outside")
 	}
@@ -2825,7 +2969,7 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/tcp/adjust-mss")
 	}
 	if !data.IpRouterIsis.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/router/Cisco-IOS-XE-isis:isis/tag")
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/router/Cisco-IOS-XE-isis:isis")
 	}
 	if !data.IpIgmpVersion.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/Cisco-IOS-XE-igmp:igmp/version")
@@ -2861,8 +3005,9 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/bfd/Cisco-IOS-XE-bfd:enable")
 	}
 	if !data.TunnelModeIpsecIpv4.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4")
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/mode/ipsec/ipv4-mode")
 	}
+	removePathsHelperAddresses := make([]string, 0, len(data.HelperAddresses))
 	for i := range data.HelperAddresses {
 		keys := [...]string{"address"}
 		keyValues := [...]string{data.HelperAddresses[i].Address.ValueString()}
@@ -2871,8 +3016,9 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/helper-address%v", predicates))
+		removePathsHelperAddresses = append(removePathsHelperAddresses, fmt.Sprintf(data.getXPath()+"/ip/helper-address%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsHelperAddresses)
 	if !data.IpAccessGroupOut.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/access-group/out/acl")
 	}
@@ -2906,6 +3052,9 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 	if !data.ArpTimeout.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/arp/timeout")
 	}
+	if !data.CryptoMap.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-crypto:crypto/map/tag")
+	}
 	if !data.CryptoIpsecDfBit.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-crypto:crypto/ipsec/df-bit")
 	}
@@ -2921,6 +3070,7 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 	if !data.TunnelSource.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-tunnel:tunnel/source")
 	}
+	removePathsIpv6Addresses := make([]string, 0, len(data.Ipv6Addresses))
 	for i := range data.Ipv6Addresses {
 		keys := [...]string{"prefix"}
 		keyValues := [...]string{data.Ipv6Addresses[i].Prefix.ValueString()}
@@ -2929,8 +3079,10 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/address/prefix-list%v", predicates))
+		removePathsIpv6Addresses = append(removePathsIpv6Addresses, fmt.Sprintf(data.getXPath()+"/ipv6/address/prefix-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Addresses)
+	removePathsIpv6LinkLocalAddresses := make([]string, 0, len(data.Ipv6LinkLocalAddresses))
 	for i := range data.Ipv6LinkLocalAddresses {
 		keys := [...]string{"address"}
 		keyValues := [...]string{data.Ipv6LinkLocalAddresses[i].Address.ValueString()}
@@ -2939,14 +3091,16 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/address/link-local-address%v", predicates))
+		removePathsIpv6LinkLocalAddresses = append(removePathsIpv6LinkLocalAddresses, fmt.Sprintf(data.getXPath()+"/ipv6/address/link-local-address%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6LinkLocalAddresses)
 	if !data.Ipv6DhcpRelayOptionVpn.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/option/vpn")
 	}
 	if !data.Ipv6DhcpRelayTrust.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/trust")
 	}
+	removePathsIpv6DhcpRelayDestinations := make([]string, 0, len(data.Ipv6DhcpRelayDestinations))
 	for i := range data.Ipv6DhcpRelayDestinations {
 		keys := [...]string{"ipv6-address"}
 		keyValues := [...]string{data.Ipv6DhcpRelayDestinations[i].Address.ValueString()}
@@ -2955,14 +3109,16 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v", predicates))
+		removePathsIpv6DhcpRelayDestinations = append(removePathsIpv6DhcpRelayDestinations, fmt.Sprintf(data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:relay/destination/address%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6DhcpRelayDestinations)
 	if !data.Ipv6DhcpClientPdRapidCommit.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:client/pd/pd-prefix/rapid-commit")
 	}
 	if !data.Ipv6DhcpClientPd.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:client/pd/pd-prefix/prefix-name")
 	}
+	removePathsIpv6DhcpServers := make([]string, 0, len(data.Ipv6DhcpServers))
 	for i := range data.Ipv6DhcpServers {
 		keys := [...]string{"word"}
 		keyValues := [...]string{data.Ipv6DhcpServers[i].PoolName.ValueString()}
@@ -2971,8 +3127,9 @@ func (data *InterfaceTunnel) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v", predicates))
+		removePathsIpv6DhcpServers = append(removePathsIpv6DhcpServers, fmt.Sprintf(data.getXPath()+"/ipv6/dhcp/Cisco-IOS-XE-dhcp:server%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6DhcpServers)
 	if !data.Ipv6AddressDhcp.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ipv6/address/dhcp")
 	}

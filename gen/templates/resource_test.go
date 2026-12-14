@@ -22,10 +22,13 @@ package provider
 
 // Section below is generated&owned by "gen/generator.go". //template:begin imports
 import (
+	"os"
+	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 )
 
 // End of section. //template:end imports
@@ -39,6 +42,10 @@ func TestAccIosxe{{camelCase .Name}}(t *testing.T) {
     }
 	{{- end}}
 	var checks []resource.TestCheckFunc
+	{{- if hasNormalize .Attributes}}
+	// Attributes with a normalize option are imported in the device form, so they are compared normalized
+	importNormalizedChecks := map[string]normalizedCheck{}
+	{{- end}}
 	{{- $name := .Name }}
 	{{- range .Attributes}}
 	{{- if and (not .Reference) (not .WriteOnly) (not .ExcludeTest) .XPath (ne .Type "StringSet") (ne .Type "Int64Set") }}
@@ -59,9 +66,15 @@ func TestAccIosxe{{camelCase .Name}}(t *testing.T) {
 	{{- if len .TestTags}}
 	if {{range $i, $e := .TestTags}}{{if $i}} || {{end}}os.Getenv("{{$e}}") != ""{{end}} {
 		checks = append(checks, resource.TestCheckResourceAttr("iosxe_{{snakeCase $name}}.test", "{{$list}}.0.{{$clist}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}", "{{.Example}}"))
+		{{- if normalizeImportCheck .}}
+		importNormalizedChecks["{{$list}}.0.{{$clist}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}"] = normalizedCheck{"{{.Example}}", {{normalizer .Normalize}}}
+		{{- end}}
 	}
 	{{- else}}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_{{snakeCase $name}}.test", "{{$list}}.0.{{$clist}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}", "{{.Example}}"))
+	{{- if normalizeImportCheck .}}
+	importNormalizedChecks["{{$list}}.0.{{$clist}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}"] = normalizedCheck{"{{.Example}}", {{normalizer .Normalize}}}
+	{{- end}}
 	{{- end}}
 	{{- end}}
 	{{- end}}
@@ -72,9 +85,15 @@ func TestAccIosxe{{camelCase .Name}}(t *testing.T) {
 	{{- if len .TestTags}}
 	if {{range $i, $e := .TestTags}}{{if $i}} || {{end}}os.Getenv("{{$e}}") != ""{{end}} {
 		checks = append(checks, resource.TestCheckResourceAttr("iosxe_{{snakeCase $name}}.test", "{{$list}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}", "{{.Example}}"))
+		{{- if normalizeImportCheck .}}
+		importNormalizedChecks["{{$list}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}"] = normalizedCheck{"{{.Example}}", {{normalizer .Normalize}}}
+		{{- end}}
 	}
 	{{- else}}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_{{snakeCase $name}}.test", "{{$list}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}", "{{.Example}}"))
+	{{- if normalizeImportCheck .}}
+	importNormalizedChecks["{{$list}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}"] = normalizedCheck{"{{.Example}}", {{normalizer .Normalize}}}
+	{{- end}}
 	{{- end}}
 	{{- end}}
 	{{- end}}
@@ -86,9 +105,15 @@ func TestAccIosxe{{camelCase .Name}}(t *testing.T) {
 	{{- if len .TestTags}}
 	if {{range $i, $e := .TestTags}}{{if $i}} || {{end}}os.Getenv("{{$e}}") != ""{{end}} {
 		checks = append(checks, resource.TestCheckResourceAttr("iosxe_{{snakeCase $name}}.test", "{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}", "{{.Example}}"))
+		{{- if normalizeImportCheck .}}
+		importNormalizedChecks["{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}"] = normalizedCheck{"{{.Example}}", {{normalizer .Normalize}}}
+		{{- end}}
 	}
 	{{- else}}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_{{snakeCase $name}}.test", "{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}", "{{.Example}}"))
+	{{- if normalizeImportCheck .}}
+	importNormalizedChecks["{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}"] = normalizedCheck{"{{.Example}}", {{normalizer .Normalize}}}
+	{{- end}}
 	{{- end}}
 	{{- end}}
 	{{- end}}
@@ -112,6 +137,9 @@ func TestAccIosxe{{camelCase .Name}}(t *testing.T) {
 				ImportStateVerify: true,
 				ImportStateIdFunc: iosxe{{camelCase .Name}}ImportStateIdFunc("iosxe_{{snakeCase $name}}.test"),
 				ImportStateVerifyIgnore: []string{ {{range getImportExcludes .Attributes}}"{{.}}",{{end}}{{if and (not .NoDelete) (not .NoDeleteAttributes) .DefaultDeleteAttributes}}"delete_mode",{{end}} },
+				{{- if hasNormalize .Attributes}}
+				ImportStateCheck: testAccCheckImportStateNormalized("iosxe_{{snakeCase $name}}", importNormalizedChecks),
+				{{- end}}
 				Check: resource.ComposeTestCheckFunc(checks...),
 			},
 		},

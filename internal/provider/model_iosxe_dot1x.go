@@ -138,6 +138,7 @@ func (data Dot1x) addToBodyXML(ctx context.Context, config Dot1x, body netconf.B
 		}
 	}
 	if len(data.Credentials) > 0 {
+		CredentialsFragments := make([]string, 0, len(data.Credentials))
 		for _, item := range data.Credentials {
 			var configItem Dot1xCredentials
 			for _, ci := range config.Credentials {
@@ -173,8 +174,9 @@ func (data Dot1x) addToBodyXML(ctx context.Context, config Dot1x, body netconf.B
 			if !item.AnonymousId.IsNull() && !item.AnonymousId.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "anonymous-id", item.AnonymousId.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-dot1x:credentials", cBody.Res())
+			CredentialsFragments = append(CredentialsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-dot1x:credentials", CredentialsFragments)
 	}
 	if !data.CriticalEapolConfigBlock.IsNull() && !data.CriticalEapolConfigBlock.IsUnknown() {
 		if data.CriticalEapolConfigBlock.ValueBool() {
@@ -255,29 +257,11 @@ func (data *Dot1x) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.AuthFailEapol = types.BoolNull()
 	}
+	CredentialsKeys := [...]string{"profile-name"}
+	CredentialsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-dot1x:credentials"), CredentialsKeys[:])
 	for i := range data.Credentials {
-		keys := [...]string{"profile-name"}
-		keyValues := [...]string{data.Credentials[i].ProfileName.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-dot1x:credentials").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		CredentialsKeyValues := [...]string{data.Credentials[i].ProfileName.ValueString()}
+		r := CredentialsItems[helpers.CompositeKey(CredentialsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "profile-name"); value.Exists() && !data.Credentials[i].ProfileName.IsNull() {
 			data.Credentials[i].ProfileName = types.StringValue(value.String())
 		} else {
@@ -598,6 +582,7 @@ func (data *Dot1x) addDeletedItemsXML(ctx context.Context, state Dot1x, body str
 	if !state.CriticalEapolConfigBlock.IsNull() && data.CriticalEapolConfigBlock.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-dot1x:critical/eapol-config/block")
 	}
+	var removePathsCredentials []string
 	for i := range state.Credentials {
 		stateKeys := [...]string{"profile-name"}
 		stateKeyValues := [...]string{state.Credentials[i].ProfileName.ValueString()}
@@ -622,30 +607,31 @@ func (data *Dot1x) addDeletedItemsXML(ctx context.Context, state Dot1x, body str
 			}
 			if found {
 				if !state.Credentials[i].AnonymousId.IsNull() && data.Credentials[j].AnonymousId.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/anonymous-id", predicates))
+					removePathsCredentials = append(removePathsCredentials, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/anonymous-id", predicates))
 				}
 				if !state.Credentials[i].PkiTrustpoint.IsNull() && data.Credentials[j].PkiTrustpoint.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/pki-trustpoint", predicates))
+					removePathsCredentials = append(removePathsCredentials, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/pki-trustpoint", predicates))
 				}
 				if !state.Credentials[i].Password.IsNull() && data.Credentials[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/password/secret", predicates))
+					removePathsCredentials = append(removePathsCredentials, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/password/secret", predicates))
 				}
 				if !state.Credentials[i].PasswordType.IsNull() && data.Credentials[j].PasswordType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/password/type", predicates))
+					removePathsCredentials = append(removePathsCredentials, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/password/type", predicates))
 				}
 				if !state.Credentials[i].Username.IsNull() && data.Credentials[j].Username.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/username", predicates))
+					removePathsCredentials = append(removePathsCredentials, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/username", predicates))
 				}
 				if !state.Credentials[i].Description.IsNull() && data.Credentials[j].Description.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/description", predicates))
+					removePathsCredentials = append(removePathsCredentials, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/description", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v", predicates))
+			removePathsCredentials = append(removePathsCredentials, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCredentials)
 	if !state.AuthFailEapol.IsNull() && data.AuthFailEapol.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-dot1x:auth-fail/eapol")
 	}
@@ -690,6 +676,7 @@ func (data *Dot1x) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.CriticalEapolConfigBlock.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-dot1x:critical/eapol-config/block")
 	}
+	removePathsCredentials := make([]string, 0, len(data.Credentials))
 	for i := range data.Credentials {
 		keys := [...]string{"profile-name"}
 		keyValues := [...]string{data.Credentials[i].ProfileName.ValueString()}
@@ -698,8 +685,9 @@ func (data *Dot1x) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v", predicates))
+		removePathsCredentials = append(removePathsCredentials, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCredentials)
 	if !data.AuthFailEapol.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-dot1x:auth-fail/eapol")
 	}

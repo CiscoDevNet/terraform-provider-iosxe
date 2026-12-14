@@ -311,6 +311,7 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 		body = helpers.SetFromXPath(body, data.getXPath()+"/vpn/id", data.VpnId.ValueString())
 	}
 	if len(data.RouteTargetImport) > 0 {
+		RouteTargetImportFragments := make([]string, 0, len(data.RouteTargetImport))
 		for _, item := range data.RouteTargetImport {
 			cBody := netconf.Body{}
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
@@ -323,10 +324,12 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 					cBody = helpers.RemoveFromXPath(cBody, "stitching")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/route-target/import", cBody.Res())
+			RouteTargetImportFragments = append(RouteTargetImportFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/route-target/import", RouteTargetImportFragments)
 	}
 	if len(data.RouteTargetExport) > 0 {
+		RouteTargetExportFragments := make([]string, 0, len(data.RouteTargetExport))
 		for _, item := range data.RouteTargetExport {
 			cBody := netconf.Body{}
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
@@ -339,19 +342,23 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 					cBody = helpers.RemoveFromXPath(cBody, "stitching")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/route-target/export", cBody.Res())
+			RouteTargetExportFragments = append(RouteTargetExportFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/route-target/export", RouteTargetExportFragments)
 	}
 	if len(data.Ipv4RouteTargetImport) > 0 {
+		Ipv4RouteTargetImportFragments := make([]string, 0, len(data.Ipv4RouteTargetImport))
 		for _, item := range data.Ipv4RouteTargetImport {
 			cBody := netconf.Body{}
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "asn-ip", item.Value.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv4/route-target/import-route-target/without-stitching", cBody.Res())
+			Ipv4RouteTargetImportFragments = append(Ipv4RouteTargetImportFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv4/route-target/import-route-target/without-stitching", Ipv4RouteTargetImportFragments)
 	}
 	if len(data.Ipv4RouteTargetImportStitching) > 0 {
+		Ipv4RouteTargetImportStitchingFragments := make([]string, 0, len(data.Ipv4RouteTargetImportStitching))
 		for _, item := range data.Ipv4RouteTargetImportStitching {
 			cBody := netconf.Body{}
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
@@ -364,19 +371,23 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 					cBody = helpers.RemoveFromXPath(cBody, "stitching")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv4/route-target/import-route-target/with-stitching", cBody.Res())
+			Ipv4RouteTargetImportStitchingFragments = append(Ipv4RouteTargetImportStitchingFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv4/route-target/import-route-target/with-stitching", Ipv4RouteTargetImportStitchingFragments)
 	}
 	if len(data.Ipv4RouteTargetExport) > 0 {
+		Ipv4RouteTargetExportFragments := make([]string, 0, len(data.Ipv4RouteTargetExport))
 		for _, item := range data.Ipv4RouteTargetExport {
 			cBody := netconf.Body{}
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "asn-ip", item.Value.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv4/route-target/export-route-target/without-stitching", cBody.Res())
+			Ipv4RouteTargetExportFragments = append(Ipv4RouteTargetExportFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv4/route-target/export-route-target/without-stitching", Ipv4RouteTargetExportFragments)
 	}
 	if len(data.Ipv4RouteTargetExportStitching) > 0 {
+		Ipv4RouteTargetExportStitchingFragments := make([]string, 0, len(data.Ipv4RouteTargetExportStitching))
 		for _, item := range data.Ipv4RouteTargetExportStitching {
 			cBody := netconf.Body{}
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
@@ -389,10 +400,12 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 					cBody = helpers.RemoveFromXPath(cBody, "stitching")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv4/route-target/export-route-target/with-stitching", cBody.Res())
+			Ipv4RouteTargetExportStitchingFragments = append(Ipv4RouteTargetExportStitchingFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv4/route-target/export-route-target/with-stitching", Ipv4RouteTargetExportStitchingFragments)
 	}
 	if len(data.Ipv4RouteReplicate) > 0 {
+		Ipv4RouteReplicateFragments := make([]string, 0, len(data.Ipv4RouteReplicate))
 		for _, item := range data.Ipv4RouteReplicate {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -408,8 +421,9 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 			if !item.UnicastAllRouteMap.IsNull() && !item.UnicastAllRouteMap.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "unicast/source-proto-config/all/route-map", item.UnicastAllRouteMap.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv4/route-replicate/from/vrf", cBody.Res())
+			Ipv4RouteReplicateFragments = append(Ipv4RouteReplicateFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv4/route-replicate/from/vrf", Ipv4RouteReplicateFragments)
 	}
 	if !data.Ipv4ImportMap.IsNull() && !data.Ipv4ImportMap.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv4/import/map", data.Ipv4ImportMap.ValueString())
@@ -418,15 +432,18 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv4/export/map", data.Ipv4ExportMap.ValueString())
 	}
 	if len(data.Ipv6RouteTargetImport) > 0 {
+		Ipv6RouteTargetImportFragments := make([]string, 0, len(data.Ipv6RouteTargetImport))
 		for _, item := range data.Ipv6RouteTargetImport {
 			cBody := netconf.Body{}
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "asn-ip", item.Value.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv6/route-target/import-route-target/without-stitching", cBody.Res())
+			Ipv6RouteTargetImportFragments = append(Ipv6RouteTargetImportFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv6/route-target/import-route-target/without-stitching", Ipv6RouteTargetImportFragments)
 	}
 	if len(data.Ipv6RouteTargetImportStitching) > 0 {
+		Ipv6RouteTargetImportStitchingFragments := make([]string, 0, len(data.Ipv6RouteTargetImportStitching))
 		for _, item := range data.Ipv6RouteTargetImportStitching {
 			cBody := netconf.Body{}
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
@@ -439,19 +456,23 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 					cBody = helpers.RemoveFromXPath(cBody, "stitching")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv6/route-target/import-route-target/with-stitching", cBody.Res())
+			Ipv6RouteTargetImportStitchingFragments = append(Ipv6RouteTargetImportStitchingFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv6/route-target/import-route-target/with-stitching", Ipv6RouteTargetImportStitchingFragments)
 	}
 	if len(data.Ipv6RouteTargetExport) > 0 {
+		Ipv6RouteTargetExportFragments := make([]string, 0, len(data.Ipv6RouteTargetExport))
 		for _, item := range data.Ipv6RouteTargetExport {
 			cBody := netconf.Body{}
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "asn-ip", item.Value.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv6/route-target/export-route-target/without-stitching", cBody.Res())
+			Ipv6RouteTargetExportFragments = append(Ipv6RouteTargetExportFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv6/route-target/export-route-target/without-stitching", Ipv6RouteTargetExportFragments)
 	}
 	if len(data.Ipv6RouteTargetExportStitching) > 0 {
+		Ipv6RouteTargetExportStitchingFragments := make([]string, 0, len(data.Ipv6RouteTargetExportStitching))
 		for _, item := range data.Ipv6RouteTargetExportStitching {
 			cBody := netconf.Body{}
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
@@ -464,8 +485,9 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 					cBody = helpers.RemoveFromXPath(cBody, "stitching")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv6/route-target/export-route-target/with-stitching", cBody.Res())
+			Ipv6RouteTargetExportStitchingFragments = append(Ipv6RouteTargetExportStitchingFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv6/route-target/export-route-target/with-stitching", Ipv6RouteTargetExportStitchingFragments)
 	}
 	if !data.Ipv6ImportMap.IsNull() && !data.Ipv6ImportMap.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv6/import/map", data.Ipv6ImportMap.ValueString())
@@ -474,12 +496,14 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv6/export/map", data.Ipv6ExportMap.ValueString())
 	}
 	if len(data.Vnids) > 0 {
+		VnidsFragments := make([]string, 0, len(data.Vnids))
 		for _, item := range data.Vnids {
 			cBody := netconf.Body{}
 			if !item.Vnid.IsNull() && !item.Vnid.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "vnid-value", strconv.FormatInt(item.Vnid.ValueInt64(), 10))
 			}
 			if len(item.EvpnInstanceVnis) > 0 {
+				EvpnInstanceVnisFragments := make([]string, 0, len(item.EvpnInstanceVnis))
 				for _, citem := range item.EvpnInstanceVnis {
 					ccBody := netconf.Body{}
 					if !citem.Vni.IsNull() && !citem.Vni.IsUnknown() {
@@ -488,11 +512,13 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 					if !citem.CoreVlan.IsNull() && !citem.CoreVlan.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "core-vlan", strconv.FormatInt(citem.CoreVlan.ValueInt64(), 10))
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "evpn-instance/vni/vni-num", ccBody.Res())
+					EvpnInstanceVnisFragments = append(EvpnInstanceVnisFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "evpn-instance/vni/vni-num", EvpnInstanceVnisFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/vnid", cBody.Res())
+			VnidsFragments = append(VnidsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/vnid", VnidsFragments)
 	}
 	if !data.Ipv4MdtDefaultAddress.IsNull() && !data.Ipv4MdtDefaultAddress.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv4/mdt/default/address", data.Ipv4MdtDefaultAddress.ValueString())
@@ -540,6 +566,7 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 		}
 	}
 	if len(data.Ipv4MdtDataMulticast) > 0 {
+		Ipv4MdtDataMulticastFragments := make([]string, 0, len(data.Ipv4MdtDataMulticast))
 		for _, item := range data.Ipv4MdtDataMulticast {
 			cBody := netconf.Body{}
 			if !item.Address.IsNull() && !item.Address.IsUnknown() {
@@ -551,8 +578,9 @@ func (data VRF) addToBodyXML(ctx context.Context, config VRF, body netconf.Body)
 			if !item.List.IsNull() && !item.List.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "list", item.List.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/address-family/ipv4/mdt/data/multicast", cBody.Res())
+			Ipv4MdtDataMulticastFragments = append(Ipv4MdtDataMulticastFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/address-family/ipv4/mdt/data/multicast", Ipv4MdtDataMulticastFragments)
 	}
 	if !data.Ipv4MdtDataThreshold.IsNull() && !data.Ipv4MdtDataThreshold.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/address-family/ipv4/mdt/data/threshold", strconv.FormatInt(data.Ipv4MdtDataThreshold.ValueInt64(), 10))
@@ -636,29 +664,11 @@ func (data *VRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.VpnId = types.StringNull()
 	}
+	RouteTargetImportKeys := [...]string{"asn-ip"}
+	RouteTargetImportItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/route-target/import"), RouteTargetImportKeys[:])
 	for i := range data.RouteTargetImport {
-		keys := [...]string{"asn-ip"}
-		keyValues := [...]string{data.RouteTargetImport[i].Value.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/route-target/import").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		RouteTargetImportKeyValues := [...]string{data.RouteTargetImport[i].Value.ValueString()}
+		r := RouteTargetImportItems[helpers.CompositeKey(RouteTargetImportKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "asn-ip"); value.Exists() && !data.RouteTargetImport[i].Value.IsNull() {
 			data.RouteTargetImport[i].Value = types.StringValue(value.String())
 		} else {
@@ -674,29 +684,11 @@ func (data *VRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.RouteTargetImport[i].Stitching = types.BoolNull()
 		}
 	}
+	RouteTargetExportKeys := [...]string{"asn-ip"}
+	RouteTargetExportItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/route-target/export"), RouteTargetExportKeys[:])
 	for i := range data.RouteTargetExport {
-		keys := [...]string{"asn-ip"}
-		keyValues := [...]string{data.RouteTargetExport[i].Value.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/route-target/export").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		RouteTargetExportKeyValues := [...]string{data.RouteTargetExport[i].Value.ValueString()}
+		r := RouteTargetExportItems[helpers.CompositeKey(RouteTargetExportKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "asn-ip"); value.Exists() && !data.RouteTargetExport[i].Value.IsNull() {
 			data.RouteTargetExport[i].Value = types.StringValue(value.String())
 		} else {
@@ -712,58 +704,22 @@ func (data *VRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.RouteTargetExport[i].Stitching = types.BoolNull()
 		}
 	}
+	Ipv4RouteTargetImportKeys := [...]string{"asn-ip"}
+	Ipv4RouteTargetImportItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/route-target/import-route-target/without-stitching"), Ipv4RouteTargetImportKeys[:])
 	for i := range data.Ipv4RouteTargetImport {
-		keys := [...]string{"asn-ip"}
-		keyValues := [...]string{data.Ipv4RouteTargetImport[i].Value.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/route-target/import-route-target/without-stitching").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv4RouteTargetImportKeyValues := [...]string{data.Ipv4RouteTargetImport[i].Value.ValueString()}
+		r := Ipv4RouteTargetImportItems[helpers.CompositeKey(Ipv4RouteTargetImportKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "asn-ip"); value.Exists() && !data.Ipv4RouteTargetImport[i].Value.IsNull() {
 			data.Ipv4RouteTargetImport[i].Value = types.StringValue(value.String())
 		} else {
 			data.Ipv4RouteTargetImport[i].Value = types.StringNull()
 		}
 	}
+	Ipv4RouteTargetImportStitchingKeys := [...]string{"asn-ip"}
+	Ipv4RouteTargetImportStitchingItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/route-target/import-route-target/with-stitching"), Ipv4RouteTargetImportStitchingKeys[:])
 	for i := range data.Ipv4RouteTargetImportStitching {
-		keys := [...]string{"asn-ip"}
-		keyValues := [...]string{data.Ipv4RouteTargetImportStitching[i].Value.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/route-target/import-route-target/with-stitching").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv4RouteTargetImportStitchingKeyValues := [...]string{data.Ipv4RouteTargetImportStitching[i].Value.ValueString()}
+		r := Ipv4RouteTargetImportStitchingItems[helpers.CompositeKey(Ipv4RouteTargetImportStitchingKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "asn-ip"); value.Exists() && !data.Ipv4RouteTargetImportStitching[i].Value.IsNull() {
 			data.Ipv4RouteTargetImportStitching[i].Value = types.StringValue(value.String())
 		} else {
@@ -779,58 +735,22 @@ func (data *VRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv4RouteTargetImportStitching[i].Stitching = types.BoolNull()
 		}
 	}
+	Ipv4RouteTargetExportKeys := [...]string{"asn-ip"}
+	Ipv4RouteTargetExportItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/route-target/export-route-target/without-stitching"), Ipv4RouteTargetExportKeys[:])
 	for i := range data.Ipv4RouteTargetExport {
-		keys := [...]string{"asn-ip"}
-		keyValues := [...]string{data.Ipv4RouteTargetExport[i].Value.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/route-target/export-route-target/without-stitching").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv4RouteTargetExportKeyValues := [...]string{data.Ipv4RouteTargetExport[i].Value.ValueString()}
+		r := Ipv4RouteTargetExportItems[helpers.CompositeKey(Ipv4RouteTargetExportKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "asn-ip"); value.Exists() && !data.Ipv4RouteTargetExport[i].Value.IsNull() {
 			data.Ipv4RouteTargetExport[i].Value = types.StringValue(value.String())
 		} else {
 			data.Ipv4RouteTargetExport[i].Value = types.StringNull()
 		}
 	}
+	Ipv4RouteTargetExportStitchingKeys := [...]string{"asn-ip"}
+	Ipv4RouteTargetExportStitchingItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/route-target/export-route-target/with-stitching"), Ipv4RouteTargetExportStitchingKeys[:])
 	for i := range data.Ipv4RouteTargetExportStitching {
-		keys := [...]string{"asn-ip"}
-		keyValues := [...]string{data.Ipv4RouteTargetExportStitching[i].Value.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/route-target/export-route-target/with-stitching").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv4RouteTargetExportStitchingKeyValues := [...]string{data.Ipv4RouteTargetExportStitching[i].Value.ValueString()}
+		r := Ipv4RouteTargetExportStitchingItems[helpers.CompositeKey(Ipv4RouteTargetExportStitchingKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "asn-ip"); value.Exists() && !data.Ipv4RouteTargetExportStitching[i].Value.IsNull() {
 			data.Ipv4RouteTargetExportStitching[i].Value = types.StringValue(value.String())
 		} else {
@@ -846,29 +766,11 @@ func (data *VRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv4RouteTargetExportStitching[i].Stitching = types.BoolNull()
 		}
 	}
+	Ipv4RouteReplicateKeys := [...]string{"name"}
+	Ipv4RouteReplicateItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/route-replicate/from/vrf"), Ipv4RouteReplicateKeys[:])
 	for i := range data.Ipv4RouteReplicate {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.Ipv4RouteReplicate[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/route-replicate/from/vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv4RouteReplicateKeyValues := [...]string{data.Ipv4RouteReplicate[i].Name.ValueString()}
+		r := Ipv4RouteReplicateItems[helpers.CompositeKey(Ipv4RouteReplicateKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Ipv4RouteReplicate[i].Name.IsNull() {
 			data.Ipv4RouteReplicate[i].Name = types.StringValue(value.String())
 		} else {
@@ -899,58 +801,22 @@ func (data *VRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.Ipv4ExportMap = types.StringNull()
 	}
+	Ipv6RouteTargetImportKeys := [...]string{"asn-ip"}
+	Ipv6RouteTargetImportItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/route-target/import-route-target/without-stitching"), Ipv6RouteTargetImportKeys[:])
 	for i := range data.Ipv6RouteTargetImport {
-		keys := [...]string{"asn-ip"}
-		keyValues := [...]string{data.Ipv6RouteTargetImport[i].Value.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/route-target/import-route-target/without-stitching").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6RouteTargetImportKeyValues := [...]string{data.Ipv6RouteTargetImport[i].Value.ValueString()}
+		r := Ipv6RouteTargetImportItems[helpers.CompositeKey(Ipv6RouteTargetImportKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "asn-ip"); value.Exists() && !data.Ipv6RouteTargetImport[i].Value.IsNull() {
 			data.Ipv6RouteTargetImport[i].Value = types.StringValue(value.String())
 		} else {
 			data.Ipv6RouteTargetImport[i].Value = types.StringNull()
 		}
 	}
+	Ipv6RouteTargetImportStitchingKeys := [...]string{"asn-ip"}
+	Ipv6RouteTargetImportStitchingItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/route-target/import-route-target/with-stitching"), Ipv6RouteTargetImportStitchingKeys[:])
 	for i := range data.Ipv6RouteTargetImportStitching {
-		keys := [...]string{"asn-ip"}
-		keyValues := [...]string{data.Ipv6RouteTargetImportStitching[i].Value.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/route-target/import-route-target/with-stitching").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6RouteTargetImportStitchingKeyValues := [...]string{data.Ipv6RouteTargetImportStitching[i].Value.ValueString()}
+		r := Ipv6RouteTargetImportStitchingItems[helpers.CompositeKey(Ipv6RouteTargetImportStitchingKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "asn-ip"); value.Exists() && !data.Ipv6RouteTargetImportStitching[i].Value.IsNull() {
 			data.Ipv6RouteTargetImportStitching[i].Value = types.StringValue(value.String())
 		} else {
@@ -966,58 +832,22 @@ func (data *VRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Ipv6RouteTargetImportStitching[i].Stitching = types.BoolNull()
 		}
 	}
+	Ipv6RouteTargetExportKeys := [...]string{"asn-ip"}
+	Ipv6RouteTargetExportItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/route-target/export-route-target/without-stitching"), Ipv6RouteTargetExportKeys[:])
 	for i := range data.Ipv6RouteTargetExport {
-		keys := [...]string{"asn-ip"}
-		keyValues := [...]string{data.Ipv6RouteTargetExport[i].Value.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/route-target/export-route-target/without-stitching").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6RouteTargetExportKeyValues := [...]string{data.Ipv6RouteTargetExport[i].Value.ValueString()}
+		r := Ipv6RouteTargetExportItems[helpers.CompositeKey(Ipv6RouteTargetExportKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "asn-ip"); value.Exists() && !data.Ipv6RouteTargetExport[i].Value.IsNull() {
 			data.Ipv6RouteTargetExport[i].Value = types.StringValue(value.String())
 		} else {
 			data.Ipv6RouteTargetExport[i].Value = types.StringNull()
 		}
 	}
+	Ipv6RouteTargetExportStitchingKeys := [...]string{"asn-ip"}
+	Ipv6RouteTargetExportStitchingItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/route-target/export-route-target/with-stitching"), Ipv6RouteTargetExportStitchingKeys[:])
 	for i := range data.Ipv6RouteTargetExportStitching {
-		keys := [...]string{"asn-ip"}
-		keyValues := [...]string{data.Ipv6RouteTargetExportStitching[i].Value.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv6/route-target/export-route-target/with-stitching").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv6RouteTargetExportStitchingKeyValues := [...]string{data.Ipv6RouteTargetExportStitching[i].Value.ValueString()}
+		r := Ipv6RouteTargetExportStitchingItems[helpers.CompositeKey(Ipv6RouteTargetExportStitchingKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "asn-ip"); value.Exists() && !data.Ipv6RouteTargetExportStitching[i].Value.IsNull() {
 			data.Ipv6RouteTargetExportStitching[i].Value = types.StringValue(value.String())
 		} else {
@@ -1043,57 +873,21 @@ func (data *VRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.Ipv6ExportMap = types.StringNull()
 	}
+	VnidsKeys := [...]string{"vnid-value"}
+	VnidsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/vnid"), VnidsKeys[:])
 	for i := range data.Vnids {
-		keys := [...]string{"vnid-value"}
-		keyValues := [...]string{strconv.FormatInt(data.Vnids[i].Vnid.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/vnid").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		VnidsKeyValues := [...]string{strconv.FormatInt(data.Vnids[i].Vnid.ValueInt64(), 10)}
+		r := VnidsItems[helpers.CompositeKey(VnidsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "vnid-value"); value.Exists() && !data.Vnids[i].Vnid.IsNull() {
 			data.Vnids[i].Vnid = types.Int64Value(value.Int())
 		} else {
 			data.Vnids[i].Vnid = types.Int64Null()
 		}
+		EvpnInstanceVnisKeys := [...]string{"vni-num"}
+		EvpnInstanceVnisItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "evpn-instance/vni/vni-num"), EvpnInstanceVnisKeys[:])
 		for ci := range data.Vnids[i].EvpnInstanceVnis {
-			keys := [...]string{"vni-num"}
-			keyValues := [...]string{strconv.FormatInt(data.Vnids[i].EvpnInstanceVnis[ci].Vni.ValueInt64(), 10)}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "evpn-instance/vni/vni-num").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			EvpnInstanceVnisKeyValues := [...]string{strconv.FormatInt(data.Vnids[i].EvpnInstanceVnis[ci].Vni.ValueInt64(), 10)}
+			cr := EvpnInstanceVnisItems[helpers.CompositeKey(EvpnInstanceVnisKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "vni-num"); value.Exists() && !data.Vnids[i].EvpnInstanceVnis[ci].Vni.IsNull() {
 				data.Vnids[i].EvpnInstanceVnis[ci].Vni = types.Int64Value(value.Int())
 			} else {
@@ -1165,29 +959,11 @@ func (data *VRF) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.Ipv4MdtOverlayUseBgpSptOnly = types.BoolNull()
 	}
+	Ipv4MdtDataMulticastKeys := [...]string{"address", "wildcard"}
+	Ipv4MdtDataMulticastItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/mdt/data/multicast"), Ipv4MdtDataMulticastKeys[:])
 	for i := range data.Ipv4MdtDataMulticast {
-		keys := [...]string{"address", "wildcard"}
-		keyValues := [...]string{data.Ipv4MdtDataMulticast[i].Address.ValueString(), data.Ipv4MdtDataMulticast[i].Wildcard.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-family/ipv4/mdt/data/multicast").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Ipv4MdtDataMulticastKeyValues := [...]string{data.Ipv4MdtDataMulticast[i].Address.ValueString(), data.Ipv4MdtDataMulticast[i].Wildcard.ValueString()}
+		r := Ipv4MdtDataMulticastItems[helpers.CompositeKey(Ipv4MdtDataMulticastKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "address"); value.Exists() && !data.Ipv4MdtDataMulticast[i].Address.IsNull() {
 			data.Ipv4MdtDataMulticast[i].Address = types.StringValue(value.String())
 		} else {
@@ -1892,6 +1668,7 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 	if !state.Ipv4MdtDataThreshold.IsNull() && data.Ipv4MdtDataThreshold.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv4/mdt/data/threshold")
 	}
+	var removePathsIpv4MdtDataMulticast []string
 	for i := range state.Ipv4MdtDataMulticast {
 		stateKeys := [...]string{"address", "wildcard"}
 		stateKeyValues := [...]string{state.Ipv4MdtDataMulticast[i].Address.ValueString(), state.Ipv4MdtDataMulticast[i].Wildcard.ValueString()}
@@ -1922,15 +1699,16 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 			if found {
 				if !state.Ipv4MdtDataMulticast[i].List.IsNull() && data.Ipv4MdtDataMulticast[j].List.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/mdt/data/multicast%v/list", predicates))
+					removePathsIpv4MdtDataMulticast = append(removePathsIpv4MdtDataMulticast, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/mdt/data/multicast%v/list", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/mdt/data/multicast%v", predicates))
+			removePathsIpv4MdtDataMulticast = append(removePathsIpv4MdtDataMulticast, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/mdt/data/multicast%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4MdtDataMulticast)
 	if !state.Ipv4MdtOverlayUseBgpSptOnly.IsNull() && data.Ipv4MdtOverlayUseBgpSptOnly.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv4/mdt/overlay/use-bgp-config/spt-only")
 	}
@@ -1952,6 +1730,7 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 	if !state.Ipv4MdtDefaultAddress.IsNull() && data.Ipv4MdtDefaultAddress.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv4/mdt/default/address")
 	}
+	var removePathsVnids []string
 	for i := range state.Vnids {
 		stateKeys := [...]string{"vnid-value"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Vnids[i].Vnid.ValueInt64(), 10)}
@@ -1999,28 +1778,30 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 						}
 						if found {
 							if !state.Vnids[i].EvpnInstanceVnis[ci].CoreVlan.IsNull() && data.Vnids[j].EvpnInstanceVnis[cj].CoreVlan.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vnid%v/evpn-instance/vni/vni-num%v/core-vlan", predicates, cpredicates))
+								removePathsVnids = append(removePathsVnids, fmt.Sprintf(state.getXPath()+"/vnid%v/evpn-instance/vni/vni-num%v/core-vlan", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vnid%v/evpn-instance/vni/vni-num%v", predicates, cpredicates))
+						removePathsVnids = append(removePathsVnids, fmt.Sprintf(state.getXPath()+"/vnid%v/evpn-instance/vni/vni-num%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vnid%v", predicates))
+			removePathsVnids = append(removePathsVnids, fmt.Sprintf(state.getXPath()+"/vnid%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVnids)
 	if !state.Ipv6ExportMap.IsNull() && data.Ipv6ExportMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv6/export/map")
 	}
 	if !state.Ipv6ImportMap.IsNull() && data.Ipv6ImportMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv6/import/map")
 	}
+	var removePathsIpv6RouteTargetExportStitching []string
 	for i := range state.Ipv6RouteTargetExportStitching {
 		stateKeys := [...]string{"asn-ip"}
 		stateKeyValues := [...]string{state.Ipv6RouteTargetExportStitching[i].Value.ValueString()}
@@ -2045,15 +1826,17 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 			if found {
 				if !state.Ipv6RouteTargetExportStitching[i].Stitching.IsNull() && data.Ipv6RouteTargetExportStitching[j].Stitching.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/export-route-target/with-stitching%v/stitching", predicates))
+					removePathsIpv6RouteTargetExportStitching = append(removePathsIpv6RouteTargetExportStitching, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/export-route-target/with-stitching%v/stitching", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/export-route-target/with-stitching%v", predicates))
+			removePathsIpv6RouteTargetExportStitching = append(removePathsIpv6RouteTargetExportStitching, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/export-route-target/with-stitching%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6RouteTargetExportStitching)
+	var removePathsIpv6RouteTargetExport []string
 	for i := range state.Ipv6RouteTargetExport {
 		stateKeys := [...]string{"asn-ip"}
 		stateKeyValues := [...]string{state.Ipv6RouteTargetExport[i].Value.ValueString()}
@@ -2081,9 +1864,11 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/export-route-target/without-stitching%v", predicates))
+			removePathsIpv6RouteTargetExport = append(removePathsIpv6RouteTargetExport, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/export-route-target/without-stitching%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6RouteTargetExport)
+	var removePathsIpv6RouteTargetImportStitching []string
 	for i := range state.Ipv6RouteTargetImportStitching {
 		stateKeys := [...]string{"asn-ip"}
 		stateKeyValues := [...]string{state.Ipv6RouteTargetImportStitching[i].Value.ValueString()}
@@ -2108,15 +1893,17 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 			if found {
 				if !state.Ipv6RouteTargetImportStitching[i].Stitching.IsNull() && data.Ipv6RouteTargetImportStitching[j].Stitching.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/import-route-target/with-stitching%v/stitching", predicates))
+					removePathsIpv6RouteTargetImportStitching = append(removePathsIpv6RouteTargetImportStitching, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/import-route-target/with-stitching%v/stitching", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/import-route-target/with-stitching%v", predicates))
+			removePathsIpv6RouteTargetImportStitching = append(removePathsIpv6RouteTargetImportStitching, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/import-route-target/with-stitching%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6RouteTargetImportStitching)
+	var removePathsIpv6RouteTargetImport []string
 	for i := range state.Ipv6RouteTargetImport {
 		stateKeys := [...]string{"asn-ip"}
 		stateKeyValues := [...]string{state.Ipv6RouteTargetImport[i].Value.ValueString()}
@@ -2144,15 +1931,17 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/import-route-target/without-stitching%v", predicates))
+			removePathsIpv6RouteTargetImport = append(removePathsIpv6RouteTargetImport, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/route-target/import-route-target/without-stitching%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6RouteTargetImport)
 	if !state.Ipv4ExportMap.IsNull() && data.Ipv4ExportMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv4/export/map")
 	}
 	if !state.Ipv4ImportMap.IsNull() && data.Ipv4ImportMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv4/import/map")
 	}
+	var removePathsIpv4RouteReplicate []string
 	for i := range state.Ipv4RouteReplicate {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Ipv4RouteReplicate[i].Name.ValueString()}
@@ -2177,18 +1966,20 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 			if found {
 				if !state.Ipv4RouteReplicate[i].UnicastAllRouteMap.IsNull() && data.Ipv4RouteReplicate[j].UnicastAllRouteMap.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-replicate/from/vrf%v/unicast/source-proto-config/all/route-map", predicates))
+					removePathsIpv4RouteReplicate = append(removePathsIpv4RouteReplicate, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-replicate/from/vrf%v/unicast/source-proto-config/all/route-map", predicates))
 				}
 				if !state.Ipv4RouteReplicate[i].UnicastAll.IsNull() && data.Ipv4RouteReplicate[j].UnicastAll.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-replicate/from/vrf%v/unicast/source-proto-config/all", predicates))
+					removePathsIpv4RouteReplicate = append(removePathsIpv4RouteReplicate, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-replicate/from/vrf%v/unicast/source-proto-config/all", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-replicate/from/vrf%v", predicates))
+			removePathsIpv4RouteReplicate = append(removePathsIpv4RouteReplicate, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-replicate/from/vrf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4RouteReplicate)
+	var removePathsIpv4RouteTargetExportStitching []string
 	for i := range state.Ipv4RouteTargetExportStitching {
 		stateKeys := [...]string{"asn-ip"}
 		stateKeyValues := [...]string{state.Ipv4RouteTargetExportStitching[i].Value.ValueString()}
@@ -2213,15 +2004,17 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 			if found {
 				if !state.Ipv4RouteTargetExportStitching[i].Stitching.IsNull() && data.Ipv4RouteTargetExportStitching[j].Stitching.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/export-route-target/with-stitching%v/stitching", predicates))
+					removePathsIpv4RouteTargetExportStitching = append(removePathsIpv4RouteTargetExportStitching, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/export-route-target/with-stitching%v/stitching", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/export-route-target/with-stitching%v", predicates))
+			removePathsIpv4RouteTargetExportStitching = append(removePathsIpv4RouteTargetExportStitching, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/export-route-target/with-stitching%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4RouteTargetExportStitching)
+	var removePathsIpv4RouteTargetExport []string
 	for i := range state.Ipv4RouteTargetExport {
 		stateKeys := [...]string{"asn-ip"}
 		stateKeyValues := [...]string{state.Ipv4RouteTargetExport[i].Value.ValueString()}
@@ -2249,9 +2042,11 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/export-route-target/without-stitching%v", predicates))
+			removePathsIpv4RouteTargetExport = append(removePathsIpv4RouteTargetExport, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/export-route-target/without-stitching%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4RouteTargetExport)
+	var removePathsIpv4RouteTargetImportStitching []string
 	for i := range state.Ipv4RouteTargetImportStitching {
 		stateKeys := [...]string{"asn-ip"}
 		stateKeyValues := [...]string{state.Ipv4RouteTargetImportStitching[i].Value.ValueString()}
@@ -2276,15 +2071,17 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 			if found {
 				if !state.Ipv4RouteTargetImportStitching[i].Stitching.IsNull() && data.Ipv4RouteTargetImportStitching[j].Stitching.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/import-route-target/with-stitching%v/stitching", predicates))
+					removePathsIpv4RouteTargetImportStitching = append(removePathsIpv4RouteTargetImportStitching, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/import-route-target/with-stitching%v/stitching", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/import-route-target/with-stitching%v", predicates))
+			removePathsIpv4RouteTargetImportStitching = append(removePathsIpv4RouteTargetImportStitching, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/import-route-target/with-stitching%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4RouteTargetImportStitching)
+	var removePathsIpv4RouteTargetImport []string
 	for i := range state.Ipv4RouteTargetImport {
 		stateKeys := [...]string{"asn-ip"}
 		stateKeyValues := [...]string{state.Ipv4RouteTargetImport[i].Value.ValueString()}
@@ -2312,9 +2109,11 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/import-route-target/without-stitching%v", predicates))
+			removePathsIpv4RouteTargetImport = append(removePathsIpv4RouteTargetImport, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/route-target/import-route-target/without-stitching%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4RouteTargetImport)
+	var removePathsRouteTargetExport []string
 	for i := range state.RouteTargetExport {
 		stateKeys := [...]string{"asn-ip"}
 		stateKeyValues := [...]string{state.RouteTargetExport[i].Value.ValueString()}
@@ -2339,15 +2138,17 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 			if found {
 				if !state.RouteTargetExport[i].Stitching.IsNull() && data.RouteTargetExport[j].Stitching.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-target/export%v/stitching", predicates))
+					removePathsRouteTargetExport = append(removePathsRouteTargetExport, fmt.Sprintf(state.getXPath()+"/route-target/export%v/stitching", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-target/export%v", predicates))
+			removePathsRouteTargetExport = append(removePathsRouteTargetExport, fmt.Sprintf(state.getXPath()+"/route-target/export%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteTargetExport)
+	var removePathsRouteTargetImport []string
 	for i := range state.RouteTargetImport {
 		stateKeys := [...]string{"asn-ip"}
 		stateKeyValues := [...]string{state.RouteTargetImport[i].Value.ValueString()}
@@ -2372,15 +2173,16 @@ func (data *VRF) addDeletedItemsXML(ctx context.Context, state VRF, body string)
 			}
 			if found {
 				if !state.RouteTargetImport[i].Stitching.IsNull() && data.RouteTargetImport[j].Stitching.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-target/import%v/stitching", predicates))
+					removePathsRouteTargetImport = append(removePathsRouteTargetImport, fmt.Sprintf(state.getXPath()+"/route-target/import%v/stitching", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-target/import%v", predicates))
+			removePathsRouteTargetImport = append(removePathsRouteTargetImport, fmt.Sprintf(state.getXPath()+"/route-target/import%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteTargetImport)
 	if !state.VpnId.IsNull() && data.VpnId.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/vpn/id")
 	}
@@ -2437,6 +2239,7 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.Ipv4MdtDataThreshold.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv4/mdt/data/threshold")
 	}
+	removePathsIpv4MdtDataMulticast := make([]string, 0, len(data.Ipv4MdtDataMulticast))
 	for i := range data.Ipv4MdtDataMulticast {
 		keys := [...]string{"address", "wildcard"}
 		keyValues := [...]string{data.Ipv4MdtDataMulticast[i].Address.ValueString(), data.Ipv4MdtDataMulticast[i].Wildcard.ValueString()}
@@ -2445,8 +2248,9 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/mdt/data/multicast%v", predicates))
+		removePathsIpv4MdtDataMulticast = append(removePathsIpv4MdtDataMulticast, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/mdt/data/multicast%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4MdtDataMulticast)
 	if !data.Ipv4MdtOverlayUseBgpSptOnly.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv4/mdt/overlay/use-bgp-config/spt-only")
 	}
@@ -2468,6 +2272,7 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.Ipv4MdtDefaultAddress.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv4/mdt/default/address")
 	}
+	removePathsVnids := make([]string, 0, len(data.Vnids))
 	for i := range data.Vnids {
 		keys := [...]string{"vnid-value"}
 		keyValues := [...]string{strconv.FormatInt(data.Vnids[i].Vnid.ValueInt64(), 10)}
@@ -2476,14 +2281,16 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/vnid%v", predicates))
+		removePathsVnids = append(removePathsVnids, fmt.Sprintf(data.getXPath()+"/vnid%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVnids)
 	if !data.Ipv6ExportMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv6/export/map")
 	}
 	if !data.Ipv6ImportMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv6/import/map")
 	}
+	removePathsIpv6RouteTargetExportStitching := make([]string, 0, len(data.Ipv6RouteTargetExportStitching))
 	for i := range data.Ipv6RouteTargetExportStitching {
 		keys := [...]string{"asn-ip"}
 		keyValues := [...]string{data.Ipv6RouteTargetExportStitching[i].Value.ValueString()}
@@ -2492,8 +2299,10 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/route-target/export-route-target/with-stitching%v", predicates))
+		removePathsIpv6RouteTargetExportStitching = append(removePathsIpv6RouteTargetExportStitching, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/route-target/export-route-target/with-stitching%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6RouteTargetExportStitching)
+	removePathsIpv6RouteTargetExport := make([]string, 0, len(data.Ipv6RouteTargetExport))
 	for i := range data.Ipv6RouteTargetExport {
 		keys := [...]string{"asn-ip"}
 		keyValues := [...]string{data.Ipv6RouteTargetExport[i].Value.ValueString()}
@@ -2502,8 +2311,10 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/route-target/export-route-target/without-stitching%v", predicates))
+		removePathsIpv6RouteTargetExport = append(removePathsIpv6RouteTargetExport, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/route-target/export-route-target/without-stitching%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6RouteTargetExport)
+	removePathsIpv6RouteTargetImportStitching := make([]string, 0, len(data.Ipv6RouteTargetImportStitching))
 	for i := range data.Ipv6RouteTargetImportStitching {
 		keys := [...]string{"asn-ip"}
 		keyValues := [...]string{data.Ipv6RouteTargetImportStitching[i].Value.ValueString()}
@@ -2512,8 +2323,10 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/route-target/import-route-target/with-stitching%v", predicates))
+		removePathsIpv6RouteTargetImportStitching = append(removePathsIpv6RouteTargetImportStitching, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/route-target/import-route-target/with-stitching%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6RouteTargetImportStitching)
+	removePathsIpv6RouteTargetImport := make([]string, 0, len(data.Ipv6RouteTargetImport))
 	for i := range data.Ipv6RouteTargetImport {
 		keys := [...]string{"asn-ip"}
 		keyValues := [...]string{data.Ipv6RouteTargetImport[i].Value.ValueString()}
@@ -2522,14 +2335,16 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/route-target/import-route-target/without-stitching%v", predicates))
+		removePathsIpv6RouteTargetImport = append(removePathsIpv6RouteTargetImport, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/route-target/import-route-target/without-stitching%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6RouteTargetImport)
 	if !data.Ipv4ExportMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv4/export/map")
 	}
 	if !data.Ipv4ImportMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv4/import/map")
 	}
+	removePathsIpv4RouteReplicate := make([]string, 0, len(data.Ipv4RouteReplicate))
 	for i := range data.Ipv4RouteReplicate {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Ipv4RouteReplicate[i].Name.ValueString()}
@@ -2538,8 +2353,10 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/route-replicate/from/vrf%v", predicates))
+		removePathsIpv4RouteReplicate = append(removePathsIpv4RouteReplicate, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/route-replicate/from/vrf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4RouteReplicate)
+	removePathsIpv4RouteTargetExportStitching := make([]string, 0, len(data.Ipv4RouteTargetExportStitching))
 	for i := range data.Ipv4RouteTargetExportStitching {
 		keys := [...]string{"asn-ip"}
 		keyValues := [...]string{data.Ipv4RouteTargetExportStitching[i].Value.ValueString()}
@@ -2548,8 +2365,10 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/route-target/export-route-target/with-stitching%v", predicates))
+		removePathsIpv4RouteTargetExportStitching = append(removePathsIpv4RouteTargetExportStitching, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/route-target/export-route-target/with-stitching%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4RouteTargetExportStitching)
+	removePathsIpv4RouteTargetExport := make([]string, 0, len(data.Ipv4RouteTargetExport))
 	for i := range data.Ipv4RouteTargetExport {
 		keys := [...]string{"asn-ip"}
 		keyValues := [...]string{data.Ipv4RouteTargetExport[i].Value.ValueString()}
@@ -2558,8 +2377,10 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/route-target/export-route-target/without-stitching%v", predicates))
+		removePathsIpv4RouteTargetExport = append(removePathsIpv4RouteTargetExport, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/route-target/export-route-target/without-stitching%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4RouteTargetExport)
+	removePathsIpv4RouteTargetImportStitching := make([]string, 0, len(data.Ipv4RouteTargetImportStitching))
 	for i := range data.Ipv4RouteTargetImportStitching {
 		keys := [...]string{"asn-ip"}
 		keyValues := [...]string{data.Ipv4RouteTargetImportStitching[i].Value.ValueString()}
@@ -2568,8 +2389,10 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/route-target/import-route-target/with-stitching%v", predicates))
+		removePathsIpv4RouteTargetImportStitching = append(removePathsIpv4RouteTargetImportStitching, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/route-target/import-route-target/with-stitching%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4RouteTargetImportStitching)
+	removePathsIpv4RouteTargetImport := make([]string, 0, len(data.Ipv4RouteTargetImport))
 	for i := range data.Ipv4RouteTargetImport {
 		keys := [...]string{"asn-ip"}
 		keyValues := [...]string{data.Ipv4RouteTargetImport[i].Value.ValueString()}
@@ -2578,8 +2401,10 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/route-target/import-route-target/without-stitching%v", predicates))
+		removePathsIpv4RouteTargetImport = append(removePathsIpv4RouteTargetImport, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/route-target/import-route-target/without-stitching%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4RouteTargetImport)
+	removePathsRouteTargetExport := make([]string, 0, len(data.RouteTargetExport))
 	for i := range data.RouteTargetExport {
 		keys := [...]string{"asn-ip"}
 		keyValues := [...]string{data.RouteTargetExport[i].Value.ValueString()}
@@ -2588,8 +2413,10 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/route-target/export%v", predicates))
+		removePathsRouteTargetExport = append(removePathsRouteTargetExport, fmt.Sprintf(data.getXPath()+"/route-target/export%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteTargetExport)
+	removePathsRouteTargetImport := make([]string, 0, len(data.RouteTargetImport))
 	for i := range data.RouteTargetImport {
 		keys := [...]string{"asn-ip"}
 		keyValues := [...]string{data.RouteTargetImport[i].Value.ValueString()}
@@ -2598,8 +2425,9 @@ func (data *VRF) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/route-target/import%v", predicates))
+		removePathsRouteTargetImport = append(removePathsRouteTargetImport, fmt.Sprintf(data.getXPath()+"/route-target/import%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteTargetImport)
 	if !data.VpnId.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/vpn/id")
 	}

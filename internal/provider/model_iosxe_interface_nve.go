@@ -147,6 +147,7 @@ func (data InterfaceNVE) addToBodyXML(ctx context.Context, config InterfaceNVE, 
 		body = helpers.SetFromXPath(body, data.getXPath()+"/source-interface/Loopback", strconv.FormatInt(data.SourceInterfaceLoopback.ValueInt64(), 10))
 	}
 	if len(data.VniVrfs) > 0 {
+		VniVrfsFragments := make([]string, 0, len(data.VniVrfs))
 		for _, item := range data.VniVrfs {
 			cBody := netconf.Body{}
 			if !item.VniRange.IsNull() && !item.VniRange.IsUnknown() {
@@ -155,10 +156,12 @@ func (data InterfaceNVE) addToBodyXML(ctx context.Context, config InterfaceNVE, 
 			if !item.Vrf.IsNull() && !item.Vrf.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "vrf", item.Vrf.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/member-in-one-line/member/vni", cBody.Res())
+			VniVrfsFragments = append(VniVrfsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/member-in-one-line/member/vni", VniVrfsFragments)
 	}
 	if len(data.Vnis) > 0 {
+		VnisFragments := make([]string, 0, len(data.Vnis))
 		for _, item := range data.Vnis {
 			cBody := netconf.Body{}
 			if !item.VniRange.IsNull() && !item.VniRange.IsUnknown() {
@@ -181,8 +184,9 @@ func (data InterfaceNVE) addToBodyXML(ctx context.Context, config InterfaceNVE, 
 					cBody = helpers.RemoveFromXPath(cBody, "ir-cp-config/local-routing")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/member/vni", cBody.Res())
+			VnisFragments = append(VnisFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/member/vni", VnisFragments)
 	}
 	return body
 }
@@ -225,29 +229,11 @@ func (data *InterfaceNVE) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 	} else {
 		data.SourceInterfaceLoopback = types.Int64Null()
 	}
+	VniVrfsKeys := [...]string{"vni-range"}
+	VniVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/member-in-one-line/member/vni"), VniVrfsKeys[:])
 	for i := range data.VniVrfs {
-		keys := [...]string{"vni-range"}
-		keyValues := [...]string{data.VniVrfs[i].VniRange.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/member-in-one-line/member/vni").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		VniVrfsKeyValues := [...]string{data.VniVrfs[i].VniRange.ValueString()}
+		r := VniVrfsItems[helpers.CompositeKey(VniVrfsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "vni-range"); value.Exists() && !data.VniVrfs[i].VniRange.IsNull() {
 			data.VniVrfs[i].VniRange = types.StringValue(value.String())
 		} else {
@@ -259,29 +245,11 @@ func (data *InterfaceNVE) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 			data.VniVrfs[i].Vrf = types.StringNull()
 		}
 	}
+	VnisKeys := [...]string{"vni-range"}
+	VnisItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/member/vni"), VnisKeys[:])
 	for i := range data.Vnis {
-		keys := [...]string{"vni-range"}
-		keyValues := [...]string{data.Vnis[i].VniRange.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/member/vni").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		VnisKeyValues := [...]string{data.Vnis[i].VniRange.ValueString()}
+		r := VnisItems[helpers.CompositeKey(VnisKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "vni-range"); value.Exists() && !data.Vnis[i].VniRange.IsNull() {
 			data.Vnis[i].VniRange = types.StringValue(value.String())
 		} else {
@@ -441,6 +409,7 @@ func (data *InterfaceNVEData) fromBodyXML(ctx context.Context, res xmldot.Result
 
 func (data *InterfaceNVE) addDeletedItemsXML(ctx context.Context, state InterfaceNVE, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsVnis []string
 	for i := range state.Vnis {
 		stateKeys := [...]string{"vni-range"}
 		stateKeyValues := [...]string{state.Vnis[i].VniRange.ValueString()}
@@ -465,21 +434,23 @@ func (data *InterfaceNVE) addDeletedItemsXML(ctx context.Context, state Interfac
 			}
 			if found {
 				if !state.Vnis[i].LocalRouting.IsNull() && data.Vnis[j].LocalRouting.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/member/vni%v/ir-cp-config/local-routing", predicates))
+					removePathsVnis = append(removePathsVnis, fmt.Sprintf(state.getXPath()+"/member/vni%v/ir-cp-config/local-routing", predicates))
 				}
 				if !state.Vnis[i].IngressReplication.IsNull() && data.Vnis[j].IngressReplication.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/member/vni%v/ir-cp-config/ingress-replication", predicates))
+					removePathsVnis = append(removePathsVnis, fmt.Sprintf(state.getXPath()+"/member/vni%v/ir-cp-config/ingress-replication", predicates))
 				}
 				if !state.Vnis[i].Ipv4MulticastGroup.IsNull() && data.Vnis[j].Ipv4MulticastGroup.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/member/vni%v/mcast-group/multicast-group-min", predicates))
+					removePathsVnis = append(removePathsVnis, fmt.Sprintf(state.getXPath()+"/member/vni%v/mcast-group/multicast-group-min", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/member/vni%v", predicates))
+			removePathsVnis = append(removePathsVnis, fmt.Sprintf(state.getXPath()+"/member/vni%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVnis)
+	var removePathsVniVrfs []string
 	for i := range state.VniVrfs {
 		stateKeys := [...]string{"vni-range"}
 		stateKeyValues := [...]string{state.VniVrfs[i].VniRange.ValueString()}
@@ -504,15 +475,16 @@ func (data *InterfaceNVE) addDeletedItemsXML(ctx context.Context, state Interfac
 			}
 			if found {
 				if !state.VniVrfs[i].Vrf.IsNull() && data.VniVrfs[j].Vrf.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/member-in-one-line/member/vni%v/vrf", predicates))
+					removePathsVniVrfs = append(removePathsVniVrfs, fmt.Sprintf(state.getXPath()+"/member-in-one-line/member/vni%v/vrf", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/member-in-one-line/member/vni%v", predicates))
+			removePathsVniVrfs = append(removePathsVniVrfs, fmt.Sprintf(state.getXPath()+"/member-in-one-line/member/vni%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVniVrfs)
 	if !state.SourceInterfaceLoopback.IsNull() && data.SourceInterfaceLoopback.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/source-interface/Loopback")
 	}
@@ -533,6 +505,7 @@ func (data *InterfaceNVE) addDeletedItemsXML(ctx context.Context, state Interfac
 
 func (data *InterfaceNVE) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsVnis := make([]string, 0, len(data.Vnis))
 	for i := range data.Vnis {
 		keys := [...]string{"vni-range"}
 		keyValues := [...]string{data.Vnis[i].VniRange.ValueString()}
@@ -541,8 +514,10 @@ func (data *InterfaceNVE) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/member/vni%v", predicates))
+		removePathsVnis = append(removePathsVnis, fmt.Sprintf(data.getXPath()+"/member/vni%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVnis)
+	removePathsVniVrfs := make([]string, 0, len(data.VniVrfs))
 	for i := range data.VniVrfs {
 		keys := [...]string{"vni-range"}
 		keyValues := [...]string{data.VniVrfs[i].VniRange.ValueString()}
@@ -551,8 +526,9 @@ func (data *InterfaceNVE) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/member-in-one-line/member/vni%v", predicates))
+		removePathsVniVrfs = append(removePathsVniVrfs, fmt.Sprintf(data.getXPath()+"/member-in-one-line/member/vni%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVniVrfs)
 	if !data.SourceInterfaceLoopback.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/source-interface/Loopback")
 	}

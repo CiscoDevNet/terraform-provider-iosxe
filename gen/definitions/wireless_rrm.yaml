@@ -1,0 +1,58 @@
+---
+name: Wireless RRM
+path: /Cisco-IOS-XE-wireless-rrm-cfg:rrm-cfg-data/rrms/rrm[band=%s]
+no_delete_attributes: true
+# C9800_GLOBAL: the test changes the controller-wide RRM settings of a band, so it only runs against a dedicated
+# controller (never the shared lab controllers).
+test_tags: [C9800_GLOBAL]
+# The controller has an entry per band and rejects deleting it ("RRM default config cannot be deleted").
+builtin_objects:
+  - dot11-2-dot-4-ghz-band
+  - dot11-5-ghz-band
+  - dot11-6-ghz-band
+doc_category: Wireless
+res_description: This resource can manage the global Radio Resource Management (RRM) settings of one band of a C9800 (`ap dot11 { 24ghz | 5ghz | 6ghz } rrm`), including Dynamic Channel Assignment (DCA), transmit power control mode, Coverage Hole Detection and the monitor measurement interval. Destroying the resource only removes the attributes it configured, which returns them to their YANG defaults. On 6 GHz the factory monitor measurement interval (600 seconds) differs from the YANG default (180 seconds).
+attributes:
+  - yang_name: band
+    tf_name: band
+    id: true
+    example: dot11-5-ghz-band
+  - yang_name: rrm/dca-anchor-hour
+    tf_name: channel_dca_anchor_time
+    description: Hour of the day at which DCA starts (`rrm channel dca anchor-time`). Default `0`.
+    example: 3
+  - yang_name: rrm/dca-long-interval
+    tf_name: channel_dca_interval
+    description: DCA interval in hours (`rrm channel dca interval`). `1`, `2`, `3`, `4`, `6`, `8`, `12` or `24`; `0` (default) is 10 minutes. The value may not exceed the FRA interval (`ap fra interval`, `iosxe_wireless_apf` `fra_interval`, default `1`).
+    min_int: 0
+    max_int: 24
+    example: 1
+  - yang_name: rrm/dca-threshold
+    tf_name: channel_dca_sensitivity
+    description: DCA sensitivity (`rrm channel dca sensitivity`). `dca-threshold-low`, `dca-threshold-medium` (default) or `dca-threshold-high`.
+    example: dca-threshold-high
+  - yang_name: rrm/chan-width-cap
+    tf_name: channel_dca_chan_width_max
+    description: Maximum DCA channel width (`rrm channel dca chan-width width-max`). `dca-ewlc-chan-width-cap-20-mhz` is `WIDTH_20MHz`, `-40-mhz` (default) `WIDTH_40Mhz`, `-80-mhz` `WIDTH_80Mhz` and `dca-ewlc-chan-width-cap-max` `WIDTH_MAX`.
+    example: dca-ewlc-chan-width-cap-20-mhz
+  - yang_name: rrm/dca-contribution-load
+    tf_name: channel_load
+    description: Use AP load in DCA (`rrm channel load`). Default `false`.
+    example: true
+  - yang_name: rrm/dca-contribution-noise
+    tf_name: channel_noise
+    description: Use noise in DCA (`rrm channel noise`). Default `true`.
+    example: false
+  - yang_name: rrm/txpower-mode
+    tf_name: txpower_mode
+    description: Transmit power control mode (`rrm txpower`). `rrm-automatic` (default) is `auto`, `rrm-run-once` is `once`, which 6 GHz does not allow, and `rrm-static` is a fixed power level (`no rrm txpower auto`). The fixed level itself is not managed by this resource.
+    enum_values: [rrm-automatic, rrm-run-once, rrm-static]
+    example: rrm-run-once
+  - yang_name: rrm/coverage-global-enable
+    tf_name: coverage
+    description: Coverage Hole Detection (`rrm coverage`). Default `true`.
+    example: false
+  - yang_name: rrm/measurement-interval
+    tf_name: monitor_measurement
+    description: Monitor measurement interval in seconds (`rrm monitor measurement`). YANG default `180`; the factory value on 6 GHz is `600`.
+    example: 600

@@ -39,6 +39,7 @@ import (
 type IPv6PrefixList struct {
 	Device                types.String                          `tfsdk:"device"`
 	Id                    types.String                          `tfsdk:"id"`
+	DeleteMode            types.String                          `tfsdk:"delete_mode"`
 	Prefixes              []IPv6PrefixListPrefixes              `tfsdk:"prefixes"`
 	PrefixListDescription []IPv6PrefixListPrefixListDescription `tfsdk:"prefix_list_description"`
 }
@@ -114,6 +115,7 @@ func (data IPv6PrefixList) toBodyXML(ctx context.Context, config IPv6PrefixList)
 // resources use this to serialize all of their items into a single NETCONF payload.
 func (data IPv6PrefixList) addToBodyXML(ctx context.Context, config IPv6PrefixList, body netconf.Body) netconf.Body {
 	if len(data.Prefixes) > 0 {
+		PrefixesFragments := make([]string, 0, len(data.Prefixes))
 		for _, item := range data.Prefixes {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -134,10 +136,12 @@ func (data IPv6PrefixList) addToBodyXML(ctx context.Context, config IPv6PrefixLi
 			if !item.Le.IsNull() && !item.Le.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "le", strconv.FormatInt(item.Le.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/prefixes", cBody.Res())
+			PrefixesFragments = append(PrefixesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/prefixes", PrefixesFragments)
 	}
 	if len(data.PrefixListDescription) > 0 {
+		PrefixListDescriptionFragments := make([]string, 0, len(data.PrefixListDescription))
 		for _, item := range data.PrefixListDescription {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -146,8 +150,9 @@ func (data IPv6PrefixList) addToBodyXML(ctx context.Context, config IPv6PrefixLi
 			if !item.Description.IsNull() && !item.Description.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "description", item.Description.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/prefix-list-description", cBody.Res())
+			PrefixListDescriptionFragments = append(PrefixListDescriptionFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/prefix-list-description", PrefixListDescriptionFragments)
 	}
 	return body
 }
@@ -157,29 +162,11 @@ func (data IPv6PrefixList) addToBodyXML(ctx context.Context, config IPv6PrefixLi
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *IPv6PrefixList) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
+	PrefixesKeys := [...]string{"name", "no"}
+	PrefixesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/prefixes"), PrefixesKeys[:])
 	for i := range data.Prefixes {
-		keys := [...]string{"name", "no"}
-		keyValues := [...]string{data.Prefixes[i].Name.ValueString(), strconv.FormatInt(data.Prefixes[i].Seq.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/prefixes").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		PrefixesKeyValues := [...]string{data.Prefixes[i].Name.ValueString(), strconv.FormatInt(data.Prefixes[i].Seq.ValueInt64(), 10)}
+		r := PrefixesItems[helpers.CompositeKey(PrefixesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Prefixes[i].Name.IsNull() {
 			data.Prefixes[i].Name = types.StringValue(value.String())
 		} else {
@@ -196,7 +183,10 @@ func (data *IPv6PrefixList) updateFromBodyXML(ctx context.Context, res xmldot.Re
 			data.Prefixes[i].Action = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ip"); value.Exists() && !data.Prefixes[i].Ip.IsNull() {
-			data.Prefixes[i].Ip = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Prefixes[i].Ip.ValueString()) {
+				data.Prefixes[i].Ip = types.StringValue(value.String())
+			}
 		} else {
 			data.Prefixes[i].Ip = types.StringNull()
 		}
@@ -211,29 +201,11 @@ func (data *IPv6PrefixList) updateFromBodyXML(ctx context.Context, res xmldot.Re
 			data.Prefixes[i].Le = types.Int64Null()
 		}
 	}
+	PrefixListDescriptionKeys := [...]string{"name"}
+	PrefixListDescriptionItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/prefix-list-description"), PrefixListDescriptionKeys[:])
 	for i := range data.PrefixListDescription {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.PrefixListDescription[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/prefix-list-description").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		PrefixListDescriptionKeyValues := [...]string{data.PrefixListDescription[i].Name.ValueString()}
+		r := PrefixListDescriptionItems[helpers.CompositeKey(PrefixListDescriptionKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.PrefixListDescription[i].Name.IsNull() {
 			data.PrefixListDescription[i].Name = types.StringValue(value.String())
 		} else {
@@ -347,6 +319,7 @@ func (data *IPv6PrefixListData) fromBodyXML(ctx context.Context, res xmldot.Resu
 
 func (data *IPv6PrefixList) addDeletedItemsXML(ctx context.Context, state IPv6PrefixList, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsPrefixListDescription []string
 	for i := range state.PrefixListDescription {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PrefixListDescription[i].Name.ValueString()}
@@ -371,15 +344,17 @@ func (data *IPv6PrefixList) addDeletedItemsXML(ctx context.Context, state IPv6Pr
 			}
 			if found {
 				if !state.PrefixListDescription[i].Description.IsNull() && data.PrefixListDescription[j].Description.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/prefix-list-description%v/description", predicates))
+					removePathsPrefixListDescription = append(removePathsPrefixListDescription, fmt.Sprintf(state.getXPath()+"/prefix-list-description%v/description", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/prefix-list-description%v", predicates))
+			removePathsPrefixListDescription = append(removePathsPrefixListDescription, fmt.Sprintf(state.getXPath()+"/prefix-list-description%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPrefixListDescription)
+	var removePathsPrefixes []string
 	for i := range state.Prefixes {
 		stateKeys := [...]string{"name", "no"}
 		stateKeyValues := [...]string{state.Prefixes[i].Name.ValueString(), strconv.FormatInt(state.Prefixes[i].Seq.ValueInt64(), 10)}
@@ -410,24 +385,25 @@ func (data *IPv6PrefixList) addDeletedItemsXML(ctx context.Context, state IPv6Pr
 			}
 			if found {
 				if !state.Prefixes[i].Le.IsNull() && data.Prefixes[j].Le.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/prefixes%v/le", predicates))
+					removePathsPrefixes = append(removePathsPrefixes, fmt.Sprintf(state.getXPath()+"/prefixes%v/le", predicates))
 				}
 				if !state.Prefixes[i].Ge.IsNull() && data.Prefixes[j].Ge.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/prefixes%v/ge", predicates))
+					removePathsPrefixes = append(removePathsPrefixes, fmt.Sprintf(state.getXPath()+"/prefixes%v/ge", predicates))
 				}
 				if !state.Prefixes[i].Ip.IsNull() && data.Prefixes[j].Ip.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/prefixes%v/ip", predicates))
+					removePathsPrefixes = append(removePathsPrefixes, fmt.Sprintf(state.getXPath()+"/prefixes%v/ip", predicates))
 				}
 				if !state.Prefixes[i].Action.IsNull() && data.Prefixes[j].Action.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/prefixes%v/action", predicates))
+					removePathsPrefixes = append(removePathsPrefixes, fmt.Sprintf(state.getXPath()+"/prefixes%v/action", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/prefixes%v", predicates))
+			removePathsPrefixes = append(removePathsPrefixes, fmt.Sprintf(state.getXPath()+"/prefixes%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPrefixes)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -439,6 +415,7 @@ func (data *IPv6PrefixList) addDeletedItemsXML(ctx context.Context, state IPv6Pr
 
 func (data *IPv6PrefixList) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsPrefixListDescription := make([]string, 0, len(data.PrefixListDescription))
 	for i := range data.PrefixListDescription {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PrefixListDescription[i].Name.ValueString()}
@@ -447,8 +424,10 @@ func (data *IPv6PrefixList) addDeletePathsXML(ctx context.Context, body string) 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/prefix-list-description%v", predicates))
+		removePathsPrefixListDescription = append(removePathsPrefixListDescription, fmt.Sprintf(data.getXPath()+"/prefix-list-description%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPrefixListDescription)
+	removePathsPrefixes := make([]string, 0, len(data.Prefixes))
 	for i := range data.Prefixes {
 		keys := [...]string{"name", "no"}
 		keyValues := [...]string{data.Prefixes[i].Name.ValueString(), strconv.FormatInt(data.Prefixes[i].Seq.ValueInt64(), 10)}
@@ -457,8 +436,9 @@ func (data *IPv6PrefixList) addDeletePathsXML(ctx context.Context, body string) 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/prefixes%v", predicates))
+		removePathsPrefixes = append(removePathsPrefixes, fmt.Sprintf(data.getXPath()+"/prefixes%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPrefixes)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

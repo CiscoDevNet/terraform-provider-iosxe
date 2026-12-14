@@ -72,15 +72,17 @@ func (d *CommunityListStandardDataSource) Schema(ctx context.Context, req dataso
 				MarkdownDescription: "",
 				Required:            true,
 			},
-			"deny_entries": schema.SetAttribute{
-				MarkdownDescription: "",
-				ElementType:         types.StringType,
+			"entries": schema.ListNestedAttribute{
+				MarkdownDescription: "Entries of the community list, in order; IOS-XE evaluates them top down. A change of order is applied by deleting the entries from the first one out of place and adding them again in order.",
 				Computed:            true,
-			},
-			"permit_entries": schema.SetAttribute{
-				MarkdownDescription: "",
-				ElementType:         types.StringType,
-				Computed:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"entry": schema.StringAttribute{
+							MarkdownDescription: "One `ip community-list standard` line after the name: `permit` or `deny` followed by the communities, for example `permit 65000:501 no-export`. Without `ip bgp-community new-format` (`ip_bgp_community_new_format` of `iosxe_system`), IOS-XE stores `aa:nn` communities as numbers (`65000:501` becomes `4259840501`), so an `aa:nn` entry shows a change on every plan. IOS-XE also sorts the communities of a line by their numeric value (`aa:nn` is `aa` * 65536 + `nn`, `internet` is 0, `no-export` is 4294967041), so write them in that order, for example `deny 65000:600 65001:700`; otherwise the entry shows a change on every plan.",
+							Computed:            true,
+						},
+					},
+				},
 			},
 		},
 	}

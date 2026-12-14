@@ -78,23 +78,23 @@ type BGPIPv6UnicastNeighborRouteMapsData struct {
 // Section below is generated&owned by "gen/generator.go". //template:begin getPath
 
 func (data BGPIPv6UnicastNeighbor) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-native:native/router/Cisco-IOS-XE-bgp:bgp=%v/address-family/no-vrf/ipv6=unicast/ipv6-unicast/neighbor=%s", url.QueryEscape(fmt.Sprintf("%v", data.Asn.ValueString())), url.QueryEscape(fmt.Sprintf("%v", data.Ip.ValueString())))
+	return fmt.Sprintf("Cisco-IOS-XE-native:native/router/Cisco-IOS-XE-bgp:bgp=%v/address-family/no-vrf/ipv6=unicast/ipv6-unicast/neighbor=%s", url.QueryEscape(fmt.Sprintf("%v", data.Asn.ValueString())), url.QueryEscape(helpers.NormalizeIPv6Address(data.Ip.ValueString())))
 }
 
 func (data BGPIPv6UnicastNeighborData) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-native:native/router/Cisco-IOS-XE-bgp:bgp=%v/address-family/no-vrf/ipv6=unicast/ipv6-unicast/neighbor=%s", url.QueryEscape(fmt.Sprintf("%v", data.Asn.ValueString())), url.QueryEscape(fmt.Sprintf("%v", data.Ip.ValueString())))
+	return fmt.Sprintf("Cisco-IOS-XE-native:native/router/Cisco-IOS-XE-bgp:bgp=%v/address-family/no-vrf/ipv6=unicast/ipv6-unicast/neighbor=%s", url.QueryEscape(fmt.Sprintf("%v", data.Asn.ValueString())), url.QueryEscape(helpers.NormalizeIPv6Address(data.Ip.ValueString())))
 }
 
 // getXPath returns the XPath for NETCONF operations
 func (data BGPIPv6UnicastNeighbor) getXPath() string {
 	path := "/Cisco-IOS-XE-native:native/router/Cisco-IOS-XE-bgp:bgp[id=%v]/address-family/no-vrf/ipv6[af-name=unicast]/ipv6-unicast/neighbor[id=%s]"
-	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Asn.ValueString()), fmt.Sprintf("%v", data.Ip.ValueString()))
+	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Asn.ValueString()), helpers.NormalizeIPv6Address(data.Ip.ValueString()))
 	return path
 }
 
 func (data BGPIPv6UnicastNeighborData) getXPath() string {
 	path := "/Cisco-IOS-XE-native:native/router/Cisco-IOS-XE-bgp:bgp[id=%v]/address-family/no-vrf/ipv6[af-name=unicast]/ipv6-unicast/neighbor[id=%s]"
-	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Asn.ValueString()), fmt.Sprintf("%v", data.Ip.ValueString()))
+	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Asn.ValueString()), helpers.NormalizeIPv6Address(data.Ip.ValueString()))
 	return path
 }
 
@@ -148,6 +148,7 @@ func (data BGPIPv6UnicastNeighbor) addToBodyXML(ctx context.Context, config BGPI
 		body = helpers.SetFromXPath(body, data.getXPath()+"/default-originate/route-map", data.DefaultOriginateRouteMap.ValueString())
 	}
 	if len(data.RouteMaps) > 0 {
+		RouteMapsFragments := make([]string, 0, len(data.RouteMaps))
 		for _, item := range data.RouteMaps {
 			cBody := netconf.Body{}
 			if !item.InOut.IsNull() && !item.InOut.IsUnknown() {
@@ -156,8 +157,9 @@ func (data BGPIPv6UnicastNeighbor) addToBodyXML(ctx context.Context, config BGPI
 			if !item.RouteMapName.IsNull() && !item.RouteMapName.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "route-map-name", item.RouteMapName.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/route-map", cBody.Res())
+			RouteMapsFragments = append(RouteMapsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/route-map", RouteMapsFragments)
 	}
 	return body
 }
@@ -168,7 +170,10 @@ func (data BGPIPv6UnicastNeighbor) addToBodyXML(ctx context.Context, config BGPI
 
 func (data *BGPIPv6UnicastNeighbor) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/id"); value.Exists() && !data.Ip.IsNull() {
-		data.Ip = types.StringValue(value.String())
+		// Keep the configured form if the device returns the same value in another form (for example another case)
+		if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Ip.ValueString()) {
+			data.Ip = types.StringValue(value.String())
+		}
 	} else {
 		data.Ip = types.StringNull()
 	}
@@ -214,29 +219,11 @@ func (data *BGPIPv6UnicastNeighbor) updateFromBodyXML(ctx context.Context, res x
 	} else {
 		data.DefaultOriginateRouteMap = types.StringNull()
 	}
+	RouteMapsKeys := [...]string{"inout"}
+	RouteMapsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/route-map"), RouteMapsKeys[:])
 	for i := range data.RouteMaps {
-		keys := [...]string{"inout"}
-		keyValues := [...]string{data.RouteMaps[i].InOut.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/route-map").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		RouteMapsKeyValues := [...]string{data.RouteMaps[i].InOut.ValueString()}
+		r := RouteMapsItems[helpers.CompositeKey(RouteMapsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "inout"); value.Exists() && !data.RouteMaps[i].InOut.IsNull() {
 			data.RouteMaps[i].InOut = types.StringValue(value.String())
 		} else {
@@ -346,6 +333,7 @@ func (data *BGPIPv6UnicastNeighborData) fromBodyXML(ctx context.Context, res xml
 
 func (data *BGPIPv6UnicastNeighbor) addDeletedItemsXML(ctx context.Context, state BGPIPv6UnicastNeighbor, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsRouteMaps []string
 	for i := range state.RouteMaps {
 		stateKeys := [...]string{"inout"}
 		stateKeyValues := [...]string{state.RouteMaps[i].InOut.ValueString()}
@@ -370,15 +358,16 @@ func (data *BGPIPv6UnicastNeighbor) addDeletedItemsXML(ctx context.Context, stat
 			}
 			if found {
 				if !state.RouteMaps[i].RouteMapName.IsNull() && data.RouteMaps[j].RouteMapName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-map%v/route-map-name", predicates))
+					removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(state.getXPath()+"/route-map%v/route-map-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-map%v", predicates))
+			removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(state.getXPath()+"/route-map%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteMaps)
 	if !state.DefaultOriginateRouteMap.IsNull() && data.DefaultOriginateRouteMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/default-originate/route-map")
 	}
@@ -405,6 +394,7 @@ func (data *BGPIPv6UnicastNeighbor) addDeletedItemsXML(ctx context.Context, stat
 
 func (data *BGPIPv6UnicastNeighbor) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsRouteMaps := make([]string, 0, len(data.RouteMaps))
 	for i := range data.RouteMaps {
 		keys := [...]string{"inout"}
 		keyValues := [...]string{data.RouteMaps[i].InOut.ValueString()}
@@ -413,8 +403,9 @@ func (data *BGPIPv6UnicastNeighbor) addDeletePathsXML(ctx context.Context, body 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/route-map%v", predicates))
+		removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(data.getXPath()+"/route-map%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteMaps)
 	if !data.DefaultOriginateRouteMap.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/default-originate/route-map")
 	}

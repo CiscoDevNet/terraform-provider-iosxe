@@ -51,13 +51,34 @@ func TestAccIosxe{{$bulk}}(t *testing.T) {
 	if {{range $i, $e := .TestTags}}{{if $i}} || {{end}}os.Getenv("{{$e}}") != ""{{end}} {
 	{{- end}}
 	{{- range .Attributes}}
+	{{- if and (not .WriteOnly) (not .ExcludeTest) .XPath (ne .Type "StringSet") (ne .Type "Int64Set") }}
+	{{- if or (eq .Type "List") (eq .Type "Set")}}
+	{{- if len .TestTags}}
+	if {{range $i, $e := .TestTags}}{{if $i}} || {{end}}os.Getenv("{{$e}}") != ""{{end}} {
+	{{- end}}
+	{{- $clist := .TfName }}
+	{{- range .Attributes}}
 	{{- if and (not .WriteOnly) (not .ExcludeTest) .XPath (ne .Type "List") (ne .Type "Set") (ne .Type "StringSet") (ne .Type "Int64Set") }}
+	{{- if len .TestTags}}
+	if {{range $i, $e := .TestTags}}{{if $i}} || {{end}}os.Getenv("{{$e}}") != ""{{end}} {
+		checks = append(checks, resource.TestCheckResourceAttr("iosxe_{{$bulkSnake}}.test", "items.{{$key}}.{{$list}}.0.{{$clist}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}", "{{.Example}}"))
+	}
+	{{- else}}
+	checks = append(checks, resource.TestCheckResourceAttr("iosxe_{{$bulkSnake}}.test", "items.{{$key}}.{{$list}}.0.{{$clist}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}", "{{.Example}}"))
+	{{- end}}
+	{{- end}}
+	{{- end}}
+	{{- if len .TestTags}}
+	}
+	{{- end}}
+	{{- else}}
 	{{- if len .TestTags}}
 	if {{range $i, $e := .TestTags}}{{if $i}} || {{end}}os.Getenv("{{$e}}") != ""{{end}} {
 		checks = append(checks, resource.TestCheckResourceAttr("iosxe_{{$bulkSnake}}.test", "items.{{$key}}.{{$list}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}", "{{.Example}}"))
 	}
 	{{- else}}
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_{{$bulkSnake}}.test", "items.{{$key}}.{{$list}}.0.{{.TfName}}{{if or (eq .Type "StringList") (eq .Type "Int64List")}}.0{{end}}", "{{.Example}}"))
+	{{- end}}
 	{{- end}}
 	{{- end}}
 	{{- end}}
@@ -170,13 +191,35 @@ func testAccIosxe{{$bulk}}Config_all() string {
 	{{- end}}
 	config += `			{{.TfName}} = [{` + "\n"
 		{{- range .Attributes}}
-		{{- if and (not .ExcludeTest) .XPath (ne .Type "List") (ne .Type "Set")}}
+		{{- if and (not .ExcludeTest) .XPath}}
+		{{- if or (eq .Type "List") (eq .Type "Set")}}
+		{{- if len .TestTags}}
+	if {{range $i, $e := .TestTags}}{{if $i}} || {{end}}os.Getenv("{{$e}}") != ""{{end}} {
+		{{- end}}
+	config += `				{{.TfName}} = [{` + "\n"
+			{{- range .Attributes}}
+			{{- if and (not .ExcludeTest) .XPath (ne .Type "List") (ne .Type "Set")}}
+			{{- if len .TestTags}}
+	if {{range $i, $e := .TestTags}}{{if $i}} || {{end}}os.Getenv("{{$e}}") != ""{{end}} {
+		config += `					{{.TfName}} = {{if eq .Type "String"}}"{{.Example}}"{{else if or (eq .Type "StringList") (eq .Type "StringSet")}}["{{.Example}}"]{{else if or (eq .Type "Int64List") (eq .Type "Int64Set")}}[{{.Example}}]{{else}}{{.Example}}{{end}}` + "\n"
+	}
+			{{- else}}
+	config += `					{{.TfName}} = {{if eq .Type "String"}}"{{.Example}}"{{else if or (eq .Type "StringList") (eq .Type "StringSet")}}["{{.Example}}"]{{else if or (eq .Type "Int64List") (eq .Type "Int64Set")}}[{{.Example}}]{{else}}{{.Example}}{{end}}` + "\n"
+			{{- end}}
+			{{- end}}
+			{{- end}}
+	config += `				}]` + "\n"
+		{{- if len .TestTags}}
+	}
+		{{- end}}
+		{{- else}}
 		{{- if len .TestTags}}
 	if {{range $i, $e := .TestTags}}{{if $i}} || {{end}}os.Getenv("{{$e}}") != ""{{end}} {
 		config += `				{{.TfName}} = {{if eq .Type "String"}}"{{.Example}}"{{else if or (eq .Type "StringList") (eq .Type "StringSet")}}["{{.Example}}"]{{else if or (eq .Type "Int64List") (eq .Type "Int64Set")}}[{{.Example}}]{{else}}{{.Example}}{{end}}` + "\n"
 	}
 		{{- else}}
 	config += `				{{.TfName}} = {{if eq .Type "String"}}"{{.Example}}"{{else if or (eq .Type "StringList") (eq .Type "StringSet")}}["{{.Example}}"]{{else if or (eq .Type "Int64List") (eq .Type "Int64Set")}}[{{.Example}}]{{else}}{{.Example}}{{end}}` + "\n"
+		{{- end}}
 		{{- end}}
 		{{- end}}
 		{{- end}}

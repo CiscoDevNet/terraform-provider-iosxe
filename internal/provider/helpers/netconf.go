@@ -32,9 +32,7 @@ import (
 
 // Pre-compiled regular expressions for performance
 var (
-	xpathPredicateRegex = regexp.MustCompile(`\[[^\]]*\]`)
-	namespaceRegex      = regexp.MustCompile(`[a-zA-Z0-9\-]+:`)
-	predicatePattern    = regexp.MustCompile(`\[([^\]]+)\]`)
+	namespaceRegex = regexp.MustCompile(`[a-zA-Z0-9\-]+:`)
 )
 
 // Namespace base URL for Cisco YANG models
@@ -315,12 +313,37 @@ type KeyValue struct {
 // Example: "Cisco-IOS-XE-native:interface/GigabitEthernet[name]/description" -> "interface.GigabitEthernet.description"
 func dotPath(path string) string {
 	// Remove XPath predicates like [name='value'] or [name]
-	path = xpathPredicateRegex.ReplaceAllString(path, "")
+	path = removePredicates(path)
 
 	path = strings.ReplaceAll(path, "/", ".")
 
 	// Remove namespace prefixes like "Cisco-IOS-XE-native:" or "Cisco-IOS-XE-bgp:"
 	return namespaceRegex.ReplaceAllString(path, "")
+}
+
+// removePredicates removes the XPath predicates ([name='value'] or [name]) from path. Brackets
+// inside a quoted value belong to the value.
+func removePredicates(path string) string {
+	var out strings.Builder
+	depth := 0
+	var quote rune
+	for i, char := range path {
+		switch {
+		case quote != 0:
+			if char == quote && closesQuote(path, i) {
+				quote = 0
+			}
+		case depth > 0 && (char == '\'' || char == '"'):
+			quote = char
+		case char == '[':
+			depth++
+		case char == ']' && depth > 0:
+			depth--
+		case depth == 0:
+			out.WriteRune(char)
+		}
+	}
+	return out.String()
 }
 
 // removeNamespacePrefix removes the namespace prefix from a single element or attribute name.
@@ -446,9 +469,24 @@ func splitXPathSegments(xPath string) []string {
 	segments := []string{}
 	var currentSegment strings.Builder
 	bracketDepth := 0
+	// quote is the quote character of the predicate value being read, if any: brackets and
+	// slashes inside a quoted value (for example a regular expression) are part of the value
+	var quote rune
 
-	for _, char := range xPath {
+	for i, char := range xPath {
+		if quote != 0 {
+			if char == quote && closesQuote(xPath, i) {
+				quote = 0
+			}
+			currentSegment.WriteRune(char)
+			continue
+		}
 		switch char {
+		case '\'', '"':
+			if bracketDepth > 0 {
+				quote = char
+			}
+			currentSegment.WriteRune(char)
 		case '[':
 			bracketDepth++
 			currentSegment.WriteRune(char)
@@ -816,24 +854,13 @@ func parseXPathSegment(segment string) (string, []KeyValue) {
 		// Extract all predicates - handle both [key1='val1'][key2='val2'] and [key1='val1' and key2='val2']
 		remainingPredicates := segment[idx:]
 
-		// Use pre-compiled pattern to match predicates: [anything]
-		predicates := predicatePattern.FindAllStringSubmatch(remainingPredicates, -1)
-
-		for _, match := range predicates {
-			if len(match) > 1 {
-				predicate := match[1]
-
-				// Split by 'and' to handle combined predicates
-				conditions := strings.Split(predicate, " and ")
-				for _, condition := range conditions {
-					// Parse each condition: key='value' or key="value"
-					if eqIdx := strings.Index(condition, "="); eqIdx != -1 {
-						keyName := strings.TrimSpace(condition[:eqIdx])
-						value := condition[eqIdx+1:]
-						// Remove quotes
-						keyValue := strings.Trim(value, `'"`)
-						keys = append(keys, KeyValue{Key: keyName, Value: keyValue})
-					}
+		for _, predicate := range splitPredicates(remainingPredicates) {
+			// Split by 'and' to handle combined predicates
+			for _, condition := range splitPredicateConditions(predicate) {
+				// Parse each condition: key='value' or key="value"
+				if eqIdx := strings.Index(condition, "="); eqIdx != -1 {
+					keyName := strings.TrimSpace(condition[:eqIdx])
+					keys = append(keys, KeyValue{Key: keyName, Value: unquotePredicateValue(condition[eqIdx+1:])})
 				}
 			}
 		}
@@ -843,6 +870,91 @@ func parseXPathSegment(segment string) (string, []KeyValue) {
 
 	// No predicate
 	return segment, nil
+}
+
+// closesQuote reports whether the quote character at s[i] ends a quoted predicate value. Values
+// are not escaped, so a value can contain its own quote character (for example it's): the quote
+// only ends the value when the predicate ends (]), another condition follows (" and "), or the
+// string ends. A value with its quote character directly before a ] (for example the regular
+// expression [^']x) is still cut there: unescaped '%s' predicates cannot tell that apart from
+// the end of the predicate, so that needs escaping where the predicates are built.
+func closesQuote(s string, i int) bool {
+	rest := s[i+1:]
+	return rest == "" || rest[0] == ']' || strings.HasPrefix(rest, " and ")
+}
+
+// splitPredicates returns the contents of the predicates of s ("[a='1'][b='2']" gives "a='1'"
+// and "b='2'"). Brackets inside a quoted value, such as the character class of a regular
+// expression ("[string='_65000:[0-9]+_']"), belong to the value.
+func splitPredicates(s string) []string {
+	var predicates []string
+	var current strings.Builder
+	depth := 0
+	var quote rune
+	for i, char := range s {
+		switch {
+		case quote != 0:
+			if char == quote && closesQuote(s, i) {
+				quote = 0
+			}
+			current.WriteRune(char)
+		case char == '\'' || char == '"':
+			quote = char
+			current.WriteRune(char)
+		case char == '[':
+			if depth > 0 {
+				current.WriteRune(char)
+			}
+			depth++
+		case char == ']':
+			depth--
+			if depth == 0 {
+				predicates = append(predicates, current.String())
+				current.Reset()
+			} else if depth > 0 {
+				current.WriteRune(char)
+			} else {
+				depth = 0
+			}
+		default:
+			if depth > 0 {
+				current.WriteRune(char)
+			}
+		}
+	}
+	return predicates
+}
+
+// splitPredicateConditions splits a predicate at " and ", outside quoted values.
+func splitPredicateConditions(predicate string) []string {
+	var conditions []string
+	var quote byte
+	start := 0
+	for i := 0; i < len(predicate); i++ {
+		c := predicate[i]
+		switch {
+		case quote != 0:
+			if c == quote && closesQuote(predicate, i) {
+				quote = 0
+			}
+		case c == '\'' || c == '"':
+			quote = c
+		case strings.HasPrefix(predicate[i:], " and "):
+			conditions = append(conditions, predicate[start:i])
+			i += len(" and ") - 1
+			start = i + 1
+		}
+	}
+	return append(conditions, predicate[start:])
+}
+
+// unquotePredicateValue removes the quotes around a predicate value ('value' or "value").
+func unquotePredicateValue(value string) string {
+	value = strings.TrimSpace(value)
+	if len(value) >= 2 && (value[0] == '\'' || value[0] == '"') && value[len(value)-1] == value[0] {
+		return value[1 : len(value)-1]
+	}
+	return strings.Trim(value, `'"`)
 }
 
 // RemoveFromXPath creates all elements in an XPath with an operation="remove" attribute
@@ -897,6 +1009,488 @@ func DeleteFromXPath(body netconf.Body, xPath string) netconf.Body {
 	}
 
 	return body
+}
+
+// RemoveFromXPathMulti is RemoveFromXPath for many xPaths at once: it marks every xPath with
+// operation="remove" in a single pass over the body, instead of one pass per xPath.
+//
+// Background: RemoveFromXPath locates each list entry with findSiblingInfo, which reads every
+// existing sibling by index, and appends a new one by reading and rewriting the whole parent
+// content. Both scale with the number of siblings already present, so calling RemoveFromXPath once
+// per item (removed VLANs, ACEs, neighbors, ...) is O(n^2) in the number of items.
+//
+// Here the xPaths are first merged into a tree, keyed at every level by element name and list-key
+// values, so removals that share ancestors (a keyed parent such as class-map[name='CM1'], a
+// container such as match, or one list entry) share one node. That tree is then merged into the
+// body level by level: each level's existing children are scanned once, a node that matches an
+// existing child (the first one of that name, or the one with the same key values, as
+// findSiblingInfo does) is merged into it, and the rest are appended after the existing children,
+// as RemoveFromXPath would append them. The cost is linear in the size of the body plus the xPaths.
+//
+// Removing an element covers everything below it, so xPaths below a removed element are dropped,
+// whether that element is removed in this call or already carries operation="remove" in the body.
+// Namespace-prefixed segments get their xmlns written inline on the elements created here, and
+// added to matched elements that lack one. It is deliberately not left to augmentNamespaces, which
+// re-scans every sibling by index (quadratic per call) and, before xmldot v0.6.0, skipped siblings
+// past the 1000th, producing elements the device rejected as unknown-element (#619).
+//
+// RemoveFromXPath runs CleanupRedundantRemoveOperations on every call, which re-parses the whole
+// body for every distinct element path. Here it only runs when this call marks an existing
+// element as removed that has content besides its list keys, the one case in which this call
+// leaves something for it to strip. Removals made by earlier RemoveFromXPath calls are not
+// cleaned unless that happens, so the generated delete paths still run it once at their end.
+func RemoveFromXPathMulti(body netconf.Body, xPaths []string) netconf.Body {
+	if len(xPaths) == 0 {
+		return body
+	}
+
+	root := &removeNode{}
+	for _, xPath := range xPaths {
+		root.insert(splitXPathSegments(strings.TrimPrefix(xPath, "/")))
+	}
+
+	needsCleanup := false
+	body = netconf.NewBody(mergeRemovals(body.Res(), root.children, &needsCleanup))
+	if needsCleanup {
+		body = CleanupRedundantRemoveOperations(body)
+	}
+	return body
+}
+
+// removeNode is one element of the removal tree built by RemoveFromXPathMulti.
+type removeNode struct {
+	name     string     // element name without namespace prefix
+	prefix   string     // namespace prefix, if any xPath gave one for this element
+	keys     []KeyValue // list-key predicates, in XPath order
+	remove   bool       // the element itself is removed
+	children []*removeNode
+	byID     map[string]*removeNode
+}
+
+// removeNodeID identifies an element among its siblings by its name and list-key values.
+func removeNodeID(name string, keyNames, keyValues []string) string {
+	parts := make([]string, 0, 1+2*len(keyNames))
+	parts = append(parts, name)
+	for i := range keyNames {
+		parts = append(parts, keyNames[i], keyValues[i])
+	}
+	return CompositeKey(parts...)
+}
+
+func (n *removeNode) id() string {
+	names := make([]string, len(n.keys))
+	values := make([]string, len(n.keys))
+	for i, kv := range n.keys {
+		names[i] = removeNamespacePrefix(kv.Key)
+		values[i] = kv.Value
+	}
+	return removeNodeID(n.name, names, values)
+}
+
+// insert adds the xPath given by segments below n and marks its last element as removed.
+func (n *removeNode) insert(segments []string) {
+	if len(segments) == 0 {
+		return
+	}
+	node := n
+	for _, segment := range segments {
+		if node.remove {
+			// An ancestor is removed already, which covers this xPath.
+			return
+		}
+		elementName, keys := parseXPathSegment(segment)
+		child := &removeNode{name: removeNamespacePrefix(elementName), keys: keys}
+		id := child.id()
+		if existing, ok := node.byID[id]; ok {
+			child = existing
+		} else {
+			if node.byID == nil {
+				node.byID = make(map[string]*removeNode)
+			}
+			node.byID[id] = child
+			node.children = append(node.children, child)
+		}
+		if idx := strings.Index(elementName, ":"); idx != -1 && child.prefix == "" {
+			child.prefix = elementName[:idx]
+		}
+		node = child
+	}
+	node.remove = true
+	node.children = nil
+	node.byID = nil
+}
+
+// namespaceForPrefix resolves a module prefix to its namespace, like augmentNamespaces does.
+func namespaceForPrefix(prefix string) string {
+	if ns, ok := namespaceExceptions[prefix]; ok {
+		return ns
+	}
+	return namespaceBaseURL + prefix
+}
+
+// buildSegmentElement wraps content in an element named after a predicate-free XPath segment, with
+// the segment's namespace written inline if it has a prefix.
+func buildSegmentElement(segment, content string) string {
+	name := removeNamespacePrefix(segment)
+	open := name
+	if idx := strings.Index(segment, ":"); idx != -1 {
+		open += ` xmlns="` + namespaceForPrefix(segment[:idx]) + `"`
+	}
+	return "<" + open + ">" + content + "</" + name + ">"
+}
+
+// renderRemoveNode renders a node that does not exist in the body yet: its list keys as key child
+// elements (or as the text of a leaf-list entry), then its children, with operation="remove" on a
+// removed element.
+func renderRemoveNode(n *removeNode, out *strings.Builder) {
+	out.WriteString("<")
+	out.WriteString(n.name)
+	if n.prefix != "" {
+		out.WriteString(` xmlns="`)
+		out.WriteString(namespaceForPrefix(n.prefix))
+		out.WriteString(`"`)
+	}
+	if n.remove {
+		out.WriteString(` operation="remove"`)
+	}
+	out.WriteString(">")
+	for _, kv := range n.keys {
+		if kv.Key == "." {
+			out.WriteString(html.EscapeString(kv.Value))
+		} else {
+			fmt.Fprintf(out, "<%s>%s</%s>", kv.Key, html.EscapeString(kv.Value), kv.Key)
+		}
+	}
+	for _, c := range n.children {
+		renderRemoveNode(c, out)
+	}
+	out.WriteString("</")
+	out.WriteString(n.name)
+	out.WriteString(">")
+}
+
+// mergeRemovals merges nodes into content, the inner XML of their parent element (or the whole
+// body). Nodes that match an existing child element are merged into it; the others are appended.
+// needsCleanup is set when an existing element with content besides its list keys is marked as
+// removed.
+func mergeRemovals(content string, nodes []*removeNode, needsCleanup *bool) string {
+	if len(nodes) == 0 {
+		return content
+	}
+
+	elems := scanXMLChildren(content)
+	matched := matchRemoveNodes(content, elems, nodes)
+
+	edits := make(map[int][]*removeNode)
+	var appended strings.Builder
+	for i, node := range nodes {
+		if matched[i] >= 0 {
+			edits[matched[i]] = append(edits[matched[i]], node)
+		} else {
+			renderRemoveNode(node, &appended)
+		}
+	}
+
+	var out strings.Builder
+	out.Grow(len(content) + appended.Len())
+	last := 0
+	if len(edits) > 0 {
+		for i, e := range elems {
+			merged, ok := edits[i]
+			if !ok {
+				continue
+			}
+			out.WriteString(content[last:e.start])
+			mergeIntoElement(content, e, merged, &out, needsCleanup)
+			last = e.end
+		}
+	}
+	out.WriteString(content[last:])
+	out.WriteString(appended.String())
+	return out.String()
+}
+
+// mergeIntoElement writes the existing element e with nodes merged into it: operation="remove" on
+// its start tag if it is removed (replacing any other operation, as RemoveFromXPath does), a
+// missing xmlns, and the nodes' children merged into its content. Nothing is merged into an
+// element that already has operation="remove".
+func mergeIntoElement(content string, e xmlChild, nodes []*removeNode, out *strings.Builder, needsCleanup *bool) {
+	tag := content[e.start:e.tagEnd]
+	remove := false
+	prefix := ""
+	var children []*removeNode
+	for _, n := range nodes {
+		remove = remove || n.remove
+		if prefix == "" {
+			prefix = n.prefix
+		}
+		children = append(children, n.children...)
+	}
+	alreadyRemoved := hasRemoveOperation(tag)
+	if alreadyRemoved {
+		remove = false
+		children = nil
+	}
+	if remove {
+		tag = setStartTagAttr(tag, operationAttrPattern, "operation", "remove")
+		children = nil
+		if hasNonKeyChildren(content[e.tagEnd:e.innerEnd], nodes) {
+			*needsCleanup = true
+		}
+	}
+	if prefix != "" && !xmlnsAttrPattern.MatchString(tag) {
+		tag = setStartTagAttr(tag, xmlnsAttrPattern, "xmlns", namespaceForPrefix(prefix))
+	}
+
+	switch {
+	case len(children) == 0:
+		out.WriteString(tag)
+		out.WriteString(content[e.tagEnd:e.end])
+	case e.selfClosing:
+		// <x/> becomes <x>children</x>.
+		out.WriteString(strings.TrimRight(strings.TrimSuffix(tag, "/>"), " \t\r\n"))
+		out.WriteString(">")
+		out.WriteString(mergeRemovals("", children, needsCleanup))
+		out.WriteString("</" + e.qname + ">")
+	default:
+		out.WriteString(tag)
+		out.WriteString(mergeRemovals(content[e.tagEnd:e.innerEnd], children, needsCleanup))
+		out.WriteString(content[e.innerEnd:e.end])
+	}
+}
+
+var (
+	operationAttrPattern = regexp.MustCompile(`\soperation\s*=\s*("[^"]*"|'[^']*')`)
+	xmlnsAttrPattern     = regexp.MustCompile(`\sxmlns\s*=\s*("[^"]*"|'[^']*')`)
+)
+
+// hasNonKeyChildren reports whether inner, the content of an existing element that is now
+// removed, has child elements other than the list keys of nodes. CleanupRedundantRemoveOperations
+// strips those (and any operation="remove" among them), as RemoveFromXPath would have.
+func hasNonKeyChildren(inner string, nodes []*removeNode) bool {
+	found := false
+	walkXMLChildren(inner, func(c xmlChild) bool {
+		for _, n := range nodes {
+			for _, kv := range n.keys {
+				if removeNamespacePrefix(kv.Key) == c.name {
+					return true
+				}
+			}
+		}
+		found = true
+		return false
+	})
+	return found
+}
+
+// hasRemoveOperation reports whether a start tag has operation="remove".
+func hasRemoveOperation(tag string) bool {
+	m := operationAttrPattern.FindStringSubmatch(tag)
+	return m != nil && m[1][1:len(m[1])-1] == "remove"
+}
+
+// setStartTagAttr sets the attribute name (found by pattern) to value on a start tag, replacing an
+// existing value or appending it after the other attributes.
+func setStartTagAttr(tag string, pattern *regexp.Regexp, name, value string) string {
+	if loc := pattern.FindStringIndex(tag); loc != nil {
+		return tag[:loc[0]] + fmt.Sprintf(` %s="%s"`, name, html.EscapeString(value)) + tag[loc[1]:]
+	}
+	end := len(tag) - 1
+	if strings.HasSuffix(tag, "/>") {
+		end = len(tag) - 2
+	}
+	return strings.TrimRight(tag[:end], " \t\r\n") + fmt.Sprintf(` %s="%s"`, name, html.EscapeString(value)) + tag[end:]
+}
+
+// matchRemoveNodes returns, for each node, the index in elems of the existing element it refers
+// to, or -1. Like findSiblingInfo, a list entry matches the first element with the same key
+// values, and a container the first element with its name.
+func matchRemoveNodes(content string, elems []xmlChild, nodes []*removeNode) []int {
+	matched := make([]int, len(nodes))
+	keyLists := make(map[string]map[string][]string) // name -> distinct key-name lists
+	for i, n := range nodes {
+		matched[i] = -1
+		lists, ok := keyLists[n.name]
+		if !ok {
+			lists = make(map[string][]string)
+			keyLists[n.name] = lists
+		}
+		if len(n.keys) > 0 {
+			names := make([]string, len(n.keys))
+			for j, kv := range n.keys {
+				names[j] = removeNamespacePrefix(kv.Key)
+			}
+			lists[CompositeKey(names...)] = names
+		}
+	}
+
+	first := make(map[string]int)
+	byID := make(map[string]int)
+	for i, e := range elems {
+		lists, ok := keyLists[e.name]
+		if !ok {
+			continue
+		}
+		if _, ok := first[e.name]; !ok {
+			first[e.name] = i
+		}
+		for _, names := range lists {
+			id := removeNodeID(e.name, names, elementKeyValues(content, e, names))
+			if _, ok := byID[id]; !ok {
+				byID[id] = i
+			}
+		}
+	}
+
+	for i, n := range nodes {
+		if len(n.keys) == 0 {
+			if idx, ok := first[n.name]; ok {
+				matched[i] = idx
+			}
+		} else if idx, ok := byID[n.id()]; ok {
+			matched[i] = idx
+		}
+	}
+	return matched
+}
+
+// elementKeyValues returns the unescaped text of e's key child elements (or of e itself for the
+// "." key of a leaf-list entry). Missing keys are returned as "".
+func elementKeyValues(content string, e xmlChild, keyNames []string) []string {
+	values := make([]string, len(keyNames))
+	if e.selfClosing {
+		return values
+	}
+	inner := content[e.tagEnd:e.innerEnd]
+	pending := 0
+	for i, kn := range keyNames {
+		if kn == "." {
+			values[i] = html.UnescapeString(inner)
+		} else {
+			pending++
+		}
+	}
+	if pending == 0 {
+		return values
+	}
+	found := make([]bool, len(keyNames))
+	walkXMLChildren(inner, func(c xmlChild) bool {
+		for i, kn := range keyNames {
+			if !found[i] && kn != "." && c.name == kn {
+				found[i] = true
+				pending--
+				if !c.selfClosing {
+					values[i] = html.UnescapeString(inner[c.tagEnd:c.innerEnd])
+				}
+			}
+		}
+		return pending > 0
+	})
+	return values
+}
+
+// xmlChild locates one direct child element within a piece of XML content.
+type xmlChild struct {
+	name        string // local name, without namespace prefix
+	qname       string // name as written in the tag
+	start       int    // offset of the start tag's "<"
+	tagEnd      int    // offset just after the start tag's ">"
+	innerEnd    int    // offset of the end tag's "<" (tagEnd for an empty-element tag)
+	end         int    // offset just after the element
+	selfClosing bool
+}
+
+func scanXMLChildren(content string) []xmlChild {
+	var elems []xmlChild
+	walkXMLChildren(content, func(c xmlChild) bool {
+		elems = append(elems, c)
+		return true
+	})
+	return elems
+}
+
+// walkXMLChildren calls fn for each direct child element of content, in document order, until fn
+// returns false. It is a minimal scanner for the well-formed XML a netconf.Body holds: comments,
+// CDATA sections and processing instructions are skipped, and quoted attribute values may hold
+// ">". It stops at the first malformed construct.
+func walkXMLChildren(content string, fn func(xmlChild) bool) {
+	depth := 0
+	var cur xmlChild
+	i := 0
+	for i < len(content) {
+		lt := strings.IndexByte(content[i:], '<')
+		if lt == -1 || i+lt+1 >= len(content) {
+			return
+		}
+		j := i + lt
+		switch content[j+1] {
+		case '/':
+			gt := strings.IndexByte(content[j:], '>')
+			if gt == -1 || depth == 0 {
+				return
+			}
+			depth--
+			i = j + gt + 1
+			if depth == 0 {
+				cur.innerEnd = j
+				cur.end = i
+				if !fn(cur) {
+					return
+				}
+			}
+		case '!', '?':
+			terminator := ">"
+			switch {
+			case strings.HasPrefix(content[j:], "<!--"):
+				terminator = "-->"
+			case strings.HasPrefix(content[j:], "<![CDATA["):
+				terminator = "]]>"
+			case content[j+1] == '?':
+				terminator = "?>"
+			}
+			k := strings.Index(content[j:], terminator)
+			if k == -1 {
+				return
+			}
+			i = j + k + len(terminator)
+		default:
+			k := j + 1
+			for k < len(content) && !strings.ContainsRune(" \t\r\n/>", rune(content[k])) {
+				k++
+			}
+			qname := content[j+1 : k]
+			var quote byte
+			for ; k < len(content); k++ {
+				c := content[k]
+				if quote != 0 {
+					if c == quote {
+						quote = 0
+					}
+				} else if c == '"' || c == '\'' {
+					quote = c
+				} else if c == '>' {
+					break
+				}
+			}
+			if k >= len(content) {
+				return
+			}
+			selfClosing := content[k-1] == '/'
+			i = k + 1
+			if depth == 0 {
+				cur = xmlChild{name: removeNamespacePrefix(qname), qname: qname, start: j, tagEnd: i, innerEnd: i, end: i, selfClosing: selfClosing}
+				if selfClosing {
+					if !fn(cur) {
+						return
+					}
+					continue
+				}
+			}
+			if !selfClosing {
+				depth++
+			}
+		}
+	}
 }
 
 // CleanupRedundantRemoveOperations removes redundant operation="remove" attributes from child elements
@@ -1226,6 +1820,78 @@ func AppendFromXPath(body netconf.Body, xPath string, value any) netconf.Body {
 	return body
 }
 
+// xmlLocalName returns the element name of the tag text between "<" (or "</") and ">",
+// without attributes, a trailing "/" or a namespace prefix.
+func xmlLocalName(tag string) string {
+	tag = strings.TrimSuffix(strings.TrimSpace(tag), "/")
+	if idx := strings.IndexAny(tag, " \t\r\n"); idx != -1 {
+		tag = tag[:idx]
+	}
+	if idx := strings.Index(tag, ":"); idx != -1 {
+		tag = tag[idx+1:]
+	}
+	return tag
+}
+
+// findElementEnd returns the index just past the close tag of the element whose opening tag
+// ends at start in xml, or -1 if the element is not closed. It counts nested elements with
+// the same local name, so a list entry whose key leaf shares its name (for example
+// <host-name><host-name>a</host-name><ip-list>...</ip-list></host-name>) is not cut short at
+// the key leaf's close tag. Prefixed tags match by local name, self-closing tags do not
+// change the depth, and comments, CDATA sections and processing instructions are skipped.
+func findElementEnd(xml string, start int, localName string) int {
+	depth := 1
+	pos := start
+	for pos < len(xml) {
+		lt := strings.IndexByte(xml[pos:], '<')
+		if lt == -1 {
+			return -1
+		}
+		lt += pos
+		rest := xml[lt:]
+		switch {
+		case strings.HasPrefix(rest, "<!--"):
+			end := strings.Index(rest, "-->")
+			if end == -1 {
+				return -1
+			}
+			pos = lt + end + len("-->")
+			continue
+		case strings.HasPrefix(rest, "<![CDATA["):
+			end := strings.Index(rest, "]]>")
+			if end == -1 {
+				return -1
+			}
+			pos = lt + end + len("]]>")
+			continue
+		case strings.HasPrefix(rest, "<?"), strings.HasPrefix(rest, "<!"):
+			end := strings.IndexByte(rest, '>')
+			if end == -1 {
+				return -1
+			}
+			pos = lt + end + 1
+			continue
+		}
+		gt := strings.IndexByte(rest, '>')
+		if gt == -1 {
+			return -1
+		}
+		tag := rest[1:gt]
+		pos = lt + gt + 1
+		if strings.HasPrefix(tag, "/") {
+			if xmlLocalName(tag[1:]) == localName {
+				depth--
+				if depth == 0 {
+					return pos
+				}
+			}
+		} else if !strings.HasSuffix(tag, "/") && xmlLocalName(tag) == localName {
+			depth++
+		}
+	}
+	return -1
+}
+
 // extractAndReplaceElements parses root-level XML elements in order and replaces all instances
 // of targetElementName with replacementXML, preserving all other elements.
 // This is used when appending siblings with single-segment paths to preserve other root content.
@@ -1285,17 +1951,11 @@ func extractAndReplaceElements(xml, targetElementName, replacementXML string) st
 			if isSelfClosing {
 				remaining = remaining[endOfOpenTag+1:]
 			} else {
-				closingTag := "</" + elementName + ">"
-				closingIdx := strings.Index(remaining, closingTag)
-				if closingIdx == -1 {
-					// Malformed XML, try with original element name
-					closingTag = "</" + strings.Split(openTag, " ")[0] + ">"
-					closingIdx = strings.Index(remaining, closingTag)
-					if closingIdx == -1 {
-						break
-					}
+				elementEnd := findElementEnd(remaining, endOfOpenTag+1, elementName)
+				if elementEnd == -1 {
+					break
 				}
-				remaining = remaining[closingIdx+len(closingTag):]
+				remaining = remaining[elementEnd:]
 			}
 		} else {
 			// Keep this element as-is
@@ -1304,14 +1964,12 @@ func extractAndReplaceElements(xml, targetElementName, replacementXML string) st
 				result.WriteString(fullElement)
 				remaining = remaining[endOfOpenTag+1:]
 			} else {
-				closingTag := "</" + elementName + ">"
-				closingIdx := strings.Index(remaining, closingTag)
-				if closingIdx == -1 {
+				elementEnd := findElementEnd(remaining, endOfOpenTag+1, elementName)
+				if elementEnd == -1 {
 					break
 				}
-				fullElement := remaining[:closingIdx+len(closingTag)]
-				result.WriteString(fullElement)
-				remaining = remaining[closingIdx+len(closingTag):]
+				result.WriteString(remaining[:elementEnd])
+				remaining = remaining[elementEnd:]
 			}
 		}
 	}
@@ -1460,6 +2118,138 @@ func SetRawFromXPath(body netconf.Body, xPath string, value string) netconf.Body
 	if len(segments) > 0 {
 		dotPathForNamespaces := strings.Join(segments, ".")
 		body = augmentNamespaces(body, dotPathForNamespaces)
+	}
+
+	return body
+}
+
+// SetRawFromXPathMulti inserts multiple sibling elements at xPath in a single pass.
+// It is equivalent to calling SetRawFromXPath once per entry in values, in order,
+// but does so without re-parsing and rebuilding the body on every entry.
+//
+// SetRawFromXPath supports inserting repeated sibling elements (e.g. multiple
+// <vlan> entries in a list) by being called once per item. Each call reads the
+// current body, appends one more wrapped element, and rewrites the body - so
+// building a list of n items costs n full body rebuilds, which is O(n^2) overall
+// (confirmed by xmldot's own documented complexity for repeated Set operations
+// against a growing document). This function performs the equivalent wrapping
+// for every item up front (cheap: each wrap is independent of the others), then
+// does exactly one existing-content read and one write, regardless of n.
+//
+// The multi-segment path form (xPath with a parent, e.g.
+// ".../native/interface/description-list") is used for top-level list attributes.
+// The single-segment form (e.g. "fwd-list") is used for nested lists, relative to
+// the body of their parent entry; it is batched as long as the body holds no
+// element of that name yet, and the segment has no key predicate, which is how
+// generated code calls it. Otherwise this falls back to calling SetRawFromXPath in
+// a loop so behavior still matches exactly.
+func SetRawFromXPathMulti(body netconf.Body, xPath string, values []string) netconf.Body {
+	// Drop empty values up front; SetRawFromXPath is a no-op for these.
+	filtered := make([]string, 0, len(values))
+	for _, v := range values {
+		if len(v) > 0 {
+			filtered = append(filtered, v)
+		}
+	}
+	if len(filtered) == 0 {
+		return body
+	}
+	if len(filtered) == 1 {
+		return SetRawFromXPath(body, xPath, filtered[0])
+	}
+
+	trimmedPath := strings.TrimPrefix(xPath, "/")
+	segments := splitXPathSegments(trimmedPath)
+	if len(segments) == 1 {
+		// SetRawFromXPath appends the first element at the end of the body and
+		// each later one right after it, so the result is the body followed by
+		// every wrapped value.
+		name, keys := parseXPathSegment(segments[0])
+		cleanName := removeNamespacePrefix(name)
+		exists := false
+		walkXMLChildren(body.Res(), func(c xmlChild) bool {
+			exists = c.name == cleanName
+			return !exists
+		})
+		if len(keys) == 0 && !exists {
+			var out strings.Builder
+			out.WriteString(body.Res())
+			for _, v := range filtered {
+				out.WriteString(buildSegmentElement(name, v))
+			}
+			return netconf.NewBody(out.String())
+		}
+	}
+	if len(segments) <= 1 {
+		// An element of this name already exists or the segment has keys: fall
+		// back to the per-item behavior, which merges with those.
+		for _, v := range filtered {
+			body = SetRawFromXPath(body, xPath, v)
+		}
+		return body
+	}
+
+	finalSegment := segments[len(segments)-1]
+	finalElement, _ := parseXPathSegment(finalSegment)
+	finalElementClean := removeNamespacePrefix(finalElement)
+
+	// Resolve the namespace for the final segment up front (if any), so it
+	// can be embedded directly into each fragment below. Doing it this way -
+	// baking xmlns into each fragment before the single combined write -
+	// avoids needing any indexed Set() calls afterward. Each Set() by index
+	// has to linear-scan to that index and rebuild the whole document, so
+	// doing one per item (as an earlier version of this function did) is
+	// itself an O(n) cost per item on top of the O(n) items - quadratic
+	// overall, for work that embedding the attribute up front avoids
+	// entirely.
+	finalNamespace := ""
+	if idx := strings.Index(finalSegment, ":"); idx != -1 {
+		prefix := finalSegment[:idx]
+		ns, ok := namespaceExceptions[prefix]
+		if !ok {
+			ns = namespaceBaseURL + prefix
+		}
+		finalNamespace = ns
+	}
+
+	// Wrap every item once - O(n) total, and independent per item.
+	wrappedFragments := make([]string, 0, len(filtered))
+	for _, v := range filtered {
+		if finalNamespace != "" {
+			wrappedFragments = append(wrappedFragments, "<"+finalElementClean+" xmlns=\""+finalNamespace+"\">"+v+"</"+finalElementClean+">")
+		} else {
+			wrappedFragments = append(wrappedFragments, "<"+finalElementClean+">"+v+"</"+finalElementClean+">")
+		}
+	}
+	joinedContent := strings.Join(wrappedFragments, "")
+
+	parentXPath := "/" + strings.Join(segments[:len(segments)-1], "/")
+	body, _ = buildXPathStructure(body, parentXPath, false)
+
+	parentPathSegments := make([]string, 0, len(segments)-1)
+	for _, segment := range segments[:len(segments)-1] {
+		elementName, _ := parseXPathSegment(segment)
+		parentPathSegments = append(parentPathSegments, elementName)
+	}
+	parentPath := dotPath(strings.Join(parentPathSegments, "."))
+
+	// Single read of existing content, single write of the combined result -
+	// this is the part that used to happen once per item.
+	existingXML := xmldot.Get(body.Res(), parentPath).Raw
+	if existingXML != "" {
+		body = body.SetRaw(parentPath, existingXML+joinedContent)
+	} else {
+		body = body.SetRaw(parentPath, joinedContent)
+	}
+
+	// Augment namespaces on the ancestor segments (containers like "native",
+	// "spanning-tree") the normal way - these are always singleton elements,
+	// so there's no array-size concern there. The final (list) segment's
+	// namespace is already embedded in each fragment above, so it needs no
+	// further handling here.
+	if len(segments) > 1 {
+		ancestorDotPath := strings.Join(segments[:len(segments)-1], ".")
+		body = augmentNamespaces(body, ancestorDotPath)
 	}
 
 	return body
@@ -1637,34 +2427,86 @@ func ListXPathKeys(res xmldot.Result, parentXPath, elementName string, keyNames 
 
 	name := removeNamespacePrefix(elementName)
 
-	// A single element is addressed directly, multiple siblings by numeric index. This mirrors how
-	// GetFromXPath walks repeated elements.
-	var entries []xmldot.Result
-	if count := parent.Get(name + ".#").Int(); count > 1 {
-		for i := 0; i < int(count); i++ {
-			entries = append(entries, parent.Get(fmt.Sprintf("%s.%d", name, i)))
-		}
-	} else if entry := parent.Get(name); entry.Exists() {
-		entries = append(entries, entry)
-	}
-
-	keys := make([][]string, 0, len(entries))
-	for _, entry := range entries {
+	// Walk the siblings in a single ForEach pass. Addressing them one by one by numeric index
+	// rescans the list for every entry, which is quadratic in the list length.
+	keys := [][]string{}
+	GetFromXPath(parent, name).ForEach(func(_ int, entry xmldot.Result) bool {
 		values := make([]string, 0, len(keyNames))
-		complete := true
 		for _, keyName := range keyNames {
 			value := entry.Get(removeNamespacePrefix(keyName))
 			if !value.Exists() {
-				complete = false
-				break
+				return true
 			}
 			values = append(values, value.String())
 		}
-		if complete {
-			keys = append(keys, values)
-		}
-	}
+		keys = append(keys, values)
+		return true
+	})
 	return keys
+}
+
+// CompositeKey joins one or more key values into a single string suitable
+// for use as a map key (see CollectListItemsXML), using a separator
+// character unlikely to appear in real configuration values.
+func CompositeKey(values ...string) string {
+	return strings.Join(values, "\x1f")
+}
+
+// CollectListItemsXML walks the entries of list (a GetFromXPath result for
+// the list itself, either one element or an array of them) exactly once and
+// returns them keyed by CompositeKey of their key value(s).
+//
+// Generated read code used to look up each declared item with its own
+// GetFromXPath(...).ForEach scan over the whole list, which is quadratic in
+// the list length. Collecting the list once and reusing the result via O(1)
+// map lookups keeps the total cost to a single pass.
+//
+// Pass the list's full XPath to GetFromXPath, for example
+// "data/native/interface/Loopback[name=201]/ipv6/address/prefix-list", not the
+// parent's: in a reply that holds several instances of the parent, as bulk
+// resources read, GetFromXPath on the keyed parent alone returns an array of
+// every sibling, whose Raw is empty.
+//
+// This relies on xmldot v0.6.0 or later. Earlier versions capped array
+// queries at 1000 elements, so every item past the 1000th was silently
+// dropped (#619).
+func CollectListItemsXML(list xmldot.Result, keyNames []string) map[string]xmldot.Result {
+	return CollectListItemsXMLNormalized(list, keyNames, nil)
+}
+
+// CollectListItemsXMLNormalized is CollectListItemsXML for lists whose keys
+// have a normalize option. normalize holds one function per key name (nil for
+// a key that is compared as is), and each key value is normalized before it
+// becomes part of the map key, so a device value in another form (for example
+// another case) still matches. Look items up with NormalizedCompositeKey and
+// the same normalize slice.
+func CollectListItemsXMLNormalized(list xmldot.Result, keyNames []string, normalize []func(string) string) map[string]xmldot.Result {
+	result := make(map[string]xmldot.Result)
+	list.ForEach(func(_ int, match xmldot.Result) bool {
+		keyParts := make([]string, len(keyNames))
+		for i, kn := range keyNames {
+			keyParts[i] = match.Get(removeNamespacePrefix(kn)).String()
+		}
+		result[NormalizedCompositeKey(normalize, keyParts...)] = match
+		return true
+	})
+	return result
+}
+
+// NormalizedCompositeKey is CompositeKey after applying normalize[i], when it
+// is set, to values[i].
+func NormalizedCompositeKey(normalize []func(string) string, values ...string) string {
+	if len(normalize) == 0 {
+		return CompositeKey(values...)
+	}
+	parts := make([]string, len(values))
+	for i, v := range values {
+		if i < len(normalize) && normalize[i] != nil {
+			v = normalize[i](v)
+		}
+		parts[i] = v
+	}
+	return CompositeKey(parts...)
 }
 
 // IsListPath checks if an XPath represents a list item (ends with a predicate).

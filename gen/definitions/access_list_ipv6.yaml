@@ -35,26 +35,29 @@ attributes:
         xpath: ace-rule/any
         tf_name: source_any
         example: true
+        exclude_test: true
       - yang_name: ace-rule-remark-choice/ace-rule-case/ace-rule/source-choice/host-case/source-host
         xpath: ace-rule/source-host
         tf_name: source_host
+        normalize: ipv6
         example: "2001:db8::1"
         exclude_test: true
       - yang_name: ace-rule-remark-choice/ace-rule-case/ace-rule/source-choice/prefix-case/source-prefix
         xpath: ace-rule/source-prefix
         tf_name: source_prefix
+        normalize: ipv6
         example: "2001:db8::/64"
         exclude_test: true
       - yang_name: ace-rule-remark-choice/ace-rule-case/ace-rule/source-choice/address-case/source-address
         xpath: ace-rule/source-address
         tf_name: source_address
-        example: "2001:db8::"
-        exclude_test: true
+        normalize: ipv6
+        example: "2001:DB8::"
       - yang_name: ace-rule-remark-choice/ace-rule-case/ace-rule/source-choice/address-case/source-wildcard-bits
         xpath: ace-rule/source-wildcard-bits
         tf_name: source_wildcard_bits
-        example: "::ffff:ffff:ffff:ffff"
-        exclude_test: true
+        normalize: ipv6
+        example: "::FFFF:FFFF:FFFF:FFFF"
       - yang_name: ace-rule-remark-choice/ace-rule-case/ace-rule/source-choice/object-group-case/source-object-group
         xpath: ace-rule/source-object-group
         tf_name: source_object_group
@@ -142,21 +145,25 @@ attributes:
       - yang_name: ace-rule-remark-choice/ace-rule-case/ace-rule/destination-choice/host-case/destination-host
         xpath: ace-rule/destination-host
         tf_name: destination_host
+        normalize: ipv6
         example: "2001:db8::2"
         exclude_test: true
       - yang_name: ace-rule-remark-choice/ace-rule-case/ace-rule/destination-choice/prefix-case/destination-prefix
         xpath: ace-rule/destination-prefix
         tf_name: destination_prefix
+        normalize: ipv6
         example: "2001:db8:1::/64"
         exclude_test: true
       - yang_name: ace-rule-remark-choice/ace-rule-case/ace-rule/destination-choice/address-case/destination-address
         xpath: ace-rule/destination-address
         tf_name: destination_address
+        normalize: ipv6
         example: "2001:db8:1::"
         exclude_test: true
       - yang_name: ace-rule-remark-choice/ace-rule-case/ace-rule/destination-choice/address-case/destination-wildcard-bits
         xpath: ace-rule/destination-wildcard-bits
         tf_name: destination_wildcard_bits
+        normalize: ipv6
         example: "::ffff:ffff:ffff:ffff"
         exclude_test: true
       - yang_name: ace-rule-remark-choice/ace-rule-case/ace-rule/destination-choice/object-group-case/destination-object-group

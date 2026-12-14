@@ -24,6 +24,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -62,9 +63,9 @@ func TestAccDataSourceIosxeInterfaceVLAN(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vlan.test", "ipv6_mtu", "1300"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vlan.test", "ipv6_nd_ra_suppress_all", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vlan.test", "ipv6_address_dhcp", "true"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vlan.test", "ipv6_link_local_addresses.0.address", "fe80::9656:d028:8652:66bb"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_interface_vlan.test", "ipv6_link_local_addresses.0.address", "fe80::9656:d028:8652:66bb", helpers.NormalizeIPv6Address))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vlan.test", "ipv6_link_local_addresses.0.link_local", "true"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vlan.test", "ipv6_addresses.0.prefix", "2006:DB8::/32"))
+	checks = append(checks, testAccCheckResourceAttrNormalized("data.iosxe_interface_vlan.test", "ipv6_addresses.0.prefix", "2006:DB8::/32", helpers.NormalizeIPv6Address))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vlan.test", "ipv6_addresses.0.eui_64", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vlan.test", "load_interval", "30"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_interface_vlan.test", "mac_address", "0000.dead.beef"))

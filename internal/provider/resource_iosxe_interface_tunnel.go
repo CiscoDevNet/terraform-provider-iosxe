@@ -67,7 +67,7 @@ func (r *InterfaceTunnelResource) Metadata(_ context.Context, req resource.Metad
 func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		// This description is used by the documentation generator and the language server.
-		MarkdownDescription: "This resource can manage the Interface Tunnel configuration. Note: When creating a tunnel with `tunnel_mode_gre_multipoint` together with `tunnel_key` or `mpls_nhrp`, the initial apply may fail because IOS-XE requires GRE multipoint mode to be active before accepting these commands. A second `terraform apply` will succeed. This is a device-side ordering constraint in the NETCONF-to-CLI translation.",
+		MarkdownDescription: "This resource can manage the Interface Tunnel configuration. Note: `mpls nhrp` (`mpls_nhrp`) requires `ip nhrp network-id` (`ip_nhrp_network_id`). IOS-XE refuses `mpls nhrp` in the same edit that adds `ip nhrp network-id`, because it applies `mpls nhrp` first, so setting both in one apply fails, and applying again fails the same way. Add `mpls_nhrp` in a later apply, once `ip_nhrp_network_id` is on the device, or set `nhrp` of `iosxe_interface_mpls` with a dependency on this resource to configure both in one apply.",
 
 		Attributes: map[string]schema.Attribute{
 			"device": schema.StringAttribute{
@@ -288,8 +288,12 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 					stringvalidator.OneOf("clear", "copy", "set"),
 				},
 			},
+			"crypto_map": schema.StringAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Assign a crypto map. Only GDOI crypto maps are supported on tunnel interfaces.").String,
+				Optional:            true,
+			},
 			"arp_timeout": schema.Int64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Set ARP cache timeout").AddIntegerRangeDescription(0, 2147483).String,
+				MarkdownDescription: helpers.NewAttributeDescription("Set ARP cache timeout. IOS-XE accepts `arp timeout` on tunnel interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18). On 17.18 it then also disappears from the NETCONF datastore once the device rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change), and the next plan adds it again.").AddIntegerRangeDescription(0, 2147483).String,
 				Optional:            true,
 				Validators: []validator.Int64{
 					int64validator.Between(0, 2147483),
@@ -361,7 +365,7 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 							Optional:            true,
 						},
 						"vrf": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("VRF name for helper-address (if different from interface VRF)").String,
+							MarkdownDescription: helpers.NewAttributeDescription("VRF name for helper-address, if different from the interface VRF. IOS-XE 17.18 drops the VRF from `ip helper-address vrf <vrf>` when it is the interface's own VRF (`vrf_forwarding`), so the next plan adds it again.").String,
 							Optional:            true,
 						},
 					},
@@ -376,7 +380,7 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 				Optional:            true,
 			},
 			"bfd_enable": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Enable BFD under the interface").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable BFD under the interface. `true` is the default, and IOS-XE 17.18 drops it from the NETCONF datastore when it rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change). A plan keeps the configured `true`, but after `terraform import` the value is missing and the next plan sets it again.").String,
 				Optional:            true,
 			},
 			"bfd_local_address": schema.StringAttribute{
@@ -420,7 +424,7 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 				Optional:            true,
 			},
 			"logging_event_link_status_enable": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("UPDOWN and CHANGE messages").String,
+				MarkdownDescription: helpers.NewAttributeDescription("UPDOWN and CHANGE messages. `true` is the default, and IOS-XE 17.18 drops it from the NETCONF datastore when it rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change). A plan keeps the configured `true`, but after `terraform import` the value is missing and the next plan sets it again.").String,
 				Optional:            true,
 			},
 			"tunnel_vrf": schema.StringAttribute{
@@ -558,8 +562,32 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 								stringvalidator.RegexMatches(regexp.MustCompile(`(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(%[\p{N}\p{L}]+)?`), ""),
 							},
 						},
+						"nbma_ipv4s": schema.ListNestedAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("NBMA address of the NHS. IOS-XE applies only one NBMA address per NHS, so configure exactly one entry; with more than one, the running configuration keeps only the last and removing one of them leaves the NHS without an NBMA address.").String,
+							Optional:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"ipv4": schema.StringAttribute{
+										MarkdownDescription: helpers.NewAttributeDescription("IPv4 address").String,
+										Required:            true,
+										Validators: []validator.String{
+											stringvalidator.RegexMatches(regexp.MustCompile(`(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(%[\p{N}\p{L}]+)?`), ""),
+										},
+									},
+								},
+							},
+						},
 					},
 				},
+			},
+			"ip_nhrp_map_multicast_dynamic": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Dynamically learn destinations from client registrations on hub. Use this for versions `17.14` and later.").String,
+				Optional:            true,
+			},
+			"ip_nhrp_map_multicast_nbma_ipv4": schema.ListAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Static NBMA addresses for multicast mapping.").String,
+				ElementType:         types.StringType,
+				Optional:            true,
 			},
 			"ip_nhrp_maps": schema.ListNestedAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("").String,
@@ -573,11 +601,19 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 								stringvalidator.RegexMatches(regexp.MustCompile(`(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(%[\p{N}\p{L}]+)?`), ""),
 							},
 						},
-						"nbma_ipv4": schema.StringAttribute{
-							MarkdownDescription: helpers.NewAttributeDescription("IP NBMA address").String,
-							Optional:            true,
-							Validators: []validator.String{
-								stringvalidator.RegexMatches(regexp.MustCompile(`(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(%[\p{N}\p{L}]+)?`), ""),
+						"nbma_ipv4s": schema.ListNestedAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("NBMA address mapped to the destination. IOS-XE applies only one NBMA address per destination, so configure exactly one entry; with more than one, the running configuration keeps only the last and removing one of them removes the mapping. To remove the NBMA address, remove the `ip_nhrp_maps` entry instead.").String,
+							Required:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"ipv4": schema.StringAttribute{
+										MarkdownDescription: helpers.NewAttributeDescription("IP NBMA address").String,
+										Required:            true,
+										Validators: []validator.String{
+											stringvalidator.RegexMatches(regexp.MustCompile(`(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(%[\p{N}\p{L}]+)?`), ""),
+										},
+									},
+								},
 							},
 						},
 					},
@@ -592,7 +628,7 @@ func (r *InterfaceTunnelResource) Schema(ctx context.Context, req resource.Schem
 				Optional:            true,
 			},
 			"mpls_nhrp": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("MPLS NHRP commands").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable MPLS over DMVPN (`mpls nhrp`). Requires `ip_nhrp_network_id`. The device refuses it in the same edit that adds `ip_nhrp_network_id`, so add it in a later apply, or use `nhrp` of `iosxe_interface_mpls`, depending on this resource, to configure both in one apply. Do not also set `nhrp` of `iosxe_interface_mpls` for the same tunnel, because both manage the same `mpls nhrp` command and removing it from one resource makes the other plan it back.").String,
 				Optional:            true,
 			},
 		},

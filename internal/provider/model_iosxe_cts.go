@@ -183,6 +183,7 @@ func (data CTS) addToBodyXML(ctx context.Context, config CTS, body netconf.Body)
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/retry/period", strconv.FormatInt(data.SxpRetryPeriod.ValueInt64(), 10))
 	}
 	if len(data.SxpConnectionPeersIpv4) > 0 {
+		SxpConnectionPeersIpv4Fragments := make([]string, 0, len(data.SxpConnectionPeersIpv4))
 		for _, item := range data.SxpConnectionPeersIpv4 {
 			var configItem CTSSxpConnectionPeersIpv4
 			for _, ci := range config.SxpConnectionPeersIpv4 {
@@ -218,10 +219,12 @@ func (data CTS) addToBodyXML(ctx context.Context, config CTS, body netconf.Body)
 			if !item.MaxTime.IsNull() && !item.MaxTime.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "max-time", strconv.FormatInt(item.MaxTime.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf", cBody.Res())
+			SxpConnectionPeersIpv4Fragments = append(SxpConnectionPeersIpv4Fragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf", SxpConnectionPeersIpv4Fragments)
 	}
 	if len(data.SxpConnectionPeersIpv4Vrf) > 0 {
+		SxpConnectionPeersIpv4VrfFragments := make([]string, 0, len(data.SxpConnectionPeersIpv4Vrf))
 		for _, item := range data.SxpConnectionPeersIpv4Vrf {
 			var configItem CTSSxpConnectionPeersIpv4Vrf
 			for _, ci := range config.SxpConnectionPeersIpv4Vrf {
@@ -263,8 +266,9 @@ func (data CTS) addToBodyXML(ctx context.Context, config CTS, body netconf.Body)
 			if !item.MaxTime.IsNull() && !item.MaxTime.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "max-time", strconv.FormatInt(item.MaxTime.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf", cBody.Res())
+			SxpConnectionPeersIpv4VrfFragments = append(SxpConnectionPeersIpv4VrfFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf", SxpConnectionPeersIpv4VrfFragments)
 	}
 	if !data.SxpSpeakerHoldTime.IsNull() && !data.SxpSpeakerHoldTime.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/speaker/hold-time", strconv.FormatInt(data.SxpSpeakerHoldTime.ValueInt64(), 10))
@@ -329,29 +333,11 @@ func (data *CTS) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.SxpRetryPeriod = types.Int64Null()
 	}
+	SxpConnectionPeersIpv4Keys := [...]string{"ipv4"}
+	SxpConnectionPeersIpv4Items := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf"), SxpConnectionPeersIpv4Keys[:])
 	for i := range data.SxpConnectionPeersIpv4 {
-		keys := [...]string{"ipv4"}
-		keyValues := [...]string{data.SxpConnectionPeersIpv4[i].Ip.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		SxpConnectionPeersIpv4KeyValues := [...]string{data.SxpConnectionPeersIpv4[i].Ip.ValueString()}
+		r := SxpConnectionPeersIpv4Items[helpers.CompositeKey(SxpConnectionPeersIpv4KeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "ipv4"); value.Exists() && !data.SxpConnectionPeersIpv4[i].Ip.IsNull() {
 			data.SxpConnectionPeersIpv4[i].Ip = types.StringValue(value.String())
 		} else {
@@ -383,29 +369,11 @@ func (data *CTS) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.SxpConnectionPeersIpv4[i].MaxTime = types.Int64Null()
 		}
 	}
+	SxpConnectionPeersIpv4VrfKeys := [...]string{"ipv4", "vrf"}
+	SxpConnectionPeersIpv4VrfItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf"), SxpConnectionPeersIpv4VrfKeys[:])
 	for i := range data.SxpConnectionPeersIpv4Vrf {
-		keys := [...]string{"ipv4", "vrf"}
-		keyValues := [...]string{data.SxpConnectionPeersIpv4Vrf[i].Ip.ValueString(), data.SxpConnectionPeersIpv4Vrf[i].Vrf.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		SxpConnectionPeersIpv4VrfKeyValues := [...]string{data.SxpConnectionPeersIpv4Vrf[i].Ip.ValueString(), data.SxpConnectionPeersIpv4Vrf[i].Vrf.ValueString()}
+		r := SxpConnectionPeersIpv4VrfItems[helpers.CompositeKey(SxpConnectionPeersIpv4VrfKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "ipv4"); value.Exists() && !data.SxpConnectionPeersIpv4Vrf[i].Ip.IsNull() {
 			data.SxpConnectionPeersIpv4Vrf[i].Ip = types.StringValue(value.String())
 		} else {
@@ -720,11 +688,12 @@ func (data *CTSData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 func (data *CTS) addDeletedItemsXML(ctx context.Context, state CTS, body string) string {
 	b := netconf.NewBody(body)
 	if !state.RoleBasedPermissionsDefaultAclName.IsNull() {
+		var removePaths []string
 		if data.RoleBasedPermissionsDefaultAclName.IsNull() {
 			var values []string
 			state.RoleBasedPermissionsDefaultAclName.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:role-based/permissions/default/ACL-name-new[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:role-based/permissions/default/ACL-name-new[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -739,17 +708,19 @@ func (data *CTS) addDeletedItemsXML(ctx context.Context, state CTS, body string)
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:role-based/permissions/default/ACL-name-new[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:role-based/permissions/default/ACL-name-new[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.RoleBasedEnforcementVlanLists.IsNull() {
+		var removePaths []string
 		if data.RoleBasedEnforcementVlanLists.IsNull() {
 			var values []string
 			state.RoleBasedEnforcementVlanLists.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:role-based/enforcement/vlan-lists[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:role-based/enforcement/vlan-lists[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []int
@@ -764,10 +735,11 @@ func (data *CTS) addDeletedItemsXML(ctx context.Context, state CTS, body string)
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:role-based/enforcement/vlan-lists[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:role-based/enforcement/vlan-lists[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.RoleBasedEnforcementLoggingInterval.IsNull() && data.RoleBasedEnforcementLoggingInterval.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-cts:role-based/enforcement/logging-interval")
@@ -784,6 +756,7 @@ func (data *CTS) addDeletedItemsXML(ctx context.Context, state CTS, body string)
 	if !state.SxpSpeakerHoldTime.IsNull() && data.SxpSpeakerHoldTime.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-cts:sxp/speaker/hold-time")
 	}
+	var removePathsSxpConnectionPeersIpv4Vrf []string
 	for i := range state.SxpConnectionPeersIpv4Vrf {
 		stateKeys := [...]string{"ipv4", "vrf"}
 		stateKeyValues := [...]string{state.SxpConnectionPeersIpv4Vrf[i].Ip.ValueString(), state.SxpConnectionPeersIpv4Vrf[i].Vrf.ValueString()}
@@ -814,30 +787,32 @@ func (data *CTS) addDeletedItemsXML(ctx context.Context, state CTS, body string)
 			}
 			if found {
 				if !state.SxpConnectionPeersIpv4Vrf[i].MaxTime.IsNull() && data.SxpConnectionPeersIpv4Vrf[j].MaxTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/max-time", predicates))
+					removePathsSxpConnectionPeersIpv4Vrf = append(removePathsSxpConnectionPeersIpv4Vrf, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/max-time", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4Vrf[i].HoldTime.IsNull() && data.SxpConnectionPeersIpv4Vrf[j].HoldTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/hold-time", predicates))
+					removePathsSxpConnectionPeersIpv4Vrf = append(removePathsSxpConnectionPeersIpv4Vrf, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/hold-time", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4Vrf[i].Option.IsNull() && data.SxpConnectionPeersIpv4Vrf[j].Option.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/option", predicates))
+					removePathsSxpConnectionPeersIpv4Vrf = append(removePathsSxpConnectionPeersIpv4Vrf, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/option", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4Vrf[i].ConnectionMode.IsNull() && data.SxpConnectionPeersIpv4Vrf[j].ConnectionMode.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/mode", predicates))
+					removePathsSxpConnectionPeersIpv4Vrf = append(removePathsSxpConnectionPeersIpv4Vrf, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/mode", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4Vrf[i].Password.IsNull() && data.SxpConnectionPeersIpv4Vrf[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/password", predicates))
+					removePathsSxpConnectionPeersIpv4Vrf = append(removePathsSxpConnectionPeersIpv4Vrf, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/password", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4Vrf[i].SourceIp.IsNull() && data.SxpConnectionPeersIpv4Vrf[j].SourceIp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/source", predicates))
+					removePathsSxpConnectionPeersIpv4Vrf = append(removePathsSxpConnectionPeersIpv4Vrf, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/source", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v", predicates))
+			removePathsSxpConnectionPeersIpv4Vrf = append(removePathsSxpConnectionPeersIpv4Vrf, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSxpConnectionPeersIpv4Vrf)
+	var removePathsSxpConnectionPeersIpv4 []string
 	for i := range state.SxpConnectionPeersIpv4 {
 		stateKeys := [...]string{"ipv4"}
 		stateKeyValues := [...]string{state.SxpConnectionPeersIpv4[i].Ip.ValueString()}
@@ -862,30 +837,31 @@ func (data *CTS) addDeletedItemsXML(ctx context.Context, state CTS, body string)
 			}
 			if found {
 				if !state.SxpConnectionPeersIpv4[i].MaxTime.IsNull() && data.SxpConnectionPeersIpv4[j].MaxTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/max-time", predicates))
+					removePathsSxpConnectionPeersIpv4 = append(removePathsSxpConnectionPeersIpv4, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/max-time", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4[i].HoldTime.IsNull() && data.SxpConnectionPeersIpv4[j].HoldTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/hold-time", predicates))
+					removePathsSxpConnectionPeersIpv4 = append(removePathsSxpConnectionPeersIpv4, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/hold-time", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4[i].Option.IsNull() && data.SxpConnectionPeersIpv4[j].Option.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/option", predicates))
+					removePathsSxpConnectionPeersIpv4 = append(removePathsSxpConnectionPeersIpv4, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/option", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4[i].ConnectionMode.IsNull() && data.SxpConnectionPeersIpv4[j].ConnectionMode.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/mode", predicates))
+					removePathsSxpConnectionPeersIpv4 = append(removePathsSxpConnectionPeersIpv4, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/mode", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4[i].Password.IsNull() && data.SxpConnectionPeersIpv4[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/password", predicates))
+					removePathsSxpConnectionPeersIpv4 = append(removePathsSxpConnectionPeersIpv4, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/password", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4[i].SourceIp.IsNull() && data.SxpConnectionPeersIpv4[j].SourceIp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/source", predicates))
+					removePathsSxpConnectionPeersIpv4 = append(removePathsSxpConnectionPeersIpv4, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/source", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v", predicates))
+			removePathsSxpConnectionPeersIpv4 = append(removePathsSxpConnectionPeersIpv4, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSxpConnectionPeersIpv4)
 	if !state.SxpRetryPeriod.IsNull() && data.SxpRetryPeriod.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-cts:sxp/retry/period")
 	}
@@ -918,16 +894,20 @@ func (data *CTS) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.RoleBasedPermissionsDefaultAclName.IsNull() {
 		var values []string
 		data.RoleBasedPermissionsDefaultAclName.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-cts:role-based/permissions/default/ACL-name-new[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-cts:role-based/permissions/default/ACL-name-new[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.RoleBasedEnforcementVlanLists.IsNull() {
 		var values []int64
 		data.RoleBasedEnforcementVlanLists.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-cts:role-based/enforcement/vlan-lists[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-cts:role-based/enforcement/vlan-lists[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.RoleBasedEnforcementLoggingInterval.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-cts:role-based/enforcement/logging-interval")
@@ -944,6 +924,7 @@ func (data *CTS) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.SxpSpeakerHoldTime.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/speaker/hold-time")
 	}
+	removePathsSxpConnectionPeersIpv4Vrf := make([]string, 0, len(data.SxpConnectionPeersIpv4Vrf))
 	for i := range data.SxpConnectionPeersIpv4Vrf {
 		keys := [...]string{"ipv4", "vrf"}
 		keyValues := [...]string{data.SxpConnectionPeersIpv4Vrf[i].Ip.ValueString(), data.SxpConnectionPeersIpv4Vrf[i].Vrf.ValueString()}
@@ -952,8 +933,10 @@ func (data *CTS) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v", predicates))
+		removePathsSxpConnectionPeersIpv4Vrf = append(removePathsSxpConnectionPeersIpv4Vrf, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSxpConnectionPeersIpv4Vrf)
+	removePathsSxpConnectionPeersIpv4 := make([]string, 0, len(data.SxpConnectionPeersIpv4))
 	for i := range data.SxpConnectionPeersIpv4 {
 		keys := [...]string{"ipv4"}
 		keyValues := [...]string{data.SxpConnectionPeersIpv4[i].Ip.ValueString()}
@@ -962,8 +945,9 @@ func (data *CTS) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v", predicates))
+		removePathsSxpConnectionPeersIpv4 = append(removePathsSxpConnectionPeersIpv4, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSxpConnectionPeersIpv4)
 	if !data.SxpRetryPeriod.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/retry/period")
 	}

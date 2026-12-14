@@ -61,7 +61,7 @@ type LineConsole struct {
 	LoggingSynchronous  types.Bool   `tfsdk:"logging_synchronous"`
 	TransportOutputAll  types.Bool   `tfsdk:"transport_output_all"`
 	TransportOutputNone types.Bool   `tfsdk:"transport_output_none"`
-	TransportOutput     types.List   `tfsdk:"transport_output"`
+	TransportOutput     types.Set    `tfsdk:"transport_output"`
 }
 type LineVty struct {
 	First                      types.Int64            `tfsdk:"first"`
@@ -81,14 +81,14 @@ type LineVty struct {
 	AuthorizationExecDefault   types.Bool             `tfsdk:"authorization_exec_default"`
 	TransportInputAll          types.Bool             `tfsdk:"transport_input_all"`
 	TransportInputNone         types.Bool             `tfsdk:"transport_input_none"`
-	TransportInput             types.List             `tfsdk:"transport_input"`
+	TransportInput             types.Set              `tfsdk:"transport_input"`
 	Monitor                    types.Bool             `tfsdk:"monitor"`
 	SessionTimeout             types.Int64            `tfsdk:"session_timeout"`
 	Stopbits                   types.String           `tfsdk:"stopbits"`
 	LoggingSynchronous         types.Bool             `tfsdk:"logging_synchronous"`
 	TransportOutputAll         types.Bool             `tfsdk:"transport_output_all"`
 	TransportOutputNone        types.Bool             `tfsdk:"transport_output_none"`
-	TransportOutput            types.List             `tfsdk:"transport_output"`
+	TransportOutput            types.Set              `tfsdk:"transport_output"`
 }
 type LineAux struct {
 	First               types.String `tfsdk:"first"`
@@ -133,7 +133,7 @@ type LineConsoleData struct {
 	LoggingSynchronous  types.Bool   `tfsdk:"logging_synchronous"`
 	TransportOutputAll  types.Bool   `tfsdk:"transport_output_all"`
 	TransportOutputNone types.Bool   `tfsdk:"transport_output_none"`
-	TransportOutput     types.List   `tfsdk:"transport_output"`
+	TransportOutput     types.Set    `tfsdk:"transport_output"`
 }
 type LineVtyData struct {
 	First                      types.Int64                `tfsdk:"first"`
@@ -151,14 +151,14 @@ type LineVtyData struct {
 	AuthorizationExecDefault   types.Bool                 `tfsdk:"authorization_exec_default"`
 	TransportInputAll          types.Bool                 `tfsdk:"transport_input_all"`
 	TransportInputNone         types.Bool                 `tfsdk:"transport_input_none"`
-	TransportInput             types.List                 `tfsdk:"transport_input"`
+	TransportInput             types.Set                  `tfsdk:"transport_input"`
 	Monitor                    types.Bool                 `tfsdk:"monitor"`
 	SessionTimeout             types.Int64                `tfsdk:"session_timeout"`
 	Stopbits                   types.String               `tfsdk:"stopbits"`
 	LoggingSynchronous         types.Bool                 `tfsdk:"logging_synchronous"`
 	TransportOutputAll         types.Bool                 `tfsdk:"transport_output_all"`
 	TransportOutputNone        types.Bool                 `tfsdk:"transport_output_none"`
-	TransportOutput            types.List                 `tfsdk:"transport_output"`
+	TransportOutput            types.Set                  `tfsdk:"transport_output"`
 }
 type LineAuxData struct {
 	First               types.String `tfsdk:"first"`
@@ -219,6 +219,7 @@ func (data Line) toBodyXML(ctx context.Context, config Line) string {
 // resources use this to serialize all of their items into a single NETCONF payload.
 func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Body) netconf.Body {
 	if len(data.Console) > 0 {
+		ConsoleFragments := make([]string, 0, len(data.Console))
 		for _, item := range data.Console {
 			var configItem LineConsole
 			for _, ci := range config.Console {
@@ -298,10 +299,12 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 					cBody = helpers.AppendFromXPath(cBody, "transport/output/output", v)
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/console", cBody.Res())
+			ConsoleFragments = append(ConsoleFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/console", ConsoleFragments)
 	}
 	if len(data.Vty) > 0 {
+		VtyFragments := make([]string, 0, len(data.Vty))
 		for _, item := range data.Vty {
 			var configItem LineVty
 			for _, ci := range config.Vty {
@@ -319,6 +322,7 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 				cBody = helpers.SetFromXPath(cBody, "last", strconv.FormatInt(item.Last.ValueInt64(), 10))
 			}
 			if len(item.AccessClasses) > 0 {
+				AccessClassesFragments := make([]string, 0, len(item.AccessClasses))
 				for _, citem := range item.AccessClasses {
 					ccBody := netconf.Body{}
 					if !citem.Direction.IsNull() && !citem.Direction.IsUnknown() {
@@ -334,8 +338,9 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 							ccBody = helpers.RemoveFromXPath(ccBody, "vrf-also")
 						}
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "access-class/acccess-list", ccBody.Res())
+					AccessClassesFragments = append(AccessClassesFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "access-class/acccess-list", AccessClassesFragments)
 			}
 			if !item.ExecTimeoutMinutes.IsNull() && !item.ExecTimeoutMinutes.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "exec-timeout/minutes", strconv.FormatInt(item.ExecTimeoutMinutes.ValueInt64(), 10))
@@ -437,10 +442,12 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 					cBody = helpers.AppendFromXPath(cBody, "transport/output/output", v)
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/vty", cBody.Res())
+			VtyFragments = append(VtyFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/vty", VtyFragments)
 	}
 	if len(data.Aux) > 0 {
+		AuxFragments := make([]string, 0, len(data.Aux))
 		for _, item := range data.Aux {
 			var configItem LineAux
 			for _, ci := range config.Aux {
@@ -500,8 +507,9 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 					cBody = helpers.RemoveFromXPath(cBody, "transport/output/none")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/aux", cBody.Res())
+			AuxFragments = append(AuxFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/aux", AuxFragments)
 	}
 	return body
 }
@@ -511,29 +519,11 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
+	ConsoleKeys := [...]string{"first"}
+	ConsoleItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/console"), ConsoleKeys[:])
 	for i := range data.Console {
-		keys := [...]string{"first"}
-		keyValues := [...]string{data.Console[i].First.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/console").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		ConsoleKeyValues := [...]string{data.Console[i].First.ValueString()}
+		r := ConsoleItems[helpers.CompositeKey(ConsoleKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "first"); value.Exists() && !data.Console[i].First.IsNull() {
 			data.Console[i].First = types.StringValue(value.String())
 		} else {
@@ -611,34 +601,16 @@ func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Console[i].TransportOutputNone = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "transport/output/output"); value.Exists() && !data.Console[i].TransportOutput.IsNull() {
-			data.Console[i].TransportOutput = helpers.GetStringListXML(value.Array())
+			data.Console[i].TransportOutput = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Console[i].TransportOutput = types.ListNull(types.StringType)
+			data.Console[i].TransportOutput = types.SetNull(types.StringType)
 		}
 	}
+	VtyKeys := [...]string{"first"}
+	VtyItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/vty"), VtyKeys[:])
 	for i := range data.Vty {
-		keys := [...]string{"first"}
-		keyValues := [...]string{strconv.FormatInt(data.Vty[i].First.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/vty").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		VtyKeyValues := [...]string{strconv.FormatInt(data.Vty[i].First.ValueInt64(), 10)}
+		r := VtyItems[helpers.CompositeKey(VtyKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "first"); value.Exists() && !data.Vty[i].First.IsNull() {
 			data.Vty[i].First = types.Int64Value(value.Int())
 		} else {
@@ -649,29 +621,11 @@ func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 		} else {
 			data.Vty[i].Last = types.Int64Null()
 		}
+		AccessClassesKeys := [...]string{"direction"}
+		AccessClassesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "access-class/acccess-list"), AccessClassesKeys[:])
 		for ci := range data.Vty[i].AccessClasses {
-			keys := [...]string{"direction"}
-			keyValues := [...]string{data.Vty[i].AccessClasses[ci].Direction.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "access-class/acccess-list").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			AccessClassesKeyValues := [...]string{data.Vty[i].AccessClasses[ci].Direction.ValueString()}
+			cr := AccessClassesItems[helpers.CompositeKey(AccessClassesKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "direction"); value.Exists() && !data.Vty[i].AccessClasses[ci].Direction.IsNull() {
 				data.Vty[i].AccessClasses[ci].Direction = types.StringValue(value.String())
 			} else {
@@ -755,9 +709,9 @@ func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Vty[i].TransportInputNone = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "transport/input/input"); value.Exists() && !data.Vty[i].TransportInput.IsNull() {
-			data.Vty[i].TransportInput = helpers.GetStringListXML(value.Array())
+			data.Vty[i].TransportInput = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Vty[i].TransportInput = types.ListNull(types.StringType)
+			data.Vty[i].TransportInput = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "monitor"); !data.Vty[i].Monitor.IsNull() {
 			if value.Exists() {
@@ -806,34 +760,16 @@ func (data *Line) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Vty[i].TransportOutputNone = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "transport/output/output"); value.Exists() && !data.Vty[i].TransportOutput.IsNull() {
-			data.Vty[i].TransportOutput = helpers.GetStringListXML(value.Array())
+			data.Vty[i].TransportOutput = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Vty[i].TransportOutput = types.ListNull(types.StringType)
+			data.Vty[i].TransportOutput = types.SetNull(types.StringType)
 		}
 	}
+	AuxKeys := [...]string{"first"}
+	AuxItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/aux"), AuxKeys[:])
 	for i := range data.Aux {
-		keys := [...]string{"first"}
-		keyValues := [...]string{data.Aux[i].First.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/aux").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		AuxKeyValues := [...]string{data.Aux[i].First.ValueString()}
+		r := AuxItems[helpers.CompositeKey(AuxKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "first"); value.Exists() && !data.Aux[i].First.IsNull() {
 			data.Aux[i].First = types.StringValue(value.String())
 		} else {
@@ -954,9 +890,9 @@ func (data *Line) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportOutputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/output/output"); cValue.Exists() {
-				item.TransportOutput = helpers.GetStringListXML(cValue.Array())
+				item.TransportOutput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportOutput = types.ListNull(types.StringType)
+				item.TransportOutput = types.SetNull(types.StringType)
 			}
 			data.Console = append(data.Console, item)
 			return true
@@ -1034,9 +970,9 @@ func (data *Line) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportInputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/input/input"); cValue.Exists() {
-				item.TransportInput = helpers.GetStringListXML(cValue.Array())
+				item.TransportInput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportInput = types.ListNull(types.StringType)
+				item.TransportInput = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "monitor"); cValue.Exists() {
 				item.Monitor = types.BoolValue(true)
@@ -1065,9 +1001,9 @@ func (data *Line) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportOutputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/output/output"); cValue.Exists() {
-				item.TransportOutput = helpers.GetStringListXML(cValue.Array())
+				item.TransportOutput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportOutput = types.ListNull(types.StringType)
+				item.TransportOutput = types.SetNull(types.StringType)
 			}
 			data.Vty = append(data.Vty, item)
 			return true
@@ -1182,9 +1118,9 @@ func (data *LineData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportOutputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/output/output"); cValue.Exists() {
-				item.TransportOutput = helpers.GetStringListXML(cValue.Array())
+				item.TransportOutput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportOutput = types.ListNull(types.StringType)
+				item.TransportOutput = types.SetNull(types.StringType)
 			}
 			data.Console = append(data.Console, item)
 			return true
@@ -1262,9 +1198,9 @@ func (data *LineData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportInputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/input/input"); cValue.Exists() {
-				item.TransportInput = helpers.GetStringListXML(cValue.Array())
+				item.TransportInput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportInput = types.ListNull(types.StringType)
+				item.TransportInput = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "monitor"); cValue.Exists() {
 				item.Monitor = types.BoolValue(true)
@@ -1293,9 +1229,9 @@ func (data *LineData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.TransportOutputNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "transport/output/output"); cValue.Exists() {
-				item.TransportOutput = helpers.GetStringListXML(cValue.Array())
+				item.TransportOutput = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.TransportOutput = types.ListNull(types.StringType)
+				item.TransportOutput = types.SetNull(types.StringType)
 			}
 			data.Vty = append(data.Vty, item)
 			return true
@@ -1693,7 +1629,9 @@ func (data *Line) getDeletedItems(ctx context.Context, state Line) []string {
 // See getDeletedItems above for rationale.
 
 func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body string) string {
-	b := netconf.NewBody(body)
+	// The removals are collected and applied in one batched call, as in the generated
+	// addDeletedItemsXML: one RemoveFromXPath call per removal re-reads every sibling before it.
+	var removePaths []string
 	for i := range state.Aux {
 		stateKeys := [...]string{"first"}
 		stateKeyValues := [...]string{state.Aux[i].First.ValueString()}
@@ -1718,34 +1656,34 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 			}
 			if found {
 				if !state.Aux[i].TransportOutputNone.IsNull() && data.Aux[j].TransportOutputNone.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/transport/output/none", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/transport/output/none", predicates))
 				}
 				if !state.Aux[i].Stopbits.IsNull() && data.Aux[j].Stopbits.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/stopbits", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/stopbits", predicates))
 				}
 				if !state.Aux[i].Monitor.IsNull() && data.Aux[j].Monitor.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/monitor", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/monitor", predicates))
 				}
 				if !state.Aux[i].ExecTimeoutSeconds.IsNull() && data.Aux[j].ExecTimeoutSeconds.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
 				}
 				if !state.Aux[i].ExecTimeoutMinutes.IsNull() && data.Aux[j].ExecTimeoutMinutes.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
 				}
 				if !state.Aux[i].LoggingSynchronous.IsNull() && data.Aux[j].LoggingSynchronous.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/logging/synchronous", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/logging/synchronous", predicates))
 				}
 				if !state.Aux[i].EscapeCharacter.IsNull() && data.Aux[j].EscapeCharacter.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/escape-character/char", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/escape-character/char", predicates))
 				}
 				if !state.Aux[i].Password.IsNull() && data.Aux[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/secret", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/secret", predicates))
 				}
 				if !state.Aux[i].PasswordType.IsNull() && data.Aux[j].PasswordType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/type", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/type", predicates))
 				}
 				if !state.Aux[i].PasswordLevel.IsNull() && data.Aux[j].PasswordLevel.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/level", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/level", predicates))
 				}
 				break
 			}
@@ -1754,34 +1692,34 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 			// Don't delete the aux entry itself - device refuses "no line aux 0"
 			// Instead, delete each configured sub-attribute individually
 			if !state.Aux[i].TransportOutputNone.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/transport/output/none", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/transport/output/none", predicates))
 			}
 			if !state.Aux[i].Stopbits.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/stopbits", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/stopbits", predicates))
 			}
 			if !state.Aux[i].Monitor.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/monitor", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/monitor", predicates))
 			}
 			if !state.Aux[i].ExecTimeoutSeconds.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
 			}
 			if !state.Aux[i].ExecTimeoutMinutes.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
 			}
 			if !state.Aux[i].LoggingSynchronous.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/logging/synchronous", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/logging/synchronous", predicates))
 			}
 			if !state.Aux[i].EscapeCharacter.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/escape-character/char", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/escape-character/char", predicates))
 			}
 			if !state.Aux[i].Password.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/secret", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/secret", predicates))
 			}
 			if !state.Aux[i].PasswordType.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/type", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/type", predicates))
 			}
 			if !state.Aux[i].PasswordLevel.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/level", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/level", predicates))
 			}
 		}
 	}
@@ -1813,7 +1751,7 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 						var values []string
 						state.Vty[i].TransportOutput.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/output[.=%v]", predicates, v))
+							removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/output[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -1828,35 +1766,35 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/output[.=%v]", predicates, v))
+								removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/output[.=%v]", predicates, v))
 							}
 						}
 					}
 				}
 				if !state.Vty[i].TransportOutputNone.IsNull() && data.Vty[j].TransportOutputNone.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/none", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/none", predicates))
 				}
 				if !state.Vty[i].TransportOutputAll.IsNull() && data.Vty[j].TransportOutputAll.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/all", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/all", predicates))
 				}
 				if !state.Vty[i].LoggingSynchronous.IsNull() && data.Vty[j].LoggingSynchronous.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/logging/synchronous", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/logging/synchronous", predicates))
 				}
 				if !state.Vty[i].Stopbits.IsNull() && data.Vty[j].Stopbits.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/stopbits", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/stopbits", predicates))
 				}
 				if !state.Vty[i].SessionTimeout.IsNull() && data.Vty[j].SessionTimeout.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/session-timeout/session-timeout-value", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/session-timeout/session-timeout-value", predicates))
 				}
 				if !state.Vty[i].Monitor.IsNull() && data.Vty[j].Monitor.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/monitor", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/monitor", predicates))
 				}
 				if !state.Vty[i].TransportInput.IsNull() {
 					if data.Vty[j].TransportInput.IsNull() {
 						var values []string
 						state.Vty[i].TransportInput.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/input[.=%v]", predicates, v))
+							removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/input[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -1871,46 +1809,46 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/input[.=%v]", predicates, v))
+								removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/input[.=%v]", predicates, v))
 							}
 						}
 					}
 				}
 				if !state.Vty[i].TransportInputNone.IsNull() && data.Vty[j].TransportInputNone.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/none", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/none", predicates))
 				}
 				if !state.Vty[i].TransportInputAll.IsNull() && data.Vty[j].TransportInputAll.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/all", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/all", predicates))
 				}
 				if !state.Vty[i].AuthorizationExecDefault.IsNull() && data.Vty[j].AuthorizationExecDefault.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/authorization/exec/default", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/authorization/exec/default", predicates))
 				}
 				if !state.Vty[i].AuthorizationExec.IsNull() && data.Vty[j].AuthorizationExec.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/authorization/exec/authorization-name", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/authorization/exec/authorization-name", predicates))
 				}
 				if !state.Vty[i].EscapeCharacter.IsNull() && data.Vty[j].EscapeCharacter.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/escape-character/char", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/escape-character/char", predicates))
 				}
 				if !state.Vty[i].TransportPreferredProtocol.IsNull() && data.Vty[j].TransportPreferredProtocol.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/preferred/protocol", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/preferred/protocol", predicates))
 				}
 				if !state.Vty[i].LoginAuthentication.IsNull() && data.Vty[j].LoginAuthentication.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/login/authentication", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/login/authentication", predicates))
 				}
 				if !state.Vty[i].Password.IsNull() && data.Vty[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/password/secret", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/password/secret", predicates))
 				}
 				if !state.Vty[i].PasswordType.IsNull() && data.Vty[j].PasswordType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/password/type", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/password/type", predicates))
 				}
 				if !state.Vty[i].PasswordLevel.IsNull() && data.Vty[j].PasswordLevel.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/password/level", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/password/level", predicates))
 				}
 				if !state.Vty[i].ExecTimeoutSeconds.IsNull() && data.Vty[j].ExecTimeoutSeconds.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/exec-timeout/seconds", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/exec-timeout/seconds", predicates))
 				}
 				if !state.Vty[i].ExecTimeoutMinutes.IsNull() && data.Vty[j].ExecTimeoutMinutes.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/exec-timeout/minutes", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/exec-timeout/minutes", predicates))
 				}
 				for ci := range state.Vty[i].AccessClasses {
 					cstateKeys := [...]string{"direction"}
@@ -1936,26 +1874,26 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 						}
 						if found {
 							if !state.Vty[i].AccessClasses[ci].VrfAlso.IsNull() && data.Vty[j].AccessClasses[cj].VrfAlso.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v/vrf-also", predicates, cpredicates))
+								removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v/vrf-also", predicates, cpredicates))
 							}
 							if !state.Vty[i].AccessClasses[ci].AccessList.IsNull() && data.Vty[j].AccessClasses[cj].AccessList.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v/access-list", predicates, cpredicates))
+								removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v/access-list", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v", predicates, cpredicates))
+						removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v", predicates, cpredicates))
 					}
 				}
 				if !state.Vty[i].Last.IsNull() && data.Vty[j].Last.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/last", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/last", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v", predicates))
 		}
 	}
 	for i := range state.Console {
@@ -1986,7 +1924,7 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 						var values []string
 						state.Console[i].TransportOutput.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/output[.=%v]", predicates, v))
+							removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/output[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -2001,58 +1939,59 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/output[.=%v]", predicates, v))
+								removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/output[.=%v]", predicates, v))
 							}
 						}
 					}
 				}
 				if !state.Console[i].TransportOutputNone.IsNull() && data.Console[j].TransportOutputNone.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/none", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/none", predicates))
 				}
 				if !state.Console[i].TransportOutputAll.IsNull() && data.Console[j].TransportOutputAll.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/all", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/all", predicates))
 				}
 				if !state.Console[i].LoggingSynchronous.IsNull() && data.Console[j].LoggingSynchronous.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/logging/synchronous", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/logging/synchronous", predicates))
 				}
 				if !state.Console[i].EscapeCharacter.IsNull() && data.Console[j].EscapeCharacter.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/escape-character/char", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/escape-character/char", predicates))
 				}
 				if !state.Console[i].Password.IsNull() && data.Console[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/password/secret", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/password/secret", predicates))
 				}
 				if !state.Console[i].PasswordType.IsNull() && data.Console[j].PasswordType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/password/type", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/password/type", predicates))
 				}
 				if !state.Console[i].PasswordLevel.IsNull() && data.Console[j].PasswordLevel.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/password/level", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/password/level", predicates))
 				}
 				if !state.Console[i].Stopbits.IsNull() && data.Console[j].Stopbits.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/stopbits", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/stopbits", predicates))
 				}
 				if !state.Console[i].PrivilegeLevel.IsNull() && data.Console[j].PrivilegeLevel.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/privilege/level/number", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/privilege/level/number", predicates))
 				}
 				if !state.Console[i].LoginAuthentication.IsNull() && data.Console[j].LoginAuthentication.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/login/authentication", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/login/authentication", predicates))
 				}
 				if !state.Console[i].LoginLocal.IsNull() && data.Console[j].LoginLocal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/login/local", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/login/local", predicates))
 				}
 				if !state.Console[i].ExecTimeoutSeconds.IsNull() && data.Console[j].ExecTimeoutSeconds.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/exec-timeout/seconds", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/exec-timeout/seconds", predicates))
 				}
 				if !state.Console[i].ExecTimeoutMinutes.IsNull() && data.Console[j].ExecTimeoutMinutes.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/exec-timeout/minutes", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/exec-timeout/minutes", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v", predicates))
 		}
 	}
 
+	b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
 }
@@ -2104,7 +2043,8 @@ func (data *Line) getDeletePaths(ctx context.Context) []string {
 // See getDeletePaths above for rationale.
 
 func (data *Line) addDeletePathsXML(ctx context.Context, body string) string {
-	b := netconf.NewBody(body)
+	// Collected and applied in one batched call, as in addDeletedItemsXML.
+	var removePaths []string
 	for i := range data.Aux {
 		keys := [...]string{"first"}
 		keyValues := [...]string{data.Aux[i].First.ValueString()}
@@ -2113,36 +2053,37 @@ func (data *Line) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[j], keyValues[j])
 		}
 		if !data.Aux[i].TransportOutputNone.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/transport/output/none", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/transport/output/none", predicates))
 		}
 		if !data.Aux[i].Stopbits.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/stopbits", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/stopbits", predicates))
 		}
 		if !data.Aux[i].Monitor.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/monitor", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/monitor", predicates))
 		}
 		if !data.Aux[i].ExecTimeoutSeconds.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
 		}
 		if !data.Aux[i].ExecTimeoutMinutes.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
 		}
 		if !data.Aux[i].LoggingSynchronous.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/logging/synchronous", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/logging/synchronous", predicates))
 		}
 		if !data.Aux[i].EscapeCharacter.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/escape-character/char", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/escape-character/char", predicates))
 		}
 		if !data.Aux[i].Password.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/password/secret", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/password/secret", predicates))
 		}
 		if !data.Aux[i].PasswordType.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/password/type", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/password/type", predicates))
 		}
 		if !data.Aux[i].PasswordLevel.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/password/level", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/password/level", predicates))
 		}
 	}
+	b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
 }

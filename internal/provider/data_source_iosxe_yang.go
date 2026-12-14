@@ -119,7 +119,7 @@ func (d *YangDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 
 	attributes := make(map[string]attr.Value)
 
-	for attr, value := range helpers.GetFromXPath(res.Res, "/data"+config.Path.ValueString()).Map() {
+	for attr, value := range helpers.GetFromXPath(res.Res, yangDataXPath(config.Path.ValueString())).Map() {
 		if value.IsArray() {
 			continue
 		}

@@ -281,6 +281,7 @@ func (data NTP) addToBodyXML(ctx context.Context, config NTP, body netconf.Body)
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-ntp:access-group/serve-only/acl", data.AccessGroupServeOnlyAcl.ValueString())
 	}
 	if len(data.AuthenticationKeys) > 0 {
+		AuthenticationKeysFragments := make([]string, 0, len(data.AuthenticationKeys))
 		for _, item := range data.AuthenticationKeys {
 			var configItem NTPAuthenticationKeys
 			for _, ci := range config.AuthenticationKeys {
@@ -339,8 +340,9 @@ func (data NTP) addToBodyXML(ctx context.Context, config NTP, body netconf.Body)
 			if !item.EncryptionType.IsNull() && !item.EncryptionType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "encryption-type", strconv.FormatInt(item.EncryptionType.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key", cBody.Res())
+			AuthenticationKeysFragments = append(AuthenticationKeysFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key", AuthenticationKeysFragments)
 	}
 	if !data.ClockPeriod.IsNull() && !data.ClockPeriod.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-ntp:clock-period", strconv.FormatInt(data.ClockPeriod.ValueInt64(), 10))
@@ -394,6 +396,7 @@ func (data NTP) addToBodyXML(ctx context.Context, config NTP, body netconf.Body)
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-ntp:source/Vlan", strconv.FormatInt(data.SourceVlan.ValueInt64(), 10))
 	}
 	if len(data.Servers) > 0 {
+		ServersFragments := make([]string, 0, len(data.Servers))
 		for _, item := range data.Servers {
 			cBody := netconf.Body{}
 			if !item.IpAddress.IsNull() && !item.IpAddress.IsUnknown() {
@@ -436,16 +439,19 @@ func (data NTP) addToBodyXML(ctx context.Context, config NTP, body netconf.Body)
 					cBody = helpers.RemoveFromXPath(cBody, "periodic")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list", cBody.Res())
+			ServersFragments = append(ServersFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list", ServersFragments)
 	}
 	if len(data.ServerVrfs) > 0 {
+		ServerVrfsFragments := make([]string, 0, len(data.ServerVrfs))
 		for _, item := range data.ServerVrfs {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "name", item.Name.ValueString())
 			}
 			if len(item.Servers) > 0 {
+				ServersFragments := make([]string, 0, len(item.Servers))
 				for _, citem := range item.Servers {
 					ccBody := netconf.Body{}
 					if !citem.IpAddress.IsNull() && !citem.IpAddress.IsUnknown() {
@@ -485,13 +491,16 @@ func (data NTP) addToBodyXML(ctx context.Context, config NTP, body netconf.Body)
 							ccBody = helpers.RemoveFromXPath(ccBody, "periodic")
 						}
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "server-list", ccBody.Res())
+					ServersFragments = append(ServersFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "server-list", ServersFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf", cBody.Res())
+			ServerVrfsFragments = append(ServerVrfsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf", ServerVrfsFragments)
 	}
 	if len(data.Peers) > 0 {
+		PeersFragments := make([]string, 0, len(data.Peers))
 		for _, item := range data.Peers {
 			cBody := netconf.Body{}
 			if !item.IpAddress.IsNull() && !item.IpAddress.IsUnknown() {
@@ -513,16 +522,19 @@ func (data NTP) addToBodyXML(ctx context.Context, config NTP, body netconf.Body)
 			if !item.Version.IsNull() && !item.Version.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "version", strconv.FormatInt(item.Version.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list", cBody.Res())
+			PeersFragments = append(PeersFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list", PeersFragments)
 	}
 	if len(data.PeerVrfs) > 0 {
+		PeerVrfsFragments := make([]string, 0, len(data.PeerVrfs))
 		for _, item := range data.PeerVrfs {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "name", item.Name.ValueString())
 			}
 			if len(item.Peers) > 0 {
+				PeersFragments := make([]string, 0, len(item.Peers))
 				for _, citem := range item.Peers {
 					ccBody := netconf.Body{}
 					if !citem.IpAddress.IsNull() && !citem.IpAddress.IsUnknown() {
@@ -541,20 +553,24 @@ func (data NTP) addToBodyXML(ctx context.Context, config NTP, body netconf.Body)
 					if !citem.Version.IsNull() && !citem.Version.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "version", strconv.FormatInt(citem.Version.ValueInt64(), 10))
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "server-list", ccBody.Res())
+					PeersFragments = append(PeersFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "server-list", PeersFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf", cBody.Res())
+			PeerVrfsFragments = append(PeerVrfsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf", PeerVrfsFragments)
 	}
 	if len(data.TrustedKeys) > 0 {
+		TrustedKeysFragments := make([]string, 0, len(data.TrustedKeys))
 		for _, item := range data.TrustedKeys {
 			cBody := netconf.Body{}
 			if !item.Number.IsNull() && !item.Number.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "number", strconv.FormatInt(item.Number.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-ntp:trusted-key", cBody.Res())
+			TrustedKeysFragments = append(TrustedKeysFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-ntp:trusted-key", TrustedKeysFragments)
 	}
 	return body
 }
@@ -602,29 +618,11 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.AccessGroupServeOnlyAcl = types.StringNull()
 	}
+	AuthenticationKeysKeys := [...]string{"number"}
+	AuthenticationKeysItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key"), AuthenticationKeysKeys[:])
 	for i := range data.AuthenticationKeys {
-		keys := [...]string{"number"}
-		keyValues := [...]string{strconv.FormatInt(data.AuthenticationKeys[i].Number.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		AuthenticationKeysKeyValues := [...]string{strconv.FormatInt(data.AuthenticationKeys[i].Number.ValueInt64(), 10)}
+		r := AuthenticationKeysItems[helpers.CompositeKey(AuthenticationKeysKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "number"); value.Exists() && !data.AuthenticationKeys[i].Number.IsNull() {
 			data.AuthenticationKeys[i].Number = types.Int64Value(value.Int())
 		} else {
@@ -708,29 +706,11 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.SourceVlan = types.Int64Null()
 	}
+	ServersKeys := [...]string{"ip-address"}
+	ServersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list"), ServersKeys[:])
 	for i := range data.Servers {
-		keys := [...]string{"ip-address"}
-		keyValues := [...]string{data.Servers[i].IpAddress.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		ServersKeyValues := [...]string{data.Servers[i].IpAddress.ValueString()}
+		r := ServersItems[helpers.CompositeKey(ServersKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "ip-address"); value.Exists() && !data.Servers[i].IpAddress.IsNull() {
 			data.Servers[i].IpAddress = types.StringValue(value.String())
 		} else {
@@ -788,57 +768,21 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Servers[i].Periodic = types.BoolNull()
 		}
 	}
+	ServerVrfsKeys := [...]string{"name"}
+	ServerVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf"), ServerVrfsKeys[:])
 	for i := range data.ServerVrfs {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.ServerVrfs[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		ServerVrfsKeyValues := [...]string{data.ServerVrfs[i].Name.ValueString()}
+		r := ServerVrfsItems[helpers.CompositeKey(ServerVrfsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.ServerVrfs[i].Name.IsNull() {
 			data.ServerVrfs[i].Name = types.StringValue(value.String())
 		} else {
 			data.ServerVrfs[i].Name = types.StringNull()
 		}
+		ServersKeys := [...]string{"ip-address"}
+		ServersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "server-list"), ServersKeys[:])
 		for ci := range data.ServerVrfs[i].Servers {
-			keys := [...]string{"ip-address"}
-			keyValues := [...]string{data.ServerVrfs[i].Servers[ci].IpAddress.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "server-list").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			ServersKeyValues := [...]string{data.ServerVrfs[i].Servers[ci].IpAddress.ValueString()}
+			cr := ServersItems[helpers.CompositeKey(ServersKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "ip-address"); value.Exists() && !data.ServerVrfs[i].Servers[ci].IpAddress.IsNull() {
 				data.ServerVrfs[i].Servers[ci].IpAddress = types.StringValue(value.String())
 			} else {
@@ -892,29 +836,11 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
+	PeersKeys := [...]string{"ip-address"}
+	PeersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list"), PeersKeys[:])
 	for i := range data.Peers {
-		keys := [...]string{"ip-address"}
-		keyValues := [...]string{data.Peers[i].IpAddress.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		PeersKeyValues := [...]string{data.Peers[i].IpAddress.ValueString()}
+		r := PeersItems[helpers.CompositeKey(PeersKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "ip-address"); value.Exists() && !data.Peers[i].IpAddress.IsNull() {
 			data.Peers[i].IpAddress = types.StringValue(value.String())
 		} else {
@@ -945,57 +871,21 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Peers[i].Version = types.Int64Null()
 		}
 	}
+	PeerVrfsKeys := [...]string{"name"}
+	PeerVrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf"), PeerVrfsKeys[:])
 	for i := range data.PeerVrfs {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.PeerVrfs[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		PeerVrfsKeyValues := [...]string{data.PeerVrfs[i].Name.ValueString()}
+		r := PeerVrfsItems[helpers.CompositeKey(PeerVrfsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.PeerVrfs[i].Name.IsNull() {
 			data.PeerVrfs[i].Name = types.StringValue(value.String())
 		} else {
 			data.PeerVrfs[i].Name = types.StringNull()
 		}
+		PeersKeys := [...]string{"ip-address"}
+		PeersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "server-list"), PeersKeys[:])
 		for ci := range data.PeerVrfs[i].Peers {
-			keys := [...]string{"ip-address"}
-			keyValues := [...]string{data.PeerVrfs[i].Peers[ci].IpAddress.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "server-list").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			PeersKeyValues := [...]string{data.PeerVrfs[i].Peers[ci].IpAddress.ValueString()}
+			cr := PeersItems[helpers.CompositeKey(PeersKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "ip-address"); value.Exists() && !data.PeerVrfs[i].Peers[ci].IpAddress.IsNull() {
 				data.PeerVrfs[i].Peers[ci].IpAddress = types.StringValue(value.String())
 			} else {
@@ -1022,29 +912,11 @@ func (data *NTP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
+	TrustedKeysKeys := [...]string{"number"}
+	TrustedKeysItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:trusted-key"), TrustedKeysKeys[:])
 	for i := range data.TrustedKeys {
-		keys := [...]string{"number"}
-		keyValues := [...]string{strconv.FormatInt(data.TrustedKeys[i].Number.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-ntp:trusted-key").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		TrustedKeysKeyValues := [...]string{strconv.FormatInt(data.TrustedKeys[i].Number.ValueInt64(), 10)}
+		r := TrustedKeysItems[helpers.CompositeKey(TrustedKeysKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "number"); value.Exists() && !data.TrustedKeys[i].Number.IsNull() {
 			data.TrustedKeys[i].Number = types.Int64Value(value.Int())
 		} else {
@@ -1585,6 +1457,7 @@ func (data *NTPData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *NTP) addDeletedItemsXML(ctx context.Context, state NTP, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsTrustedKeys []string
 	for i := range state.TrustedKeys {
 		stateKeys := [...]string{"number"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.TrustedKeys[i].Number.ValueInt64(), 10)}
@@ -1612,9 +1485,11 @@ func (data *NTP) addDeletedItemsXML(ctx context.Context, state NTP, body string)
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:trusted-key%v", predicates))
+			removePathsTrustedKeys = append(removePathsTrustedKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:trusted-key%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTrustedKeys)
+	var removePathsPeerVrfs []string
 	for i := range state.PeerVrfs {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.PeerVrfs[i].Name.ValueString()}
@@ -1662,28 +1537,30 @@ func (data *NTP) addDeletedItemsXML(ctx context.Context, state NTP, body string)
 						}
 						if found {
 							if !state.PeerVrfs[i].Peers[ci].Version.IsNull() && data.PeerVrfs[j].Peers[cj].Version.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v/server-list%v/version", predicates, cpredicates))
+								removePathsPeerVrfs = append(removePathsPeerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v/server-list%v/version", predicates, cpredicates))
 							}
 							if !state.PeerVrfs[i].Peers[ci].Prefer.IsNull() && data.PeerVrfs[j].Peers[cj].Prefer.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v/server-list%v/prefer", predicates, cpredicates))
+								removePathsPeerVrfs = append(removePathsPeerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v/server-list%v/prefer", predicates, cpredicates))
 							}
 							if !state.PeerVrfs[i].Peers[ci].Key.IsNull() && data.PeerVrfs[j].Peers[cj].Key.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v/server-list%v/key", predicates, cpredicates))
+								removePathsPeerVrfs = append(removePathsPeerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v/server-list%v/key", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v/server-list%v", predicates, cpredicates))
+						removePathsPeerVrfs = append(removePathsPeerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v/server-list%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v", predicates))
+			removePathsPeerVrfs = append(removePathsPeerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPeerVrfs)
+	var removePathsPeers []string
 	for i := range state.Peers {
 		stateKeys := [...]string{"ip-address"}
 		stateKeyValues := [...]string{state.Peers[i].IpAddress.ValueString()}
@@ -1708,24 +1585,26 @@ func (data *NTP) addDeletedItemsXML(ctx context.Context, state NTP, body string)
 			}
 			if found {
 				if !state.Peers[i].Version.IsNull() && data.Peers[j].Version.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v/version", predicates))
+					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v/version", predicates))
 				}
 				if !state.Peers[i].Prefer.IsNull() && data.Peers[j].Prefer.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v/prefer", predicates))
+					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v/prefer", predicates))
 				}
 				if !state.Peers[i].Key.IsNull() && data.Peers[j].Key.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v/key", predicates))
+					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v/key", predicates))
 				}
 				if !state.Peers[i].Source.IsNull() && data.Peers[j].Source.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v/source", predicates))
+					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v/source", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v", predicates))
+			removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPeers)
+	var removePathsServerVrfs []string
 	for i := range state.ServerVrfs {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.ServerVrfs[i].Name.ValueString()}
@@ -1773,37 +1652,39 @@ func (data *NTP) addDeletedItemsXML(ctx context.Context, state NTP, body string)
 						}
 						if found {
 							if !state.ServerVrfs[i].Servers[ci].Periodic.IsNull() && data.ServerVrfs[j].Servers[cj].Periodic.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/periodic", predicates, cpredicates))
+								removePathsServerVrfs = append(removePathsServerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/periodic", predicates, cpredicates))
 							}
 							if !state.ServerVrfs[i].Servers[ci].Iburst.IsNull() && data.ServerVrfs[j].Servers[cj].Iburst.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/iburst-opt", predicates, cpredicates))
+								removePathsServerVrfs = append(removePathsServerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/iburst-opt", predicates, cpredicates))
 							}
 							if !state.ServerVrfs[i].Servers[ci].Burst.IsNull() && data.ServerVrfs[j].Servers[cj].Burst.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/burst-opt", predicates, cpredicates))
+								removePathsServerVrfs = append(removePathsServerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/burst-opt", predicates, cpredicates))
 							}
 							if !state.ServerVrfs[i].Servers[ci].Version.IsNull() && data.ServerVrfs[j].Servers[cj].Version.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/version", predicates, cpredicates))
+								removePathsServerVrfs = append(removePathsServerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/version", predicates, cpredicates))
 							}
 							if !state.ServerVrfs[i].Servers[ci].Prefer.IsNull() && data.ServerVrfs[j].Servers[cj].Prefer.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/prefer", predicates, cpredicates))
+								removePathsServerVrfs = append(removePathsServerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/prefer", predicates, cpredicates))
 							}
 							if !state.ServerVrfs[i].Servers[ci].Key.IsNull() && data.ServerVrfs[j].Servers[cj].Key.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/key", predicates, cpredicates))
+								removePathsServerVrfs = append(removePathsServerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v/key", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v", predicates, cpredicates))
+						removePathsServerVrfs = append(removePathsServerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v/server-list%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v", predicates))
+			removePathsServerVrfs = append(removePathsServerVrfs, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsServerVrfs)
+	var removePathsServers []string
 	for i := range state.Servers {
 		stateKeys := [...]string{"ip-address"}
 		stateKeyValues := [...]string{state.Servers[i].IpAddress.ValueString()}
@@ -1828,33 +1709,34 @@ func (data *NTP) addDeletedItemsXML(ctx context.Context, state NTP, body string)
 			}
 			if found {
 				if !state.Servers[i].Periodic.IsNull() && data.Servers[j].Periodic.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/periodic", predicates))
+					removePathsServers = append(removePathsServers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/periodic", predicates))
 				}
 				if !state.Servers[i].Iburst.IsNull() && data.Servers[j].Iburst.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/iburst-opt", predicates))
+					removePathsServers = append(removePathsServers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/iburst-opt", predicates))
 				}
 				if !state.Servers[i].Burst.IsNull() && data.Servers[j].Burst.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/burst-opt", predicates))
+					removePathsServers = append(removePathsServers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/burst-opt", predicates))
 				}
 				if !state.Servers[i].Version.IsNull() && data.Servers[j].Version.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/version", predicates))
+					removePathsServers = append(removePathsServers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/version", predicates))
 				}
 				if !state.Servers[i].Prefer.IsNull() && data.Servers[j].Prefer.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/prefer", predicates))
+					removePathsServers = append(removePathsServers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/prefer", predicates))
 				}
 				if !state.Servers[i].Key.IsNull() && data.Servers[j].Key.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/key", predicates))
+					removePathsServers = append(removePathsServers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/key", predicates))
 				}
 				if !state.Servers[i].Source.IsNull() && data.Servers[j].Source.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/source", predicates))
+					removePathsServers = append(removePathsServers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v/source", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v", predicates))
+			removePathsServers = append(removePathsServers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsServers)
 	if !state.SourceVlan.IsNull() && data.SourceVlan.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-ntp:source/Vlan")
 	}
@@ -1894,6 +1776,7 @@ func (data *NTP) addDeletedItemsXML(ctx context.Context, state NTP, body string)
 	if !state.ClockPeriod.IsNull() && data.ClockPeriod.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-ntp:clock-period")
 	}
+	var removePathsAuthenticationKeys []string
 	for i := range state.AuthenticationKeys {
 		stateKeys := [...]string{"number"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.AuthenticationKeys[i].Number.ValueInt64(), 10)}
@@ -1918,33 +1801,34 @@ func (data *NTP) addDeletedItemsXML(ctx context.Context, state NTP, body string)
 			}
 			if found {
 				if !state.AuthenticationKeys[i].EncryptionType.IsNull() && data.AuthenticationKeys[j].EncryptionType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/encryption-type", predicates))
+					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/encryption-type", predicates))
 				}
 				if !state.AuthenticationKeys[i].Sha2.IsNull() && data.AuthenticationKeys[j].Sha2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/sha2", predicates))
+					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/sha2", predicates))
 				}
 				if !state.AuthenticationKeys[i].Sha1.IsNull() && data.AuthenticationKeys[j].Sha1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/sha1", predicates))
+					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/sha1", predicates))
 				}
 				if !state.AuthenticationKeys[i].HmacSha2256.IsNull() && data.AuthenticationKeys[j].HmacSha2256.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/hmac-sha2-256", predicates))
+					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/hmac-sha2-256", predicates))
 				}
 				if !state.AuthenticationKeys[i].HmacSha1.IsNull() && data.AuthenticationKeys[j].HmacSha1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/hmac-sha1", predicates))
+					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/hmac-sha1", predicates))
 				}
 				if !state.AuthenticationKeys[i].CmacAes128.IsNull() && data.AuthenticationKeys[j].CmacAes128.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/cmac-aes-128", predicates))
+					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/cmac-aes-128", predicates))
 				}
 				if !state.AuthenticationKeys[i].Md5.IsNull() && data.AuthenticationKeys[j].Md5.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/md5-cfg", predicates))
+					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/md5-cfg", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v", predicates))
+			removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAuthenticationKeys)
 	if !state.AccessGroupServeOnlyAcl.IsNull() && data.AccessGroupServeOnlyAcl.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-ntp:access-group/serve-only/acl")
 	}
@@ -1974,6 +1858,7 @@ func (data *NTP) addDeletedItemsXML(ctx context.Context, state NTP, body string)
 
 func (data *NTP) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsTrustedKeys := make([]string, 0, len(data.TrustedKeys))
 	for i := range data.TrustedKeys {
 		keys := [...]string{"number"}
 		keyValues := [...]string{strconv.FormatInt(data.TrustedKeys[i].Number.ValueInt64(), 10)}
@@ -1982,8 +1867,10 @@ func (data *NTP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:trusted-key%v", predicates))
+		removePathsTrustedKeys = append(removePathsTrustedKeys, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:trusted-key%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTrustedKeys)
+	removePathsPeerVrfs := make([]string, 0, len(data.PeerVrfs))
 	for i := range data.PeerVrfs {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.PeerVrfs[i].Name.ValueString()}
@@ -1992,8 +1879,10 @@ func (data *NTP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v", predicates))
+		removePathsPeerVrfs = append(removePathsPeerVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:peer/vrf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPeerVrfs)
+	removePathsPeers := make([]string, 0, len(data.Peers))
 	for i := range data.Peers {
 		keys := [...]string{"ip-address"}
 		keyValues := [...]string{data.Peers[i].IpAddress.ValueString()}
@@ -2002,8 +1891,10 @@ func (data *NTP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v", predicates))
+		removePathsPeers = append(removePathsPeers, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:peer/server-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPeers)
+	removePathsServerVrfs := make([]string, 0, len(data.ServerVrfs))
 	for i := range data.ServerVrfs {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.ServerVrfs[i].Name.ValueString()}
@@ -2012,8 +1903,10 @@ func (data *NTP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v", predicates))
+		removePathsServerVrfs = append(removePathsServerVrfs, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:server/vrf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsServerVrfs)
+	removePathsServers := make([]string, 0, len(data.Servers))
 	for i := range data.Servers {
 		keys := [...]string{"ip-address"}
 		keyValues := [...]string{data.Servers[i].IpAddress.ValueString()}
@@ -2022,8 +1915,9 @@ func (data *NTP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v", predicates))
+		removePathsServers = append(removePathsServers, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:server/server-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsServers)
 	if !data.SourceVlan.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-ntp:source/Vlan")
 	}
@@ -2063,6 +1957,7 @@ func (data *NTP) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.ClockPeriod.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-ntp:clock-period")
 	}
+	removePathsAuthenticationKeys := make([]string, 0, len(data.AuthenticationKeys))
 	for i := range data.AuthenticationKeys {
 		keys := [...]string{"number"}
 		keyValues := [...]string{strconv.FormatInt(data.AuthenticationKeys[i].Number.ValueInt64(), 10)}
@@ -2071,8 +1966,9 @@ func (data *NTP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v", predicates))
+		removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAuthenticationKeys)
 	if !data.AccessGroupServeOnlyAcl.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-ntp:access-group/serve-only/acl")
 	}

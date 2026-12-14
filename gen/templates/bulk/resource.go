@@ -98,9 +98,14 @@ import (
 		int64validator.Between({{.MinInt}}, {{.MaxInt}}),
 	},
 	{{- end}}
-	{{- if .NormalizeIPv6}}
+	{{- if .Normalize}}
 	PlanModifiers: []planmodifier.String{
-		helpers.UseIPv6Normalization(),
+		{{normalizePlanModifier .Normalize}},
+	},
+	{{- end}}
+	{{- if .NormalizeASN}}
+	PlanModifiers: []planmodifier.String{
+		helpers.UseAsnNormalization(),
 	},
 	{{- end}}
 	{{- if and (len .DefaultValue) (eq .Type "Int64")}}
@@ -493,7 +498,7 @@ func (r *{{$bulk}}Resource) ImportState(ctx context.Context, req resource.Import
 	}
 
 	{{- range $index, $attr := (bulkParentAttributes .)}}
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("{{.TfName}}"), {{if eq .Type "Bool"}}helpers.Must(strconv.ParseBool(idParts[{{$index}}])){{else if eq .Type "Int64"}}helpers.Must(strconv.ParseInt(idParts[{{$index}}], 10, 64)){{else}}idParts[{{$index}}]{{end}})...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("{{.TfName}}"), {{if eq .Type "Bool"}}helpers.Must(strconv.ParseBool(idParts[{{$index}}])){{else if eq .Type "Int64"}}helpers.Must(strconv.ParseInt(idParts[{{$index}}], 10, 64)){{else if .Normalize}}{{normalizer .Normalize}}(idParts[{{$index}}]){{else}}idParts[{{$index}}]{{end}})...)
 	{{- end}}
 	if len(idParts) == {{add (len (bulkParentAttributes .)) 1}} {
 		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("device"), idParts[len(idParts)-1])...)

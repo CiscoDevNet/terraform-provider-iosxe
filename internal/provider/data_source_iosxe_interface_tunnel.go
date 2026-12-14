@@ -225,8 +225,12 @@ func (d *InterfaceTunnelDataSource) Schema(ctx context.Context, req datasource.S
 				MarkdownDescription: "Handling of encapsulated DF bit.",
 				Computed:            true,
 			},
+			"crypto_map": schema.StringAttribute{
+				MarkdownDescription: "Assign a crypto map. Only GDOI crypto maps are supported on tunnel interfaces.",
+				Computed:            true,
+			},
 			"arp_timeout": schema.Int64Attribute{
-				MarkdownDescription: "Set ARP cache timeout",
+				MarkdownDescription: "Set ARP cache timeout. IOS-XE accepts `arp timeout` on tunnel interfaces but does not keep it in the running configuration (Cat8kv 17.15 and 17.18). On 17.18 it then also disappears from the NETCONF datastore once the device rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change), and the next plan adds it again.",
 				Computed:            true,
 			},
 			"ipv4_address": schema.StringAttribute{
@@ -283,7 +287,7 @@ func (d *InterfaceTunnelDataSource) Schema(ctx context.Context, req datasource.S
 							Computed:            true,
 						},
 						"vrf": schema.StringAttribute{
-							MarkdownDescription: "VRF name for helper-address (if different from interface VRF)",
+							MarkdownDescription: "VRF name for helper-address, if different from the interface VRF. IOS-XE 17.18 drops the VRF from `ip helper-address vrf <vrf>` when it is the interface's own VRF (`vrf_forwarding`), so the next plan adds it again.",
 							Computed:            true,
 						},
 					},
@@ -298,7 +302,7 @@ func (d *InterfaceTunnelDataSource) Schema(ctx context.Context, req datasource.S
 				Computed:            true,
 			},
 			"bfd_enable": schema.BoolAttribute{
-				MarkdownDescription: "Enable BFD under the interface",
+				MarkdownDescription: "Enable BFD under the interface. `true` is the default, and IOS-XE 17.18 drops it from the NETCONF datastore when it rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change). A plan keeps the configured `true`, but after `terraform import` the value is missing and the next plan sets it again.",
 				Computed:            true,
 			},
 			"bfd_local_address": schema.StringAttribute{
@@ -330,7 +334,7 @@ func (d *InterfaceTunnelDataSource) Schema(ctx context.Context, req datasource.S
 				Computed:            true,
 			},
 			"logging_event_link_status_enable": schema.BoolAttribute{
-				MarkdownDescription: "UPDOWN and CHANGE messages",
+				MarkdownDescription: "UPDOWN and CHANGE messages. `true` is the default, and IOS-XE 17.18 drops it from the NETCONF datastore when it rebuilds the interface from the running configuration (for example after a `vrf_forwarding` change). A plan keeps the configured `true`, but after `terraform import` the value is missing and the next plan sets it again.",
 				Computed:            true,
 			},
 			"tunnel_vrf": schema.StringAttribute{
@@ -438,8 +442,29 @@ func (d *InterfaceTunnelDataSource) Schema(ctx context.Context, req datasource.S
 							MarkdownDescription: "Protocol IP address of NHS",
 							Computed:            true,
 						},
+						"nbma_ipv4s": schema.ListNestedAttribute{
+							MarkdownDescription: "NBMA address of the NHS. IOS-XE applies only one NBMA address per NHS, so configure exactly one entry; with more than one, the running configuration keeps only the last and removing one of them leaves the NHS without an NBMA address.",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"ipv4": schema.StringAttribute{
+										MarkdownDescription: "IPv4 address",
+										Computed:            true,
+									},
+								},
+							},
+						},
 					},
 				},
+			},
+			"ip_nhrp_map_multicast_dynamic": schema.BoolAttribute{
+				MarkdownDescription: "Dynamically learn destinations from client registrations on hub. Use this for versions `17.14` and later.",
+				Computed:            true,
+			},
+			"ip_nhrp_map_multicast_nbma_ipv4": schema.ListAttribute{
+				MarkdownDescription: "Static NBMA addresses for multicast mapping.",
+				ElementType:         types.StringType,
+				Computed:            true,
 			},
 			"ip_nhrp_maps": schema.ListNestedAttribute{
 				MarkdownDescription: "",
@@ -450,9 +475,17 @@ func (d *InterfaceTunnelDataSource) Schema(ctx context.Context, req datasource.S
 							MarkdownDescription: "IP address of destination",
 							Computed:            true,
 						},
-						"nbma_ipv4": schema.StringAttribute{
-							MarkdownDescription: "IP NBMA address",
+						"nbma_ipv4s": schema.ListNestedAttribute{
+							MarkdownDescription: "NBMA address mapped to the destination. IOS-XE applies only one NBMA address per destination, so configure exactly one entry; with more than one, the running configuration keeps only the last and removing one of them removes the mapping. To remove the NBMA address, remove the `ip_nhrp_maps` entry instead.",
 							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"ipv4": schema.StringAttribute{
+										MarkdownDescription: "IP NBMA address",
+										Computed:            true,
+									},
+								},
+							},
 						},
 					},
 				},
@@ -466,7 +499,7 @@ func (d *InterfaceTunnelDataSource) Schema(ctx context.Context, req datasource.S
 				Computed:            true,
 			},
 			"mpls_nhrp": schema.BoolAttribute{
-				MarkdownDescription: "MPLS NHRP commands",
+				MarkdownDescription: "Enable MPLS over DMVPN (`mpls nhrp`). Requires `ip_nhrp_network_id`. The device refuses it in the same edit that adds `ip_nhrp_network_id`, so add it in a later apply, or use `nhrp` of `iosxe_interface_mpls`, depending on this resource, to configure both in one apply. Do not also set `nhrp` of `iosxe_interface_mpls` for the same tunnel, because both manage the same `mpls nhrp` command and removing it from one resource makes the other plan it back.",
 				Computed:            true,
 			},
 		},

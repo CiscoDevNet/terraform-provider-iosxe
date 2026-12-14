@@ -222,6 +222,7 @@ func (data AccessListIPv6) addToBodyXML(ctx context.Context, config AccessListIP
 		body = helpers.SetFromXPath(body, data.getXPath()+"/name", data.Name.ValueString())
 	}
 	if len(data.Entries) > 0 {
+		EntriesFragments := make([]string, 0, len(data.Entries))
 		for _, item := range data.Entries {
 			cBody := netconf.Body{}
 			if !item.Sequence.IsNull() && !item.Sequence.IsUnknown() {
@@ -455,8 +456,9 @@ func (data AccessListIPv6) addToBodyXML(ctx context.Context, config AccessListIP
 					cBody = helpers.RemoveFromXPath(cBody, "ace-rule/log-input")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/access-list-seq-rule", cBody.Res())
+			EntriesFragments = append(EntriesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/access-list-seq-rule", EntriesFragments)
 	}
 	return body
 }
@@ -471,29 +473,11 @@ func (data *AccessListIPv6) updateFromBodyXML(ctx context.Context, res xmldot.Re
 	} else {
 		data.Name = types.StringNull()
 	}
+	EntriesKeys := [...]string{"sequence"}
+	EntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/access-list-seq-rule"), EntriesKeys[:])
 	for i := range data.Entries {
-		keys := [...]string{"sequence"}
-		keyValues := [...]string{strconv.FormatInt(data.Entries[i].Sequence.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/access-list-seq-rule").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		EntriesKeyValues := [...]string{strconv.FormatInt(data.Entries[i].Sequence.ValueInt64(), 10)}
+		r := EntriesItems[helpers.CompositeKey(EntriesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "sequence"); value.Exists() && !data.Entries[i].Sequence.IsNull() {
 			data.Entries[i].Sequence = types.Int64Value(value.Int())
 		} else {
@@ -529,22 +513,34 @@ func (data *AccessListIPv6) updateFromBodyXML(ctx context.Context, res xmldot.Re
 			data.Entries[i].SourceAny = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/source-host"); value.Exists() && !data.Entries[i].SourceHost.IsNull() {
-			data.Entries[i].SourceHost = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].SourceHost.ValueString()) {
+				data.Entries[i].SourceHost = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].SourceHost = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/source-prefix"); value.Exists() && !data.Entries[i].SourcePrefix.IsNull() {
-			data.Entries[i].SourcePrefix = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].SourcePrefix.ValueString()) {
+				data.Entries[i].SourcePrefix = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].SourcePrefix = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/source-address"); value.Exists() && !data.Entries[i].SourceAddress.IsNull() {
-			data.Entries[i].SourceAddress = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].SourceAddress.ValueString()) {
+				data.Entries[i].SourceAddress = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].SourceAddress = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/source-wildcard-bits"); value.Exists() && !data.Entries[i].SourceWildcardBits.IsNull() {
-			data.Entries[i].SourceWildcardBits = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].SourceWildcardBits.ValueString()) {
+				data.Entries[i].SourceWildcardBits = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].SourceWildcardBits = types.StringNull()
 		}
@@ -638,22 +634,34 @@ func (data *AccessListIPv6) updateFromBodyXML(ctx context.Context, res xmldot.Re
 			data.Entries[i].DestinationAny = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/destination-host"); value.Exists() && !data.Entries[i].DestinationHost.IsNull() {
-			data.Entries[i].DestinationHost = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].DestinationHost.ValueString()) {
+				data.Entries[i].DestinationHost = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].DestinationHost = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/destination-prefix"); value.Exists() && !data.Entries[i].DestinationPrefix.IsNull() {
-			data.Entries[i].DestinationPrefix = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].DestinationPrefix.ValueString()) {
+				data.Entries[i].DestinationPrefix = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].DestinationPrefix = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/destination-address"); value.Exists() && !data.Entries[i].DestinationAddress.IsNull() {
-			data.Entries[i].DestinationAddress = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].DestinationAddress.ValueString()) {
+				data.Entries[i].DestinationAddress = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].DestinationAddress = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "ace-rule/destination-wildcard-bits"); value.Exists() && !data.Entries[i].DestinationWildcardBits.IsNull() {
-			data.Entries[i].DestinationWildcardBits = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeIPv6Address(value.String()) != helpers.NormalizeIPv6Address(data.Entries[i].DestinationWildcardBits.ValueString()) {
+				data.Entries[i].DestinationWildcardBits = types.StringValue(value.String())
+			}
 		} else {
 			data.Entries[i].DestinationWildcardBits = types.StringNull()
 		}
@@ -1300,6 +1308,7 @@ func (data *AccessListIPv6Data) fromBodyXML(ctx context.Context, res xmldot.Resu
 
 func (data *AccessListIPv6) addDeletedItemsXML(ctx context.Context, state AccessListIPv6, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsEntries []string
 	for i := range state.Entries {
 		stateKeys := [...]string{"sequence"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Entries[i].Sequence.ValueInt64(), 10)}
@@ -1324,192 +1333,193 @@ func (data *AccessListIPv6) addDeletedItemsXML(ctx context.Context, state Access
 			}
 			if found {
 				if !state.Entries[i].LogInput.IsNull() && data.Entries[j].LogInput.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/log-input", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/log-input", predicates))
 				}
 				if !state.Entries[i].Log.IsNull() && data.Entries[j].Log.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/log", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/log", predicates))
 				}
 				if !state.Entries[i].Fragments.IsNull() && data.Entries[j].Fragments.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/fragments", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/fragments", predicates))
 				}
 				if !state.Entries[i].Dscp.IsNull() && data.Entries[j].Dscp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dscp", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dscp", predicates))
 				}
 				if !state.Entries[i].Established.IsNull() && data.Entries[j].Established.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/established", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/established", predicates))
 				}
 				if !state.Entries[i].Urg.IsNull() && data.Entries[j].Urg.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/urg", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/urg", predicates))
 				}
 				if !state.Entries[i].Syn.IsNull() && data.Entries[j].Syn.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/syn", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/syn", predicates))
 				}
 				if !state.Entries[i].Rst.IsNull() && data.Entries[j].Rst.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/rst", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/rst", predicates))
 				}
 				if !state.Entries[i].Psh.IsNull() && data.Entries[j].Psh.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/psh", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/psh", predicates))
 				}
 				if !state.Entries[i].Fin.IsNull() && data.Entries[j].Fin.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/fin", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/fin", predicates))
 				}
 				if !state.Entries[i].Ack.IsNull() && data.Entries[j].Ack.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/ack", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/ack", predicates))
 				}
 				if !state.Entries[i].IcmpMsgCode.IsNull() && data.Entries[j].IcmpMsgCode.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/msg-code", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/msg-code", predicates))
 				}
 				if !state.Entries[i].IcmpMsgType.IsNull() && data.Entries[j].IcmpMsgType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/msg-type-case", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/msg-type-case", predicates))
 				}
 				if !state.Entries[i].IcmpNamedMsgType.IsNull() && data.Entries[j].IcmpNamedMsgType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/named-msg-type", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/named-msg-type", predicates))
 				}
 				if !state.Entries[i].DestinationPortRangeTo.IsNull() && data.Entries[j].DestinationPortRangeTo.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-range2", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-range2", predicates))
 				}
 				if !state.Entries[i].DestinationPortRangeFrom.IsNull() && data.Entries[j].DestinationPortRangeFrom.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-range1", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-range1", predicates))
 				}
 				if !state.Entries[i].DestinationPortLesserThan.IsNull() && data.Entries[j].DestinationPortLesserThan.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-lt", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-lt", predicates))
 				}
 				if !state.Entries[i].DestinationPortGreaterThan.IsNull() && data.Entries[j].DestinationPortGreaterThan.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-gt", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-gt", predicates))
 				}
 				if !state.Entries[i].DestinationPortEqual10.IsNull() && data.Entries[j].DestinationPortEqual10.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port10", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port10", predicates))
 				}
 				if !state.Entries[i].DestinationPortEqual9.IsNull() && data.Entries[j].DestinationPortEqual9.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port9", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port9", predicates))
 				}
 				if !state.Entries[i].DestinationPortEqual8.IsNull() && data.Entries[j].DestinationPortEqual8.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port8", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port8", predicates))
 				}
 				if !state.Entries[i].DestinationPortEqual7.IsNull() && data.Entries[j].DestinationPortEqual7.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port7", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port7", predicates))
 				}
 				if !state.Entries[i].DestinationPortEqual6.IsNull() && data.Entries[j].DestinationPortEqual6.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port6", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port6", predicates))
 				}
 				if !state.Entries[i].DestinationPortEqual5.IsNull() && data.Entries[j].DestinationPortEqual5.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port5", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port5", predicates))
 				}
 				if !state.Entries[i].DestinationPortEqual4.IsNull() && data.Entries[j].DestinationPortEqual4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port4", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port4", predicates))
 				}
 				if !state.Entries[i].DestinationPortEqual3.IsNull() && data.Entries[j].DestinationPortEqual3.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port3", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port3", predicates))
 				}
 				if !state.Entries[i].DestinationPortEqual2.IsNull() && data.Entries[j].DestinationPortEqual2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port2", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq-port2", predicates))
 				}
 				if !state.Entries[i].DestinationPortEqual.IsNull() && data.Entries[j].DestinationPortEqual.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/dst-eq", predicates))
 				}
 				if !state.Entries[i].DestinationFqdnGroup.IsNull() && data.Entries[j].DestinationFqdnGroup.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-fqdn-group", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-fqdn-group", predicates))
 				}
 				if !state.Entries[i].DestinationObjectGroup.IsNull() && data.Entries[j].DestinationObjectGroup.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-object-group", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-object-group", predicates))
 				}
 				if !state.Entries[i].DestinationWildcardBits.IsNull() && data.Entries[j].DestinationWildcardBits.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-wildcard-bits", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-wildcard-bits", predicates))
 				}
 				if !state.Entries[i].DestinationAddress.IsNull() && data.Entries[j].DestinationAddress.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-address", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-address", predicates))
 				}
 				if !state.Entries[i].DestinationPrefix.IsNull() && data.Entries[j].DestinationPrefix.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-prefix", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-prefix", predicates))
 				}
 				if !state.Entries[i].DestinationHost.IsNull() && data.Entries[j].DestinationHost.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-host", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-host", predicates))
 				}
 				if !state.Entries[i].DestinationAny.IsNull() && data.Entries[j].DestinationAny.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-any", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/destination-any", predicates))
 				}
 				if !state.Entries[i].SourcePortRangeTo.IsNull() && data.Entries[j].SourcePortRangeTo.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-range2", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-range2", predicates))
 				}
 				if !state.Entries[i].SourcePortRangeFrom.IsNull() && data.Entries[j].SourcePortRangeFrom.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-range1", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-range1", predicates))
 				}
 				if !state.Entries[i].SourcePortLesserThan.IsNull() && data.Entries[j].SourcePortLesserThan.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-lt", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-lt", predicates))
 				}
 				if !state.Entries[i].SourcePortGreaterThan.IsNull() && data.Entries[j].SourcePortGreaterThan.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-gt", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-gt", predicates))
 				}
 				if !state.Entries[i].SourcePortEqual10.IsNull() && data.Entries[j].SourcePortEqual10.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port10", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port10", predicates))
 				}
 				if !state.Entries[i].SourcePortEqual9.IsNull() && data.Entries[j].SourcePortEqual9.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port9", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port9", predicates))
 				}
 				if !state.Entries[i].SourcePortEqual8.IsNull() && data.Entries[j].SourcePortEqual8.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port8", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port8", predicates))
 				}
 				if !state.Entries[i].SourcePortEqual7.IsNull() && data.Entries[j].SourcePortEqual7.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port7", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port7", predicates))
 				}
 				if !state.Entries[i].SourcePortEqual6.IsNull() && data.Entries[j].SourcePortEqual6.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port6", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port6", predicates))
 				}
 				if !state.Entries[i].SourcePortEqual5.IsNull() && data.Entries[j].SourcePortEqual5.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port5", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port5", predicates))
 				}
 				if !state.Entries[i].SourcePortEqual4.IsNull() && data.Entries[j].SourcePortEqual4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port4", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port4", predicates))
 				}
 				if !state.Entries[i].SourcePortEqual3.IsNull() && data.Entries[j].SourcePortEqual3.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port3", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port3", predicates))
 				}
 				if !state.Entries[i].SourcePortEqual2.IsNull() && data.Entries[j].SourcePortEqual2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port2", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq-port2", predicates))
 				}
 				if !state.Entries[i].SourcePortEqual.IsNull() && data.Entries[j].SourcePortEqual.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/src-eq", predicates))
 				}
 				if !state.Entries[i].SourceFqdnGroup.IsNull() && data.Entries[j].SourceFqdnGroup.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-fqdn-group", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-fqdn-group", predicates))
 				}
 				if !state.Entries[i].SourceObjectGroup.IsNull() && data.Entries[j].SourceObjectGroup.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-object-group", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-object-group", predicates))
 				}
 				if !state.Entries[i].SourceWildcardBits.IsNull() && data.Entries[j].SourceWildcardBits.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-wildcard-bits", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-wildcard-bits", predicates))
 				}
 				if !state.Entries[i].SourceAddress.IsNull() && data.Entries[j].SourceAddress.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-address", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-address", predicates))
 				}
 				if !state.Entries[i].SourcePrefix.IsNull() && data.Entries[j].SourcePrefix.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-prefix", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-prefix", predicates))
 				}
 				if !state.Entries[i].SourceHost.IsNull() && data.Entries[j].SourceHost.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-host", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/source-host", predicates))
 				}
 				if !state.Entries[i].SourceAny.IsNull() && data.Entries[j].SourceAny.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/any", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/any", predicates))
 				}
 				if !state.Entries[i].ServiceObjectGroup.IsNull() && data.Entries[j].ServiceObjectGroup.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/object-group", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/object-group", predicates))
 				}
 				if !state.Entries[i].AceRuleProtocol.IsNull() && data.Entries[j].AceRuleProtocol.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/protocol", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/protocol", predicates))
 				}
 				if !state.Entries[i].AceRuleAction.IsNull() && data.Entries[j].AceRuleAction.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/action", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/ace-rule/action", predicates))
 				}
 				if !state.Entries[i].Remark.IsNull() && data.Entries[j].Remark.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/remark", predicates))
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v/remark", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v", predicates))
+			removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/access-list-seq-rule%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -1521,6 +1531,7 @@ func (data *AccessListIPv6) addDeletedItemsXML(ctx context.Context, state Access
 
 func (data *AccessListIPv6) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsEntries := make([]string, 0, len(data.Entries))
 	for i := range data.Entries {
 		keys := [...]string{"sequence"}
 		keyValues := [...]string{strconv.FormatInt(data.Entries[i].Sequence.ValueInt64(), 10)}
@@ -1529,8 +1540,9 @@ func (data *AccessListIPv6) addDeletePathsXML(ctx context.Context, body string) 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/access-list-seq-rule%v", predicates))
+		removePathsEntries = append(removePathsEntries, fmt.Sprintf(data.getXPath()+"/access-list-seq-rule%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

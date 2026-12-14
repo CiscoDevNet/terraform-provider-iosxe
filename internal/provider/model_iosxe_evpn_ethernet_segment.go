@@ -129,6 +129,7 @@ func (data EVPNEthernetSegment) addToBodyXML(ctx context.Context, config EVPNEth
 		}
 	}
 	if len(data.IdentifierTypes) > 0 {
+		IdentifierTypesFragments := make([]string, 0, len(data.IdentifierTypes))
 		for _, item := range data.IdentifierTypes {
 			cBody := netconf.Body{}
 			if !item.Type.IsNull() && !item.Type.IsUnknown() {
@@ -140,8 +141,9 @@ func (data EVPNEthernetSegment) addToBodyXML(ctx context.Context, config EVPNEth
 			if !item.SystemMac.IsNull() && !item.SystemMac.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "system-mac", item.SystemMac.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/identifier/type", cBody.Res())
+			IdentifierTypesFragments = append(IdentifierTypesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/identifier/type", IdentifierTypesFragments)
 	}
 	return body
 }
@@ -179,29 +181,11 @@ func (data *EVPNEthernetSegment) updateFromBodyXML(ctx context.Context, res xmld
 	} else {
 		data.RedundancySingleActive = types.BoolNull()
 	}
+	IdentifierTypesKeys := [...]string{"identifier-type"}
+	IdentifierTypesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/identifier/type"), IdentifierTypesKeys[:])
 	for i := range data.IdentifierTypes {
-		keys := [...]string{"identifier-type"}
-		keyValues := [...]string{strconv.FormatInt(data.IdentifierTypes[i].Type.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/identifier/type").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IdentifierTypesKeyValues := [...]string{strconv.FormatInt(data.IdentifierTypes[i].Type.ValueInt64(), 10)}
+		r := IdentifierTypesItems[helpers.CompositeKey(IdentifierTypesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "identifier-type"); value.Exists() && !data.IdentifierTypes[i].Type.IsNull() {
 			data.IdentifierTypes[i].Type = types.Int64Value(value.Int())
 		} else {
@@ -213,7 +197,10 @@ func (data *EVPNEthernetSegment) updateFromBodyXML(ctx context.Context, res xmld
 			data.IdentifierTypes[i].HexString = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "system-mac"); value.Exists() && !data.IdentifierTypes[i].SystemMac.IsNull() {
-			data.IdentifierTypes[i].SystemMac = types.StringValue(value.String())
+			// Keep the configured form if the device returns the same value in another form (for example another case)
+			if helpers.NormalizeMACAddress(value.String()) != helpers.NormalizeMACAddress(data.IdentifierTypes[i].SystemMac.ValueString()) {
+				data.IdentifierTypes[i].SystemMac = types.StringValue(value.String())
+			}
 		} else {
 			data.IdentifierTypes[i].SystemMac = types.StringNull()
 		}
@@ -300,6 +287,7 @@ func (data *EVPNEthernetSegmentData) fromBodyXML(ctx context.Context, res xmldot
 
 func (data *EVPNEthernetSegment) addDeletedItemsXML(ctx context.Context, state EVPNEthernetSegment, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsIdentifierTypes []string
 	for i := range state.IdentifierTypes {
 		stateKeys := [...]string{"identifier-type"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.IdentifierTypes[i].Type.ValueInt64(), 10)}
@@ -324,18 +312,19 @@ func (data *EVPNEthernetSegment) addDeletedItemsXML(ctx context.Context, state E
 			}
 			if found {
 				if !state.IdentifierTypes[i].SystemMac.IsNull() && data.IdentifierTypes[j].SystemMac.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identifier/type%v/system-mac", predicates))
+					removePathsIdentifierTypes = append(removePathsIdentifierTypes, fmt.Sprintf(state.getXPath()+"/identifier/type%v/system-mac", predicates))
 				}
 				if !state.IdentifierTypes[i].HexString.IsNull() && data.IdentifierTypes[j].HexString.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identifier/type%v/hex-string", predicates))
+					removePathsIdentifierTypes = append(removePathsIdentifierTypes, fmt.Sprintf(state.getXPath()+"/identifier/type%v/hex-string", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identifier/type%v", predicates))
+			removePathsIdentifierTypes = append(removePathsIdentifierTypes, fmt.Sprintf(state.getXPath()+"/identifier/type%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIdentifierTypes)
 	if !state.RedundancySingleActive.IsNull() && data.RedundancySingleActive.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/redundancy/single-active")
 	}
@@ -356,6 +345,7 @@ func (data *EVPNEthernetSegment) addDeletedItemsXML(ctx context.Context, state E
 
 func (data *EVPNEthernetSegment) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsIdentifierTypes := make([]string, 0, len(data.IdentifierTypes))
 	for i := range data.IdentifierTypes {
 		keys := [...]string{"identifier-type"}
 		keyValues := [...]string{strconv.FormatInt(data.IdentifierTypes[i].Type.ValueInt64(), 10)}
@@ -364,8 +354,9 @@ func (data *EVPNEthernetSegment) addDeletePathsXML(ctx context.Context, body str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/identifier/type%v", predicates))
+		removePathsIdentifierTypes = append(removePathsIdentifierTypes, fmt.Sprintf(data.getXPath()+"/identifier/type%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIdentifierTypes)
 	if !data.RedundancySingleActive.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/redundancy/single-active")
 	}

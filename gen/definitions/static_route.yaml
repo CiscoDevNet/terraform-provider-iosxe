@@ -3,6 +3,7 @@ name: Static Route
 path: /Cisco-IOS-XE-native:native/ip/route/ip-route-interface-forwarding-list[prefix=%s][mask=%s]
 no_delete_attributes: true
 skip_minimum_test: true
+bulk_resource: true
 doc_category: Routing
 attributes:
   - yang_name: prefix

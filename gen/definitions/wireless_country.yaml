@@ -1,0 +1,21 @@
+---
+name: Wireless Country
+path: /Cisco-IOS-XE-wireless-dot11-cfg:dot11-cfg-data/configured-countries
+no_delete: true
+# C9800_GLOBAL: controller-wide settings, so the test only runs against a dedicated controller.
+test_tags: [C9800_GLOBAL]
+doc_category: Wireless
+res_description: This resource can manage the countries a C9800 is configured for (`wireless country`). The controller always needs at least one country and rejects removing the last one, so `countries` must list at least one country, and destroying the resource leaves every configured country on the controller. Removing a country from `countries` removes it from the controller; replacing the only country (for example `us` with `ca`) is done in one change and is accepted.
+attributes:
+  - yang_name: configured-country
+    tf_name: countries
+    description: Configured countries. At least one is required.
+    type: List
+    mandatory: true
+    no_delete: true
+    attributes:
+      - yang_name: country-code
+        tf_name: country_code
+        description: Lowercase ISO country code, for example `us` (`wireless country US`).
+        id: true
+        example: us

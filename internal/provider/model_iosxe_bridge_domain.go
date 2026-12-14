@@ -116,22 +116,26 @@ func (data BridgeDomain) addToBodyXML(ctx context.Context, config BridgeDomain, 
 		body = helpers.SetFromXPath(body, data.getXPath()+"/member/vni", strconv.FormatInt(data.MemberVni.ValueInt64(), 10))
 	}
 	if len(data.MemberInterfaces) > 0 {
+		MemberInterfacesFragments := make([]string, 0, len(data.MemberInterfaces))
 		for _, item := range data.MemberInterfaces {
 			cBody := netconf.Body{}
 			if !item.Interface.IsNull() && !item.Interface.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "interface", item.Interface.ValueString())
 			}
 			if len(item.ServiceInstances) > 0 {
+				ServiceInstancesFragments := make([]string, 0, len(item.ServiceInstances))
 				for _, citem := range item.ServiceInstances {
 					ccBody := netconf.Body{}
 					if !citem.InstanceId.IsNull() && !citem.InstanceId.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "instance-id", strconv.FormatInt(citem.InstanceId.ValueInt64(), 10))
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "service-instance-list", ccBody.Res())
+					ServiceInstancesFragments = append(ServiceInstancesFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "service-instance-list", ServiceInstancesFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/member/member-interface", cBody.Res())
+			MemberInterfacesFragments = append(MemberInterfacesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/member/member-interface", MemberInterfacesFragments)
 	}
 	return body
 }
@@ -151,57 +155,21 @@ func (data *BridgeDomain) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 	} else {
 		data.MemberVni = types.Int64Null()
 	}
+	MemberInterfacesKeys := [...]string{"interface"}
+	MemberInterfacesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/member/member-interface"), MemberInterfacesKeys[:])
 	for i := range data.MemberInterfaces {
-		keys := [...]string{"interface"}
-		keyValues := [...]string{data.MemberInterfaces[i].Interface.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/member/member-interface").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		MemberInterfacesKeyValues := [...]string{data.MemberInterfaces[i].Interface.ValueString()}
+		r := MemberInterfacesItems[helpers.CompositeKey(MemberInterfacesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "interface"); value.Exists() && !data.MemberInterfaces[i].Interface.IsNull() {
 			data.MemberInterfaces[i].Interface = types.StringValue(value.String())
 		} else {
 			data.MemberInterfaces[i].Interface = types.StringNull()
 		}
+		ServiceInstancesKeys := [...]string{"instance-id"}
+		ServiceInstancesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "service-instance-list"), ServiceInstancesKeys[:])
 		for ci := range data.MemberInterfaces[i].ServiceInstances {
-			keys := [...]string{"instance-id"}
-			keyValues := [...]string{strconv.FormatInt(data.MemberInterfaces[i].ServiceInstances[ci].InstanceId.ValueInt64(), 10)}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "service-instance-list").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			ServiceInstancesKeyValues := [...]string{strconv.FormatInt(data.MemberInterfaces[i].ServiceInstances[ci].InstanceId.ValueInt64(), 10)}
+			cr := ServiceInstancesItems[helpers.CompositeKey(ServiceInstancesKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "instance-id"); value.Exists() && !data.MemberInterfaces[i].ServiceInstances[ci].InstanceId.IsNull() {
 				data.MemberInterfaces[i].ServiceInstances[ci].InstanceId = types.Int64Value(value.Int())
 			} else {
@@ -281,6 +249,7 @@ func (data *BridgeDomainData) fromBodyXML(ctx context.Context, res xmldot.Result
 
 func (data *BridgeDomain) addDeletedItemsXML(ctx context.Context, state BridgeDomain, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsMemberInterfaces []string
 	for i := range state.MemberInterfaces {
 		stateKeys := [...]string{"interface"}
 		stateKeyValues := [...]string{state.MemberInterfaces[i].Interface.ValueString()}
@@ -331,16 +300,17 @@ func (data *BridgeDomain) addDeletedItemsXML(ctx context.Context, state BridgeDo
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/member/member-interface%v/service-instance-list%v", predicates, cpredicates))
+						removePathsMemberInterfaces = append(removePathsMemberInterfaces, fmt.Sprintf(state.getXPath()+"/member/member-interface%v/service-instance-list%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/member/member-interface%v", predicates))
+			removePathsMemberInterfaces = append(removePathsMemberInterfaces, fmt.Sprintf(state.getXPath()+"/member/member-interface%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMemberInterfaces)
 	if !state.MemberVni.IsNull() && data.MemberVni.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/member/vni")
 	}
@@ -355,6 +325,7 @@ func (data *BridgeDomain) addDeletedItemsXML(ctx context.Context, state BridgeDo
 
 func (data *BridgeDomain) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsMemberInterfaces := make([]string, 0, len(data.MemberInterfaces))
 	for i := range data.MemberInterfaces {
 		keys := [...]string{"interface"}
 		keyValues := [...]string{data.MemberInterfaces[i].Interface.ValueString()}
@@ -363,8 +334,9 @@ func (data *BridgeDomain) addDeletePathsXML(ctx context.Context, body string) st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/member/member-interface%v", predicates))
+		removePathsMemberInterfaces = append(removePathsMemberInterfaces, fmt.Sprintf(data.getXPath()+"/member/member-interface%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMemberInterfaces)
 	if !data.MemberVni.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/member/vni")
 	}

@@ -167,12 +167,14 @@ func (data NAT) toBodyXML(ctx context.Context, config NAT) string {
 // resources use this to serialize all of their items into a single NETCONF payload.
 func (data NAT) addToBodyXML(ctx context.Context, config NAT, body netconf.Body) netconf.Body {
 	if len(data.InsideSourceInterfaces) > 0 {
+		InsideSourceInterfacesFragments := make([]string, 0, len(data.InsideSourceInterfaces))
 		for _, item := range data.InsideSourceInterfaces {
 			cBody := netconf.Body{}
 			if !item.Id.IsNull() && !item.Id.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "id", item.Id.ValueString())
 			}
 			if len(item.Interfaces) > 0 {
+				InterfacesFragments := make([]string, 0, len(item.Interfaces))
 				for _, citem := range item.Interfaces {
 					ccBody := netconf.Body{}
 					if !citem.Interface.IsNull() && !citem.Interface.IsUnknown() {
@@ -185,13 +187,16 @@ func (data NAT) addToBodyXML(ctx context.Context, config NAT, body netconf.Body)
 							ccBody = helpers.RemoveFromXPath(ccBody, "overload-new")
 						}
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "interface", ccBody.Res())
+					InterfacesFragments = append(InterfacesFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "interface", InterfacesFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/inside/source/list-interface/list", cBody.Res())
+			InsideSourceInterfacesFragments = append(InsideSourceInterfacesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/inside/source/list-interface/list", InsideSourceInterfacesFragments)
 	}
 	if len(data.InsideSourceStaticEntries) > 0 {
+		InsideSourceStaticEntriesFragments := make([]string, 0, len(data.InsideSourceStaticEntries))
 		for _, item := range data.InsideSourceStaticEntries {
 			cBody := netconf.Body{}
 			if !item.LocalIp.IsNull() && !item.LocalIp.IsUnknown() {
@@ -270,10 +275,12 @@ func (data NAT) addToBodyXML(ctx context.Context, config NAT, body netconf.Body)
 			if !item.EgressInterfaceLoopback.IsNull() && !item.EgressInterfaceLoopback.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "egress-interface-new/Loopback", item.EgressInterfaceLoopback.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/inside/source/static/nat-static-transport-list", cBody.Res())
+			InsideSourceStaticEntriesFragments = append(InsideSourceStaticEntriesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/inside/source/static/nat-static-transport-list", InsideSourceStaticEntriesFragments)
 	}
 	if len(data.OutsideSourceStaticEntries) > 0 {
+		OutsideSourceStaticEntriesFragments := make([]string, 0, len(data.OutsideSourceStaticEntries))
 		for _, item := range data.OutsideSourceStaticEntries {
 			cBody := netconf.Body{}
 			if !item.GlobalIp.IsNull() && !item.GlobalIp.IsUnknown() {
@@ -315,8 +322,9 @@ func (data NAT) addToBodyXML(ctx context.Context, config NAT, body netconf.Body)
 			if !item.OutsideStaticPool.IsNull() && !item.OutsideStaticPool.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "pool", item.OutsideStaticPool.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf", cBody.Res())
+			OutsideSourceStaticEntriesFragments = append(OutsideSourceStaticEntriesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf", OutsideSourceStaticEntriesFragments)
 	}
 	return body
 }
@@ -326,57 +334,21 @@ func (data NAT) addToBodyXML(ctx context.Context, config NAT, body netconf.Body)
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *NAT) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
+	InsideSourceInterfacesKeys := [...]string{"id"}
+	InsideSourceInterfacesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/inside/source/list-interface/list"), InsideSourceInterfacesKeys[:])
 	for i := range data.InsideSourceInterfaces {
-		keys := [...]string{"id"}
-		keyValues := [...]string{data.InsideSourceInterfaces[i].Id.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/inside/source/list-interface/list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		InsideSourceInterfacesKeyValues := [...]string{data.InsideSourceInterfaces[i].Id.ValueString()}
+		r := InsideSourceInterfacesItems[helpers.CompositeKey(InsideSourceInterfacesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "id"); value.Exists() && !data.InsideSourceInterfaces[i].Id.IsNull() {
 			data.InsideSourceInterfaces[i].Id = types.StringValue(value.String())
 		} else {
 			data.InsideSourceInterfaces[i].Id = types.StringNull()
 		}
+		InterfacesKeys := [...]string{"name"}
+		InterfacesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "interface"), InterfacesKeys[:])
 		for ci := range data.InsideSourceInterfaces[i].Interfaces {
-			keys := [...]string{"name"}
-			keyValues := [...]string{data.InsideSourceInterfaces[i].Interfaces[ci].Interface.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "interface").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			InterfacesKeyValues := [...]string{data.InsideSourceInterfaces[i].Interfaces[ci].Interface.ValueString()}
+			cr := InterfacesItems[helpers.CompositeKey(InterfacesKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "name"); value.Exists() && !data.InsideSourceInterfaces[i].Interfaces[ci].Interface.IsNull() {
 				data.InsideSourceInterfaces[i].Interfaces[ci].Interface = types.StringValue(value.String())
 			} else {
@@ -393,29 +365,11 @@ func (data *NAT) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			}
 		}
 	}
+	InsideSourceStaticEntriesKeys := [...]string{"local-ip", "global-ip"}
+	InsideSourceStaticEntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/inside/source/static/nat-static-transport-list"), InsideSourceStaticEntriesKeys[:])
 	for i := range data.InsideSourceStaticEntries {
-		keys := [...]string{"local-ip", "global-ip"}
-		keyValues := [...]string{data.InsideSourceStaticEntries[i].LocalIp.ValueString(), data.InsideSourceStaticEntries[i].GlobalIp.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/inside/source/static/nat-static-transport-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		InsideSourceStaticEntriesKeyValues := [...]string{data.InsideSourceStaticEntries[i].LocalIp.ValueString(), data.InsideSourceStaticEntries[i].GlobalIp.ValueString()}
+		r := InsideSourceStaticEntriesItems[helpers.CompositeKey(InsideSourceStaticEntriesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "local-ip"); value.Exists() && !data.InsideSourceStaticEntries[i].LocalIp.IsNull() {
 			data.InsideSourceStaticEntries[i].LocalIp = types.StringValue(value.String())
 		} else {
@@ -525,29 +479,11 @@ func (data *NAT) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.InsideSourceStaticEntries[i].EgressInterfaceLoopback = types.StringNull()
 		}
 	}
+	OutsideSourceStaticEntriesKeys := [...]string{"global-ip", "local-ip"}
+	OutsideSourceStaticEntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf"), OutsideSourceStaticEntriesKeys[:])
 	for i := range data.OutsideSourceStaticEntries {
-		keys := [...]string{"global-ip", "local-ip"}
-		keyValues := [...]string{data.OutsideSourceStaticEntries[i].GlobalIp.ValueString(), data.OutsideSourceStaticEntries[i].LocalIp.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		OutsideSourceStaticEntriesKeyValues := [...]string{data.OutsideSourceStaticEntries[i].GlobalIp.ValueString(), data.OutsideSourceStaticEntries[i].LocalIp.ValueString()}
+		r := OutsideSourceStaticEntriesItems[helpers.CompositeKey(OutsideSourceStaticEntriesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "global-ip"); value.Exists() && !data.OutsideSourceStaticEntries[i].GlobalIp.IsNull() {
 			data.OutsideSourceStaticEntries[i].GlobalIp = types.StringValue(value.String())
 		} else {
@@ -904,6 +840,7 @@ func (data *NATData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *NAT) addDeletedItemsXML(ctx context.Context, state NAT, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsOutsideSourceStaticEntries []string
 	for i := range state.OutsideSourceStaticEntries {
 		stateKeys := [...]string{"global-ip", "local-ip"}
 		stateKeyValues := [...]string{state.OutsideSourceStaticEntries[i].GlobalIp.ValueString(), state.OutsideSourceStaticEntries[i].LocalIp.ValueString()}
@@ -934,33 +871,35 @@ func (data *NAT) addDeletedItemsXML(ctx context.Context, state NAT, body string)
 			}
 			if found {
 				if !state.OutsideSourceStaticEntries[i].OutsideStaticPool.IsNull() && data.OutsideSourceStaticEntries[j].OutsideStaticPool.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/pool", predicates))
+					removePathsOutsideSourceStaticEntries = append(removePathsOutsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/pool", predicates))
 				}
 				if !state.OutsideSourceStaticEntries[i].MatchInVrf.IsNull() && data.OutsideSourceStaticEntries[j].MatchInVrf.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/match-in-vrf", predicates))
+					removePathsOutsideSourceStaticEntries = append(removePathsOutsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/match-in-vrf", predicates))
 				}
 				if !state.OutsideSourceStaticEntries[i].Redundancy.IsNull() && data.OutsideSourceStaticEntries[j].Redundancy.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/redundancy", predicates))
+					removePathsOutsideSourceStaticEntries = append(removePathsOutsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/redundancy", predicates))
 				}
 				if !state.OutsideSourceStaticEntries[i].NoPayload.IsNull() && data.OutsideSourceStaticEntries[j].NoPayload.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/no-payload", predicates))
+					removePathsOutsideSourceStaticEntries = append(removePathsOutsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/no-payload", predicates))
 				}
 				if !state.OutsideSourceStaticEntries[i].Extendable.IsNull() && data.OutsideSourceStaticEntries[j].Extendable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/extendable", predicates))
+					removePathsOutsideSourceStaticEntries = append(removePathsOutsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/extendable", predicates))
 				}
 				if !state.OutsideSourceStaticEntries[i].Mask.IsNull() && data.OutsideSourceStaticEntries[j].Mask.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/mask", predicates))
+					removePathsOutsideSourceStaticEntries = append(removePathsOutsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/mask", predicates))
 				}
 				if !state.OutsideSourceStaticEntries[i].Network.IsNull() && data.OutsideSourceStaticEntries[j].Network.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/network", predicates))
+					removePathsOutsideSourceStaticEntries = append(removePathsOutsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v/network", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v", predicates))
+			removePathsOutsideSourceStaticEntries = append(removePathsOutsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsOutsideSourceStaticEntries)
+	var removePathsInsideSourceStaticEntries []string
 	for i := range state.InsideSourceStaticEntries {
 		stateKeys := [...]string{"local-ip", "global-ip"}
 		stateKeyValues := [...]string{state.InsideSourceStaticEntries[i].LocalIp.ValueString(), state.InsideSourceStaticEntries[i].GlobalIp.ValueString()}
@@ -991,54 +930,56 @@ func (data *NAT) addDeletedItemsXML(ctx context.Context, state NAT, body string)
 			}
 			if found {
 				if !state.InsideSourceStaticEntries[i].EgressInterfaceLoopback.IsNull() && data.InsideSourceStaticEntries[j].EgressInterfaceLoopback.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/egress-interface-new/Loopback", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/egress-interface-new/Loopback", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].InsideStaticPool.IsNull() && data.InsideSourceStaticEntries[j].InsideStaticPool.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/pool", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/pool", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].InsideStaticOverload.IsNull() && data.InsideSourceStaticEntries[j].InsideStaticOverload.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/overload", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/overload", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].Forced.IsNull() && data.InsideSourceStaticEntries[j].Forced.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/forced", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/forced", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].Stateless.IsNull() && data.InsideSourceStaticEntries[j].Stateless.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/stateless", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/stateless", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].MappingId.IsNull() && data.InsideSourceStaticEntries[j].MappingId.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/mapping-id", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/mapping-id", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].Redundancy.IsNull() && data.InsideSourceStaticEntries[j].Redundancy.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/redundancy", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/redundancy", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].Reversible.IsNull() && data.InsideSourceStaticEntries[j].Reversible.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/reversible", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/reversible", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].RouteMap.IsNull() && data.InsideSourceStaticEntries[j].RouteMap.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/route-map", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/route-map", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].NoPayload.IsNull() && data.InsideSourceStaticEntries[j].NoPayload.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/no-payload", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/no-payload", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].NoAlias.IsNull() && data.InsideSourceStaticEntries[j].NoAlias.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/no-alias", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/no-alias", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].Extendable.IsNull() && data.InsideSourceStaticEntries[j].Extendable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/extendable", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/extendable", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].Mask.IsNull() && data.InsideSourceStaticEntries[j].Mask.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/mask", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/mask", predicates))
 				}
 				if !state.InsideSourceStaticEntries[i].Network.IsNull() && data.InsideSourceStaticEntries[j].Network.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/network-config", predicates))
+					removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v/network-config", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v", predicates))
+			removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(state.getXPath()+"/inside/source/static/nat-static-transport-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsInsideSourceStaticEntries)
+	var removePathsInsideSourceInterfaces []string
 	for i := range state.InsideSourceInterfaces {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.InsideSourceInterfaces[i].Id.ValueString()}
@@ -1086,22 +1027,23 @@ func (data *NAT) addDeletedItemsXML(ctx context.Context, state NAT, body string)
 						}
 						if found {
 							if !state.InsideSourceInterfaces[i].Interfaces[ci].Overload.IsNull() && data.InsideSourceInterfaces[j].Interfaces[cj].Overload.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/list-interface/list%v/interface%v/overload-new", predicates, cpredicates))
+								removePathsInsideSourceInterfaces = append(removePathsInsideSourceInterfaces, fmt.Sprintf(state.getXPath()+"/inside/source/list-interface/list%v/interface%v/overload-new", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/list-interface/list%v/interface%v", predicates, cpredicates))
+						removePathsInsideSourceInterfaces = append(removePathsInsideSourceInterfaces, fmt.Sprintf(state.getXPath()+"/inside/source/list-interface/list%v/interface%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inside/source/list-interface/list%v", predicates))
+			removePathsInsideSourceInterfaces = append(removePathsInsideSourceInterfaces, fmt.Sprintf(state.getXPath()+"/inside/source/list-interface/list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsInsideSourceInterfaces)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -1113,6 +1055,7 @@ func (data *NAT) addDeletedItemsXML(ctx context.Context, state NAT, body string)
 
 func (data *NAT) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsOutsideSourceStaticEntries := make([]string, 0, len(data.OutsideSourceStaticEntries))
 	for i := range data.OutsideSourceStaticEntries {
 		keys := [...]string{"global-ip", "local-ip"}
 		keyValues := [...]string{data.OutsideSourceStaticEntries[i].GlobalIp.ValueString(), data.OutsideSourceStaticEntries[i].LocalIp.ValueString()}
@@ -1121,8 +1064,10 @@ func (data *NAT) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v", predicates))
+		removePathsOutsideSourceStaticEntries = append(removePathsOutsideSourceStaticEntries, fmt.Sprintf(data.getXPath()+"/outside/source/static/nat-static-transport-list-no-vrf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsOutsideSourceStaticEntries)
+	removePathsInsideSourceStaticEntries := make([]string, 0, len(data.InsideSourceStaticEntries))
 	for i := range data.InsideSourceStaticEntries {
 		keys := [...]string{"local-ip", "global-ip"}
 		keyValues := [...]string{data.InsideSourceStaticEntries[i].LocalIp.ValueString(), data.InsideSourceStaticEntries[i].GlobalIp.ValueString()}
@@ -1131,8 +1076,10 @@ func (data *NAT) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/inside/source/static/nat-static-transport-list%v", predicates))
+		removePathsInsideSourceStaticEntries = append(removePathsInsideSourceStaticEntries, fmt.Sprintf(data.getXPath()+"/inside/source/static/nat-static-transport-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsInsideSourceStaticEntries)
+	removePathsInsideSourceInterfaces := make([]string, 0, len(data.InsideSourceInterfaces))
 	for i := range data.InsideSourceInterfaces {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.InsideSourceInterfaces[i].Id.ValueString()}
@@ -1141,8 +1088,9 @@ func (data *NAT) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/inside/source/list-interface/list%v", predicates))
+		removePathsInsideSourceInterfaces = append(removePathsInsideSourceInterfaces, fmt.Sprintf(data.getXPath()+"/inside/source/list-interface/list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsInsideSourceInterfaces)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

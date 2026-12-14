@@ -268,6 +268,7 @@ func (data AAAAccounting) addToBodyXML(ctx context.Context, config AAAAccounting
 		body = helpers.SetFromXPath(body, data.getXPath()+"/update/newinfo/periodic", strconv.FormatInt(data.UpdateNewinfoPeriodic.ValueInt64(), 10))
 	}
 	if len(data.Identities) > 0 {
+		IdentitiesFragments := make([]string, 0, len(data.Identities))
 		for _, item := range data.Identities {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -306,8 +307,9 @@ func (data AAAAccounting) addToBodyXML(ctx context.Context, config AAAAccounting
 			if !item.StartStopGroup4.IsNull() && !item.StartStopGroup4.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "start-stop/group-config/group4/group", item.StartStopGroup4.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/identity/accounting-list", cBody.Res())
+			IdentitiesFragments = append(IdentitiesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/identity/accounting-list", IdentitiesFragments)
 	}
 	if !data.IdentityDefaultStartStopGroup1.IsNull() && !data.IdentityDefaultStartStopGroup1.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/identity/default/start-stop/group-config/group1/group", data.IdentityDefaultStartStopGroup1.ValueString())
@@ -322,6 +324,7 @@ func (data AAAAccounting) addToBodyXML(ctx context.Context, config AAAAccounting
 		body = helpers.SetFromXPath(body, data.getXPath()+"/identity/default/start-stop/group-config/group4/group", data.IdentityDefaultStartStopGroup4.ValueString())
 	}
 	if len(data.Networks) > 0 {
+		NetworksFragments := make([]string, 0, len(data.Networks))
 		for _, item := range data.Networks {
 			cBody := netconf.Body{}
 			if !item.Id.IsNull() && !item.Id.IsUnknown() {
@@ -333,13 +336,15 @@ func (data AAAAccounting) addToBodyXML(ctx context.Context, config AAAAccounting
 			if !item.StartStopGroup2.IsNull() && !item.StartStopGroup2.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "start-stop/group-config/group2/group", item.StartStopGroup2.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/network", cBody.Res())
+			NetworksFragments = append(NetworksFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/network", NetworksFragments)
 	}
 	if !data.SystemGuaranteeFirst.IsNull() && !data.SystemGuaranteeFirst.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/system/guarantee-first", data.SystemGuaranteeFirst.ValueBool())
 	}
 	if len(data.Commands) > 0 {
+		CommandsFragments := make([]string, 0, len(data.Commands))
 		for _, item := range data.Commands {
 			cBody := netconf.Body{}
 			if !item.Level.IsNull() && !item.Level.IsUnknown() {
@@ -384,10 +389,12 @@ func (data AAAAccounting) addToBodyXML(ctx context.Context, config AAAAccounting
 			if !item.Group4Group.IsNull() && !item.Group4Group.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "commands-config/group-config/group4/group", item.Group4Group.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/commands", cBody.Res())
+			CommandsFragments = append(CommandsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/commands", CommandsFragments)
 	}
 	if len(data.Connections) > 0 {
+		ConnectionsFragments := make([]string, 0, len(data.Connections))
 		for _, item := range data.Connections {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -459,10 +466,12 @@ func (data AAAAccounting) addToBodyXML(ctx context.Context, config AAAAccounting
 			if !item.StopOnlyGroup4.IsNull() && !item.StopOnlyGroup4.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "stop-only/group4/group", item.StopOnlyGroup4.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/connection", cBody.Res())
+			ConnectionsFragments = append(ConnectionsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/connection", ConnectionsFragments)
 	}
 	if len(data.Execs) > 0 {
+		ExecsFragments := make([]string, 0, len(data.Execs))
 		for _, item := range data.Execs {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -527,8 +536,9 @@ func (data AAAAccounting) addToBodyXML(ctx context.Context, config AAAAccounting
 			if !item.StopOnlyGroup4.IsNull() && !item.StopOnlyGroup4.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "stop-only/group4/group", item.StopOnlyGroup4.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/exec", cBody.Res())
+			ExecsFragments = append(ExecsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/exec", ExecsFragments)
 	}
 	if !data.Dot1xDefaultStartStopGroup1.IsNull() && !data.Dot1xDefaultStartStopGroup1.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/dot1x/default/start-stop/group-config/group1/group", data.Dot1xDefaultStartStopGroup1.ValueString())
@@ -564,6 +574,7 @@ func (data AAAAccounting) addToBodyXML(ctx context.Context, config AAAAccounting
 		}
 	}
 	if len(data.Dot1x) > 0 {
+		Dot1xFragments := make([]string, 0, len(data.Dot1x))
 		for _, item := range data.Dot1x {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -602,8 +613,9 @@ func (data AAAAccounting) addToBodyXML(ctx context.Context, config AAAAccounting
 					cBody = helpers.RemoveFromXPath(cBody, "start-stop/group-config/logger")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/dot1x/accounting-list", cBody.Res())
+			Dot1xFragments = append(Dot1xFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/dot1x/accounting-list", Dot1xFragments)
 	}
 	return body
 }
@@ -618,29 +630,11 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.UpdateNewinfoPeriodic = types.Int64Null()
 	}
+	IdentitiesKeys := [...]string{"name"}
+	IdentitiesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/identity/accounting-list"), IdentitiesKeys[:])
 	for i := range data.Identities {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.Identities[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/identity/accounting-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		IdentitiesKeyValues := [...]string{data.Identities[i].Name.ValueString()}
+		r := IdentitiesItems[helpers.CompositeKey(IdentitiesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Identities[i].Name.IsNull() {
 			data.Identities[i].Name = types.StringValue(value.String())
 		} else {
@@ -714,29 +708,11 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.IdentityDefaultStartStopGroup4 = types.StringNull()
 	}
+	NetworksKeys := [...]string{"id"}
+	NetworksItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/network"), NetworksKeys[:])
 	for i := range data.Networks {
-		keys := [...]string{"id"}
-		keyValues := [...]string{data.Networks[i].Id.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/network").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		NetworksKeyValues := [...]string{data.Networks[i].Id.ValueString()}
+		r := NetworksItems[helpers.CompositeKey(NetworksKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "id"); value.Exists() && !data.Networks[i].Id.IsNull() {
 			data.Networks[i].Id = types.StringValue(value.String())
 		} else {
@@ -760,29 +736,11 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.SystemGuaranteeFirst = types.BoolNull()
 	}
+	CommandsKeys := [...]string{"level", "list-name"}
+	CommandsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/commands"), CommandsKeys[:])
 	for i := range data.Commands {
-		keys := [...]string{"level", "list-name"}
-		keyValues := [...]string{strconv.FormatInt(data.Commands[i].Level.ValueInt64(), 10), data.Commands[i].ListName.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/commands").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		CommandsKeyValues := [...]string{strconv.FormatInt(data.Commands[i].Level.ValueInt64(), 10), data.Commands[i].ListName.ValueString()}
+		r := CommandsItems[helpers.CompositeKey(CommandsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "level"); value.Exists() && !data.Commands[i].Level.IsNull() {
 			data.Commands[i].Level = types.Int64Value(value.Int())
 		} else {
@@ -846,29 +804,11 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 			data.Commands[i].Group4Group = types.StringNull()
 		}
 	}
+	ConnectionsKeys := [...]string{"name"}
+	ConnectionsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/connection"), ConnectionsKeys[:])
 	for i := range data.Connections {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.Connections[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/connection").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		ConnectionsKeyValues := [...]string{data.Connections[i].Name.ValueString()}
+		r := ConnectionsItems[helpers.CompositeKey(ConnectionsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Connections[i].Name.IsNull() {
 			data.Connections[i].Name = types.StringValue(value.String())
 		} else {
@@ -969,29 +909,11 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 			data.Connections[i].StopOnlyGroup4 = types.StringNull()
 		}
 	}
+	ExecsKeys := [...]string{"name"}
+	ExecsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/exec"), ExecsKeys[:])
 	for i := range data.Execs {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.Execs[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/exec").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		ExecsKeyValues := [...]string{data.Execs[i].Name.ValueString()}
+		r := ExecsItems[helpers.CompositeKey(ExecsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Execs[i].Name.IsNull() {
 			data.Execs[i].Name = types.StringValue(value.String())
 		} else {
@@ -1130,29 +1052,11 @@ func (data *AAAAccounting) updateFromBodyXML(ctx context.Context, res xmldot.Res
 	} else {
 		data.Dot1xDefaultStartStopGroupLogger = types.BoolNull()
 	}
+	Dot1xKeys := [...]string{"name"}
+	Dot1xItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/dot1x/accounting-list"), Dot1xKeys[:])
 	for i := range data.Dot1x {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.Dot1x[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/dot1x/accounting-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		Dot1xKeyValues := [...]string{data.Dot1x[i].Name.ValueString()}
+		r := Dot1xItems[helpers.CompositeKey(Dot1xKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Dot1x[i].Name.IsNull() {
 			data.Dot1x[i].Name = types.StringValue(value.String())
 		} else {
@@ -1846,6 +1750,7 @@ func (data *AAAAccountingData) fromBodyXML(ctx context.Context, res xmldot.Resul
 
 func (data *AAAAccounting) addDeletedItemsXML(ctx context.Context, state AAAAccounting, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsDot1x []string
 	for i := range state.Dot1x {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Dot1x[i].Name.ValueString()}
@@ -1870,33 +1775,34 @@ func (data *AAAAccounting) addDeletedItemsXML(ctx context.Context, state AAAAcco
 			}
 			if found {
 				if !state.Dot1x[i].StartStopGroupLogger.IsNull() && data.Dot1x[j].StartStopGroupLogger.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/logger", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/logger", predicates))
 				}
 				if !state.Dot1x[i].StartStopGroupBroadcast.IsNull() && data.Dot1x[j].StartStopGroupBroadcast.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/broadcast", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/broadcast", predicates))
 				}
 				if !state.Dot1x[i].StartStopBroadcast.IsNull() && data.Dot1x[j].StartStopBroadcast.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/broadcast", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/broadcast", predicates))
 				}
 				if !state.Dot1x[i].StartStopGroup4.IsNull() && data.Dot1x[j].StartStopGroup4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/group4/group", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/group4/group", predicates))
 				}
 				if !state.Dot1x[i].StartStopGroup3.IsNull() && data.Dot1x[j].StartStopGroup3.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/group3/group", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/group3/group", predicates))
 				}
 				if !state.Dot1x[i].StartStopGroup2.IsNull() && data.Dot1x[j].StartStopGroup2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/group2/group", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/group2/group", predicates))
 				}
 				if !state.Dot1x[i].StartStopGroup1.IsNull() && data.Dot1x[j].StartStopGroup1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/group1/group", predicates))
+					removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v/start-stop/group-config/group1/group", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v", predicates))
+			removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(state.getXPath()+"/dot1x/accounting-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDot1x)
 	if !state.Dot1xDefaultStartStopGroupLogger.IsNull() && data.Dot1xDefaultStartStopGroupLogger.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/dot1x/default/start-stop/group-config/logger")
 	}
@@ -1918,6 +1824,7 @@ func (data *AAAAccounting) addDeletedItemsXML(ctx context.Context, state AAAAcco
 	if !state.Dot1xDefaultStartStopGroup1.IsNull() && data.Dot1xDefaultStartStopGroup1.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/dot1x/default/start-stop/group-config/group1/group")
 	}
+	var removePathsExecs []string
 	for i := range state.Execs {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Execs[i].Name.ValueString()}
@@ -1942,51 +1849,53 @@ func (data *AAAAccounting) addDeletedItemsXML(ctx context.Context, state AAAAcco
 			}
 			if found {
 				if !state.Execs[i].StopOnlyGroup4.IsNull() && data.Execs[j].StopOnlyGroup4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/group4/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/group4/group", predicates))
 				}
 				if !state.Execs[i].StopOnlyGroup3.IsNull() && data.Execs[j].StopOnlyGroup3.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/group3/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/group3/group", predicates))
 				}
 				if !state.Execs[i].StopOnlyGroup2.IsNull() && data.Execs[j].StopOnlyGroup2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/group2/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/group2/group", predicates))
 				}
 				if !state.Execs[i].StopOnlyGroup1.IsNull() && data.Execs[j].StopOnlyGroup1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/group1/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/group1/group", predicates))
 				}
 				if !state.Execs[i].StopOnlyLogger.IsNull() && data.Execs[j].StopOnlyLogger.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/logger", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/logger", predicates))
 				}
 				if !state.Execs[i].StopOnlyBroadcast.IsNull() && data.Execs[j].StopOnlyBroadcast.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/broadcast", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/stop-only/broadcast", predicates))
 				}
 				if !state.Execs[i].StartStopGroup4.IsNull() && data.Execs[j].StartStopGroup4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/group4/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/group4/group", predicates))
 				}
 				if !state.Execs[i].StartStopGroup3.IsNull() && data.Execs[j].StartStopGroup3.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/group3/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/group3/group", predicates))
 				}
 				if !state.Execs[i].StartStopGroup2.IsNull() && data.Execs[j].StartStopGroup2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/group2/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/group2/group", predicates))
 				}
 				if !state.Execs[i].StartStopGroup1.IsNull() && data.Execs[j].StartStopGroup1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/group1/group", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/group1/group", predicates))
 				}
 				if !state.Execs[i].StartStopLogger.IsNull() && data.Execs[j].StartStopLogger.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/logger", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/logger", predicates))
 				}
 				if !state.Execs[i].StartStopBroadcast.IsNull() && data.Execs[j].StartStopBroadcast.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/broadcast", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/start-stop/broadcast", predicates))
 				}
 				if !state.Execs[i].None.IsNull() && data.Execs[j].None.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v/none", predicates))
+					removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v/none", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/exec%v", predicates))
+			removePathsExecs = append(removePathsExecs, fmt.Sprintf(state.getXPath()+"/exec%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsExecs)
+	var removePathsConnections []string
 	for i := range state.Connections {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Connections[i].Name.ValueString()}
@@ -2011,54 +1920,56 @@ func (data *AAAAccounting) addDeletedItemsXML(ctx context.Context, state AAAAcco
 			}
 			if found {
 				if !state.Connections[i].StopOnlyGroup4.IsNull() && data.Connections[j].StopOnlyGroup4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/group4/group", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/group4/group", predicates))
 				}
 				if !state.Connections[i].StopOnlyGroup3.IsNull() && data.Connections[j].StopOnlyGroup3.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/group3/group", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/group3/group", predicates))
 				}
 				if !state.Connections[i].StopOnlyGroup2.IsNull() && data.Connections[j].StopOnlyGroup2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/group2/group", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/group2/group", predicates))
 				}
 				if !state.Connections[i].StopOnlyGroup1.IsNull() && data.Connections[j].StopOnlyGroup1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/group1/group", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/group1/group", predicates))
 				}
 				if !state.Connections[i].StopOnlyLogger.IsNull() && data.Connections[j].StopOnlyLogger.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/logger", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/logger", predicates))
 				}
 				if !state.Connections[i].StopOnlyBroadcast.IsNull() && data.Connections[j].StopOnlyBroadcast.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/broadcast", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/stop-only/broadcast", predicates))
 				}
 				if !state.Connections[i].StartStopGroup4.IsNull() && data.Connections[j].StartStopGroup4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/group4/group", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/group4/group", predicates))
 				}
 				if !state.Connections[i].StartStopGroup3.IsNull() && data.Connections[j].StartStopGroup3.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/group3/group", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/group3/group", predicates))
 				}
 				if !state.Connections[i].StartStopGroup2.IsNull() && data.Connections[j].StartStopGroup2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/group2/group", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/group2/group", predicates))
 				}
 				if !state.Connections[i].StartStopGroup1.IsNull() && data.Connections[j].StartStopGroup1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/group1/group", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/group1/group", predicates))
 				}
 				if !state.Connections[i].StartStopLogger.IsNull() && data.Connections[j].StartStopLogger.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/logger", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/logger", predicates))
 				}
 				if !state.Connections[i].StartStopBroadcast.IsNull() && data.Connections[j].StartStopBroadcast.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/broadcast", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/start-stop/broadcast", predicates))
 				}
 				if !state.Connections[i].None.IsNull() && data.Connections[j].None.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/none", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/none", predicates))
 				}
 				if !state.Connections[i].Default.IsNull() && data.Connections[j].Default.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v/default", predicates))
+					removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v/default", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/connection%v", predicates))
+			removePathsConnections = append(removePathsConnections, fmt.Sprintf(state.getXPath()+"/connection%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsConnections)
+	var removePathsCommands []string
 	for i := range state.Commands {
 		stateKeys := [...]string{"level", "list-name"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Commands[i].Level.ValueInt64(), 10), state.Commands[i].ListName.ValueString()}
@@ -2089,39 +2000,41 @@ func (data *AAAAccounting) addDeletedItemsXML(ctx context.Context, state AAAAcco
 			}
 			if found {
 				if !state.Commands[i].Group4Group.IsNull() && data.Commands[j].Group4Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/group4/group", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/group4/group", predicates))
 				}
 				if !state.Commands[i].Group3Group.IsNull() && data.Commands[j].Group3Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/group3/group", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/group3/group", predicates))
 				}
 				if !state.Commands[i].Group2Group.IsNull() && data.Commands[j].Group2Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/group2/group", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/group2/group", predicates))
 				}
 				if !state.Commands[i].Group1Group.IsNull() && data.Commands[j].Group1Group.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/group1/group", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/group1/group", predicates))
 				}
 				if !state.Commands[i].GroupLogger.IsNull() && data.Commands[j].GroupLogger.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/logger", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/logger", predicates))
 				}
 				if !state.Commands[i].GroupBroadcast.IsNull() && data.Commands[j].GroupBroadcast.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/broadcast", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/group-config/broadcast", predicates))
 				}
 				if !state.Commands[i].Broadcast.IsNull() && data.Commands[j].Broadcast.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/broadcast", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/broadcast", predicates))
 				}
 				if !state.Commands[i].ActionType.IsNull() && data.Commands[j].ActionType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/action-type", predicates))
+					removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v/commands-config/action-type", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/commands%v", predicates))
+			removePathsCommands = append(removePathsCommands, fmt.Sprintf(state.getXPath()+"/commands%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCommands)
 	if !state.SystemGuaranteeFirst.IsNull() && data.SystemGuaranteeFirst.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/system/guarantee-first")
 	}
+	var removePathsNetworks []string
 	for i := range state.Networks {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.Networks[i].Id.ValueString()}
@@ -2146,18 +2059,19 @@ func (data *AAAAccounting) addDeletedItemsXML(ctx context.Context, state AAAAcco
 			}
 			if found {
 				if !state.Networks[i].StartStopGroup2.IsNull() && data.Networks[j].StartStopGroup2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/start-stop/group-config/group2/group", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/start-stop/group-config/group2/group", predicates))
 				}
 				if !state.Networks[i].StartStopGroup1.IsNull() && data.Networks[j].StartStopGroup1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v/start-stop/group-config/group1/group", predicates))
+					removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v/start-stop/group-config/group1/group", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/network%v", predicates))
+			removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(state.getXPath()+"/network%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNetworks)
 	if !state.IdentityDefaultStartStopGroup4.IsNull() && data.IdentityDefaultStartStopGroup4.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/identity/default/start-stop/group-config/group4/group")
 	}
@@ -2170,6 +2084,7 @@ func (data *AAAAccounting) addDeletedItemsXML(ctx context.Context, state AAAAcco
 	if !state.IdentityDefaultStartStopGroup1.IsNull() && data.IdentityDefaultStartStopGroup1.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/identity/default/start-stop/group-config/group1/group")
 	}
+	var removePathsIdentities []string
 	for i := range state.Identities {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Identities[i].Name.ValueString()}
@@ -2194,33 +2109,34 @@ func (data *AAAAccounting) addDeletedItemsXML(ctx context.Context, state AAAAcco
 			}
 			if found {
 				if !state.Identities[i].StartStopGroup4.IsNull() && data.Identities[j].StartStopGroup4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/group4/group", predicates))
+					removePathsIdentities = append(removePathsIdentities, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/group4/group", predicates))
 				}
 				if !state.Identities[i].StartStopGroup3.IsNull() && data.Identities[j].StartStopGroup3.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/group3/group", predicates))
+					removePathsIdentities = append(removePathsIdentities, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/group3/group", predicates))
 				}
 				if !state.Identities[i].StartStopGroup2.IsNull() && data.Identities[j].StartStopGroup2.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/group2/group", predicates))
+					removePathsIdentities = append(removePathsIdentities, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/group2/group", predicates))
 				}
 				if !state.Identities[i].StartStopGroup1.IsNull() && data.Identities[j].StartStopGroup1.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/group1/group", predicates))
+					removePathsIdentities = append(removePathsIdentities, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/group1/group", predicates))
 				}
 				if !state.Identities[i].StartStopGroupLogger.IsNull() && data.Identities[j].StartStopGroupLogger.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/logger", predicates))
+					removePathsIdentities = append(removePathsIdentities, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/logger", predicates))
 				}
 				if !state.Identities[i].StartStopGroupBroadcast.IsNull() && data.Identities[j].StartStopGroupBroadcast.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/broadcast", predicates))
+					removePathsIdentities = append(removePathsIdentities, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/group-config/broadcast", predicates))
 				}
 				if !state.Identities[i].StartStopBroadcast.IsNull() && data.Identities[j].StartStopBroadcast.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/broadcast", predicates))
+					removePathsIdentities = append(removePathsIdentities, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v/start-stop/broadcast", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v", predicates))
+			removePathsIdentities = append(removePathsIdentities, fmt.Sprintf(state.getXPath()+"/identity/accounting-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIdentities)
 	if !state.UpdateNewinfoPeriodic.IsNull() && data.UpdateNewinfoPeriodic.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/update/newinfo/periodic")
 	}
@@ -2235,6 +2151,7 @@ func (data *AAAAccounting) addDeletedItemsXML(ctx context.Context, state AAAAcco
 
 func (data *AAAAccounting) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsDot1x := make([]string, 0, len(data.Dot1x))
 	for i := range data.Dot1x {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Dot1x[i].Name.ValueString()}
@@ -2243,8 +2160,9 @@ func (data *AAAAccounting) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/dot1x/accounting-list%v", predicates))
+		removePathsDot1x = append(removePathsDot1x, fmt.Sprintf(data.getXPath()+"/dot1x/accounting-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDot1x)
 	if !data.Dot1xDefaultStartStopGroupLogger.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dot1x/default/start-stop/group-config/logger")
 	}
@@ -2266,6 +2184,7 @@ func (data *AAAAccounting) addDeletePathsXML(ctx context.Context, body string) s
 	if !data.Dot1xDefaultStartStopGroup1.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dot1x/default/start-stop/group-config/group1/group")
 	}
+	removePathsExecs := make([]string, 0, len(data.Execs))
 	for i := range data.Execs {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Execs[i].Name.ValueString()}
@@ -2274,8 +2193,10 @@ func (data *AAAAccounting) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/exec%v", predicates))
+		removePathsExecs = append(removePathsExecs, fmt.Sprintf(data.getXPath()+"/exec%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsExecs)
+	removePathsConnections := make([]string, 0, len(data.Connections))
 	for i := range data.Connections {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Connections[i].Name.ValueString()}
@@ -2284,8 +2205,10 @@ func (data *AAAAccounting) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/connection%v", predicates))
+		removePathsConnections = append(removePathsConnections, fmt.Sprintf(data.getXPath()+"/connection%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsConnections)
+	removePathsCommands := make([]string, 0, len(data.Commands))
 	for i := range data.Commands {
 		keys := [...]string{"level", "list-name"}
 		keyValues := [...]string{strconv.FormatInt(data.Commands[i].Level.ValueInt64(), 10), data.Commands[i].ListName.ValueString()}
@@ -2294,11 +2217,13 @@ func (data *AAAAccounting) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/commands%v", predicates))
+		removePathsCommands = append(removePathsCommands, fmt.Sprintf(data.getXPath()+"/commands%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCommands)
 	if !data.SystemGuaranteeFirst.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/system/guarantee-first")
 	}
+	removePathsNetworks := make([]string, 0, len(data.Networks))
 	for i := range data.Networks {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.Networks[i].Id.ValueString()}
@@ -2307,8 +2232,9 @@ func (data *AAAAccounting) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/network%v", predicates))
+		removePathsNetworks = append(removePathsNetworks, fmt.Sprintf(data.getXPath()+"/network%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNetworks)
 	if !data.IdentityDefaultStartStopGroup4.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/identity/default/start-stop/group-config/group4/group")
 	}
@@ -2321,6 +2247,7 @@ func (data *AAAAccounting) addDeletePathsXML(ctx context.Context, body string) s
 	if !data.IdentityDefaultStartStopGroup1.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/identity/default/start-stop/group-config/group1/group")
 	}
+	removePathsIdentities := make([]string, 0, len(data.Identities))
 	for i := range data.Identities {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Identities[i].Name.ValueString()}
@@ -2329,8 +2256,9 @@ func (data *AAAAccounting) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/identity/accounting-list%v", predicates))
+		removePathsIdentities = append(removePathsIdentities, fmt.Sprintf(data.getXPath()+"/identity/accounting-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIdentities)
 	if !data.UpdateNewinfoPeriodic.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/update/newinfo/periodic")
 	}

@@ -103,6 +103,7 @@ func (data LargeCommunityListExpanded) addToBodyXML(ctx context.Context, config 
 		body = helpers.SetFromXPath(body, data.getXPath()+"/name", data.Name.ValueString())
 	}
 	if len(data.Entries) > 0 {
+		EntriesFragments := make([]string, 0, len(data.Entries))
 		for _, item := range data.Entries {
 			cBody := netconf.Body{}
 			if !item.Action.IsNull() && !item.Action.IsUnknown() {
@@ -111,8 +112,9 @@ func (data LargeCommunityListExpanded) addToBodyXML(ctx context.Context, config 
 			if !item.Regex.IsNull() && !item.Regex.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "string", item.Regex.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/extended-grouping/extended_grouping", cBody.Res())
+			EntriesFragments = append(EntriesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/extended-grouping/extended_grouping", EntriesFragments)
 	}
 	return body
 }
@@ -127,29 +129,13 @@ func (data *LargeCommunityListExpanded) updateFromBodyXML(ctx context.Context, r
 	} else {
 		data.Name = types.StringNull()
 	}
+	EntriesKeys := [...]string{"action", "string"}
+	EntriesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/extended-grouping/extended_grouping"), EntriesKeys[:])
+	// The list is ordered-by user: follow the device order, so that a change of order shows in the plan
+	helpers.SortByDeviceOrder(data.Entries, LargeCommunityListExpandedEntries.orderKey, helpers.ListKeyOrderXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/extended-grouping/extended_grouping"), EntriesKeys[:], nil))
 	for i := range data.Entries {
-		keys := [...]string{"action", "string"}
-		keyValues := [...]string{data.Entries[i].Action.ValueString(), data.Entries[i].Regex.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/extended-grouping/extended_grouping").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		EntriesKeyValues := [...]string{data.Entries[i].Action.ValueString(), data.Entries[i].Regex.ValueString()}
+		r := EntriesItems[helpers.CompositeKey(EntriesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "action"); value.Exists() && !data.Entries[i].Action.IsNull() {
 			data.Entries[i].Action = types.StringValue(value.String())
 		} else {
@@ -211,6 +197,7 @@ func (data *LargeCommunityListExpandedData) fromBodyXML(ctx context.Context, res
 
 func (data *LargeCommunityListExpanded) addDeletedItemsXML(ctx context.Context, state LargeCommunityListExpanded, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsEntries []string
 	for i := range state.Entries {
 		stateKeys := [...]string{"action", "string"}
 		stateKeyValues := [...]string{state.Entries[i].Action.ValueString(), state.Entries[i].Regex.ValueString()}
@@ -244,9 +231,10 @@ func (data *LargeCommunityListExpanded) addDeletedItemsXML(ctx context.Context, 
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
+			removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -258,6 +246,7 @@ func (data *LargeCommunityListExpanded) addDeletedItemsXML(ctx context.Context, 
 
 func (data *LargeCommunityListExpanded) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsEntries := make([]string, 0, len(data.Entries))
 	for i := range data.Entries {
 		keys := [...]string{"action", "string"}
 		keyValues := [...]string{data.Entries[i].Action.ValueString(), data.Entries[i].Regex.ValueString()}
@@ -266,11 +255,71 @@ func (data *LargeCommunityListExpanded) addDeletePathsXML(ctx context.Context, b
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
+		removePathsEntries = append(removePathsEntries, fmt.Sprintf(data.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEntries)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
+}
+
+// orderKey returns the key of an entry of entries, a list that is ordered-by user on the device.
+func (item LargeCommunityListExpandedEntries) orderKey() string {
+	values := [...]string{item.Action.ValueString(), item.Regex.ValueString()}
+	return helpers.CompositeKey(values[:]...)
+}
+
+// reorderEditsXML returns the edits that have to be sent, one by one and in order, before the
+// normal update so that the device order of the ordered-by user lists follows the plan, or
+// nothing if no entry has to move. IOS-XE only moves an entry when it is deleted and then
+// re-added in a separate edit: these edits delete the entries the normal update then re-adds
+// in plan order, preceded, if the new first entry of a list has to be on the device first so
+// that the list is never left empty, by an edit that adds it.
+func (data *LargeCommunityListExpanded) reorderEditsXML(ctx context.Context, state LargeCommunityListExpanded, config LargeCommunityListExpanded) []string {
+	first := *data
+	first.Entries = nil
+	addFirst := false
+	b := netconf.Body{}
+	reorder := false
+	{
+		planKeys := make([]string, 0, len(data.Entries))
+		for _, item := range data.Entries {
+			planKeys = append(planKeys, item.orderKey())
+		}
+		stateKeys := make([]string, 0, len(state.Entries))
+		stateItems := make(map[string]LargeCommunityListExpandedEntries, len(state.Entries))
+		for _, item := range state.Entries {
+			stateKeys = append(stateKeys, item.orderKey())
+			stateItems[item.orderKey()] = item
+		}
+		reAdd, add := helpers.OrderedReAddKeys(planKeys, stateKeys)
+		if add {
+			first.Entries = data.Entries[:1]
+			addFirst = true
+		}
+		for _, k := range reAdd {
+			item := stateItems[k]
+			keys := [...]string{"action", "string"}
+			keyValues := [...]string{item.Action.ValueString(), item.Regex.ValueString()}
+			predicates := ""
+			for i := range keys {
+				predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
+			}
+			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/extended-grouping/extended_grouping%v", predicates))
+			reorder = true
+		}
+	}
+	var edits []string
+	if addFirst {
+		// This edit also sends the planned values of the other attributes, which the normal
+		// update sends again. If a later edit fails, the device is partly updated, but the
+		// state is not saved, so the next refresh reads what the device has.
+		edits = append(edits, first.toBodyXML(ctx, config))
+	}
+	if reorder {
+		edits = append(edits, b.Res())
+	}
+	return edits
 }
 
 // End of section. //template:end addDeletePathsXML

@@ -154,6 +154,7 @@ func (data MSDP) addToBodyXML(ctx context.Context, config MSDP, body netconf.Bod
 		body = helpers.SetFromXPath(body, data.getXPath()+"/originator-id", data.OriginatorId.ValueString())
 	}
 	if len(data.Peers) > 0 {
+		PeersFragments := make([]string, 0, len(data.Peers))
 		for _, item := range data.Peers {
 			cBody := netconf.Body{}
 			if !item.Addr.IsNull() && !item.Addr.IsUnknown() {
@@ -165,10 +166,12 @@ func (data MSDP) addToBodyXML(ctx context.Context, config MSDP, body netconf.Bod
 			if !item.ConnectSourceLoopback.IsNull() && !item.ConnectSourceLoopback.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "connect-source/Loopback", strconv.FormatInt(item.ConnectSourceLoopback.ValueInt64(), 10))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/peer", cBody.Res())
+			PeersFragments = append(PeersFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/peer", PeersFragments)
 	}
 	if len(data.Passwords) > 0 {
+		PasswordsFragments := make([]string, 0, len(data.Passwords))
 		for _, item := range data.Passwords {
 			var configItem MSDPPasswords
 			for _, ci := range config.Passwords {
@@ -192,10 +195,12 @@ func (data MSDP) addToBodyXML(ctx context.Context, config MSDP, body netconf.Bod
 					cBody = helpers.SetFromXPath(cBody, "password", item.Password.ValueString())
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/password/peer-list", cBody.Res())
+			PasswordsFragments = append(PasswordsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/password/peer-list", PasswordsFragments)
 	}
 	if len(data.Vrfs) > 0 {
+		VrfsFragments := make([]string, 0, len(data.Vrfs))
 		for _, item := range data.Vrfs {
 			var configItem MSDPVrfs
 			for _, ci := range config.Vrfs {
@@ -213,6 +218,7 @@ func (data MSDP) addToBodyXML(ctx context.Context, config MSDP, body netconf.Bod
 				cBody = helpers.SetFromXPath(cBody, "originator-id", item.OriginatorId.ValueString())
 			}
 			if len(item.Peers) > 0 {
+				PeersFragments := make([]string, 0, len(item.Peers))
 				for _, citem := range item.Peers {
 					ccBody := netconf.Body{}
 					if !citem.Addr.IsNull() && !citem.Addr.IsUnknown() {
@@ -224,10 +230,12 @@ func (data MSDP) addToBodyXML(ctx context.Context, config MSDP, body netconf.Bod
 					if !citem.ConnectSourceLoopback.IsNull() && !citem.ConnectSourceLoopback.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "connect-source/Loopback", strconv.FormatInt(citem.ConnectSourceLoopback.ValueInt64(), 10))
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "peer", ccBody.Res())
+					PeersFragments = append(PeersFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "peer", PeersFragments)
 			}
 			if len(item.Passwords) > 0 {
+				PasswordsFragments := make([]string, 0, len(item.Passwords))
 				for _, citem := range item.Passwords {
 					var cConfigItem MSDPVrfsPasswords
 					for _, cci := range configItem.Passwords {
@@ -251,11 +259,13 @@ func (data MSDP) addToBodyXML(ctx context.Context, config MSDP, body netconf.Bod
 							ccBody = helpers.SetFromXPath(ccBody, "password", citem.Password.ValueString())
 						}
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "password/peer-list", ccBody.Res())
+					PasswordsFragments = append(PasswordsFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "password/peer-list", PasswordsFragments)
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/vrf", cBody.Res())
+			VrfsFragments = append(VrfsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/vrf", VrfsFragments)
 	}
 	return body
 }
@@ -270,29 +280,11 @@ func (data *MSDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.OriginatorId = types.StringNull()
 	}
+	PeersKeys := [...]string{"addr"}
+	PeersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/peer"), PeersKeys[:])
 	for i := range data.Peers {
-		keys := [...]string{"addr"}
-		keyValues := [...]string{data.Peers[i].Addr.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/peer").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		PeersKeyValues := [...]string{data.Peers[i].Addr.ValueString()}
+		r := PeersItems[helpers.CompositeKey(PeersKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "addr"); value.Exists() && !data.Peers[i].Addr.IsNull() {
 			data.Peers[i].Addr = types.StringValue(value.String())
 		} else {
@@ -309,58 +301,22 @@ func (data *MSDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 			data.Peers[i].ConnectSourceLoopback = types.Int64Null()
 		}
 	}
+	PasswordsKeys := [...]string{"addr"}
+	PasswordsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/password/peer-list"), PasswordsKeys[:])
 	for i := range data.Passwords {
-		keys := [...]string{"addr"}
-		keyValues := [...]string{data.Passwords[i].Addr.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/password/peer-list").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		PasswordsKeyValues := [...]string{data.Passwords[i].Addr.ValueString()}
+		r := PasswordsItems[helpers.CompositeKey(PasswordsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "addr"); value.Exists() && !data.Passwords[i].Addr.IsNull() {
 			data.Passwords[i].Addr = types.StringValue(value.String())
 		} else {
 			data.Passwords[i].Addr = types.StringNull()
 		}
 	}
+	VrfsKeys := [...]string{"name"}
+	VrfsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/vrf"), VrfsKeys[:])
 	for i := range data.Vrfs {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.Vrfs[i].Vrf.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/vrf").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		VrfsKeyValues := [...]string{data.Vrfs[i].Vrf.ValueString()}
+		r := VrfsItems[helpers.CompositeKey(VrfsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Vrfs[i].Vrf.IsNull() {
 			data.Vrfs[i].Vrf = types.StringValue(value.String())
 		} else {
@@ -371,29 +327,11 @@ func (data *MSDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 		} else {
 			data.Vrfs[i].OriginatorId = types.StringNull()
 		}
+		PeersKeys := [...]string{"addr"}
+		PeersItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "peer"), PeersKeys[:])
 		for ci := range data.Vrfs[i].Peers {
-			keys := [...]string{"addr"}
-			keyValues := [...]string{data.Vrfs[i].Peers[ci].Addr.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "peer").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			PeersKeyValues := [...]string{data.Vrfs[i].Peers[ci].Addr.ValueString()}
+			cr := PeersItems[helpers.CompositeKey(PeersKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "addr"); value.Exists() && !data.Vrfs[i].Peers[ci].Addr.IsNull() {
 				data.Vrfs[i].Peers[ci].Addr = types.StringValue(value.String())
 			} else {
@@ -410,29 +348,11 @@ func (data *MSDP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 				data.Vrfs[i].Peers[ci].ConnectSourceLoopback = types.Int64Null()
 			}
 		}
+		PasswordsKeys := [...]string{"addr"}
+		PasswordsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "password/peer-list"), PasswordsKeys[:])
 		for ci := range data.Vrfs[i].Passwords {
-			keys := [...]string{"addr"}
-			keyValues := [...]string{data.Vrfs[i].Passwords[ci].Addr.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "password/peer-list").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			PasswordsKeyValues := [...]string{data.Vrfs[i].Passwords[ci].Addr.ValueString()}
+			cr := PasswordsItems[helpers.CompositeKey(PasswordsKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "addr"); value.Exists() && !data.Vrfs[i].Passwords[ci].Addr.IsNull() {
 				data.Vrfs[i].Passwords[ci].Addr = types.StringValue(value.String())
 			} else {
@@ -632,6 +552,7 @@ func (data *MSDPData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *MSDP) addDeletedItemsXML(ctx context.Context, state MSDP, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsVrfs []string
 	for i := range state.Vrfs {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Vrfs[i].Vrf.ValueString()}
@@ -679,16 +600,16 @@ func (data *MSDP) addDeletedItemsXML(ctx context.Context, state MSDP, body strin
 						}
 						if found {
 							if !state.Vrfs[i].Passwords[ci].Password.IsNull() && data.Vrfs[j].Passwords[cj].Password.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/password/peer-list%v/password", predicates, cpredicates))
+								removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/password/peer-list%v/password", predicates, cpredicates))
 							}
 							if !state.Vrfs[i].Passwords[ci].Encryption.IsNull() && data.Vrfs[j].Passwords[cj].Encryption.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/password/peer-list%v/encryption", predicates, cpredicates))
+								removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/password/peer-list%v/encryption", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/password/peer-list%v", predicates, cpredicates))
+						removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/password/peer-list%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Vrfs[i].Peers {
@@ -715,28 +636,30 @@ func (data *MSDP) addDeletedItemsXML(ctx context.Context, state MSDP, body strin
 						}
 						if found {
 							if !state.Vrfs[i].Peers[ci].ConnectSourceLoopback.IsNull() && data.Vrfs[j].Peers[cj].ConnectSourceLoopback.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/peer%v/connect-source/Loopback", predicates, cpredicates))
+								removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/peer%v/connect-source/Loopback", predicates, cpredicates))
 							}
 							if !state.Vrfs[i].Peers[ci].RemoteAs.IsNull() && data.Vrfs[j].Peers[cj].RemoteAs.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/peer%v/remote-as", predicates, cpredicates))
+								removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/peer%v/remote-as", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/peer%v", predicates, cpredicates))
+						removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/peer%v", predicates, cpredicates))
 					}
 				}
 				if !state.Vrfs[i].OriginatorId.IsNull() && data.Vrfs[j].OriginatorId.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v/originator-id", predicates))
+					removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/originator-id", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vrf%v", predicates))
+			removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVrfs)
+	var removePathsPasswords []string
 	for i := range state.Passwords {
 		stateKeys := [...]string{"addr"}
 		stateKeyValues := [...]string{state.Passwords[i].Addr.ValueString()}
@@ -761,18 +684,20 @@ func (data *MSDP) addDeletedItemsXML(ctx context.Context, state MSDP, body strin
 			}
 			if found {
 				if !state.Passwords[i].Password.IsNull() && data.Passwords[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/password/peer-list%v/password", predicates))
+					removePathsPasswords = append(removePathsPasswords, fmt.Sprintf(state.getXPath()+"/password/peer-list%v/password", predicates))
 				}
 				if !state.Passwords[i].Encryption.IsNull() && data.Passwords[j].Encryption.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/password/peer-list%v/encryption", predicates))
+					removePathsPasswords = append(removePathsPasswords, fmt.Sprintf(state.getXPath()+"/password/peer-list%v/encryption", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/password/peer-list%v", predicates))
+			removePathsPasswords = append(removePathsPasswords, fmt.Sprintf(state.getXPath()+"/password/peer-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPasswords)
+	var removePathsPeers []string
 	for i := range state.Peers {
 		stateKeys := [...]string{"addr"}
 		stateKeyValues := [...]string{state.Peers[i].Addr.ValueString()}
@@ -797,18 +722,19 @@ func (data *MSDP) addDeletedItemsXML(ctx context.Context, state MSDP, body strin
 			}
 			if found {
 				if !state.Peers[i].ConnectSourceLoopback.IsNull() && data.Peers[j].ConnectSourceLoopback.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/peer%v/connect-source/Loopback", predicates))
+					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/peer%v/connect-source/Loopback", predicates))
 				}
 				if !state.Peers[i].RemoteAs.IsNull() && data.Peers[j].RemoteAs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/peer%v/remote-as", predicates))
+					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/peer%v/remote-as", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/peer%v", predicates))
+			removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/peer%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPeers)
 	if !state.OriginatorId.IsNull() && data.OriginatorId.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/originator-id")
 	}
@@ -823,6 +749,7 @@ func (data *MSDP) addDeletedItemsXML(ctx context.Context, state MSDP, body strin
 
 func (data *MSDP) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsVrfs := make([]string, 0, len(data.Vrfs))
 	for i := range data.Vrfs {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Vrfs[i].Vrf.ValueString()}
@@ -831,8 +758,10 @@ func (data *MSDP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/vrf%v", predicates))
+		removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(data.getXPath()+"/vrf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVrfs)
+	removePathsPasswords := make([]string, 0, len(data.Passwords))
 	for i := range data.Passwords {
 		keys := [...]string{"addr"}
 		keyValues := [...]string{data.Passwords[i].Addr.ValueString()}
@@ -841,8 +770,10 @@ func (data *MSDP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/password/peer-list%v", predicates))
+		removePathsPasswords = append(removePathsPasswords, fmt.Sprintf(data.getXPath()+"/password/peer-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPasswords)
+	removePathsPeers := make([]string, 0, len(data.Peers))
 	for i := range data.Peers {
 		keys := [...]string{"addr"}
 		keyValues := [...]string{data.Peers[i].Addr.ValueString()}
@@ -851,8 +782,9 @@ func (data *MSDP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/peer%v", predicates))
+		removePathsPeers = append(removePathsPeers, fmt.Sprintf(data.getXPath()+"/peer%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPeers)
 	if !data.OriginatorId.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/originator-id")
 	}

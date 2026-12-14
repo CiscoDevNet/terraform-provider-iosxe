@@ -327,15 +327,18 @@ func (data OSPFv3AddressFamilyIPv6VRF) addToBodyXML(ctx context.Context, config 
 		}
 	}
 	if len(data.SummaryPrefix) > 0 {
+		SummaryPrefixFragments := make([]string, 0, len(data.SummaryPrefix))
 		for _, item := range data.SummaryPrefix {
 			cBody := netconf.Body{}
 			if !item.Prefix.IsNull() && !item.Prefix.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "prefix", item.Prefix.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/summary-prefix", cBody.Res())
+			SummaryPrefixFragments = append(SummaryPrefixFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/summary-prefix", SummaryPrefixFragments)
 	}
 	if len(data.Areas) > 0 {
+		AreasFragments := make([]string, 0, len(data.Areas))
 		for _, item := range data.Areas {
 			cBody := netconf.Body{}
 			if !item.AreaId.IsNull() && !item.AreaId.IsUnknown() {
@@ -375,8 +378,9 @@ func (data OSPFv3AddressFamilyIPv6VRF) addToBodyXML(ctx context.Context, config 
 					cBody = helpers.RemoveFromXPath(cBody, "nssa/no-redistribution")
 				}
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/area-config", cBody.Res())
+			AreasFragments = append(AreasFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/area-config", AreasFragments)
 	}
 	if !data.PassiveInterfaceDefault.IsNull() && !data.PassiveInterfaceDefault.IsUnknown() {
 		if data.PassiveInterfaceDefault.ValueBool() {
@@ -603,58 +607,22 @@ func (data *OSPFv3AddressFamilyIPv6VRF) updateFromBodyXML(ctx context.Context, r
 	} else {
 		data.RedistributeConnected = types.BoolNull()
 	}
+	SummaryPrefixKeys := [...]string{"prefix"}
+	SummaryPrefixItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/summary-prefix"), SummaryPrefixKeys[:])
 	for i := range data.SummaryPrefix {
-		keys := [...]string{"prefix"}
-		keyValues := [...]string{data.SummaryPrefix[i].Prefix.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/summary-prefix").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		SummaryPrefixKeyValues := [...]string{data.SummaryPrefix[i].Prefix.ValueString()}
+		r := SummaryPrefixItems[helpers.CompositeKey(SummaryPrefixKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "prefix"); value.Exists() && !data.SummaryPrefix[i].Prefix.IsNull() {
 			data.SummaryPrefix[i].Prefix = types.StringValue(value.String())
 		} else {
 			data.SummaryPrefix[i].Prefix = types.StringNull()
 		}
 	}
+	AreasKeys := [...]string{"area-id"}
+	AreasItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/area-config"), AreasKeys[:])
 	for i := range data.Areas {
-		keys := [...]string{"area-id"}
-		keyValues := [...]string{data.Areas[i].AreaId.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/area-config").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		AreasKeyValues := [...]string{data.Areas[i].AreaId.ValueString()}
+		r := AreasItems[helpers.CompositeKey(AreasKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "area-id"); value.Exists() && !data.Areas[i].AreaId.IsNull() {
 			data.Areas[i].AreaId = types.StringValue(value.String())
 		} else {
@@ -1088,11 +1056,12 @@ func (data *OSPFv3AddressFamilyIPv6VRFData) fromBodyXML(ctx context.Context, res
 func (data *OSPFv3AddressFamilyIPv6VRF) addDeletedItemsXML(ctx context.Context, state OSPFv3AddressFamilyIPv6VRF, body string) string {
 	b := netconf.NewBody(body)
 	if !state.PassiveInterface.IsNull() {
+		var removePaths []string
 		if data.PassiveInterface.IsNull() {
 			var values []string
 			state.PassiveInterface.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface/interface[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/passive-interface/interface[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -1107,14 +1076,16 @@ func (data *OSPFv3AddressFamilyIPv6VRF) addDeletedItemsXML(ctx context.Context, 
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/passive-interface/interface[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/passive-interface/interface[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.PassiveInterfaceDefault.IsNull() && data.PassiveInterfaceDefault.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/passive-interface/default")
 	}
+	var removePathsAreas []string
 	for i := range state.Areas {
 		stateKeys := [...]string{"area-id"}
 		stateKeyValues := [...]string{state.Areas[i].AreaId.ValueString()}
@@ -1139,30 +1110,32 @@ func (data *OSPFv3AddressFamilyIPv6VRF) addDeletedItemsXML(ctx context.Context, 
 			}
 			if found {
 				if !state.Areas[i].NssaNoRedistribution.IsNull() && data.Areas[j].NssaNoRedistribution.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa/no-redistribution", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa/no-redistribution", predicates))
 				}
 				if !state.Areas[i].NssaNoSummary.IsNull() && data.Areas[j].NssaNoSummary.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa/no-summary", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa/no-summary", predicates))
 				}
 				if !state.Areas[i].NssaDefaultInformationOriginateMetricType.IsNull() && data.Areas[j].NssaDefaultInformationOriginateMetricType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa/default-information-originate/metric-type", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa/default-information-originate/metric-type", predicates))
 				}
 				if !state.Areas[i].NssaDefaultInformationOriginateMetric.IsNull() && data.Areas[j].NssaDefaultInformationOriginateMetric.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa/default-information-originate/metric", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa/default-information-originate/metric", predicates))
 				}
 				if !state.Areas[i].NssaDefaultInformationOriginate.IsNull() && data.Areas[j].NssaDefaultInformationOriginate.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa/default-information-originate", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa/default-information-originate", predicates))
 				}
 				if !state.Areas[i].Nssa.IsNull() && data.Areas[j].Nssa.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa", predicates))
+					removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area-config%v/nssa", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/area-config%v", predicates))
+			removePathsAreas = append(removePathsAreas, fmt.Sprintf(state.getXPath()+"/area-config%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAreas)
+	var removePathsSummaryPrefix []string
 	for i := range state.SummaryPrefix {
 		stateKeys := [...]string{"prefix"}
 		stateKeyValues := [...]string{state.SummaryPrefix[i].Prefix.ValueString()}
@@ -1190,9 +1163,10 @@ func (data *OSPFv3AddressFamilyIPv6VRF) addDeletedItemsXML(ctx context.Context, 
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/summary-prefix%v", predicates))
+			removePathsSummaryPrefix = append(removePathsSummaryPrefix, fmt.Sprintf(state.getXPath()+"/summary-prefix%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSummaryPrefix)
 	if !state.RedistributeConnected.IsNull() && data.RedistributeConnected.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/redistribute/connected")
 	}
@@ -1297,13 +1271,16 @@ func (data *OSPFv3AddressFamilyIPv6VRF) addDeletePathsXML(ctx context.Context, b
 	if !data.PassiveInterface.IsNull() {
 		var values []string
 		data.PassiveInterface.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/passive-interface/interface[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/passive-interface/interface[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.PassiveInterfaceDefault.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/passive-interface/default")
 	}
+	removePathsAreas := make([]string, 0, len(data.Areas))
 	for i := range data.Areas {
 		keys := [...]string{"area-id"}
 		keyValues := [...]string{data.Areas[i].AreaId.ValueString()}
@@ -1312,8 +1289,10 @@ func (data *OSPFv3AddressFamilyIPv6VRF) addDeletePathsXML(ctx context.Context, b
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/area-config%v", predicates))
+		removePathsAreas = append(removePathsAreas, fmt.Sprintf(data.getXPath()+"/area-config%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAreas)
+	removePathsSummaryPrefix := make([]string, 0, len(data.SummaryPrefix))
 	for i := range data.SummaryPrefix {
 		keys := [...]string{"prefix"}
 		keyValues := [...]string{data.SummaryPrefix[i].Prefix.ValueString()}
@@ -1322,8 +1301,9 @@ func (data *OSPFv3AddressFamilyIPv6VRF) addDeletePathsXML(ctx context.Context, b
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/summary-prefix%v", predicates))
+		removePathsSummaryPrefix = append(removePathsSummaryPrefix, fmt.Sprintf(data.getXPath()+"/summary-prefix%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSummaryPrefix)
 	if !data.RedistributeConnected.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/redistribute/connected")
 	}

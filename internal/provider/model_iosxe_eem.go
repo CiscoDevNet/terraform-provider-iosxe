@@ -302,6 +302,7 @@ func (data EEM) toBodyXML(ctx context.Context, config EEM) string {
 // resources use this to serialize all of their items into a single NETCONF payload.
 func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body) netconf.Body {
 	if len(data.EnvironmentVariables) > 0 {
+		EnvironmentVariablesFragments := make([]string, 0, len(data.EnvironmentVariables))
 		for _, item := range data.EnvironmentVariables {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -310,8 +311,9 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 			if !item.Value.IsNull() && !item.Value.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "value", item.Value.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/environment", cBody.Res())
+			EnvironmentVariablesFragments = append(EnvironmentVariablesFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/environment", EnvironmentVariablesFragments)
 	}
 	if !data.SessionCliUsername.IsNull() && !data.SessionCliUsername.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/session/cli/username/username_in_word_set", data.SessionCliUsername.ValueString())
@@ -342,6 +344,7 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 		body = helpers.SetFromXPath(body, data.getXPath()+"/detector/routing/bootup-delay", strconv.FormatFloat(data.DetectorRoutingBootupDelay.ValueFloat64(), 'f', 1, 64))
 	}
 	if len(data.Applets) > 0 {
+		AppletsFragments := make([]string, 0, len(data.Applets))
 		for _, item := range data.Applets {
 			cBody := netconf.Body{}
 			if !item.Name.IsNull() && !item.Name.IsUnknown() {
@@ -366,6 +369,7 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 				cBody = helpers.SetFromXPath(cBody, "event/cli/skip", item.EventCliSkip.ValueString())
 			}
 			if len(item.Actions) > 0 {
+				ActionsFragments := make([]string, 0, len(item.Actions))
 				for _, citem := range item.Actions {
 					ccBody := netconf.Body{}
 					if !citem.Name.IsNull() && !citem.Name.IsUnknown() {
@@ -615,8 +619,9 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 					if !citem.StringFirstStringOp2.IsNull() && !citem.StringFirstStringOp2.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "string/first/string-op-2", citem.StringFirstStringOp2.ValueString())
 					}
-					cBody = helpers.SetRawFromXPath(cBody, "action-config/action", ccBody.Res())
+					ActionsFragments = append(ActionsFragments, ccBody.Res())
 				}
+				cBody = helpers.SetRawFromXPathMulti(cBody, "action-config/action", ActionsFragments)
 			}
 			if !item.EventTimerWatchdogTime.IsNull() && !item.EventTimerWatchdogTime.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/watchdog/time-set", strconv.FormatFloat(item.EventTimerWatchdogTime.ValueFloat64(), 'f', 1, 64))
@@ -657,8 +662,9 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 			if !item.EventSyslogPeriod.IsNull() && !item.EventSyslogPeriod.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "event/syslog-choice/period-set", strconv.FormatFloat(item.EventSyslogPeriod.ValueFloat64(), 'f', 1, 64))
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/applet", cBody.Res())
+			AppletsFragments = append(AppletsFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/applet", AppletsFragments)
 	}
 	return body
 }
@@ -668,29 +674,11 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *EEM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
+	EnvironmentVariablesKeys := [...]string{"name"}
+	EnvironmentVariablesItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/environment"), EnvironmentVariablesKeys[:])
 	for i := range data.EnvironmentVariables {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.EnvironmentVariables[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/environment").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		EnvironmentVariablesKeyValues := [...]string{data.EnvironmentVariables[i].Name.ValueString()}
+		r := EnvironmentVariablesItems[helpers.CompositeKey(EnvironmentVariablesKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.EnvironmentVariables[i].Name.IsNull() {
 			data.EnvironmentVariables[i].Name = types.StringValue(value.String())
 		} else {
@@ -746,29 +734,11 @@ func (data *EEM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.DetectorRoutingBootupDelay = types.Float64Null()
 	}
+	AppletsKeys := [...]string{"name"}
+	AppletsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/applet"), AppletsKeys[:])
 	for i := range data.Applets {
-		keys := [...]string{"name"}
-		keyValues := [...]string{data.Applets[i].Name.ValueString()}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/applet").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		AppletsKeyValues := [...]string{data.Applets[i].Name.ValueString()}
+		r := AppletsItems[helpers.CompositeKey(AppletsKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "name"); value.Exists() && !data.Applets[i].Name.IsNull() {
 			data.Applets[i].Name = types.StringValue(value.String())
 		} else {
@@ -804,29 +774,11 @@ func (data *EEM) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 		} else {
 			data.Applets[i].EventCliSkip = types.StringNull()
 		}
+		ActionsKeys := [...]string{"name"}
+		ActionsItems := helpers.CollectListItemsXML(helpers.GetFromXPath(r, "action-config/action"), ActionsKeys[:])
 		for ci := range data.Applets[i].Actions {
-			keys := [...]string{"name"}
-			keyValues := [...]string{data.Applets[i].Actions[ci].Name.ValueString()}
-
-			var cr xmldot.Result
-			helpers.GetFromXPath(r, "action-config/action").ForEach(
-				func(_ int, v xmldot.Result) bool {
-					found := false
-					for ik := range keys {
-						if v.Get(keys[ik]).String() == keyValues[ik] {
-							found = true
-							continue
-						}
-						found = false
-						break
-					}
-					if found {
-						cr = v
-						return false
-					}
-					return true
-				},
-			)
+			ActionsKeyValues := [...]string{data.Applets[i].Actions[ci].Name.ValueString()}
+			cr := ActionsItems[helpers.CompositeKey(ActionsKeyValues[:]...)]
 			if value := helpers.GetFromXPath(cr, "name"); value.Exists() && !data.Applets[i].Actions[ci].Name.IsNull() {
 				data.Applets[i].Actions[ci].Name = types.StringValue(value.String())
 			} else {
@@ -1987,6 +1939,7 @@ func (data *EEMData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *EEM) addDeletedItemsXML(ctx context.Context, state EEM, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsApplets []string
 	for i := range state.Applets {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Applets[i].Name.ValueString()}
@@ -2011,43 +1964,43 @@ func (data *EEM) addDeletedItemsXML(ctx context.Context, state EEM, body string)
 			}
 			if found {
 				if !state.Applets[i].EventSyslogPeriod.IsNull() && data.Applets[j].EventSyslogPeriod.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/syslog-choice/period-set", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/syslog-choice/period-set", predicates))
 				}
 				if !state.Applets[i].EventSyslogRatelimit.IsNull() && data.Applets[j].EventSyslogRatelimit.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/syslog-choice/ratelimit-set", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/syslog-choice/ratelimit-set", predicates))
 				}
 				if !state.Applets[i].EventSyslogMaxrun.IsNull() && data.Applets[j].EventSyslogMaxrun.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/syslog-choice/maxrun-set", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/syslog-choice/maxrun-set", predicates))
 				}
 				if !state.Applets[i].EventSyslogOccurs.IsNull() && data.Applets[j].EventSyslogOccurs.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/syslog-choice/occurs", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/syslog-choice/occurs", predicates))
 				}
 				if !state.Applets[i].EventSyslogPattern.IsNull() && data.Applets[j].EventSyslogPattern.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/syslog-choice/pattern", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/syslog-choice/pattern", predicates))
 				}
 				if !state.Applets[i].EventTimerCronRatelimit.IsNull() && data.Applets[j].EventTimerCronRatelimit.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/cron/ratelimit-set", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/cron/ratelimit-set", predicates))
 				}
 				if !state.Applets[i].EventTimerCronMaxrun.IsNull() && data.Applets[j].EventTimerCronMaxrun.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/cron/maxrun-set", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/cron/maxrun-set", predicates))
 				}
 				if !state.Applets[i].EventTimerCronName.IsNull() && data.Applets[j].EventTimerCronName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/cron/name", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/cron/name", predicates))
 				}
 				if !state.Applets[i].EventTimerCronEntry.IsNull() && data.Applets[j].EventTimerCronEntry.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/cron/cron-entry", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/cron/cron-entry", predicates))
 				}
 				if !state.Applets[i].EventTimerWatchdogRatelimit.IsNull() && data.Applets[j].EventTimerWatchdogRatelimit.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/watchdog/ratelimit-set", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/watchdog/ratelimit-set", predicates))
 				}
 				if !state.Applets[i].EventTimerWatchdogMaxrun.IsNull() && data.Applets[j].EventTimerWatchdogMaxrun.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/watchdog/maxrun-set", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/watchdog/maxrun-set", predicates))
 				}
 				if !state.Applets[i].EventTimerWatchdogName.IsNull() && data.Applets[j].EventTimerWatchdogName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/watchdog/name", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/watchdog/name", predicates))
 				}
 				if !state.Applets[i].EventTimerWatchdogTime.IsNull() && data.Applets[j].EventTimerWatchdogTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/watchdog/time-set", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/timer-choice/watchdog/time-set", predicates))
 				}
 				for ci := range state.Applets[i].Actions {
 					cstateKeys := [...]string{"name"}
@@ -2073,241 +2026,242 @@ func (data *EEM) addDeletedItemsXML(ctx context.Context, state EEM, body string)
 						}
 						if found {
 							if !state.Applets[i].Actions[ci].StringFirstStringOp2.IsNull() && data.Applets[j].Actions[cj].StringFirstStringOp2.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/string/first", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/string/first", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].StringFirstStringOp1.IsNull() && data.Applets[j].Actions[cj].StringFirstStringOp1.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/string/first", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/string/first", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].InfoTypeSnmpVarOidTypeValue.IsNull() && data.Applets[j].Actions[cj].InfoTypeSnmpVarOidTypeValue.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/var/oid-type-value", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/var/oid-type-value", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].InfoTypeSnmpVarOidType.IsNull() && data.Applets[j].Actions[cj].InfoTypeSnmpVarOidType.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/var/oid-type", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/var/oid-type", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].InfoTypeSnmpVarOid.IsNull() && data.Applets[j].Actions[cj].InfoTypeSnmpVarOid.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/var/oid", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/var/oid", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].InfoTypeSnmpVar.IsNull() && data.Applets[j].Actions[cj].InfoTypeSnmpVar.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/var/variable-name", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/var/variable-name", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].SnmpTrapStrdata.IsNull() && data.Applets[j].Actions[cj].SnmpTrapStrdata.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/snmp-trap/strdata", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/snmp-trap/strdata", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].SnmpTrapIntdata2.IsNull() && data.Applets[j].Actions[cj].SnmpTrapIntdata2.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/snmp-trap/intdata2", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/snmp-trap/intdata2", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].SnmpTrapIntdata1.IsNull() && data.Applets[j].Actions[cj].SnmpTrapIntdata1.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/snmp-trap/intdata1", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/snmp-trap/intdata1", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].CounterOpNop.IsNull() && data.Applets[j].Actions[cj].CounterOpNop.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/op/nop", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/op/nop", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].CounterOpSet.IsNull() && data.Applets[j].Actions[cj].CounterOpSet.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/op/set", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/op/set", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].CounterOpInc.IsNull() && data.Applets[j].Actions[cj].CounterOpInc.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/op/inc", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/op/inc", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].CounterOpDec.IsNull() && data.Applets[j].Actions[cj].CounterOpDec.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/op/dec", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/op/dec", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].CounterValue.IsNull() && data.Applets[j].Actions[cj].CounterValue.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/value", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/value", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].CounterName.IsNull() && data.Applets[j].Actions[cj].CounterName.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/name", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/counter/name", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].HandleErrorType.IsNull() && data.Applets[j].Actions[cj].HandleErrorType.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/handle-error/type", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/handle-error/type", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].InfoTypeSnmpTrapTrapVar.IsNull() && data.Applets[j].Actions[cj].InfoTypeSnmpTrapTrapVar.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/trap/trap-var", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/trap/trap-var", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].InfoTypeSnmpTrapTrapOid.IsNull() && data.Applets[j].Actions[cj].InfoTypeSnmpTrapTrapOid.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/trap/trap-oid", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/trap/trap-oid", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].InfoTypeSnmpTrapSpecificTrapnum.IsNull() && data.Applets[j].Actions[cj].InfoTypeSnmpTrapSpecificTrapnum.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/trap/specific-trapnum", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/trap/specific-trapnum", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].InfoTypeSnmpTrapGenericTrapnum.IsNull() && data.Applets[j].Actions[cj].InfoTypeSnmpTrapGenericTrapnum.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/trap/generic-trapnum", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/trap/generic-trapnum", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].InfoTypeSnmpTrapEnterpriseOid.IsNull() && data.Applets[j].Actions[cj].InfoTypeSnmpTrapEnterpriseOid.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/trap/enterprise-oid", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/info/type/snmp/trap/enterprise-oid", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].StringTrim.IsNull() && data.Applets[j].Actions[cj].StringTrim.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/string/trim", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/string/trim", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].ContextSaveVariable.IsNull() && data.Applets[j].Actions[cj].ContextSaveVariable.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/context/save/variable", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/context/save/variable", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].ContextSaveKey.IsNull() && data.Applets[j].Actions[cj].ContextSaveKey.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/context/save/key", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/context/save/key", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].ContextRetrieveVariable.IsNull() && data.Applets[j].Actions[cj].ContextRetrieveVariable.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/context/retrieve/variable", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/context/retrieve/variable", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].ContextRetrieveKey.IsNull() && data.Applets[j].Actions[cj].ContextRetrieveKey.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/context/retrieve/key", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/context/retrieve/key", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].Reload.IsNull() && data.Applets[j].Actions[cj].Reload.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/reload", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/reload", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].Exit.IsNull() && data.Applets[j].Actions[cj].Exit.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/exit", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/exit", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].End.IsNull() && data.Applets[j].Actions[cj].End.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/end", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/end", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].Wait.IsNull() && data.Applets[j].Actions[cj].Wait.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/wait", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/wait", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].Puts.IsNull() && data.Applets[j].Actions[cj].Puts.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/puts", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/puts", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].Gets.IsNull() && data.Applets[j].Actions[cj].Gets.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/gets", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/gets", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].ForeachDelimiter.IsNull() && data.Applets[j].Actions[cj].ForeachDelimiter.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/foreach/delimiter", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/foreach/delimiter", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].ForeachIterator.IsNull() && data.Applets[j].Actions[cj].ForeachIterator.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/foreach/iterator", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/foreach/iterator", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].ForeachLoopvar.IsNull() && data.Applets[j].Actions[cj].ForeachLoopvar.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/foreach/loopvar", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/foreach/loopvar", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].DivideOperand2.IsNull() && data.Applets[j].Actions[cj].DivideOperand2.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/divide/operand2", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/divide/operand2", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].DivideOperand1.IsNull() && data.Applets[j].Actions[cj].DivideOperand1.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/divide/operand1", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/divide/operand1", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].AppendValue.IsNull() && data.Applets[j].Actions[cj].AppendValue.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/append/value", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/append/value", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].AppendVarname.IsNull() && data.Applets[j].Actions[cj].AppendVarname.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/append/varname", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/append/varname", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].DecrementValue.IsNull() && data.Applets[j].Actions[cj].DecrementValue.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/decrement/value", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/decrement/value", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].DecrementVarname.IsNull() && data.Applets[j].Actions[cj].DecrementVarname.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/decrement/varname", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/decrement/varname", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].IncrementValue.IsNull() && data.Applets[j].Actions[cj].IncrementValue.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/increment/value", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/increment/value", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].IncrementVarname.IsNull() && data.Applets[j].Actions[cj].IncrementVarname.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/increment/varname", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/increment/varname", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].Continue.IsNull() && data.Applets[j].Actions[cj].Continue.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/continue", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/continue", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].Break.IsNull() && data.Applets[j].Actions[cj].Break.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/break", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/break", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].WhileOperand2.IsNull() && data.Applets[j].Actions[cj].WhileOperand2.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/while/operand2", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/while/operand2", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].WhileOperation.IsNull() && data.Applets[j].Actions[cj].WhileOperation.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/while/operation", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/while/operation", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].WhileOperand1.IsNull() && data.Applets[j].Actions[cj].WhileOperand1.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/while/operand1", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/while/operand1", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].Else.IsNull() && data.Applets[j].Actions[cj].Else.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/else", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/else", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].ElseifOperand2.IsNull() && data.Applets[j].Actions[cj].ElseifOperand2.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/elseif/operand2", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/elseif/operand2", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].ElseifOperation.IsNull() && data.Applets[j].Actions[cj].ElseifOperation.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/elseif/operation", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/elseif/operation", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].ElseifOperand1.IsNull() && data.Applets[j].Actions[cj].ElseifOperand1.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/elseif/operand1", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/elseif/operand1", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].IfGoto.IsNull() && data.Applets[j].Actions[cj].IfGoto.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/if/goto", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/if/goto", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].IfStringOp2.IsNull() && data.Applets[j].Actions[cj].IfStringOp2.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/if/string-op-2", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/if/string-op-2", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].IfKeyword.IsNull() && data.Applets[j].Actions[cj].IfKeyword.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/if/keyword", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/if/keyword", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].IfStringOp1.IsNull() && data.Applets[j].Actions[cj].IfStringOp1.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/if/string-op-1", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/if/string-op-1", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].SetValue.IsNull() && data.Applets[j].Actions[cj].SetValue.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/set/value", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/set/value", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].SetVarname.IsNull() && data.Applets[j].Actions[cj].SetVarname.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/set/varname", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/set/varname", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].SyslogPriority.IsNull() && data.Applets[j].Actions[cj].SyslogPriority.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/syslog-option/priority", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/syslog-option/priority", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].SyslogMsg.IsNull() && data.Applets[j].Actions[cj].SyslogMsg.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/syslog-option/msg", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/syslog-option/msg", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].SyslogFacility.IsNull() && data.Applets[j].Actions[cj].SyslogFacility.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/syslog-option/facility", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/syslog-option/facility", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].RegexpStringMatch3.IsNull() && data.Applets[j].Actions[cj].RegexpStringMatch3.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-submatch3", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-submatch3", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].RegexpStringMatch2.IsNull() && data.Applets[j].Actions[cj].RegexpStringMatch2.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-submatch2", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-submatch2", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].RegexpStringMatch1.IsNull() && data.Applets[j].Actions[cj].RegexpStringMatch1.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-submatch1", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-submatch1", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].RegexpStringMatch.IsNull() && data.Applets[j].Actions[cj].RegexpStringMatch.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-match", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-match", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].RegexpStringInput.IsNull() && data.Applets[j].Actions[cj].RegexpStringInput.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-input", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-input", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].RegexpStringPattern.IsNull() && data.Applets[j].Actions[cj].RegexpStringPattern.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-pattern", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/regexp-option/string-pattern", predicates, cpredicates))
 							}
 							if !state.Applets[i].Actions[ci].CliCommand.IsNull() && data.Applets[j].Actions[cj].CliCommand.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/cli-choice/command", predicates, cpredicates))
+								removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v/cli-choice/command", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v", predicates, cpredicates))
+						removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/action-config/action%v", predicates, cpredicates))
 					}
 				}
 				if !state.Applets[i].EventCliSkip.IsNull() && data.Applets[j].EventCliSkip.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/cli/skip", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/cli/skip", predicates))
 				}
 				if !state.Applets[i].EventCliSync.IsNull() && data.Applets[j].EventCliSync.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/cli/sync", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/cli/sync", predicates))
 				}
 				if !state.Applets[i].EventCliPattern.IsNull() && data.Applets[j].EventCliPattern.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/event/cli/pattern", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/event/cli/pattern", predicates))
 				}
 				if !state.Applets[i].Description.IsNull() && data.Applets[j].Description.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/description", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/description", predicates))
 				}
 				if !state.Applets[i].Class.IsNull() && data.Applets[j].Class.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/class", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/class", predicates))
 				}
 				if !state.Applets[i].Authorization.IsNull() && data.Applets[j].Authorization.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v/authorization", predicates))
+					removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v/authorization", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/applet%v", predicates))
+			removePathsApplets = append(removePathsApplets, fmt.Sprintf(state.getXPath()+"/applet%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsApplets)
 	if !state.DetectorRoutingBootupDelay.IsNull() && data.DetectorRoutingBootupDelay.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/detector/routing/bootup-delay")
 	}
@@ -2332,6 +2286,7 @@ func (data *EEM) addDeletedItemsXML(ctx context.Context, state EEM, body string)
 	if !state.SessionCliUsername.IsNull() && data.SessionCliUsername.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/session/cli/username/username_in_word_set")
 	}
+	var removePathsEnvironmentVariables []string
 	for i := range state.EnvironmentVariables {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.EnvironmentVariables[i].Name.ValueString()}
@@ -2356,15 +2311,16 @@ func (data *EEM) addDeletedItemsXML(ctx context.Context, state EEM, body string)
 			}
 			if found {
 				if !state.EnvironmentVariables[i].Value.IsNull() && data.EnvironmentVariables[j].Value.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/environment%v/value", predicates))
+					removePathsEnvironmentVariables = append(removePathsEnvironmentVariables, fmt.Sprintf(state.getXPath()+"/environment%v/value", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/environment%v", predicates))
+			removePathsEnvironmentVariables = append(removePathsEnvironmentVariables, fmt.Sprintf(state.getXPath()+"/environment%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEnvironmentVariables)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -2376,6 +2332,7 @@ func (data *EEM) addDeletedItemsXML(ctx context.Context, state EEM, body string)
 
 func (data *EEM) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsApplets := make([]string, 0, len(data.Applets))
 	for i := range data.Applets {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Applets[i].Name.ValueString()}
@@ -2384,8 +2341,9 @@ func (data *EEM) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/applet%v", predicates))
+		removePathsApplets = append(removePathsApplets, fmt.Sprintf(data.getXPath()+"/applet%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsApplets)
 	if !data.DetectorRoutingBootupDelay.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/detector/routing/bootup-delay")
 	}
@@ -2410,6 +2368,7 @@ func (data *EEM) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.SessionCliUsername.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/session/cli/username/username_in_word_set")
 	}
+	removePathsEnvironmentVariables := make([]string, 0, len(data.EnvironmentVariables))
 	for i := range data.EnvironmentVariables {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.EnvironmentVariables[i].Name.ValueString()}
@@ -2418,8 +2377,9 @@ func (data *EEM) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/environment%v", predicates))
+		removePathsEnvironmentVariables = append(removePathsEnvironmentVariables, fmt.Sprintf(data.getXPath()+"/environment%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsEnvironmentVariables)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

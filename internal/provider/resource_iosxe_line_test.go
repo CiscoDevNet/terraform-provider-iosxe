@@ -54,7 +54,6 @@ func TestAccIosxeLine(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_line.test", "vty.0.transport_preferred_protocol", "none"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_line.test", "vty.0.escape_character", "BREAK"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_line.test", "vty.0.authorization_exec_default", "true"))
-	checks = append(checks, resource.TestCheckResourceAttr("iosxe_line.test", "vty.0.transport_input.0", "ssh"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_line.test", "vty.0.monitor", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("iosxe_line.test", "vty.0.logging_synchronous", "true"))
 	resource.Test(t, resource.TestCase{

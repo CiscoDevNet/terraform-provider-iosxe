@@ -141,6 +141,7 @@ func (data MDTSubscription) addToBodyXML(ctx context.Context, config MDTSubscrip
 		body = helpers.SetFromXPath(body, data.getXPath()+"/base/xpath", data.FilterXpath.ValueString())
 	}
 	if len(data.Receivers) > 0 {
+		ReceiversFragments := make([]string, 0, len(data.Receivers))
 		for _, item := range data.Receivers {
 			cBody := netconf.Body{}
 			if !item.Address.IsNull() && !item.Address.IsUnknown() {
@@ -152,8 +153,9 @@ func (data MDTSubscription) addToBodyXML(ctx context.Context, config MDTSubscrip
 			if !item.Protocol.IsNull() && !item.Protocol.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "protocol", item.Protocol.ValueString())
 			}
-			body = helpers.SetRawFromXPath(body, data.getXPath()+"/mdt-receivers", cBody.Res())
+			ReceiversFragments = append(ReceiversFragments, cBody.Res())
 		}
+		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/mdt-receivers", ReceiversFragments)
 	}
 	return body
 }
@@ -205,29 +207,11 @@ func (data *MDTSubscription) updateFromBodyXML(ctx context.Context, res xmldot.R
 	} else {
 		data.FilterXpath = types.StringNull()
 	}
+	ReceiversKeys := [...]string{"address", "port"}
+	ReceiversItems := helpers.CollectListItemsXML(helpers.GetFromXPath(res, "data"+data.getXPath()+"/mdt-receivers"), ReceiversKeys[:])
 	for i := range data.Receivers {
-		keys := [...]string{"address", "port"}
-		keyValues := [...]string{data.Receivers[i].Address.ValueString(), strconv.FormatInt(data.Receivers[i].Port.ValueInt64(), 10)}
-
-		var r xmldot.Result
-		helpers.GetFromXPath(res, "data"+data.getXPath()+"/mdt-receivers").ForEach(
-			func(_ int, v xmldot.Result) bool {
-				found := false
-				for ik := range keys {
-					if v.Get(keys[ik]).String() == keyValues[ik] {
-						found = true
-						continue
-					}
-					found = false
-					break
-				}
-				if found {
-					r = v
-					return false
-				}
-				return true
-			},
-		)
+		ReceiversKeyValues := [...]string{data.Receivers[i].Address.ValueString(), strconv.FormatInt(data.Receivers[i].Port.ValueInt64(), 10)}
+		r := ReceiversItems[helpers.CompositeKey(ReceiversKeyValues[:]...)]
 		if value := helpers.GetFromXPath(r, "address"); value.Exists() && !data.Receivers[i].Address.IsNull() {
 			data.Receivers[i].Address = types.StringValue(value.String())
 		} else {
@@ -346,6 +330,7 @@ func (data *MDTSubscriptionData) fromBodyXML(ctx context.Context, res xmldot.Res
 
 func (data *MDTSubscription) addDeletedItemsXML(ctx context.Context, state MDTSubscription, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsReceivers []string
 	for i := range state.Receivers {
 		stateKeys := [...]string{"address", "port"}
 		stateKeyValues := [...]string{state.Receivers[i].Address.ValueString(), strconv.FormatInt(state.Receivers[i].Port.ValueInt64(), 10)}
@@ -376,15 +361,16 @@ func (data *MDTSubscription) addDeletedItemsXML(ctx context.Context, state MDTSu
 			}
 			if found {
 				if !state.Receivers[i].Protocol.IsNull() && data.Receivers[j].Protocol.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mdt-receivers%v/protocol", predicates))
+					removePathsReceivers = append(removePathsReceivers, fmt.Sprintf(state.getXPath()+"/mdt-receivers%v/protocol", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/mdt-receivers%v", predicates))
+			removePathsReceivers = append(removePathsReceivers, fmt.Sprintf(state.getXPath()+"/mdt-receivers%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsReceivers)
 	if !state.FilterXpath.IsNull() && data.FilterXpath.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/base/xpath")
 	}
@@ -417,6 +403,7 @@ func (data *MDTSubscription) addDeletedItemsXML(ctx context.Context, state MDTSu
 
 func (data *MDTSubscription) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsReceivers := make([]string, 0, len(data.Receivers))
 	for i := range data.Receivers {
 		keys := [...]string{"address", "port"}
 		keyValues := [...]string{data.Receivers[i].Address.ValueString(), strconv.FormatInt(data.Receivers[i].Port.ValueInt64(), 10)}
@@ -425,8 +412,9 @@ func (data *MDTSubscription) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/mdt-receivers%v", predicates))
+		removePathsReceivers = append(removePathsReceivers, fmt.Sprintf(data.getXPath()+"/mdt-receivers%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsReceivers)
 	if !data.FilterXpath.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/base/xpath")
 	}
