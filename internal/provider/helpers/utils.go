@@ -64,6 +64,12 @@ func GetStringSetXML(result []xmldot.Result) types.Set {
 	return types.SetValueMust(types.StringType, v)
 }
 
+// StringListToSet converts a Terraform types.List of strings to a types.Set of strings.
+// The generator uses it to apply a read_filter, which returns a list, to a StringSet attribute.
+func StringListToSet(l types.List) types.Set {
+	return types.SetValueMust(types.StringType, l.Elements())
+}
+
 // GetInt64SetXML converts a slice of xmldot.Result to a Terraform types.Set of int64.
 func GetInt64SetXML(result []xmldot.Result) types.Set {
 	v := make([]attr.Value, len(result))

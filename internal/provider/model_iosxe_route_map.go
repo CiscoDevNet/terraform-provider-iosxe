@@ -51,10 +51,10 @@ type RouteMapEntries struct {
 	Continue                               types.Bool                          `tfsdk:"continue"`
 	ContinueSequenceNumber                 types.Int64                         `tfsdk:"continue_sequence_number"`
 	MatchInterfaces                        types.List                          `tfsdk:"match_interfaces"`
-	MatchIpAddressAccessLists              types.List                          `tfsdk:"match_ip_address_access_lists"`
-	MatchIpAddressPrefixLists              types.List                          `tfsdk:"match_ip_address_prefix_lists"`
-	MatchIpNextHopAccessLists              types.List                          `tfsdk:"match_ip_next_hop_access_lists"`
-	MatchIpNextHopPrefixLists              types.List                          `tfsdk:"match_ip_next_hop_prefix_lists"`
+	MatchIpAddressAccessLists              types.Set                           `tfsdk:"match_ip_address_access_lists"`
+	MatchIpAddressPrefixLists              types.Set                           `tfsdk:"match_ip_address_prefix_lists"`
+	MatchIpNextHopAccessLists              types.Set                           `tfsdk:"match_ip_next_hop_access_lists"`
+	MatchIpNextHopPrefixLists              types.Set                           `tfsdk:"match_ip_next_hop_prefix_lists"`
 	MatchIpv6AddressAccessLists            types.String                        `tfsdk:"match_ipv6_address_access_lists"`
 	MatchIpv6AddressPrefixLists            types.String                        `tfsdk:"match_ipv6_address_prefix_lists"`
 	MatchIpv6NextHopAccessLists            types.String                        `tfsdk:"match_ipv6_next_hop_access_lists"`
@@ -76,15 +76,16 @@ type RouteMapEntries struct {
 	MatchSourceProtocolOspfv3              types.List                          `tfsdk:"match_source_protocol_ospfv3"`
 	MatchSourceProtocolRip                 types.Bool                          `tfsdk:"match_source_protocol_rip"`
 	MatchSourceProtocolStatic              types.Bool                          `tfsdk:"match_source_protocol_static"`
-	MatchTags                              types.List                          `tfsdk:"match_tags"`
+	MatchTags                              types.Set                           `tfsdk:"match_tags"`
+	MatchTagsLegacy                        types.Set                           `tfsdk:"match_tags_legacy"`
 	MatchTrack                             types.Int64                         `tfsdk:"match_track"`
 	MatchAsPathsLegacy                     types.List                          `tfsdk:"match_as_paths_legacy"`
 	MatchLocalPreferencesLegacy            types.List                          `tfsdk:"match_local_preferences_legacy"`
-	MatchAsPaths                           types.List                          `tfsdk:"match_as_paths"`
-	MatchCommunityLists                    types.List                          `tfsdk:"match_community_lists"`
+	MatchAsPaths                           types.Set                           `tfsdk:"match_as_paths"`
+	MatchCommunityLists                    types.Set                           `tfsdk:"match_community_lists"`
 	MatchCommunityListExactMatch           types.Bool                          `tfsdk:"match_community_list_exact_match"`
-	MatchExtcommunityLists                 types.List                          `tfsdk:"match_extcommunity_lists"`
-	MatchLocalPreferences                  types.List                          `tfsdk:"match_local_preferences"`
+	MatchExtcommunityLists                 types.Set                           `tfsdk:"match_extcommunity_lists"`
+	MatchLocalPreferences                  types.Set                           `tfsdk:"match_local_preferences"`
 	SetDefaultInterfaces                   types.List                          `tfsdk:"set_default_interfaces"`
 	SetGlobal                              types.Bool                          `tfsdk:"set_global"`
 	SetInterfaces                          types.List                          `tfsdk:"set_interfaces"`
@@ -96,8 +97,10 @@ type RouteMapEntries struct {
 	SetIpNextHopSelf                       types.Bool                          `tfsdk:"set_ip_next_hop_self"`
 	SetIpNextHopUnchanged                  types.Bool                          `tfsdk:"set_ip_next_hop_unchanged"`
 	SetIpQosGroup                          types.Int64                         `tfsdk:"set_ip_qos_group"`
-	SetIpv6Address                         types.List                          `tfsdk:"set_ipv6_address"`
-	SetIpv6DefaultGlobalNextHop            types.String                        `tfsdk:"set_ipv6_default_global_next_hop"`
+	SetIpv6Address                         types.String                        `tfsdk:"set_ipv6_address"`
+	SetIpv6AddressLegacy                   types.List                          `tfsdk:"set_ipv6_address_legacy"`
+	SetIpv6DefaultGlobalNextHop            types.List                          `tfsdk:"set_ipv6_default_global_next_hop"`
+	SetIpv6DefaultGlobalNextHopLegacy      types.String                        `tfsdk:"set_ipv6_default_global_next_hop_legacy"`
 	SetIpv6DefaultNextHop                  types.List                          `tfsdk:"set_ipv6_default_next_hop"`
 	SetIpv6NextHop                         types.List                          `tfsdk:"set_ipv6_next_hop"`
 	SetLevel1                              types.Bool                          `tfsdk:"set_level_1"`
@@ -110,7 +113,8 @@ type RouteMapEntries struct {
 	SetMetricLoading                       types.Int64                         `tfsdk:"set_metric_loading"`
 	SetMetricMtu                           types.Int64                         `tfsdk:"set_metric_mtu"`
 	SetMetricType                          types.String                        `tfsdk:"set_metric_type"`
-	SetTag                                 types.Int64                         `tfsdk:"set_tag"`
+	SetTag                                 types.String                        `tfsdk:"set_tag"`
+	SetTagLegacy                           types.Int64                         `tfsdk:"set_tag_legacy"`
 	SetVrf                                 types.String                        `tfsdk:"set_vrf"`
 	SetAsPathPrependAsLegacy               types.String                        `tfsdk:"set_as_path_prepend_as_legacy"`
 	SetAsPathPrependLastAsLegacy           types.Int64                         `tfsdk:"set_as_path_prepend_last_as_legacy"`
@@ -126,13 +130,13 @@ type RouteMapEntries struct {
 	SetAsPathReplaceAny                    types.Bool                          `tfsdk:"set_as_path_replace_any"`
 	SetAsPathReplaceAs                     []RouteMapEntriesSetAsPathReplaceAs `tfsdk:"set_as_path_replace_as"`
 	SetCommunityNone                       types.Bool                          `tfsdk:"set_community_none"`
-	SetCommunities                         types.List                          `tfsdk:"set_communities"`
+	SetCommunities                         types.Set                           `tfsdk:"set_communities"`
 	SetCommunitiesAdditive                 types.Bool                          `tfsdk:"set_communities_additive"`
 	SetCommunityListDelete                 types.Bool                          `tfsdk:"set_community_list_delete"`
 	SetCommunityListStandard               types.Int64                         `tfsdk:"set_community_list_standard"`
 	SetCommunityListExpanded               types.Int64                         `tfsdk:"set_community_list_expanded"`
 	SetCommunityListName                   types.String                        `tfsdk:"set_community_list_name"`
-	SetExtcomunityRt                       types.List                          `tfsdk:"set_extcomunity_rt"`
+	SetExtcomunityRt                       types.Set                           `tfsdk:"set_extcomunity_rt"`
 	SetExtcomunitySoo                      types.String                        `tfsdk:"set_extcomunity_soo"`
 	SetExtcomunityVpnDistinguisher         types.String                        `tfsdk:"set_extcomunity_vpn_distinguisher"`
 	SetExtcomunityVpnDistinguisherAdditive types.Bool                          `tfsdk:"set_extcomunity_vpn_distinguisher_additive"`
@@ -160,10 +164,10 @@ type RouteMapEntriesData struct {
 	Continue                               types.Bool                              `tfsdk:"continue"`
 	ContinueSequenceNumber                 types.Int64                             `tfsdk:"continue_sequence_number"`
 	MatchInterfaces                        types.List                              `tfsdk:"match_interfaces"`
-	MatchIpAddressAccessLists              types.List                              `tfsdk:"match_ip_address_access_lists"`
-	MatchIpAddressPrefixLists              types.List                              `tfsdk:"match_ip_address_prefix_lists"`
-	MatchIpNextHopAccessLists              types.List                              `tfsdk:"match_ip_next_hop_access_lists"`
-	MatchIpNextHopPrefixLists              types.List                              `tfsdk:"match_ip_next_hop_prefix_lists"`
+	MatchIpAddressAccessLists              types.Set                               `tfsdk:"match_ip_address_access_lists"`
+	MatchIpAddressPrefixLists              types.Set                               `tfsdk:"match_ip_address_prefix_lists"`
+	MatchIpNextHopAccessLists              types.Set                               `tfsdk:"match_ip_next_hop_access_lists"`
+	MatchIpNextHopPrefixLists              types.Set                               `tfsdk:"match_ip_next_hop_prefix_lists"`
 	MatchIpv6AddressAccessLists            types.String                            `tfsdk:"match_ipv6_address_access_lists"`
 	MatchIpv6AddressPrefixLists            types.String                            `tfsdk:"match_ipv6_address_prefix_lists"`
 	MatchIpv6NextHopAccessLists            types.String                            `tfsdk:"match_ipv6_next_hop_access_lists"`
@@ -185,15 +189,16 @@ type RouteMapEntriesData struct {
 	MatchSourceProtocolOspfv3              types.List                              `tfsdk:"match_source_protocol_ospfv3"`
 	MatchSourceProtocolRip                 types.Bool                              `tfsdk:"match_source_protocol_rip"`
 	MatchSourceProtocolStatic              types.Bool                              `tfsdk:"match_source_protocol_static"`
-	MatchTags                              types.List                              `tfsdk:"match_tags"`
+	MatchTags                              types.Set                               `tfsdk:"match_tags"`
+	MatchTagsLegacy                        types.Set                               `tfsdk:"match_tags_legacy"`
 	MatchTrack                             types.Int64                             `tfsdk:"match_track"`
 	MatchAsPathsLegacy                     types.List                              `tfsdk:"match_as_paths_legacy"`
 	MatchLocalPreferencesLegacy            types.List                              `tfsdk:"match_local_preferences_legacy"`
-	MatchAsPaths                           types.List                              `tfsdk:"match_as_paths"`
-	MatchCommunityLists                    types.List                              `tfsdk:"match_community_lists"`
+	MatchAsPaths                           types.Set                               `tfsdk:"match_as_paths"`
+	MatchCommunityLists                    types.Set                               `tfsdk:"match_community_lists"`
 	MatchCommunityListExactMatch           types.Bool                              `tfsdk:"match_community_list_exact_match"`
-	MatchExtcommunityLists                 types.List                              `tfsdk:"match_extcommunity_lists"`
-	MatchLocalPreferences                  types.List                              `tfsdk:"match_local_preferences"`
+	MatchExtcommunityLists                 types.Set                               `tfsdk:"match_extcommunity_lists"`
+	MatchLocalPreferences                  types.Set                               `tfsdk:"match_local_preferences"`
 	SetDefaultInterfaces                   types.List                              `tfsdk:"set_default_interfaces"`
 	SetGlobal                              types.Bool                              `tfsdk:"set_global"`
 	SetInterfaces                          types.List                              `tfsdk:"set_interfaces"`
@@ -205,8 +210,10 @@ type RouteMapEntriesData struct {
 	SetIpNextHopSelf                       types.Bool                              `tfsdk:"set_ip_next_hop_self"`
 	SetIpNextHopUnchanged                  types.Bool                              `tfsdk:"set_ip_next_hop_unchanged"`
 	SetIpQosGroup                          types.Int64                             `tfsdk:"set_ip_qos_group"`
-	SetIpv6Address                         types.List                              `tfsdk:"set_ipv6_address"`
-	SetIpv6DefaultGlobalNextHop            types.String                            `tfsdk:"set_ipv6_default_global_next_hop"`
+	SetIpv6Address                         types.String                            `tfsdk:"set_ipv6_address"`
+	SetIpv6AddressLegacy                   types.List                              `tfsdk:"set_ipv6_address_legacy"`
+	SetIpv6DefaultGlobalNextHop            types.List                              `tfsdk:"set_ipv6_default_global_next_hop"`
+	SetIpv6DefaultGlobalNextHopLegacy      types.String                            `tfsdk:"set_ipv6_default_global_next_hop_legacy"`
 	SetIpv6DefaultNextHop                  types.List                              `tfsdk:"set_ipv6_default_next_hop"`
 	SetIpv6NextHop                         types.List                              `tfsdk:"set_ipv6_next_hop"`
 	SetLevel1                              types.Bool                              `tfsdk:"set_level_1"`
@@ -219,7 +226,8 @@ type RouteMapEntriesData struct {
 	SetMetricLoading                       types.Int64                             `tfsdk:"set_metric_loading"`
 	SetMetricMtu                           types.Int64                             `tfsdk:"set_metric_mtu"`
 	SetMetricType                          types.String                            `tfsdk:"set_metric_type"`
-	SetTag                                 types.Int64                             `tfsdk:"set_tag"`
+	SetTag                                 types.String                            `tfsdk:"set_tag"`
+	SetTagLegacy                           types.Int64                             `tfsdk:"set_tag_legacy"`
 	SetVrf                                 types.String                            `tfsdk:"set_vrf"`
 	SetAsPathPrependAsLegacy               types.String                            `tfsdk:"set_as_path_prepend_as_legacy"`
 	SetAsPathPrependLastAsLegacy           types.Int64                             `tfsdk:"set_as_path_prepend_last_as_legacy"`
@@ -235,13 +243,13 @@ type RouteMapEntriesData struct {
 	SetAsPathReplaceAny                    types.Bool                              `tfsdk:"set_as_path_replace_any"`
 	SetAsPathReplaceAs                     []RouteMapEntriesSetAsPathReplaceAsData `tfsdk:"set_as_path_replace_as"`
 	SetCommunityNone                       types.Bool                              `tfsdk:"set_community_none"`
-	SetCommunities                         types.List                              `tfsdk:"set_communities"`
+	SetCommunities                         types.Set                               `tfsdk:"set_communities"`
 	SetCommunitiesAdditive                 types.Bool                              `tfsdk:"set_communities_additive"`
 	SetCommunityListDelete                 types.Bool                              `tfsdk:"set_community_list_delete"`
 	SetCommunityListStandard               types.Int64                             `tfsdk:"set_community_list_standard"`
 	SetCommunityListExpanded               types.Int64                             `tfsdk:"set_community_list_expanded"`
 	SetCommunityListName                   types.String                            `tfsdk:"set_community_list_name"`
-	SetExtcomunityRt                       types.List                              `tfsdk:"set_extcomunity_rt"`
+	SetExtcomunityRt                       types.Set                               `tfsdk:"set_extcomunity_rt"`
 	SetExtcomunitySoo                      types.String                            `tfsdk:"set_extcomunity_soo"`
 	SetExtcomunityVpnDistinguisher         types.String                            `tfsdk:"set_extcomunity_vpn_distinguisher"`
 	SetExtcomunityVpnDistinguisherAdditive types.Bool                              `tfsdk:"set_extcomunity_vpn_distinguisher_additive"`
@@ -500,8 +508,15 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 				}
 			}
 			if !item.MatchTags.IsNull() && !item.MatchTags.IsUnknown() {
-				var values []int
+				var values []string
 				item.MatchTags.ElementsAs(ctx, &values, false)
+				for _, v := range values {
+					cBody = helpers.AppendFromXPath(cBody, "match/tag/tag-val", v)
+				}
+			}
+			if !item.MatchTagsLegacy.IsNull() && !item.MatchTagsLegacy.IsUnknown() {
+				var values []int
+				item.MatchTagsLegacy.ElementsAs(ctx, &values, false)
 				for _, v := range values {
 					cBody = helpers.AppendFromXPath(cBody, "match/tag/tag_value", v)
 				}
@@ -628,14 +643,24 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 				cBody = helpers.SetFromXPath(cBody, "set/ip/qos-group/qos-id", strconv.FormatInt(item.SetIpQosGroup.ValueInt64(), 10))
 			}
 			if !item.SetIpv6Address.IsNull() && !item.SetIpv6Address.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "set/ipv6/address/plist", item.SetIpv6Address.ValueString())
+			}
+			if !item.SetIpv6AddressLegacy.IsNull() && !item.SetIpv6AddressLegacy.IsUnknown() {
 				var values []string
-				item.SetIpv6Address.ElementsAs(ctx, &values, false)
+				item.SetIpv6AddressLegacy.ElementsAs(ctx, &values, false)
 				for _, v := range values {
 					cBody = helpers.AppendFromXPath(cBody, "set/ipv6/address/prefix-list", v)
 				}
 			}
 			if !item.SetIpv6DefaultGlobalNextHop.IsNull() && !item.SetIpv6DefaultGlobalNextHop.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "set/ipv6/default/global/next-hop", item.SetIpv6DefaultGlobalNextHop.ValueString())
+				var values []string
+				item.SetIpv6DefaultGlobalNextHop.ElementsAs(ctx, &values, false)
+				for _, v := range values {
+					cBody = helpers.AppendFromXPath(cBody, "set/ipv6/default/global/next-hop-address", v)
+				}
+			}
+			if !item.SetIpv6DefaultGlobalNextHopLegacy.IsNull() && !item.SetIpv6DefaultGlobalNextHopLegacy.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "set/ipv6/default/global/next-hop", item.SetIpv6DefaultGlobalNextHopLegacy.ValueString())
 			}
 			if !item.SetIpv6DefaultNextHop.IsNull() && !item.SetIpv6DefaultNextHop.IsUnknown() {
 				var values []string
@@ -694,7 +719,10 @@ func (data RouteMap) addToBodyXML(ctx context.Context, config RouteMap, body net
 				cBody = helpers.SetFromXPath(cBody, "set/metric-type", item.SetMetricType.ValueString())
 			}
 			if !item.SetTag.IsNull() && !item.SetTag.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "set/tag/tag-val", strconv.FormatInt(item.SetTag.ValueInt64(), 10))
+				cBody = helpers.SetFromXPath(cBody, "set/tag-val", item.SetTag.ValueString())
+			}
+			if !item.SetTagLegacy.IsNull() && !item.SetTagLegacy.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "set/tag/tag-val", strconv.FormatInt(item.SetTagLegacy.ValueInt64(), 10))
 			}
 			if !item.SetVrf.IsNull() && !item.SetVrf.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "set/vrf", item.SetVrf.ValueString())
@@ -893,24 +921,24 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 			data.Entries[i].MatchInterfaces = types.ListNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "match/ip/address/access-list"); value.Exists() && !data.Entries[i].MatchIpAddressAccessLists.IsNull() {
-			data.Entries[i].MatchIpAddressAccessLists = helpers.GetStringListXML(value.Array())
+			data.Entries[i].MatchIpAddressAccessLists = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].MatchIpAddressAccessLists = types.ListNull(types.StringType)
+			data.Entries[i].MatchIpAddressAccessLists = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "match/ip/address/prefix-list"); value.Exists() && !data.Entries[i].MatchIpAddressPrefixLists.IsNull() {
-			data.Entries[i].MatchIpAddressPrefixLists = helpers.GetStringListXML(value.Array())
+			data.Entries[i].MatchIpAddressPrefixLists = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].MatchIpAddressPrefixLists = types.ListNull(types.StringType)
+			data.Entries[i].MatchIpAddressPrefixLists = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "match/ip/next-hop/access-list"); value.Exists() && !data.Entries[i].MatchIpNextHopAccessLists.IsNull() {
-			data.Entries[i].MatchIpNextHopAccessLists = helpers.GetStringListXML(value.Array())
+			data.Entries[i].MatchIpNextHopAccessLists = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].MatchIpNextHopAccessLists = types.ListNull(types.StringType)
+			data.Entries[i].MatchIpNextHopAccessLists = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "match/ip/next-hop/prefix-list"); value.Exists() && !data.Entries[i].MatchIpNextHopPrefixLists.IsNull() {
-			data.Entries[i].MatchIpNextHopPrefixLists = helpers.GetStringListXML(value.Array())
+			data.Entries[i].MatchIpNextHopPrefixLists = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].MatchIpNextHopPrefixLists = types.ListNull(types.StringType)
+			data.Entries[i].MatchIpNextHopPrefixLists = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "match/ipv6/address/access-list"); value.Exists() && !data.Entries[i].MatchIpv6AddressAccessLists.IsNull() {
 			data.Entries[i].MatchIpv6AddressAccessLists = types.StringValue(value.String())
@@ -1069,10 +1097,15 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 		} else {
 			data.Entries[i].MatchSourceProtocolStatic = types.BoolNull()
 		}
-		if value := helpers.GetFromXPath(r, "match/tag/tag_value"); value.Exists() && !data.Entries[i].MatchTags.IsNull() {
-			data.Entries[i].MatchTags = helpers.GetInt64ListXML(value.Array())
+		if value := helpers.GetFromXPath(r, "match/tag/tag-val"); value.Exists() && !data.Entries[i].MatchTags.IsNull() {
+			data.Entries[i].MatchTags = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].MatchTags = types.ListNull(types.Int64Type)
+			data.Entries[i].MatchTags = types.SetNull(types.StringType)
+		}
+		if value := helpers.GetFromXPath(r, "match/tag/tag_value"); value.Exists() && !data.Entries[i].MatchTagsLegacy.IsNull() {
+			data.Entries[i].MatchTagsLegacy = helpers.GetInt64SetXML(value.Array())
+		} else {
+			data.Entries[i].MatchTagsLegacy = types.SetNull(types.Int64Type)
 		}
 		if value := helpers.GetFromXPath(r, "match/track"); value.Exists() && !data.Entries[i].MatchTrack.IsNull() {
 			data.Entries[i].MatchTrack = types.Int64Value(value.Int())
@@ -1090,14 +1123,14 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 			data.Entries[i].MatchLocalPreferencesLegacy = types.ListNull(types.Int64Type)
 		}
 		if value := helpers.GetFromXPath(r, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/as-path/access-list"); value.Exists() && !data.Entries[i].MatchAsPaths.IsNull() {
-			data.Entries[i].MatchAsPaths = helpers.GetInt64ListXML(value.Array())
+			data.Entries[i].MatchAsPaths = helpers.GetInt64SetXML(value.Array())
 		} else {
-			data.Entries[i].MatchAsPaths = types.ListNull(types.Int64Type)
+			data.Entries[i].MatchAsPaths = types.SetNull(types.Int64Type)
 		}
 		if value := helpers.GetFromXPath(r, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/community-list"); value.Exists() && !data.Entries[i].MatchCommunityLists.IsNull() {
-			data.Entries[i].MatchCommunityLists = helpers.GetStringListXML(value.Array())
+			data.Entries[i].MatchCommunityLists = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].MatchCommunityLists = types.ListNull(types.StringType)
+			data.Entries[i].MatchCommunityLists = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/exact-match"); !data.Entries[i].MatchCommunityListExactMatch.IsNull() {
 			if value.Exists() {
@@ -1109,14 +1142,14 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 			data.Entries[i].MatchCommunityListExactMatch = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/extcommunity/extcommunity-list"); value.Exists() && !data.Entries[i].MatchExtcommunityLists.IsNull() {
-			data.Entries[i].MatchExtcommunityLists = helpers.GetStringListXML(value.Array())
+			data.Entries[i].MatchExtcommunityLists = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].MatchExtcommunityLists = types.ListNull(types.StringType)
+			data.Entries[i].MatchExtcommunityLists = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/local-preference/values"); value.Exists() && !data.Entries[i].MatchLocalPreferences.IsNull() {
-			data.Entries[i].MatchLocalPreferences = helpers.GetInt64ListXML(value.Array())
+			data.Entries[i].MatchLocalPreferences = helpers.GetInt64SetXML(value.Array())
 		} else {
-			data.Entries[i].MatchLocalPreferences = types.ListNull(types.Int64Type)
+			data.Entries[i].MatchLocalPreferences = types.SetNull(types.Int64Type)
 		}
 		if value := helpers.GetFromXPath(r, "set/default/interface-list"); value.Exists() && !data.Entries[i].SetDefaultInterfaces.IsNull() {
 			data.Entries[i].SetDefaultInterfaces = helpers.GetStringListXML(value.Array())
@@ -1185,15 +1218,25 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 		} else {
 			data.Entries[i].SetIpQosGroup = types.Int64Null()
 		}
-		if value := helpers.GetFromXPath(r, "set/ipv6/address/prefix-list"); value.Exists() && !data.Entries[i].SetIpv6Address.IsNull() {
-			data.Entries[i].SetIpv6Address = helpers.GetStringListXML(value.Array())
+		if value := helpers.GetFromXPath(r, "set/ipv6/address/plist"); value.Exists() && !data.Entries[i].SetIpv6Address.IsNull() {
+			data.Entries[i].SetIpv6Address = types.StringValue(value.String())
 		} else {
-			data.Entries[i].SetIpv6Address = types.ListNull(types.StringType)
+			data.Entries[i].SetIpv6Address = types.StringNull()
 		}
-		if value := helpers.GetFromXPath(r, "set/ipv6/default/global/next-hop"); value.Exists() && !data.Entries[i].SetIpv6DefaultGlobalNextHop.IsNull() {
-			data.Entries[i].SetIpv6DefaultGlobalNextHop = types.StringValue(value.String())
+		if value := helpers.GetFromXPath(r, "set/ipv6/address/prefix-list"); value.Exists() && !data.Entries[i].SetIpv6AddressLegacy.IsNull() {
+			data.Entries[i].SetIpv6AddressLegacy = helpers.GetStringListXML(value.Array())
 		} else {
-			data.Entries[i].SetIpv6DefaultGlobalNextHop = types.StringNull()
+			data.Entries[i].SetIpv6AddressLegacy = types.ListNull(types.StringType)
+		}
+		if value := helpers.GetFromXPath(r, "set/ipv6/default/global/next-hop-address"); value.Exists() && !data.Entries[i].SetIpv6DefaultGlobalNextHop.IsNull() {
+			data.Entries[i].SetIpv6DefaultGlobalNextHop = helpers.GetStringListXML(value.Array())
+		} else {
+			data.Entries[i].SetIpv6DefaultGlobalNextHop = types.ListNull(types.StringType)
+		}
+		if value := helpers.GetFromXPath(r, "set/ipv6/default/global/next-hop"); value.Exists() && !data.Entries[i].SetIpv6DefaultGlobalNextHopLegacy.IsNull() {
+			data.Entries[i].SetIpv6DefaultGlobalNextHopLegacy = types.StringValue(value.String())
+		} else {
+			data.Entries[i].SetIpv6DefaultGlobalNextHopLegacy = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "set/ipv6/default/next-hop/ipv6"); value.Exists() && !data.Entries[i].SetIpv6DefaultNextHop.IsNull() {
 			data.Entries[i].SetIpv6DefaultNextHop = helpers.GetStringListXML(value.Array())
@@ -1267,10 +1310,15 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 		} else {
 			data.Entries[i].SetMetricType = types.StringNull()
 		}
-		if value := helpers.GetFromXPath(r, "set/tag/tag-val"); value.Exists() && !data.Entries[i].SetTag.IsNull() {
-			data.Entries[i].SetTag = types.Int64Value(value.Int())
+		if value := helpers.GetFromXPath(r, "set/tag-val"); value.Exists() && !data.Entries[i].SetTag.IsNull() {
+			data.Entries[i].SetTag = types.StringValue(value.String())
 		} else {
-			data.Entries[i].SetTag = types.Int64Null()
+			data.Entries[i].SetTag = types.StringNull()
+		}
+		if value := helpers.GetFromXPath(r, "set/tag/tag-val"); value.Exists() && !data.Entries[i].SetTagLegacy.IsNull() {
+			data.Entries[i].SetTagLegacy = types.Int64Value(value.Int())
+		} else {
+			data.Entries[i].SetTagLegacy = types.Int64Null()
 		}
 		if value := helpers.GetFromXPath(r, "set/vrf"); value.Exists() && !data.Entries[i].SetVrf.IsNull() {
 			data.Entries[i].SetVrf = types.StringValue(value.String())
@@ -1370,9 +1418,9 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 			data.Entries[i].SetCommunityNone = types.BoolNull()
 		}
 		if value := helpers.GetFromXPath(r, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known/community-list-v2"); value.Exists() && !data.Entries[i].SetCommunities.IsNull() {
-			data.Entries[i].SetCommunities = helpers.GetNormalizedCommunityListXML(value.Array())
+			data.Entries[i].SetCommunities = helpers.StringListToSet(helpers.GetNormalizedCommunityListXML(value.Array()))
 		} else {
-			data.Entries[i].SetCommunities = types.ListNull(types.StringType)
+			data.Entries[i].SetCommunities = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known/additive"); !data.Entries[i].SetCommunitiesAdditive.IsNull() {
 			if value.Exists() {
@@ -1408,9 +1456,9 @@ func (data *RouteMap) updateFromBodyXML(ctx context.Context, res xmldot.Result) 
 			data.Entries[i].SetCommunityListName = types.StringNull()
 		}
 		if value := helpers.GetFromXPath(r, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/rt/asn-nn"); value.Exists() && !data.Entries[i].SetExtcomunityRt.IsNull() {
-			data.Entries[i].SetExtcomunityRt = helpers.GetStringListXML(value.Array())
+			data.Entries[i].SetExtcomunityRt = helpers.GetStringSetXML(value.Array())
 		} else {
-			data.Entries[i].SetExtcomunityRt = types.ListNull(types.StringType)
+			data.Entries[i].SetExtcomunityRt = types.SetNull(types.StringType)
 		}
 		if value := helpers.GetFromXPath(r, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/soo/asn-nn"); value.Exists() && !data.Entries[i].SetExtcomunitySoo.IsNull() {
 			data.Entries[i].SetExtcomunitySoo = types.StringValue(value.String())
@@ -1487,24 +1535,24 @@ func (data *RouteMap) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.MatchInterfaces = types.ListNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/ip/address/access-list"); cValue.Exists() {
-				item.MatchIpAddressAccessLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchIpAddressAccessLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchIpAddressAccessLists = types.ListNull(types.StringType)
+				item.MatchIpAddressAccessLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/ip/address/prefix-list"); cValue.Exists() {
-				item.MatchIpAddressPrefixLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchIpAddressPrefixLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchIpAddressPrefixLists = types.ListNull(types.StringType)
+				item.MatchIpAddressPrefixLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/ip/next-hop/access-list"); cValue.Exists() {
-				item.MatchIpNextHopAccessLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchIpNextHopAccessLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchIpNextHopAccessLists = types.ListNull(types.StringType)
+				item.MatchIpNextHopAccessLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/ip/next-hop/prefix-list"); cValue.Exists() {
-				item.MatchIpNextHopPrefixLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchIpNextHopPrefixLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchIpNextHopPrefixLists = types.ListNull(types.StringType)
+				item.MatchIpNextHopPrefixLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/ipv6/address/access-list"); cValue.Exists() {
 				item.MatchIpv6AddressAccessLists = types.StringValue(cValue.String())
@@ -1603,10 +1651,15 @@ func (data *RouteMap) fromBodyXML(ctx context.Context, res xmldot.Result) {
 			} else {
 				item.MatchSourceProtocolStatic = types.BoolValue(false)
 			}
-			if cValue := helpers.GetFromXPath(v, "match/tag/tag_value"); cValue.Exists() {
-				item.MatchTags = helpers.GetInt64ListXML(cValue.Array())
+			if cValue := helpers.GetFromXPath(v, "match/tag/tag-val"); cValue.Exists() {
+				item.MatchTags = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchTags = types.ListNull(types.Int64Type)
+				item.MatchTags = types.SetNull(types.StringType)
+			}
+			if cValue := helpers.GetFromXPath(v, "match/tag/tag_value"); cValue.Exists() {
+				item.MatchTagsLegacy = helpers.GetInt64SetXML(cValue.Array())
+			} else {
+				item.MatchTagsLegacy = types.SetNull(types.Int64Type)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/track"); cValue.Exists() {
 				item.MatchTrack = types.Int64Value(cValue.Int())
@@ -1622,14 +1675,14 @@ func (data *RouteMap) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.MatchLocalPreferencesLegacy = types.ListNull(types.Int64Type)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/as-path/access-list"); cValue.Exists() {
-				item.MatchAsPaths = helpers.GetInt64ListXML(cValue.Array())
+				item.MatchAsPaths = helpers.GetInt64SetXML(cValue.Array())
 			} else {
-				item.MatchAsPaths = types.ListNull(types.Int64Type)
+				item.MatchAsPaths = types.SetNull(types.Int64Type)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/community-list"); cValue.Exists() {
-				item.MatchCommunityLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchCommunityLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchCommunityLists = types.ListNull(types.StringType)
+				item.MatchCommunityLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/exact-match"); cValue.Exists() {
 				item.MatchCommunityListExactMatch = types.BoolValue(true)
@@ -1637,14 +1690,14 @@ func (data *RouteMap) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.MatchCommunityListExactMatch = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/extcommunity/extcommunity-list"); cValue.Exists() {
-				item.MatchExtcommunityLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchExtcommunityLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchExtcommunityLists = types.ListNull(types.StringType)
+				item.MatchExtcommunityLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/local-preference/values"); cValue.Exists() {
-				item.MatchLocalPreferences = helpers.GetInt64ListXML(cValue.Array())
+				item.MatchLocalPreferences = helpers.GetInt64SetXML(cValue.Array())
 			} else {
-				item.MatchLocalPreferences = types.ListNull(types.Int64Type)
+				item.MatchLocalPreferences = types.SetNull(types.Int64Type)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/default/interface-list"); cValue.Exists() {
 				item.SetDefaultInterfaces = helpers.GetStringListXML(cValue.Array())
@@ -1697,13 +1750,21 @@ func (data *RouteMap) fromBodyXML(ctx context.Context, res xmldot.Result) {
 			if cValue := helpers.GetFromXPath(v, "set/ip/qos-group/qos-id"); cValue.Exists() {
 				item.SetIpQosGroup = types.Int64Value(cValue.Int())
 			}
+			if cValue := helpers.GetFromXPath(v, "set/ipv6/address/plist"); cValue.Exists() {
+				item.SetIpv6Address = types.StringValue(cValue.String())
+			}
 			if cValue := helpers.GetFromXPath(v, "set/ipv6/address/prefix-list"); cValue.Exists() {
-				item.SetIpv6Address = helpers.GetStringListXML(cValue.Array())
+				item.SetIpv6AddressLegacy = helpers.GetStringListXML(cValue.Array())
 			} else {
-				item.SetIpv6Address = types.ListNull(types.StringType)
+				item.SetIpv6AddressLegacy = types.ListNull(types.StringType)
+			}
+			if cValue := helpers.GetFromXPath(v, "set/ipv6/default/global/next-hop-address"); cValue.Exists() {
+				item.SetIpv6DefaultGlobalNextHop = helpers.GetStringListXML(cValue.Array())
+			} else {
+				item.SetIpv6DefaultGlobalNextHop = types.ListNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/ipv6/default/global/next-hop"); cValue.Exists() {
-				item.SetIpv6DefaultGlobalNextHop = types.StringValue(cValue.String())
+				item.SetIpv6DefaultGlobalNextHopLegacy = types.StringValue(cValue.String())
 			}
 			if cValue := helpers.GetFromXPath(v, "set/ipv6/default/next-hop/ipv6"); cValue.Exists() {
 				item.SetIpv6DefaultNextHop = helpers.GetStringListXML(cValue.Array())
@@ -1751,8 +1812,11 @@ func (data *RouteMap) fromBodyXML(ctx context.Context, res xmldot.Result) {
 			if cValue := helpers.GetFromXPath(v, "set/metric-type"); cValue.Exists() {
 				item.SetMetricType = types.StringValue(cValue.String())
 			}
+			if cValue := helpers.GetFromXPath(v, "set/tag-val"); cValue.Exists() {
+				item.SetTag = types.StringValue(cValue.String())
+			}
 			if cValue := helpers.GetFromXPath(v, "set/tag/tag-val"); cValue.Exists() {
-				item.SetTag = types.Int64Value(cValue.Int())
+				item.SetTagLegacy = types.Int64Value(cValue.Int())
 			}
 			if cValue := helpers.GetFromXPath(v, "set/vrf"); cValue.Exists() {
 				item.SetVrf = types.StringValue(cValue.String())
@@ -1818,9 +1882,9 @@ func (data *RouteMap) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.SetCommunityNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known/community-list-v2"); cValue.Exists() {
-				item.SetCommunities = helpers.GetNormalizedCommunityListXML(cValue.Array())
+				item.SetCommunities = helpers.StringListToSet(helpers.GetNormalizedCommunityListXML(cValue.Array()))
 			} else {
-				item.SetCommunities = types.ListNull(types.StringType)
+				item.SetCommunities = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known/additive"); cValue.Exists() {
 				item.SetCommunitiesAdditive = types.BoolValue(true)
@@ -1842,9 +1906,9 @@ func (data *RouteMap) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.SetCommunityListName = types.StringValue(cValue.String())
 			}
 			if cValue := helpers.GetFromXPath(v, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/rt/asn-nn"); cValue.Exists() {
-				item.SetExtcomunityRt = helpers.GetStringListXML(cValue.Array())
+				item.SetExtcomunityRt = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.SetExtcomunityRt = types.ListNull(types.StringType)
+				item.SetExtcomunityRt = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/soo/asn-nn"); cValue.Exists() {
 				item.SetExtcomunitySoo = types.StringValue(cValue.String())
@@ -1912,24 +1976,24 @@ func (data *RouteMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.MatchInterfaces = types.ListNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/ip/address/access-list"); cValue.Exists() {
-				item.MatchIpAddressAccessLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchIpAddressAccessLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchIpAddressAccessLists = types.ListNull(types.StringType)
+				item.MatchIpAddressAccessLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/ip/address/prefix-list"); cValue.Exists() {
-				item.MatchIpAddressPrefixLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchIpAddressPrefixLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchIpAddressPrefixLists = types.ListNull(types.StringType)
+				item.MatchIpAddressPrefixLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/ip/next-hop/access-list"); cValue.Exists() {
-				item.MatchIpNextHopAccessLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchIpNextHopAccessLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchIpNextHopAccessLists = types.ListNull(types.StringType)
+				item.MatchIpNextHopAccessLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/ip/next-hop/prefix-list"); cValue.Exists() {
-				item.MatchIpNextHopPrefixLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchIpNextHopPrefixLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchIpNextHopPrefixLists = types.ListNull(types.StringType)
+				item.MatchIpNextHopPrefixLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/ipv6/address/access-list"); cValue.Exists() {
 				item.MatchIpv6AddressAccessLists = types.StringValue(cValue.String())
@@ -2028,10 +2092,15 @@ func (data *RouteMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 			} else {
 				item.MatchSourceProtocolStatic = types.BoolValue(false)
 			}
-			if cValue := helpers.GetFromXPath(v, "match/tag/tag_value"); cValue.Exists() {
-				item.MatchTags = helpers.GetInt64ListXML(cValue.Array())
+			if cValue := helpers.GetFromXPath(v, "match/tag/tag-val"); cValue.Exists() {
+				item.MatchTags = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchTags = types.ListNull(types.Int64Type)
+				item.MatchTags = types.SetNull(types.StringType)
+			}
+			if cValue := helpers.GetFromXPath(v, "match/tag/tag_value"); cValue.Exists() {
+				item.MatchTagsLegacy = helpers.GetInt64SetXML(cValue.Array())
+			} else {
+				item.MatchTagsLegacy = types.SetNull(types.Int64Type)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/track"); cValue.Exists() {
 				item.MatchTrack = types.Int64Value(cValue.Int())
@@ -2047,14 +2116,14 @@ func (data *RouteMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.MatchLocalPreferencesLegacy = types.ListNull(types.Int64Type)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/as-path/access-list"); cValue.Exists() {
-				item.MatchAsPaths = helpers.GetInt64ListXML(cValue.Array())
+				item.MatchAsPaths = helpers.GetInt64SetXML(cValue.Array())
 			} else {
-				item.MatchAsPaths = types.ListNull(types.Int64Type)
+				item.MatchAsPaths = types.SetNull(types.Int64Type)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/community-list"); cValue.Exists() {
-				item.MatchCommunityLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchCommunityLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchCommunityLists = types.ListNull(types.StringType)
+				item.MatchCommunityLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/exact-match"); cValue.Exists() {
 				item.MatchCommunityListExactMatch = types.BoolValue(true)
@@ -2062,14 +2131,14 @@ func (data *RouteMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.MatchCommunityListExactMatch = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/extcommunity/extcommunity-list"); cValue.Exists() {
-				item.MatchExtcommunityLists = helpers.GetStringListXML(cValue.Array())
+				item.MatchExtcommunityLists = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.MatchExtcommunityLists = types.ListNull(types.StringType)
+				item.MatchExtcommunityLists = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "match/Cisco-IOS-XE-bgp:bgp-route-map-match/local-preference/values"); cValue.Exists() {
-				item.MatchLocalPreferences = helpers.GetInt64ListXML(cValue.Array())
+				item.MatchLocalPreferences = helpers.GetInt64SetXML(cValue.Array())
 			} else {
-				item.MatchLocalPreferences = types.ListNull(types.Int64Type)
+				item.MatchLocalPreferences = types.SetNull(types.Int64Type)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/default/interface-list"); cValue.Exists() {
 				item.SetDefaultInterfaces = helpers.GetStringListXML(cValue.Array())
@@ -2122,13 +2191,21 @@ func (data *RouteMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 			if cValue := helpers.GetFromXPath(v, "set/ip/qos-group/qos-id"); cValue.Exists() {
 				item.SetIpQosGroup = types.Int64Value(cValue.Int())
 			}
+			if cValue := helpers.GetFromXPath(v, "set/ipv6/address/plist"); cValue.Exists() {
+				item.SetIpv6Address = types.StringValue(cValue.String())
+			}
 			if cValue := helpers.GetFromXPath(v, "set/ipv6/address/prefix-list"); cValue.Exists() {
-				item.SetIpv6Address = helpers.GetStringListXML(cValue.Array())
+				item.SetIpv6AddressLegacy = helpers.GetStringListXML(cValue.Array())
 			} else {
-				item.SetIpv6Address = types.ListNull(types.StringType)
+				item.SetIpv6AddressLegacy = types.ListNull(types.StringType)
+			}
+			if cValue := helpers.GetFromXPath(v, "set/ipv6/default/global/next-hop-address"); cValue.Exists() {
+				item.SetIpv6DefaultGlobalNextHop = helpers.GetStringListXML(cValue.Array())
+			} else {
+				item.SetIpv6DefaultGlobalNextHop = types.ListNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/ipv6/default/global/next-hop"); cValue.Exists() {
-				item.SetIpv6DefaultGlobalNextHop = types.StringValue(cValue.String())
+				item.SetIpv6DefaultGlobalNextHopLegacy = types.StringValue(cValue.String())
 			}
 			if cValue := helpers.GetFromXPath(v, "set/ipv6/default/next-hop/ipv6"); cValue.Exists() {
 				item.SetIpv6DefaultNextHop = helpers.GetStringListXML(cValue.Array())
@@ -2176,8 +2253,11 @@ func (data *RouteMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 			if cValue := helpers.GetFromXPath(v, "set/metric-type"); cValue.Exists() {
 				item.SetMetricType = types.StringValue(cValue.String())
 			}
+			if cValue := helpers.GetFromXPath(v, "set/tag-val"); cValue.Exists() {
+				item.SetTag = types.StringValue(cValue.String())
+			}
 			if cValue := helpers.GetFromXPath(v, "set/tag/tag-val"); cValue.Exists() {
-				item.SetTag = types.Int64Value(cValue.Int())
+				item.SetTagLegacy = types.Int64Value(cValue.Int())
 			}
 			if cValue := helpers.GetFromXPath(v, "set/vrf"); cValue.Exists() {
 				item.SetVrf = types.StringValue(cValue.String())
@@ -2243,9 +2323,9 @@ func (data *RouteMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.SetCommunityNone = types.BoolValue(false)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known/community-list-v2"); cValue.Exists() {
-				item.SetCommunities = helpers.GetNormalizedCommunityListXML(cValue.Array())
+				item.SetCommunities = helpers.StringListToSet(helpers.GetNormalizedCommunityListXML(cValue.Array()))
 			} else {
-				item.SetCommunities = types.ListNull(types.StringType)
+				item.SetCommunities = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known/additive"); cValue.Exists() {
 				item.SetCommunitiesAdditive = types.BoolValue(true)
@@ -2267,9 +2347,9 @@ func (data *RouteMapData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 				item.SetCommunityListName = types.StringValue(cValue.String())
 			}
 			if cValue := helpers.GetFromXPath(v, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/rt/asn-nn"); cValue.Exists() {
-				item.SetExtcomunityRt = helpers.GetStringListXML(cValue.Array())
+				item.SetExtcomunityRt = helpers.GetStringSetXML(cValue.Array())
 			} else {
-				item.SetExtcomunityRt = types.ListNull(types.StringType)
+				item.SetExtcomunityRt = types.SetNull(types.StringType)
 			}
 			if cValue := helpers.GetFromXPath(v, "set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/soo/asn-nn"); cValue.Exists() {
 				item.SetExtcomunitySoo = types.StringValue(cValue.String())
@@ -2498,8 +2578,11 @@ func (data *RouteMap) addDeletedItemsXML(ctx context.Context, state RouteMap, bo
 				if !state.Entries[i].SetVrf.IsNull() && data.Entries[j].SetVrf.IsNull() {
 					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/vrf", predicates))
 				}
-				if !state.Entries[i].SetTag.IsNull() && data.Entries[j].SetTag.IsNull() {
+				if !state.Entries[i].SetTagLegacy.IsNull() && data.Entries[j].SetTagLegacy.IsNull() {
 					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/tag/tag-val", predicates))
+				}
+				if !state.Entries[i].SetTag.IsNull() && data.Entries[j].SetTag.IsNull() {
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/tag-val", predicates))
 				}
 				if !state.Entries[i].SetMetricType.IsNull() && data.Entries[j].SetMetricType.IsNull() {
 					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/metric-type", predicates))
@@ -2581,20 +2664,45 @@ func (data *RouteMap) addDeletedItemsXML(ctx context.Context, state RouteMap, bo
 						}
 					}
 				}
-				if !state.Entries[i].SetIpv6DefaultGlobalNextHop.IsNull() && data.Entries[j].SetIpv6DefaultGlobalNextHop.IsNull() {
+				if !state.Entries[i].SetIpv6DefaultGlobalNextHopLegacy.IsNull() && data.Entries[j].SetIpv6DefaultGlobalNextHopLegacy.IsNull() {
 					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/ipv6/default/global/next-hop", predicates))
 				}
-				if !state.Entries[i].SetIpv6Address.IsNull() {
-					if data.Entries[j].SetIpv6Address.IsNull() {
+				if !state.Entries[i].SetIpv6DefaultGlobalNextHop.IsNull() {
+					if data.Entries[j].SetIpv6DefaultGlobalNextHop.IsNull() {
 						var values []string
-						state.Entries[i].SetIpv6Address.ElementsAs(ctx, &values, false)
+						state.Entries[i].SetIpv6DefaultGlobalNextHop.ElementsAs(ctx, &values, false)
+						for _, v := range values {
+							removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/ipv6/default/global/next-hop-address[.=%v]", predicates, v))
+						}
+					} else {
+						var dataValues, stateValues []string
+						data.Entries[j].SetIpv6DefaultGlobalNextHop.ElementsAs(ctx, &dataValues, false)
+						state.Entries[i].SetIpv6DefaultGlobalNextHop.ElementsAs(ctx, &stateValues, false)
+						for _, v := range stateValues {
+							found := false
+							for _, vv := range dataValues {
+								if v == vv {
+									found = true
+									break
+								}
+							}
+							if !found {
+								removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/ipv6/default/global/next-hop-address[.=%v]", predicates, v))
+							}
+						}
+					}
+				}
+				if !state.Entries[i].SetIpv6AddressLegacy.IsNull() {
+					if data.Entries[j].SetIpv6AddressLegacy.IsNull() {
+						var values []string
+						state.Entries[i].SetIpv6AddressLegacy.ElementsAs(ctx, &values, false)
 						for _, v := range values {
 							removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/ipv6/address/prefix-list[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
-						data.Entries[j].SetIpv6Address.ElementsAs(ctx, &dataValues, false)
-						state.Entries[i].SetIpv6Address.ElementsAs(ctx, &stateValues, false)
+						data.Entries[j].SetIpv6AddressLegacy.ElementsAs(ctx, &dataValues, false)
+						state.Entries[i].SetIpv6AddressLegacy.ElementsAs(ctx, &stateValues, false)
 						for _, v := range stateValues {
 							found := false
 							for _, vv := range dataValues {
@@ -2608,6 +2716,9 @@ func (data *RouteMap) addDeletedItemsXML(ctx context.Context, state RouteMap, bo
 							}
 						}
 					}
+				}
+				if !state.Entries[i].SetIpv6Address.IsNull() && data.Entries[j].SetIpv6Address.IsNull() {
+					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/ipv6/address/plist", predicates))
 				}
 				if !state.Entries[i].SetIpQosGroup.IsNull() && data.Entries[j].SetIpQosGroup.IsNull() {
 					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/set/ip/qos-group/qos-id", predicates))
@@ -2930,15 +3041,40 @@ func (data *RouteMap) addDeletedItemsXML(ctx context.Context, state RouteMap, bo
 				if !state.Entries[i].MatchTrack.IsNull() && data.Entries[j].MatchTrack.IsNull() {
 					removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/match/track", predicates))
 				}
-				if !state.Entries[i].MatchTags.IsNull() {
-					if data.Entries[j].MatchTags.IsNull() {
+				if !state.Entries[i].MatchTagsLegacy.IsNull() {
+					if data.Entries[j].MatchTagsLegacy.IsNull() {
 						var values []string
-						state.Entries[i].MatchTags.ElementsAs(ctx, &values, false)
+						state.Entries[i].MatchTagsLegacy.ElementsAs(ctx, &values, false)
 						for _, v := range values {
 							removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/match/tag/tag_value[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []int
+						data.Entries[j].MatchTagsLegacy.ElementsAs(ctx, &dataValues, false)
+						state.Entries[i].MatchTagsLegacy.ElementsAs(ctx, &stateValues, false)
+						for _, v := range stateValues {
+							found := false
+							for _, vv := range dataValues {
+								if v == vv {
+									found = true
+									break
+								}
+							}
+							if !found {
+								removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/match/tag/tag_value[.=%v]", predicates, v))
+							}
+						}
+					}
+				}
+				if !state.Entries[i].MatchTags.IsNull() {
+					if data.Entries[j].MatchTags.IsNull() {
+						var values []string
+						state.Entries[i].MatchTags.ElementsAs(ctx, &values, false)
+						for _, v := range values {
+							removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/match/tag/tag-val[.=%v]", predicates, v))
+						}
+					} else {
+						var dataValues, stateValues []string
 						data.Entries[j].MatchTags.ElementsAs(ctx, &dataValues, false)
 						state.Entries[i].MatchTags.ElementsAs(ctx, &stateValues, false)
 						for _, v := range stateValues {
@@ -2950,7 +3086,7 @@ func (data *RouteMap) addDeletedItemsXML(ctx context.Context, state RouteMap, bo
 								}
 							}
 							if !found {
-								removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/match/tag/tag_value[.=%v]", predicates, v))
+								removePathsEntries = append(removePathsEntries, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq%v/match/tag/tag-val[.=%v]", predicates, v))
 							}
 						}
 					}

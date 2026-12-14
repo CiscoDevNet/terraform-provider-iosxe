@@ -39,16 +39,20 @@ attributes:
         example: Loopback1
       - yang_name: match/ip/address/access-list
         tf_name: match_ip_address_access_lists
+        type: StringSet
         example: ACL1
       - yang_name: match/ip/address/prefix-list
         tf_name: match_ip_address_prefix_lists
+        type: StringSet
         exclude_test: true
         example: PL1
       - yang_name: match/ip/next-hop/access-list
         tf_name: match_ip_next_hop_access_lists
+        type: StringSet
         example: ACL1
       - yang_name: match/ip/next-hop/prefix-list
         tf_name: match_ip_next_hop_prefix_lists
+        type: StringSet
         exclude_test: true
         example: PL1
       - yang_name: match/ipv6/address/access-list
@@ -103,8 +107,15 @@ attributes:
         example: true
       - yang_name: match/source-protocol/static
         example: true
-      - yang_name: match/tag/tag_value
+      - yang_name: match/tag/tag-val
         tf_name: match_tags
+        type: StringSet
+        example: 100
+      - yang_name: match/tag/tag_value
+        tf_name: match_tags_legacy
+        type: Int64Set
+        test_tags: [IOSXE1715]
+        allow_import_changes: true
         example: 100
       - yang_name: match/track
         example: 1
@@ -118,9 +129,11 @@ attributes:
         test_tags: [IOSXE1712]
       - yang_name: match/Cisco-IOS-XE-bgp:bgp-route-map-match/as-path/access-list
         tf_name: match_as_paths
+        type: Int64Set
         example: 10
       - yang_name: match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/community-list
         tf_name: match_community_lists
+        type: StringSet
         example: COMM1
       - yang_name: match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/exact-match
         tf_name: match_community_list_exact_match
@@ -128,9 +141,11 @@ attributes:
         example: true
       - yang_name: match/Cisco-IOS-XE-bgp:bgp-route-map-match/extcommunity/extcommunity-list
         tf_name: match_extcommunity_lists
+        type: StringSet
         example: EXTCOMM1
       - yang_name: match/Cisco-IOS-XE-bgp:bgp-route-map-match/local-preference/values
         tf_name: match_local_preferences
+        type: Int64Set
         example: 100
       - yang_name: set/default/interface-list
         tf_name: set_default_interfaces
@@ -160,10 +175,21 @@ attributes:
       - yang_name: set/ip/qos-group/qos-id
         tf_name: set_ip_qos_group
         example: 1
-      - yang_name: set/ipv6/address/prefix-list
+      - yang_name: set/ipv6/address/plist
         tf_name: set_ipv6_address
         example: PFL2
+      - yang_name: set/ipv6/address/prefix-list
+        tf_name: set_ipv6_address_legacy
+        test_tags: [IOSXE1715]
+        allow_import_changes: true
+        example: PFL2
+      - yang_name: set/ipv6/default/global/next-hop-address
+        tf_name: set_ipv6_default_global_next_hop
+        example: 2001::1
       - yang_name: set/ipv6/default/global/next-hop
+        tf_name: set_ipv6_default_global_next_hop_legacy
+        test_tags: [IOSXE1715]
+        allow_import_changes: true
         example: 2001::1
       - yang_name: set/ipv6/default/next-hop/ipv6
         tf_name: set_ipv6_default_next_hop
@@ -209,8 +235,13 @@ attributes:
         example: 1500
       - yang_name: set/metric-type
         example: external
-      - yang_name: set/tag/tag-val
+      - yang_name: set/tag-val
         tf_name: set_tag
+        example: 100
+      - yang_name: set/tag/tag-val
+        tf_name: set_tag_legacy
+        test_tags: [IOSXE1715]
+        allow_import_changes: true
         example: 100
       - yang_name: set/vrf
         exclude_test: true
@@ -277,6 +308,7 @@ attributes:
       - yang_name: set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known-choice/community-well-known/community-well-known/community-list-v2
         xpath: set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known/community-list-v2
         tf_name: set_communities
+        type: StringSet
         read_filter: GetNormalizedCommunityList
         example: "no-export"
         description: "BGP community value - can be a number (AA:NN format) or well-known value (internet, local-AS, no-advertise, no-export, gshut). Requires IOS-XE 17.15 or later"
@@ -306,6 +338,7 @@ attributes:
         test_tags: [IOSXE1712]
       - yang_name: set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/rt/asn-nn
         tf_name: set_extcomunity_rt
+        type: StringSet
         example: "10:10"
       - yang_name: set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/soo/asn-nn
         tf_name: set_extcomunity_soo
