@@ -308,6 +308,7 @@ attributes:
       - yang_name: set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known-choice/community-well-known/community-well-known/community-list-v2
         xpath: set/Cisco-IOS-XE-bgp:bgp-route-map-set/bgp-community/community-well-known/community-list-v2
         tf_name: set_communities
+        type: StringSet
         read_filter: GetNormalizedCommunityList
         example: "no-export"
         description: "BGP community value - can be a number (AA:NN format) or well-known value (internet, local-AS, no-advertise, no-export, gshut). Requires IOS-XE 17.15 or later"
