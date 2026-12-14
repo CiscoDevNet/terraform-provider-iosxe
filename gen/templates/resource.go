@@ -679,6 +679,22 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 			resp.Diagnostics.AddError("Client Error", err.Error())
 			return
 		}
+		{{- if hasNestedOrdered .Attributes}}
+
+		// IOS-XE appends the values added to an ordered-by user leaf-list and keeps the others where
+		// they are, so values that are out of place are moved with yang:insert now that all are on the device.
+		{{- if asnKeyAttribute .Attributes}}
+		leafListMoves := write.reorderLeafListsXML(ctx, writeState)
+		{{- else}}
+		leafListMoves := plan.reorderLeafListsXML(ctx, state)
+		{{- end}}
+		for _, edit := range leafListMoves {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, edit, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
+		}
+		{{- end}}
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
