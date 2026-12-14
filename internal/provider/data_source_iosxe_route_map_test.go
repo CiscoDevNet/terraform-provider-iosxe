@@ -41,8 +41,6 @@ func TestAccDataSourceIosxeRouteMap(t *testing.T) {
 	}
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.continue", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_interfaces.0", "Loopback1"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_ip_address_access_lists.0", "ACL1"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_ip_next_hop_access_lists.0", "ACL1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_ipv6_address_access_lists", "ACL1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_ipv6_next_hop_access_lists", "ACL1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_route_type_external", "true"))
@@ -66,10 +64,6 @@ func TestAccDataSourceIosxeRouteMap(t *testing.T) {
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_source_protocol_ospfv3.0", "10"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_source_protocol_rip", "true"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_source_protocol_static", "true"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_tags.0", "100"))
-	if os.Getenv("IOSXE1715") != "" {
-		checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_tags_legacy.0", "100"))
-	}
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_track", "1"))
 	if os.Getenv("IOSXE1712") != "" {
 		checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_as_paths_legacy.0", "10"))
@@ -77,10 +71,6 @@ func TestAccDataSourceIosxeRouteMap(t *testing.T) {
 	if os.Getenv("IOSXE1712") != "" {
 		checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_local_preferences_legacy.0", "100"))
 	}
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_as_paths.0", "10"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_community_lists.0", "COMM1"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_extcommunity_lists.0", "EXTCOMM1"))
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.match_local_preferences.0", "100"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.set_default_interfaces.0", "Loopback1"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.set_global", "false"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.set_interfaces.0", "Loopback1"))
@@ -141,7 +131,6 @@ func TestAccDataSourceIosxeRouteMap(t *testing.T) {
 	if os.Getenv("IOSXE1712") != "" {
 		checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.set_community_list_name", "COMML1"))
 	}
-	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.set_extcomunity_rt.0", "10:10"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.set_extcomunity_soo", "10:10"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.set_extcomunity_vpn_distinguisher", "10:10"))
 	checks = append(checks, resource.TestCheckResourceAttr("data.iosxe_route_map.test", "entries.0.set_local_preference", "110"))

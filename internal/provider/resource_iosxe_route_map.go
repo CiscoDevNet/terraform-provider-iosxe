@@ -137,22 +137,22 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_ip_address_access_lists": schema.ListAttribute{
+						"match_ip_address_access_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_ip_address_prefix_lists": schema.ListAttribute{
+						"match_ip_address_prefix_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Match entries of prefix-lists").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_ip_next_hop_access_lists": schema.ListAttribute{
+						"match_ip_next_hop_access_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_ip_next_hop_prefix_lists": schema.ListAttribute{
+						"match_ip_next_hop_prefix_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Match entries of prefix-lists").String,
 							ElementType:         types.StringType,
 							Optional:            true,
@@ -251,12 +251,12 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							MarkdownDescription: helpers.NewAttributeDescription("Static routes").String,
 							Optional:            true,
 						},
-						"match_tags": schema.ListAttribute{
+						"match_tags": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Tag value for destination routing protocol").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_tags_legacy": schema.ListAttribute{
+						"match_tags_legacy": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Tag value (DEPRECATED - please use tag-val)").String,
 							ElementType:         types.Int64Type,
 							Optional:            true,
@@ -278,12 +278,12 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							ElementType:         types.Int64Type,
 							Optional:            true,
 						},
-						"match_as_paths": schema.ListAttribute{
+						"match_as_paths": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("AS path access-list").String,
 							ElementType:         types.Int64Type,
 							Optional:            true,
 						},
-						"match_community_lists": schema.ListAttribute{
+						"match_community_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Named Access List").String,
 							ElementType:         types.StringType,
 							Optional:            true,
@@ -292,12 +292,12 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							MarkdownDescription: helpers.NewAttributeDescription("Do exact matching of communities").String,
 							Optional:            true,
 						},
-						"match_extcommunity_lists": schema.ListAttribute{
+						"match_extcommunity_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Named Access List").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_local_preferences": schema.ListAttribute{
+						"match_local_preferences": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.Int64Type,
 							Optional:            true,
@@ -580,7 +580,7 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							Optional:            true,
 						},
-						"set_extcomunity_rt": schema.ListAttribute{
+						"set_extcomunity_rt": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,

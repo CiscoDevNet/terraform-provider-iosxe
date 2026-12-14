@@ -39,16 +39,20 @@ attributes:
         example: Loopback1
       - yang_name: match/ip/address/access-list
         tf_name: match_ip_address_access_lists
+        type: StringSet
         example: ACL1
       - yang_name: match/ip/address/prefix-list
         tf_name: match_ip_address_prefix_lists
+        type: StringSet
         exclude_test: true
         example: PL1
       - yang_name: match/ip/next-hop/access-list
         tf_name: match_ip_next_hop_access_lists
+        type: StringSet
         example: ACL1
       - yang_name: match/ip/next-hop/prefix-list
         tf_name: match_ip_next_hop_prefix_lists
+        type: StringSet
         exclude_test: true
         example: PL1
       - yang_name: match/ipv6/address/access-list
@@ -105,9 +109,11 @@ attributes:
         example: true
       - yang_name: match/tag/tag-val
         tf_name: match_tags
+        type: StringSet
         example: 100
       - yang_name: match/tag/tag_value
         tf_name: match_tags_legacy
+        type: Int64Set
         test_tags: [IOSXE1715]
         allow_import_changes: true
         example: 100
@@ -123,9 +129,11 @@ attributes:
         test_tags: [IOSXE1712]
       - yang_name: match/Cisco-IOS-XE-bgp:bgp-route-map-match/as-path/access-list
         tf_name: match_as_paths
+        type: Int64Set
         example: 10
       - yang_name: match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/community-list
         tf_name: match_community_lists
+        type: StringSet
         example: COMM1
       - yang_name: match/Cisco-IOS-XE-bgp:bgp-route-map-match/bgp-community/exact-match
         tf_name: match_community_list_exact_match
@@ -133,9 +141,11 @@ attributes:
         example: true
       - yang_name: match/Cisco-IOS-XE-bgp:bgp-route-map-match/extcommunity/extcommunity-list
         tf_name: match_extcommunity_lists
+        type: StringSet
         example: EXTCOMM1
       - yang_name: match/Cisco-IOS-XE-bgp:bgp-route-map-match/local-preference/values
         tf_name: match_local_preferences
+        type: Int64Set
         example: 100
       - yang_name: set/default/interface-list
         tf_name: set_default_interfaces
@@ -327,6 +337,7 @@ attributes:
         test_tags: [IOSXE1712]
       - yang_name: set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/rt/asn-nn
         tf_name: set_extcomunity_rt
+        type: StringSet
         example: "10:10"
       - yang_name: set/Cisco-IOS-XE-bgp:bgp-route-map-set/extcommunity/soo/asn-nn
         tf_name: set_extcomunity_soo

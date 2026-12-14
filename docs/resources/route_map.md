@@ -115,21 +115,21 @@ Optional:
   - Range: `0`-`65535`
 - `description_legacy` (String) Route-map comment
 - `descriptions` (Attributes List) list of Route-map comments (see [below for nested schema](#nestedatt--entries--descriptions))
-- `match_as_paths` (List of Number) AS path access-list
+- `match_as_paths` (Set of Number) AS path access-list
 - `match_as_paths_legacy` (List of Number) AS path access-list (OBSOLETE - please use route-map configuration in Cisco-IOS-XE-bgp.yang)
 - `match_community_list_exact_match` (Boolean) Do exact matching of communities
-- `match_community_lists` (List of String) Named Access List
-- `match_extcommunity_lists` (List of String) Named Access List
+- `match_community_lists` (Set of String) Named Access List
+- `match_extcommunity_lists` (Set of String) Named Access List
 - `match_interfaces` (List of String)
-- `match_ip_address_access_lists` (List of String)
-- `match_ip_address_prefix_lists` (List of String) Match entries of prefix-lists
-- `match_ip_next_hop_access_lists` (List of String)
-- `match_ip_next_hop_prefix_lists` (List of String) Match entries of prefix-lists
+- `match_ip_address_access_lists` (Set of String)
+- `match_ip_address_prefix_lists` (Set of String) Match entries of prefix-lists
+- `match_ip_next_hop_access_lists` (Set of String)
+- `match_ip_next_hop_prefix_lists` (Set of String) Match entries of prefix-lists
 - `match_ipv6_address_access_lists` (String) IPv6 access-list name
 - `match_ipv6_address_prefix_lists` (String) IPv6 prefix-list name
 - `match_ipv6_next_hop_access_lists` (String) IPv6 access-list name
 - `match_ipv6_next_hop_prefix_lists` (String) IPv6 prefix-list name
-- `match_local_preferences` (List of Number)
+- `match_local_preferences` (Set of Number)
 - `match_local_preferences_legacy` (List of Number)
 - `match_route_type_external` (Boolean) external route (BGP, EIGRP and OSPF type 1/2)
 - `match_route_type_external_type_1` (Boolean) OSPF external type 1 route
@@ -148,8 +148,8 @@ Optional:
 - `match_source_protocol_ospfv3` (List of String) OSPFv3
 - `match_source_protocol_rip` (Boolean) Routing Information Protocol (RIP)
 - `match_source_protocol_static` (Boolean) Static routes
-- `match_tags` (List of String) Tag value for destination routing protocol
-- `match_tags_legacy` (List of Number) Tag value (DEPRECATED - please use tag-val)
+- `match_tags` (Set of String) Tag value for destination routing protocol
+- `match_tags_legacy` (Set of Number) Tag value (DEPRECATED - please use tag-val)
 - `match_track` (Number) tracking object
   - Range: `1`-`1000`
 - `operation` (String) Route map permit/deny set operations
@@ -170,7 +170,7 @@ Optional:
 - `set_community_list_standard` (Number) - Range: `1`-`99`
 - `set_community_none` (Boolean) No community attribute
 - `set_default_interfaces` (List of String) SPAN source interface
-- `set_extcomunity_rt` (List of String)
+- `set_extcomunity_rt` (Set of String)
 - `set_extcomunity_rt_legacy` (List of String)
 - `set_extcomunity_soo` (String)
 - `set_extcomunity_soo_legacy` (String)

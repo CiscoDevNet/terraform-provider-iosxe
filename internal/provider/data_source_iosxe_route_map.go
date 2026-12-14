@@ -114,22 +114,22 @@ func (d *RouteMapDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 							ElementType:         types.StringType,
 							Computed:            true,
 						},
-						"match_ip_address_access_lists": schema.ListAttribute{
+						"match_ip_address_access_lists": schema.SetAttribute{
 							MarkdownDescription: "",
 							ElementType:         types.StringType,
 							Computed:            true,
 						},
-						"match_ip_address_prefix_lists": schema.ListAttribute{
+						"match_ip_address_prefix_lists": schema.SetAttribute{
 							MarkdownDescription: "Match entries of prefix-lists",
 							ElementType:         types.StringType,
 							Computed:            true,
 						},
-						"match_ip_next_hop_access_lists": schema.ListAttribute{
+						"match_ip_next_hop_access_lists": schema.SetAttribute{
 							MarkdownDescription: "",
 							ElementType:         types.StringType,
 							Computed:            true,
 						},
-						"match_ip_next_hop_prefix_lists": schema.ListAttribute{
+						"match_ip_next_hop_prefix_lists": schema.SetAttribute{
 							MarkdownDescription: "Match entries of prefix-lists",
 							ElementType:         types.StringType,
 							Computed:            true,
@@ -222,12 +222,12 @@ func (d *RouteMapDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 							MarkdownDescription: "Static routes",
 							Computed:            true,
 						},
-						"match_tags": schema.ListAttribute{
+						"match_tags": schema.SetAttribute{
 							MarkdownDescription: "Tag value for destination routing protocol",
 							ElementType:         types.StringType,
 							Computed:            true,
 						},
-						"match_tags_legacy": schema.ListAttribute{
+						"match_tags_legacy": schema.SetAttribute{
 							MarkdownDescription: "Tag value (DEPRECATED - please use tag-val)",
 							ElementType:         types.Int64Type,
 							Computed:            true,
@@ -246,12 +246,12 @@ func (d *RouteMapDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 							ElementType:         types.Int64Type,
 							Computed:            true,
 						},
-						"match_as_paths": schema.ListAttribute{
+						"match_as_paths": schema.SetAttribute{
 							MarkdownDescription: "AS path access-list",
 							ElementType:         types.Int64Type,
 							Computed:            true,
 						},
-						"match_community_lists": schema.ListAttribute{
+						"match_community_lists": schema.SetAttribute{
 							MarkdownDescription: "Named Access List",
 							ElementType:         types.StringType,
 							Computed:            true,
@@ -260,12 +260,12 @@ func (d *RouteMapDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 							MarkdownDescription: "Do exact matching of communities",
 							Computed:            true,
 						},
-						"match_extcommunity_lists": schema.ListAttribute{
+						"match_extcommunity_lists": schema.SetAttribute{
 							MarkdownDescription: "Named Access List",
 							ElementType:         types.StringType,
 							Computed:            true,
 						},
-						"match_local_preferences": schema.ListAttribute{
+						"match_local_preferences": schema.SetAttribute{
 							MarkdownDescription: "",
 							ElementType:         types.Int64Type,
 							Computed:            true,
@@ -490,7 +490,7 @@ func (d *RouteMapDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 							MarkdownDescription: "",
 							Computed:            true,
 						},
-						"set_extcomunity_rt": schema.ListAttribute{
+						"set_extcomunity_rt": schema.SetAttribute{
 							MarkdownDescription: "",
 							ElementType:         types.StringType,
 							Computed:            true,
