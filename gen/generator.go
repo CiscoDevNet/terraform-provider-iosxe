@@ -721,12 +721,17 @@ func validateBulkConfig(config YamlConfig) {
 // bulk resources. The YANG check (ordered-by user) is done in augmentConfig.
 func validateOrderedConfig(config YamlConfig) {
 	for _, parent := range config.Attributes {
-		if parent.Type != "List" && parent.Type != "Set" {
-			continue
-		}
 		for _, attr := range parent.Attributes {
 			if !attr.Ordered {
 				continue
+			}
+			if parent.Type != "List" && parent.Type != "Set" {
+				log.Fatalf("%q: 'ordered' leaf-list %q must be directly in a top-level List or Set, %q is %s", config.Name, attr.TfName, parent.TfName, parent.Type)
+			}
+			if parent.Ordered {
+				// #781's reorder deletes and re-adds entries before the normal update, so the
+				// leaf-list moves would be computed against values the entry no longer has.
+				log.Fatalf("%q: 'ordered' leaf-list %q cannot be in list %q, which is 'ordered' itself", config.Name, attr.TfName, parent.TfName)
 			}
 			if attr.Type != "StringList" && attr.Type != "Int64List" {
 				log.Fatalf("%q: nested 'ordered' requires type StringList or Int64List, %q is %s", config.Name, attr.TfName, attr.Type)

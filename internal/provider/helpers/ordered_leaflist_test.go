@@ -84,3 +84,25 @@ func TestLeafListMoveXML(t *testing.T) {
 		t.Errorf("no values must give no edit")
 	}
 }
+
+func TestXPathPredicate(t *testing.T) {
+	tests := []struct{ key, value, want string }{
+		{"seq_no", "10", "[seq_no='10']"},
+		{"name", "it's", `[name="it's"]`},
+		{"name", `say "hi"`, `[name='say "hi"']`},
+	}
+	for _, tt := range tests {
+		got, err := XPathPredicate(tt.key, tt.value)
+		if err != nil || got != tt.want {
+			t.Errorf("XPathPredicate(%q, %q) = %s, %v, want %s", tt.key, tt.value, got, err, tt.want)
+		}
+	}
+	if got, err := XPathPredicate("name", `it's "x"`); err == nil {
+		t.Errorf("a value with both quotes must be an error, got %s", got)
+	}
+	// A double-quoted predicate must address the same entry as SetFromXPath with a plain value
+	got := LeafListMoveXML("/native/route-map[name=\"it's\"]/route-map-without-order-seq[seq_no='10']/set/ip/next-hop/address-ordered", []string{"192.0.2.1"})
+	if !strings.Contains(got, "<name>it&apos;s</name>") {
+		t.Errorf("double-quoted key value not written as the key:\n%s", got)
+	}
+}

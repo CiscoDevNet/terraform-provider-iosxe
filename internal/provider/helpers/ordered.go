@@ -19,6 +19,7 @@ package helpers
 
 import (
 	"encoding/xml"
+	"fmt"
 	"sort"
 	"strings"
 
@@ -193,4 +194,20 @@ func LeafListMoveXML(xPath string, values []string) string {
 		return ""
 	}
 	return SetRawFromXPath(netconf.Body{}, xPath[:i], leafListInsertXML(xPath[i+1:], values)).Res()
+}
+
+// XPathPredicate returns the predicate [key='value'] that selects a list entry by one key. The
+// value is quoted with double quotes if it contains a single quote. XPath 1.0 has no escape
+// for a value that contains both, and the predicate parser does not support concat(), so that
+// is an error.
+func XPathPredicate(key, value string) (string, error) {
+	single, double := strings.Contains(value, "'"), strings.Contains(value, `"`)
+	switch {
+	case single && double:
+		return "", fmt.Errorf("the value %q of key %q contains both single and double quotes, which cannot be quoted in an XPath predicate", value, key)
+	case single:
+		return "[" + key + `="` + value + `"]`, nil
+	default:
+		return "[" + key + "='" + value + "']", nil
+	}
 }

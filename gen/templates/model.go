@@ -1502,7 +1502,7 @@ func (data *{{$name}}) reorderEditsXML(ctx context.Context, state {{$name}}, con
 // where they are and appends the added ones, so out-of-place values are moved with yang:insert
 // once the normal update has added them. No value is deleted to move it. There is one edit per
 // list entry.
-func (data *{{$name}}) reorderLeafListsXML(ctx context.Context, state {{$name}}) []string {
+func (data *{{$name}}) reorderLeafListsXML(ctx context.Context, state {{$name}}) ([]string, error) {
 	var edits []string
 	{{- range .Attributes}}
 	{{- if or (eq .Type "List") (eq .Type "Set")}}
@@ -1541,20 +1541,26 @@ func (data *{{$name}}) reorderLeafListsXML(ctx context.Context, state {{$name}})
 			return v
 			{{- end}}
 		}
-		current := make(map[string][]string, len(state.{{$list}}))
+		current := make(map[string]{{$name}}{{$list}}, len(state.{{$list}}))
 		for _, item := range state.{{$list}} {
-			current[entryKey(item)] = values(item)
+			current[entryKey(item)] = item
 		}
 		for _, item := range data.{{$list}} {
 			onDevice, ok := current[entryKey(item)]
 			planned := values(item)
-			if !ok || !helpers.LeafListNeedsMove(planned, onDevice) {
+			if !ok || !helpers.LeafListNeedsMove(planned, values(onDevice)) {
 				continue
 			}
-			kv := keyValues(item)
+			// Address the entry with the key values as the device has them: a normalized key
+			// matches the plan in another form.
+			kv := keyValues(onDevice)
 			predicates := ""
 			for i := range keys {
-				predicates += fmt.Sprintf("[%s='%s']", keys[i], kv[i])
+				p, err := helpers.XPathPredicate(keys[i], kv[i])
+				if err != nil {
+					return nil, err
+				}
+				predicates += p
 			}
 			edits = append(edits, helpers.LeafListMoveXML(data.getXPath()+"/{{$listXPath}}"+predicates+"/{{.XPath}}", planned))
 		}
@@ -1563,7 +1569,7 @@ func (data *{{$name}}) reorderLeafListsXML(ctx context.Context, state {{$name}})
 	{{- end}}
 	{{- end}}
 	{{- end}}
-	return edits
+	return edits, nil
 }
 {{- end}}
 

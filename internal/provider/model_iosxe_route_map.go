@@ -3451,7 +3451,7 @@ func (data *RouteMap) addDeletePathsXML(ctx context.Context, body string) string
 // where they are and appends the added ones, so out-of-place values are moved with yang:insert
 // once the normal update has added them. No value is deleted to move it. There is one edit per
 // list entry.
-func (data *RouteMap) reorderLeafListsXML(ctx context.Context, state RouteMap) []string {
+func (data *RouteMap) reorderLeafListsXML(ctx context.Context, state RouteMap) ([]string, error) {
 	var edits []string
 	{
 		keys := [...]string{"seq_no"}
@@ -3466,25 +3466,31 @@ func (data *RouteMap) reorderLeafListsXML(ctx context.Context, state RouteMap) [
 			item.SetIpNextHopAddress.ElementsAs(ctx, &v, false)
 			return v
 		}
-		current := make(map[string][]string, len(state.Entries))
+		current := make(map[string]RouteMapEntries, len(state.Entries))
 		for _, item := range state.Entries {
-			current[entryKey(item)] = values(item)
+			current[entryKey(item)] = item
 		}
 		for _, item := range data.Entries {
 			onDevice, ok := current[entryKey(item)]
 			planned := values(item)
-			if !ok || !helpers.LeafListNeedsMove(planned, onDevice) {
+			if !ok || !helpers.LeafListNeedsMove(planned, values(onDevice)) {
 				continue
 			}
-			kv := keyValues(item)
+			// Address the entry with the key values as the device has them: a normalized key
+			// matches the plan in another form.
+			kv := keyValues(onDevice)
 			predicates := ""
 			for i := range keys {
-				predicates += fmt.Sprintf("[%s='%s']", keys[i], kv[i])
+				p, err := helpers.XPathPredicate(keys[i], kv[i])
+				if err != nil {
+					return nil, err
+				}
+				predicates += p
 			}
 			edits = append(edits, helpers.LeafListMoveXML(data.getXPath()+"/Cisco-IOS-XE-route-map:route-map-without-order-seq"+predicates+"/set/ip/next-hop/address-ordered", planned))
 		}
 	}
-	return edits
+	return edits, nil
 }
 
 // End of section. //template:end addDeletePathsXML
