@@ -1077,6 +1077,7 @@ func (data *WirelessRFProfile) addDeletedItemsXML(ctx context.Context, state Wir
 	if !state.ChannelForeign.IsNull() && data.ChannelForeign.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/dca-contribution-interference")
 	}
+	var removePathsDcaRemovedChannels []string
 	for i := range state.DcaRemovedChannels {
 		stateKeys := [...]string{"channel"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
@@ -1104,9 +1105,10 @@ func (data *WirelessRFProfile) addDeletedItemsXML(ctx context.Context, state Wir
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel%v", predicates))
+			removePathsDcaRemovedChannels = append(removePathsDcaRemovedChannels, fmt.Sprintf(state.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaRemovedChannels)
 	if !state.HighDensityRxSopThresholdCustom.IsNull() && data.HighDensityRxSopThresholdCustom.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/rx-sen-sop-custom")
 	}
@@ -1152,6 +1154,7 @@ func (data *WirelessRFProfile) addDeletedItemsXML(ctx context.Context, state Wir
 	if !state.CoverageDataRssiThreshold.IsNull() && data.CoverageDataRssiThreshold.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/coverage-data-packet-rssi-threshold")
 	}
+	var removePathsDcaAllowedChannels []string
 	for i := range state.DcaAllowedChannels {
 		stateKeys := [...]string{"channel"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
@@ -1179,9 +1182,11 @@ func (data *WirelessRFProfile) addDeletedItemsXML(ctx context.Context, state Wir
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel%v", predicates))
+			removePathsDcaAllowedChannels = append(removePathsDcaAllowedChannels, fmt.Sprintf(state.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaAllowedChannels)
+	var removePathsMcsRates []string
 	for i := range state.McsRates {
 		stateKeys := [...]string{"rf-index"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.McsRates[i].Index.ValueInt64(), 10)}
@@ -1206,15 +1211,16 @@ func (data *WirelessRFProfile) addDeletedItemsXML(ctx context.Context, state Wir
 			}
 			if found {
 				if !state.McsRates[i].Enable.IsNull() && data.McsRates[j].Enable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v/rf-80211n-mcs-enable", predicates))
+					removePathsMcsRates = append(removePathsMcsRates, fmt.Sprintf(state.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v/rf-80211n-mcs-enable", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v", predicates))
+			removePathsMcsRates = append(removePathsMcsRates, fmt.Sprintf(state.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMcsRates)
 	if !state.BandSelectExpireSuppression.IsNull() && data.BandSelectExpireSuppression.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/band-select-age-out-suppression")
 	}
@@ -1316,6 +1322,7 @@ func (data *WirelessRFProfile) addDeletePathsXML(ctx context.Context, body strin
 	if !data.ChannelForeign.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dca-contribution-interference")
 	}
+	removePathsDcaRemovedChannels := make([]string, 0, len(data.DcaRemovedChannels))
 	for i := range data.DcaRemovedChannels {
 		keys := [...]string{"channel"}
 		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
@@ -1324,8 +1331,9 @@ func (data *WirelessRFProfile) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel%v", predicates))
+		removePathsDcaRemovedChannels = append(removePathsDcaRemovedChannels, fmt.Sprintf(data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaRemovedChannels)
 	if !data.HighDensityRxSopThresholdCustom.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-custom")
 	}
@@ -1371,6 +1379,7 @@ func (data *WirelessRFProfile) addDeletePathsXML(ctx context.Context, body strin
 	if !data.CoverageDataRssiThreshold.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/coverage-data-packet-rssi-threshold")
 	}
+	removePathsDcaAllowedChannels := make([]string, 0, len(data.DcaAllowedChannels))
 	for i := range data.DcaAllowedChannels {
 		keys := [...]string{"channel"}
 		keyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
@@ -1379,8 +1388,10 @@ func (data *WirelessRFProfile) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel%v", predicates))
+		removePathsDcaAllowedChannels = append(removePathsDcaAllowedChannels, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaAllowedChannels)
+	removePathsMcsRates := make([]string, 0, len(data.McsRates))
 	for i := range data.McsRates {
 		keys := [...]string{"rf-index"}
 		keyValues := [...]string{strconv.FormatInt(data.McsRates[i].Index.ValueInt64(), 10)}
@@ -1389,8 +1400,9 @@ func (data *WirelessRFProfile) addDeletePathsXML(ctx context.Context, body strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v", predicates))
+		removePathsMcsRates = append(removePathsMcsRates, fmt.Sprintf(data.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMcsRates)
 	if !data.BandSelectExpireSuppression.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/band-select-age-out-suppression")
 	}
@@ -1490,6 +1502,7 @@ func (data *WirelessRFProfile) addBuiltinDeletePathsXML(ctx context.Context, bod
 	if !data.ChannelForeign.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/dca-contribution-interference")
 	}
+	removePathsDcaRemovedChannels := make([]string, 0, len(data.DcaRemovedChannels))
 	for i := range data.DcaRemovedChannels {
 		keys := [...]string{"channel"}
 		keyValues := [...]string{strconv.FormatInt(data.DcaRemovedChannels[i].Channel.ValueInt64(), 10)}
@@ -1498,8 +1511,9 @@ func (data *WirelessRFProfile) addBuiltinDeletePathsXML(ctx context.Context, bod
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel%v", predicates))
+		removePathsDcaRemovedChannels = append(removePathsDcaRemovedChannels, fmt.Sprintf(data.getXPath()+"/rfdca-removed-channels/rfdca-removed-channel%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaRemovedChannels)
 	if !data.HighDensityRxSopThresholdCustom.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/rx-sen-sop-custom")
 	}
@@ -1545,6 +1559,7 @@ func (data *WirelessRFProfile) addBuiltinDeletePathsXML(ctx context.Context, bod
 	if !data.CoverageDataRssiThreshold.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/coverage-data-packet-rssi-threshold")
 	}
+	removePathsDcaAllowedChannels := make([]string, 0, len(data.DcaAllowedChannels))
 	for i := range data.DcaAllowedChannels {
 		keys := [...]string{"channel"}
 		keyValues := [...]string{strconv.FormatInt(data.DcaAllowedChannels[i].Channel.ValueInt64(), 10)}
@@ -1553,8 +1568,10 @@ func (data *WirelessRFProfile) addBuiltinDeletePathsXML(ctx context.Context, bod
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel%v", predicates))
+		removePathsDcaAllowedChannels = append(removePathsDcaAllowedChannels, fmt.Sprintf(data.getXPath()+"/rf-dca-allowed-channels/rf-dca-allowed-channel%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsDcaAllowedChannels)
+	removePathsMcsRates := make([]string, 0, len(data.McsRates))
 	for i := range data.McsRates {
 		keys := [...]string{"rf-index"}
 		keyValues := [...]string{strconv.FormatInt(data.McsRates[i].Index.ValueInt64(), 10)}
@@ -1563,8 +1580,9 @@ func (data *WirelessRFProfile) addBuiltinDeletePathsXML(ctx context.Context, bod
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v", predicates))
+		removePathsMcsRates = append(removePathsMcsRates, fmt.Sprintf(data.getXPath()+"/rf-mcs-entries/rf-mcs-entry%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsMcsRates)
 	if !data.BandSelectExpireSuppression.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/band-select-age-out-suppression")
 	}

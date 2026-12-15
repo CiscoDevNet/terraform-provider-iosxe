@@ -1381,6 +1381,7 @@ func (data *WirelessWLANProfile) addDeletedItemsXML(ctx context.Context, state W
 	if !state.BssTransition.IsNull() && data.BssTransition.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-transition")
 	}
+	var removePathsRadioPolicies []string
 	for i := range state.RadioPolicies {
 		stateKeys := [...]string{"band"}
 		stateKeyValues := [...]string{state.RadioPolicies[i].Band.ValueString()}
@@ -1408,9 +1409,10 @@ func (data *WirelessWLANProfile) addDeletedItemsXML(ctx context.Context, state W
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/wlan-radio-policies/wlan-radio-policy%v", predicates))
+			removePathsRadioPolicies = append(removePathsRadioPolicies, fmt.Sprintf(state.getXPath()+"/wlan-radio-policies/wlan-radio-policy%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRadioPolicies)
 	if !state.Wmm.IsNull() && data.Wmm.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/qos-wmm-status")
 	}
@@ -1590,6 +1592,7 @@ func (data *WirelessWLANProfile) addDeletePathsXML(ctx context.Context, body str
 	if !data.BssTransition.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/apf-vap-802-11v-data/dot11v-bss-transition")
 	}
+	removePathsRadioPolicies := make([]string, 0, len(data.RadioPolicies))
 	for i := range data.RadioPolicies {
 		keys := [...]string{"band"}
 		keyValues := [...]string{data.RadioPolicies[i].Band.ValueString()}
@@ -1598,8 +1601,9 @@ func (data *WirelessWLANProfile) addDeletePathsXML(ctx context.Context, body str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/wlan-radio-policies/wlan-radio-policy%v", predicates))
+		removePathsRadioPolicies = append(removePathsRadioPolicies, fmt.Sprintf(data.getXPath()+"/wlan-radio-policies/wlan-radio-policy%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRadioPolicies)
 	if !data.Wmm.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/qos-wmm-status")
 	}

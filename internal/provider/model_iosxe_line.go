@@ -1629,7 +1629,9 @@ func (data *Line) getDeletedItems(ctx context.Context, state Line) []string {
 // See getDeletedItems above for rationale.
 
 func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body string) string {
-	b := netconf.NewBody(body)
+	// The removals are collected and applied in one batched call, as in the generated
+	// addDeletedItemsXML: one RemoveFromXPath call per removal re-reads every sibling before it.
+	var removePaths []string
 	for i := range state.Aux {
 		stateKeys := [...]string{"first"}
 		stateKeyValues := [...]string{state.Aux[i].First.ValueString()}
@@ -1654,34 +1656,34 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 			}
 			if found {
 				if !state.Aux[i].TransportOutputNone.IsNull() && data.Aux[j].TransportOutputNone.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/transport/output/none", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/transport/output/none", predicates))
 				}
 				if !state.Aux[i].Stopbits.IsNull() && data.Aux[j].Stopbits.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/stopbits", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/stopbits", predicates))
 				}
 				if !state.Aux[i].Monitor.IsNull() && data.Aux[j].Monitor.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/monitor", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/monitor", predicates))
 				}
 				if !state.Aux[i].ExecTimeoutSeconds.IsNull() && data.Aux[j].ExecTimeoutSeconds.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
 				}
 				if !state.Aux[i].ExecTimeoutMinutes.IsNull() && data.Aux[j].ExecTimeoutMinutes.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
 				}
 				if !state.Aux[i].LoggingSynchronous.IsNull() && data.Aux[j].LoggingSynchronous.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/logging/synchronous", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/logging/synchronous", predicates))
 				}
 				if !state.Aux[i].EscapeCharacter.IsNull() && data.Aux[j].EscapeCharacter.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/escape-character/char", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/escape-character/char", predicates))
 				}
 				if !state.Aux[i].Password.IsNull() && data.Aux[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/secret", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/secret", predicates))
 				}
 				if !state.Aux[i].PasswordType.IsNull() && data.Aux[j].PasswordType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/type", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/type", predicates))
 				}
 				if !state.Aux[i].PasswordLevel.IsNull() && data.Aux[j].PasswordLevel.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/level", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/level", predicates))
 				}
 				break
 			}
@@ -1690,34 +1692,34 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 			// Don't delete the aux entry itself - device refuses "no line aux 0"
 			// Instead, delete each configured sub-attribute individually
 			if !state.Aux[i].TransportOutputNone.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/transport/output/none", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/transport/output/none", predicates))
 			}
 			if !state.Aux[i].Stopbits.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/stopbits", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/stopbits", predicates))
 			}
 			if !state.Aux[i].Monitor.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/monitor", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/monitor", predicates))
 			}
 			if !state.Aux[i].ExecTimeoutSeconds.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
 			}
 			if !state.Aux[i].ExecTimeoutMinutes.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
 			}
 			if !state.Aux[i].LoggingSynchronous.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/logging/synchronous", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/logging/synchronous", predicates))
 			}
 			if !state.Aux[i].EscapeCharacter.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/escape-character/char", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/escape-character/char", predicates))
 			}
 			if !state.Aux[i].Password.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/secret", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/secret", predicates))
 			}
 			if !state.Aux[i].PasswordType.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/type", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/type", predicates))
 			}
 			if !state.Aux[i].PasswordLevel.IsNull() {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/aux%v/password/level", predicates))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/level", predicates))
 			}
 		}
 	}
@@ -1749,7 +1751,7 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 						var values []string
 						state.Vty[i].TransportOutput.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/output[.=%v]", predicates, v))
+							removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/output[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -1764,35 +1766,35 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/output[.=%v]", predicates, v))
+								removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/output[.=%v]", predicates, v))
 							}
 						}
 					}
 				}
 				if !state.Vty[i].TransportOutputNone.IsNull() && data.Vty[j].TransportOutputNone.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/none", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/none", predicates))
 				}
 				if !state.Vty[i].TransportOutputAll.IsNull() && data.Vty[j].TransportOutputAll.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/all", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/output/all", predicates))
 				}
 				if !state.Vty[i].LoggingSynchronous.IsNull() && data.Vty[j].LoggingSynchronous.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/logging/synchronous", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/logging/synchronous", predicates))
 				}
 				if !state.Vty[i].Stopbits.IsNull() && data.Vty[j].Stopbits.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/stopbits", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/stopbits", predicates))
 				}
 				if !state.Vty[i].SessionTimeout.IsNull() && data.Vty[j].SessionTimeout.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/session-timeout/session-timeout-value", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/session-timeout/session-timeout-value", predicates))
 				}
 				if !state.Vty[i].Monitor.IsNull() && data.Vty[j].Monitor.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/monitor", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/monitor", predicates))
 				}
 				if !state.Vty[i].TransportInput.IsNull() {
 					if data.Vty[j].TransportInput.IsNull() {
 						var values []string
 						state.Vty[i].TransportInput.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/input[.=%v]", predicates, v))
+							removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/input[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -1807,46 +1809,46 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/input[.=%v]", predicates, v))
+								removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/input[.=%v]", predicates, v))
 							}
 						}
 					}
 				}
 				if !state.Vty[i].TransportInputNone.IsNull() && data.Vty[j].TransportInputNone.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/none", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/none", predicates))
 				}
 				if !state.Vty[i].TransportInputAll.IsNull() && data.Vty[j].TransportInputAll.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/all", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/input/all", predicates))
 				}
 				if !state.Vty[i].AuthorizationExecDefault.IsNull() && data.Vty[j].AuthorizationExecDefault.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/authorization/exec/default", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/authorization/exec/default", predicates))
 				}
 				if !state.Vty[i].AuthorizationExec.IsNull() && data.Vty[j].AuthorizationExec.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/authorization/exec/authorization-name", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/authorization/exec/authorization-name", predicates))
 				}
 				if !state.Vty[i].EscapeCharacter.IsNull() && data.Vty[j].EscapeCharacter.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/escape-character/char", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/escape-character/char", predicates))
 				}
 				if !state.Vty[i].TransportPreferredProtocol.IsNull() && data.Vty[j].TransportPreferredProtocol.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/transport/preferred/protocol", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/transport/preferred/protocol", predicates))
 				}
 				if !state.Vty[i].LoginAuthentication.IsNull() && data.Vty[j].LoginAuthentication.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/login/authentication", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/login/authentication", predicates))
 				}
 				if !state.Vty[i].Password.IsNull() && data.Vty[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/password/secret", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/password/secret", predicates))
 				}
 				if !state.Vty[i].PasswordType.IsNull() && data.Vty[j].PasswordType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/password/type", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/password/type", predicates))
 				}
 				if !state.Vty[i].PasswordLevel.IsNull() && data.Vty[j].PasswordLevel.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/password/level", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/password/level", predicates))
 				}
 				if !state.Vty[i].ExecTimeoutSeconds.IsNull() && data.Vty[j].ExecTimeoutSeconds.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/exec-timeout/seconds", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/exec-timeout/seconds", predicates))
 				}
 				if !state.Vty[i].ExecTimeoutMinutes.IsNull() && data.Vty[j].ExecTimeoutMinutes.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/exec-timeout/minutes", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/exec-timeout/minutes", predicates))
 				}
 				for ci := range state.Vty[i].AccessClasses {
 					cstateKeys := [...]string{"direction"}
@@ -1872,26 +1874,26 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 						}
 						if found {
 							if !state.Vty[i].AccessClasses[ci].VrfAlso.IsNull() && data.Vty[j].AccessClasses[cj].VrfAlso.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v/vrf-also", predicates, cpredicates))
+								removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v/vrf-also", predicates, cpredicates))
 							}
 							if !state.Vty[i].AccessClasses[ci].AccessList.IsNull() && data.Vty[j].AccessClasses[cj].AccessList.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v/access-list", predicates, cpredicates))
+								removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v/access-list", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v", predicates, cpredicates))
+						removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/access-class/acccess-list%v", predicates, cpredicates))
 					}
 				}
 				if !state.Vty[i].Last.IsNull() && data.Vty[j].Last.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v/last", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/last", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/vty%v", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v", predicates))
 		}
 	}
 	for i := range state.Console {
@@ -1922,7 +1924,7 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 						var values []string
 						state.Console[i].TransportOutput.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/output[.=%v]", predicates, v))
+							removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/output[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -1937,58 +1939,59 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/output[.=%v]", predicates, v))
+								removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/output[.=%v]", predicates, v))
 							}
 						}
 					}
 				}
 				if !state.Console[i].TransportOutputNone.IsNull() && data.Console[j].TransportOutputNone.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/none", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/none", predicates))
 				}
 				if !state.Console[i].TransportOutputAll.IsNull() && data.Console[j].TransportOutputAll.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/all", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/transport/output/all", predicates))
 				}
 				if !state.Console[i].LoggingSynchronous.IsNull() && data.Console[j].LoggingSynchronous.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/logging/synchronous", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/logging/synchronous", predicates))
 				}
 				if !state.Console[i].EscapeCharacter.IsNull() && data.Console[j].EscapeCharacter.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/escape-character/char", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/escape-character/char", predicates))
 				}
 				if !state.Console[i].Password.IsNull() && data.Console[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/password/secret", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/password/secret", predicates))
 				}
 				if !state.Console[i].PasswordType.IsNull() && data.Console[j].PasswordType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/password/type", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/password/type", predicates))
 				}
 				if !state.Console[i].PasswordLevel.IsNull() && data.Console[j].PasswordLevel.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/password/level", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/password/level", predicates))
 				}
 				if !state.Console[i].Stopbits.IsNull() && data.Console[j].Stopbits.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/stopbits", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/stopbits", predicates))
 				}
 				if !state.Console[i].PrivilegeLevel.IsNull() && data.Console[j].PrivilegeLevel.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/privilege/level/number", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/privilege/level/number", predicates))
 				}
 				if !state.Console[i].LoginAuthentication.IsNull() && data.Console[j].LoginAuthentication.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/login/authentication", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/login/authentication", predicates))
 				}
 				if !state.Console[i].LoginLocal.IsNull() && data.Console[j].LoginLocal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/login/local", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/login/local", predicates))
 				}
 				if !state.Console[i].ExecTimeoutSeconds.IsNull() && data.Console[j].ExecTimeoutSeconds.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/exec-timeout/seconds", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/exec-timeout/seconds", predicates))
 				}
 				if !state.Console[i].ExecTimeoutMinutes.IsNull() && data.Console[j].ExecTimeoutMinutes.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v/exec-timeout/minutes", predicates))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/exec-timeout/minutes", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/console%v", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v", predicates))
 		}
 	}
 
+	b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
 }
@@ -2040,7 +2043,8 @@ func (data *Line) getDeletePaths(ctx context.Context) []string {
 // See getDeletePaths above for rationale.
 
 func (data *Line) addDeletePathsXML(ctx context.Context, body string) string {
-	b := netconf.NewBody(body)
+	// Collected and applied in one batched call, as in addDeletedItemsXML.
+	var removePaths []string
 	for i := range data.Aux {
 		keys := [...]string{"first"}
 		keyValues := [...]string{data.Aux[i].First.ValueString()}
@@ -2049,36 +2053,37 @@ func (data *Line) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[j], keyValues[j])
 		}
 		if !data.Aux[i].TransportOutputNone.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/transport/output/none", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/transport/output/none", predicates))
 		}
 		if !data.Aux[i].Stopbits.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/stopbits", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/stopbits", predicates))
 		}
 		if !data.Aux[i].Monitor.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/monitor", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/monitor", predicates))
 		}
 		if !data.Aux[i].ExecTimeoutSeconds.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/exec-timeout/seconds", predicates))
 		}
 		if !data.Aux[i].ExecTimeoutMinutes.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/exec-timeout/minutes", predicates))
 		}
 		if !data.Aux[i].LoggingSynchronous.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/logging/synchronous", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/logging/synchronous", predicates))
 		}
 		if !data.Aux[i].EscapeCharacter.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/escape-character/char", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/escape-character/char", predicates))
 		}
 		if !data.Aux[i].Password.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/password/secret", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/password/secret", predicates))
 		}
 		if !data.Aux[i].PasswordType.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/password/type", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/password/type", predicates))
 		}
 		if !data.Aux[i].PasswordLevel.IsNull() {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/aux%v/password/level", predicates))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/aux%v/password/level", predicates))
 		}
 	}
+	b := helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths)
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
 }

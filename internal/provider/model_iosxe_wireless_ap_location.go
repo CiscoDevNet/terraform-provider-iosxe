@@ -248,6 +248,7 @@ func (data *WirelessAPLocationData) fromBodyXML(ctx context.Context, res xmldot.
 
 func (data *WirelessAPLocation) addDeletedItemsXML(ctx context.Context, state WirelessAPLocation, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsAps []string
 	for i := range state.Aps {
 		stateKeys := [...]string{"ap-mac"}
 		stateKeyValues := [...]string{state.Aps[i].Mac.ValueString()}
@@ -275,9 +276,10 @@ func (data *WirelessAPLocation) addDeletedItemsXML(ctx context.Context, state Wi
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/associated-aps/associated-ap%v", predicates))
+			removePathsAps = append(removePathsAps, fmt.Sprintf(state.getXPath()+"/associated-aps/associated-ap%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAps)
 	if !state.TagRf.IsNull() && data.TagRf.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/tag-info/rf-tag")
 	}
@@ -301,6 +303,7 @@ func (data *WirelessAPLocation) addDeletedItemsXML(ctx context.Context, state Wi
 
 func (data *WirelessAPLocation) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsAps := make([]string, 0, len(data.Aps))
 	for i := range data.Aps {
 		keys := [...]string{"ap-mac"}
 		keyValues := [...]string{data.Aps[i].Mac.ValueString()}
@@ -309,8 +312,9 @@ func (data *WirelessAPLocation) addDeletePathsXML(ctx context.Context, body stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/associated-aps/associated-ap%v", predicates))
+		removePathsAps = append(removePathsAps, fmt.Sprintf(data.getXPath()+"/associated-aps/associated-ap%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAps)
 	if !data.TagRf.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/tag-info/rf-tag")
 	}

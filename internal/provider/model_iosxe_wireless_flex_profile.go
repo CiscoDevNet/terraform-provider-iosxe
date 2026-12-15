@@ -346,6 +346,7 @@ func (data *WirelessFlexProfileData) fromBodyXML(ctx context.Context, res xmldot
 
 func (data *WirelessFlexProfile) addDeletedItemsXML(ctx context.Context, state WirelessFlexProfile, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsAclPolicies []string
 	for i := range state.AclPolicies {
 		stateKeys := [...]string{"acl-name"}
 		stateKeyValues := [...]string{state.AclPolicies[i].Name.ValueString()}
@@ -373,9 +374,11 @@ func (data *WirelessFlexProfile) addDeletedItemsXML(ctx context.Context, state W
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/policy-acls/policy-acl%v", predicates))
+			removePathsAclPolicies = append(removePathsAclPolicies, fmt.Sprintf(state.getXPath()+"/policy-acls/policy-acl%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAclPolicies)
+	var removePathsVlanNames []string
 	for i := range state.VlanNames {
 		stateKeys := [...]string{"interface-name"}
 		stateKeyValues := [...]string{state.VlanNames[i].Name.ValueString()}
@@ -400,15 +403,16 @@ func (data *WirelessFlexProfile) addDeletedItemsXML(ctx context.Context, state W
 			}
 			if found {
 				if !state.VlanNames[i].VlanId.IsNull() && data.VlanNames[j].VlanId.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/if-name-vlan-ids/if-name-vlan-id%v/vlan-id", predicates))
+					removePathsVlanNames = append(removePathsVlanNames, fmt.Sprintf(state.getXPath()+"/if-name-vlan-ids/if-name-vlan-id%v/vlan-id", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/if-name-vlan-ids/if-name-vlan-id%v", predicates))
+			removePathsVlanNames = append(removePathsVlanNames, fmt.Sprintf(state.getXPath()+"/if-name-vlan-ids/if-name-vlan-id%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVlanNames)
 	if !state.Predownload.IsNull() && data.Predownload.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/efficient-ap-upgrade-enable")
 	}
@@ -435,6 +439,7 @@ func (data *WirelessFlexProfile) addDeletedItemsXML(ctx context.Context, state W
 
 func (data *WirelessFlexProfile) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsAclPolicies := make([]string, 0, len(data.AclPolicies))
 	for i := range data.AclPolicies {
 		keys := [...]string{"acl-name"}
 		keyValues := [...]string{data.AclPolicies[i].Name.ValueString()}
@@ -443,8 +448,10 @@ func (data *WirelessFlexProfile) addDeletePathsXML(ctx context.Context, body str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/policy-acls/policy-acl%v", predicates))
+		removePathsAclPolicies = append(removePathsAclPolicies, fmt.Sprintf(data.getXPath()+"/policy-acls/policy-acl%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAclPolicies)
+	removePathsVlanNames := make([]string, 0, len(data.VlanNames))
 	for i := range data.VlanNames {
 		keys := [...]string{"interface-name"}
 		keyValues := [...]string{data.VlanNames[i].Name.ValueString()}
@@ -453,8 +460,9 @@ func (data *WirelessFlexProfile) addDeletePathsXML(ctx context.Context, body str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/if-name-vlan-ids/if-name-vlan-id%v", predicates))
+		removePathsVlanNames = append(removePathsVlanNames, fmt.Sprintf(data.getXPath()+"/if-name-vlan-ids/if-name-vlan-id%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVlanNames)
 	if !data.Predownload.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/efficient-ap-upgrade-enable")
 	}
@@ -479,6 +487,7 @@ func (data *WirelessFlexProfile) addDeletePathsXML(ctx context.Context, body str
 // deleted: it skips attributes marked builtin_keep so destroying one never disables it.
 func (data *WirelessFlexProfile) addBuiltinDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsAclPolicies := make([]string, 0, len(data.AclPolicies))
 	for i := range data.AclPolicies {
 		keys := [...]string{"acl-name"}
 		keyValues := [...]string{data.AclPolicies[i].Name.ValueString()}
@@ -487,8 +496,10 @@ func (data *WirelessFlexProfile) addBuiltinDeletePathsXML(ctx context.Context, b
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/policy-acls/policy-acl%v", predicates))
+		removePathsAclPolicies = append(removePathsAclPolicies, fmt.Sprintf(data.getXPath()+"/policy-acls/policy-acl%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsAclPolicies)
+	removePathsVlanNames := make([]string, 0, len(data.VlanNames))
 	for i := range data.VlanNames {
 		keys := [...]string{"interface-name"}
 		keyValues := [...]string{data.VlanNames[i].Name.ValueString()}
@@ -497,8 +508,9 @@ func (data *WirelessFlexProfile) addBuiltinDeletePathsXML(ctx context.Context, b
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/if-name-vlan-ids/if-name-vlan-id%v", predicates))
+		removePathsVlanNames = append(removePathsVlanNames, fmt.Sprintf(data.getXPath()+"/if-name-vlan-ids/if-name-vlan-id%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsVlanNames)
 	if !data.Predownload.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/efficient-ap-upgrade-enable")
 	}

@@ -228,6 +228,7 @@ func (data *L2VFIData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *L2VFI) addDeletedItemsXML(ctx context.Context, state L2VFI, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsNeighbors []string
 	for i := range state.Neighbors {
 		stateKeys := [...]string{"router-id"}
 		stateKeyValues := [...]string{state.Neighbors[i].IpAddress.ValueString()}
@@ -252,15 +253,16 @@ func (data *L2VFI) addDeletedItemsXML(ctx context.Context, state L2VFI, body str
 			}
 			if found {
 				if !state.Neighbors[i].Encapsulation.IsNull() && data.Neighbors[j].Encapsulation.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/neighbor%v/encapsulation", predicates))
+					removePathsNeighbors = append(removePathsNeighbors, fmt.Sprintf(state.getXPath()+"/neighbor%v/encapsulation", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/neighbor%v", predicates))
+			removePathsNeighbors = append(removePathsNeighbors, fmt.Sprintf(state.getXPath()+"/neighbor%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNeighbors)
 	if !state.VpnId.IsNull() && data.VpnId.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/vpn/id")
 	}
@@ -278,6 +280,7 @@ func (data *L2VFI) addDeletedItemsXML(ctx context.Context, state L2VFI, body str
 
 func (data *L2VFI) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsNeighbors := make([]string, 0, len(data.Neighbors))
 	for i := range data.Neighbors {
 		keys := [...]string{"router-id"}
 		keyValues := [...]string{data.Neighbors[i].IpAddress.ValueString()}
@@ -286,8 +289,9 @@ func (data *L2VFI) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/neighbor%v", predicates))
+		removePathsNeighbors = append(removePathsNeighbors, fmt.Sprintf(data.getXPath()+"/neighbor%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNeighbors)
 	if !data.VpnId.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/vpn/id")
 	}

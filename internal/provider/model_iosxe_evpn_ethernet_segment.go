@@ -287,6 +287,7 @@ func (data *EVPNEthernetSegmentData) fromBodyXML(ctx context.Context, res xmldot
 
 func (data *EVPNEthernetSegment) addDeletedItemsXML(ctx context.Context, state EVPNEthernetSegment, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsIdentifierTypes []string
 	for i := range state.IdentifierTypes {
 		stateKeys := [...]string{"identifier-type"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.IdentifierTypes[i].Type.ValueInt64(), 10)}
@@ -311,18 +312,19 @@ func (data *EVPNEthernetSegment) addDeletedItemsXML(ctx context.Context, state E
 			}
 			if found {
 				if !state.IdentifierTypes[i].SystemMac.IsNull() && data.IdentifierTypes[j].SystemMac.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identifier/type%v/system-mac", predicates))
+					removePathsIdentifierTypes = append(removePathsIdentifierTypes, fmt.Sprintf(state.getXPath()+"/identifier/type%v/system-mac", predicates))
 				}
 				if !state.IdentifierTypes[i].HexString.IsNull() && data.IdentifierTypes[j].HexString.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identifier/type%v/hex-string", predicates))
+					removePathsIdentifierTypes = append(removePathsIdentifierTypes, fmt.Sprintf(state.getXPath()+"/identifier/type%v/hex-string", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/identifier/type%v", predicates))
+			removePathsIdentifierTypes = append(removePathsIdentifierTypes, fmt.Sprintf(state.getXPath()+"/identifier/type%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIdentifierTypes)
 	if !state.RedundancySingleActive.IsNull() && data.RedundancySingleActive.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/redundancy/single-active")
 	}
@@ -343,6 +345,7 @@ func (data *EVPNEthernetSegment) addDeletedItemsXML(ctx context.Context, state E
 
 func (data *EVPNEthernetSegment) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsIdentifierTypes := make([]string, 0, len(data.IdentifierTypes))
 	for i := range data.IdentifierTypes {
 		keys := [...]string{"identifier-type"}
 		keyValues := [...]string{strconv.FormatInt(data.IdentifierTypes[i].Type.ValueInt64(), 10)}
@@ -351,8 +354,9 @@ func (data *EVPNEthernetSegment) addDeletePathsXML(ctx context.Context, body str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/identifier/type%v", predicates))
+		removePathsIdentifierTypes = append(removePathsIdentifierTypes, fmt.Sprintf(data.getXPath()+"/identifier/type%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIdentifierTypes)
 	if !data.RedundancySingleActive.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/redundancy/single-active")
 	}

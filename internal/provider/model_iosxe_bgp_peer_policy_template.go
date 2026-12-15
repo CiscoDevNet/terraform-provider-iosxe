@@ -293,6 +293,7 @@ func (data *BGPPeerPolicyTemplate) addDeletedItemsXML(ctx context.Context, state
 	if !state.AllowasInAsNumber.IsNull() && data.AllowasInAsNumber.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/allowas-in/as-number")
 	}
+	var removePathsRouteMaps []string
 	for i := range state.RouteMaps {
 		stateKeys := [...]string{"inout"}
 		stateKeyValues := [...]string{state.RouteMaps[i].InOut.ValueString()}
@@ -317,15 +318,16 @@ func (data *BGPPeerPolicyTemplate) addDeletedItemsXML(ctx context.Context, state
 			}
 			if found {
 				if !state.RouteMaps[i].RouteMapName.IsNull() && data.RouteMaps[j].RouteMapName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-map1%v/route-map-name", predicates))
+					removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(state.getXPath()+"/route-map1%v/route-map-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-map1%v", predicates))
+			removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(state.getXPath()+"/route-map1%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteMaps)
 	if !state.SendCommunity.IsNull() && data.SendCommunity.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/send-community/send-community-where")
 	}
@@ -349,6 +351,7 @@ func (data *BGPPeerPolicyTemplate) addDeletePathsXML(ctx context.Context, body s
 	if !data.AllowasInAsNumber.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/allowas-in/as-number")
 	}
+	removePathsRouteMaps := make([]string, 0, len(data.RouteMaps))
 	for i := range data.RouteMaps {
 		keys := [...]string{"inout"}
 		keyValues := [...]string{data.RouteMaps[i].InOut.ValueString()}
@@ -357,8 +360,9 @@ func (data *BGPPeerPolicyTemplate) addDeletePathsXML(ctx context.Context, body s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/route-map1%v", predicates))
+		removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(data.getXPath()+"/route-map1%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteMaps)
 	if !data.SendCommunity.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/send-community/send-community-where")
 	}

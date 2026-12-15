@@ -383,6 +383,7 @@ func (data *CryptoPKIData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *CryptoPKI) addDeletedItemsXML(ctx context.Context, state CryptoPKI, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsTrustpoints []string
 	for i := range state.Trustpoints {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{state.Trustpoints[i].Id.ValueString()}
@@ -407,26 +408,26 @@ func (data *CryptoPKI) addDeletedItemsXML(ctx context.Context, state CryptoPKI, 
 			}
 			if found {
 				if !state.Trustpoints[i].Hash.IsNull() && data.Trustpoints[j].Hash.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/hash", predicates))
+					removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/hash", predicates))
 				}
 				if !state.Trustpoints[i].SourceInterface.IsNull() && data.Trustpoints[j].SourceInterface.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/source/interface", predicates))
+					removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/source/interface", predicates))
 				}
 				if !state.Trustpoints[i].Usage.IsNull() && data.Trustpoints[j].Usage.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/usage", predicates))
+					removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/usage", predicates))
 				}
 				if !state.Trustpoints[i].Rsakeypair.IsNull() && data.Trustpoints[j].Rsakeypair.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/rsakeypair/key-label", predicates))
+					removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/rsakeypair/key-label", predicates))
 				}
 				if !state.Trustpoints[i].SubjectName.IsNull() && data.Trustpoints[j].SubjectName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/subject-name", predicates))
+					removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/subject-name", predicates))
 				}
 				if !state.Trustpoints[i].RevocationCheck.IsNull() {
 					if data.Trustpoints[j].RevocationCheck.IsNull() {
 						var values []string
 						state.Trustpoints[i].RevocationCheck.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/revocation-check[.=%v]", predicates, v))
+							removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/revocation-check[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []string
@@ -441,30 +442,31 @@ func (data *CryptoPKI) addDeletedItemsXML(ctx context.Context, state CryptoPKI, 
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/revocation-check[.=%v]", predicates, v))
+								removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/revocation-check[.=%v]", predicates, v))
 							}
 						}
 					}
 				}
 				if !state.Trustpoints[i].EnrollmentTerminal.IsNull() && data.Trustpoints[j].EnrollmentTerminal.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/enrollment/terminal", predicates))
+					removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/enrollment/terminal", predicates))
 				}
 				if !state.Trustpoints[i].EnrollmentModeRa.IsNull() && data.Trustpoints[j].EnrollmentModeRa.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/enrollment/mode/ra", predicates))
+					removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/enrollment/mode/ra", predicates))
 				}
 				if !state.Trustpoints[i].EnrollmentSelfsigned.IsNull() && data.Trustpoints[j].EnrollmentSelfsigned.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/enrollment/enrollment-method/selfsigned", predicates))
+					removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/enrollment/enrollment-method/selfsigned", predicates))
 				}
 				if !state.Trustpoints[i].EnrollmentPkcs12.IsNull() && data.Trustpoints[j].EnrollmentPkcs12.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v/enrollment/enrollment-method/pkcs12", predicates))
+					removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v/enrollment/enrollment-method/pkcs12", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/trustpoint%v", predicates))
+			removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(state.getXPath()+"/trustpoint%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTrustpoints)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -476,6 +478,7 @@ func (data *CryptoPKI) addDeletedItemsXML(ctx context.Context, state CryptoPKI, 
 
 func (data *CryptoPKI) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsTrustpoints := make([]string, 0, len(data.Trustpoints))
 	for i := range data.Trustpoints {
 		keys := [...]string{"id"}
 		keyValues := [...]string{data.Trustpoints[i].Id.ValueString()}
@@ -484,8 +487,9 @@ func (data *CryptoPKI) addDeletePathsXML(ctx context.Context, body string) strin
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/trustpoint%v", predicates))
+		removePathsTrustpoints = append(removePathsTrustpoints, fmt.Sprintf(data.getXPath()+"/trustpoint%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsTrustpoints)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

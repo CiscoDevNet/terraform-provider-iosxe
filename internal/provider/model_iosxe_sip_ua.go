@@ -1372,6 +1372,7 @@ func (data *SIPUAData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsRegistrars []string
 	for i := range state.Registrars {
 		stateKeys := [...]string{"id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Registrars[i].Id.ValueInt64(), 10)}
@@ -1396,21 +1397,22 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 			}
 			if found {
 				if !state.Registrars[i].Scheme.IsNull() && data.Registrars[j].Scheme.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/registrar/multiple-registrars/index%v/scheme", predicates))
+					removePathsRegistrars = append(removePathsRegistrars, fmt.Sprintf(state.getXPath()+"/registrar/multiple-registrars/index%v/scheme", predicates))
 				}
 				if !state.Registrars[i].Expires.IsNull() && data.Registrars[j].Expires.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/registrar/multiple-registrars/index%v/expires", predicates))
+					removePathsRegistrars = append(removePathsRegistrars, fmt.Sprintf(state.getXPath()+"/registrar/multiple-registrars/index%v/expires", predicates))
 				}
 				if !state.Registrars[i].Registrar.IsNull() && data.Registrars[j].Registrar.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/registrar/multiple-registrars/index%v/registrar-config", predicates))
+					removePathsRegistrars = append(removePathsRegistrars, fmt.Sprintf(state.getXPath()+"/registrar/multiple-registrars/index%v/registrar-config", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/registrar/multiple-registrars/index%v", predicates))
+			removePathsRegistrars = append(removePathsRegistrars, fmt.Sprintf(state.getXPath()+"/registrar/multiple-registrars/index%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRegistrars)
 	if !state.RegistrarDhcp.IsNull() && data.RegistrarDhcp.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/registrar/dhcp-config/dhcp")
 	}
@@ -1447,6 +1449,7 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 	if !state.CredentialsDhcpPasswordType.IsNull() && data.CredentialsDhcpPasswordType.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/credentials/dhcp/password/encryption")
 	}
+	var removePathsCredentialsUsernames []string
 	for i := range state.CredentialsUsernames {
 		stateKeys := [...]string{"username"}
 		stateKeyValues := [...]string{state.CredentialsUsernames[i].Username.ValueString()}
@@ -1471,21 +1474,23 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 			}
 			if found {
 				if !state.CredentialsUsernames[i].Realm.IsNull() && data.CredentialsUsernames[j].Realm.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v/realm", predicates))
+					removePathsCredentialsUsernames = append(removePathsCredentialsUsernames, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v/realm", predicates))
 				}
 				if !state.CredentialsUsernames[i].Password.IsNull() && data.CredentialsUsernames[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v/password/password-string", predicates))
+					removePathsCredentialsUsernames = append(removePathsCredentialsUsernames, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v/password/password-string", predicates))
 				}
 				if !state.CredentialsUsernames[i].PasswordType.IsNull() && data.CredentialsUsernames[j].PasswordType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v/password/encryption", predicates))
+					removePathsCredentialsUsernames = append(removePathsCredentialsUsernames, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v/password/encryption", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v", predicates))
+			removePathsCredentialsUsernames = append(removePathsCredentialsUsernames, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCredentialsUsernames)
+	var removePathsCredentialsNumbers []string
 	for i := range state.CredentialsNumbers {
 		stateKeys := [...]string{"number"}
 		stateKeyValues := [...]string{state.CredentialsNumbers[i].Number.ValueString()}
@@ -1510,24 +1515,25 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 			}
 			if found {
 				if !state.CredentialsNumbers[i].Realm.IsNull() && data.CredentialsNumbers[j].Realm.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/realm", predicates))
+					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/realm", predicates))
 				}
 				if !state.CredentialsNumbers[i].Password.IsNull() && data.CredentialsNumbers[j].Password.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/password-string", predicates))
+					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/password-string", predicates))
 				}
 				if !state.CredentialsNumbers[i].PasswordType.IsNull() && data.CredentialsNumbers[j].PasswordType.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/encryption", predicates))
+					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/encryption", predicates))
 				}
 				if !state.CredentialsNumbers[i].Username.IsNull() && data.CredentialsNumbers[j].Username.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/username", predicates))
+					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/username", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v", predicates))
+			removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCredentialsNumbers)
 	if !state.AuthenticationRealm.IsNull() && data.AuthenticationRealm.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/auth-with-realm/realm")
 	}
@@ -1549,6 +1555,7 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 	if !state.AuthenticationUsername.IsNull() && data.AuthenticationUsername.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/username-password/username")
 	}
+	var removePathsCryptoSignalingRemoteAddrs []string
 	for i := range state.CryptoSignalingRemoteAddrs {
 		stateKeys := [...]string{"ipv4address", "subnetmask"}
 		stateKeyValues := [...]string{state.CryptoSignalingRemoteAddrs[i].Ipv4Address.ValueString(), state.CryptoSignalingRemoteAddrs[i].SubnetMask.ValueString()}
@@ -1579,15 +1586,16 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 			}
 			if found {
 				if !state.CryptoSignalingRemoteAddrs[i].TlsProfile.IsNull() && data.CryptoSignalingRemoteAddrs[j].TlsProfile.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/crypto/signaling/remote-addr%v/tls-profile", predicates))
+					removePathsCryptoSignalingRemoteAddrs = append(removePathsCryptoSignalingRemoteAddrs, fmt.Sprintf(state.getXPath()+"/crypto/signaling/remote-addr%v/tls-profile", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/crypto/signaling/remote-addr%v", predicates))
+			removePathsCryptoSignalingRemoteAddrs = append(removePathsCryptoSignalingRemoteAddrs, fmt.Sprintf(state.getXPath()+"/crypto/signaling/remote-addr%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCryptoSignalingRemoteAddrs)
 	if !state.CryptoSignalingDefaultTlsProfile.IsNull() && data.CryptoSignalingDefaultTlsProfile.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/crypto/signaling/default/tls-profile")
 	}
@@ -1671,6 +1679,7 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 
 func (data *SIPUA) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsRegistrars := make([]string, 0, len(data.Registrars))
 	for i := range data.Registrars {
 		keys := [...]string{"id"}
 		keyValues := [...]string{strconv.FormatInt(data.Registrars[i].Id.ValueInt64(), 10)}
@@ -1679,8 +1688,9 @@ func (data *SIPUA) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/registrar/multiple-registrars/index%v", predicates))
+		removePathsRegistrars = append(removePathsRegistrars, fmt.Sprintf(data.getXPath()+"/registrar/multiple-registrars/index%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRegistrars)
 	if !data.RegistrarDhcp.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/registrar/dhcp-config/dhcp")
 	}
@@ -1717,6 +1727,7 @@ func (data *SIPUA) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.CredentialsDhcpPasswordType.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/credentials/dhcp/password/encryption")
 	}
+	removePathsCredentialsUsernames := make([]string, 0, len(data.CredentialsUsernames))
 	for i := range data.CredentialsUsernames {
 		keys := [...]string{"username"}
 		keyValues := [...]string{data.CredentialsUsernames[i].Username.ValueString()}
@@ -1725,8 +1736,10 @@ func (data *SIPUA) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/credentials/username-list%v", predicates))
+		removePathsCredentialsUsernames = append(removePathsCredentialsUsernames, fmt.Sprintf(data.getXPath()+"/credentials/username-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCredentialsUsernames)
+	removePathsCredentialsNumbers := make([]string, 0, len(data.CredentialsNumbers))
 	for i := range data.CredentialsNumbers {
 		keys := [...]string{"number"}
 		keyValues := [...]string{data.CredentialsNumbers[i].Number.ValueString()}
@@ -1735,8 +1748,9 @@ func (data *SIPUA) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/credentials/number-list%v", predicates))
+		removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(data.getXPath()+"/credentials/number-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCredentialsNumbers)
 	if !data.AuthenticationRealm.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/authentication/auth-with-realm/realm")
 	}
@@ -1758,6 +1772,7 @@ func (data *SIPUA) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.AuthenticationUsername.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/authentication/username-password/username")
 	}
+	removePathsCryptoSignalingRemoteAddrs := make([]string, 0, len(data.CryptoSignalingRemoteAddrs))
 	for i := range data.CryptoSignalingRemoteAddrs {
 		keys := [...]string{"ipv4address", "subnetmask"}
 		keyValues := [...]string{data.CryptoSignalingRemoteAddrs[i].Ipv4Address.ValueString(), data.CryptoSignalingRemoteAddrs[i].SubnetMask.ValueString()}
@@ -1766,8 +1781,9 @@ func (data *SIPUA) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/crypto/signaling/remote-addr%v", predicates))
+		removePathsCryptoSignalingRemoteAddrs = append(removePathsCryptoSignalingRemoteAddrs, fmt.Sprintf(data.getXPath()+"/crypto/signaling/remote-addr%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCryptoSignalingRemoteAddrs)
 	if !data.CryptoSignalingDefaultTlsProfile.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/crypto/signaling/default/tls-profile")
 	}

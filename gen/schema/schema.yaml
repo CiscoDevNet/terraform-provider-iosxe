@@ -40,7 +40,7 @@ attribute:
   description: str(required=False)  # Description of the attribute
   example: any(str(), int(), bool(), required=False)  # Example value for the attribute
   allow_import_changes: bool(required=False)  # Set to true if the attribute should be allowed to change during import
-  ordered: bool(required=False)  # Top-level List attributes only, for "ordered-by user" YANG lists: reads follow the device order and updates delete and re-add entries so the device order matches the configuration
+  ordered: bool(required=False)  # For "ordered-by user" YANG lists and leaf-lists. On a top-level List: reads follow the device order and updates delete and re-add entries so the device order matches the configuration. On a StringList or Int64List directly in a top-level List or Set: updates move out-of-place values with yang:insert after the normal update
   enum_values: list(str(), required=False)  # List of possible enum values
   min_int: int(required=False)  # Minimum value for integer attributes
   max_int: int(required=False)  # Maximum value for integer attributes
@@ -55,7 +55,7 @@ attribute:
   delete_first: bool(required=False)  # Top-level, non-list attributes only. Remove the attribute in its own edit-config before the rest of a delete or update, for a removal the device refuses in the same edit-config as another one
   no_delete: bool(required=False)  # Set to true if the attribute should not be deleted
   builtin_keep: bool(required=False)  # Set to true if destroying one of the resource's builtin_objects should leave this attribute as-is, e.g. a status flag whose removal disables the object
-  read_filter: str(required=False)  # Name of a Go helper function used to normalize values on read (e.g., community AA:NN normalization); StringList attributes only, "XML" is appended to the name
+  read_filter: str(required=False)  # Name of a Go helper function used to normalize values on read (e.g., community AA:NN normalization); StringList and StringSet attributes only, "XML" is appended to the name; for a StringSet the filtered list is converted to a set
   normalize: enum("ipv6", "mac", required=False)  # Normalize values the device stores in another form, so they do not show a change: ipv6 (case and compression of IPv6 addresses and prefixes) or mac (case of MAC addresses)
   normalize_asn: bool(required=False)  # Set to true if the attribute contains a BGP AS number that should be normalized to prevent asdot/asplain drift
   test_tags: list(str(), required=False)  # List of test tags, tests are only executed if an environment variable for each of these tags is configured

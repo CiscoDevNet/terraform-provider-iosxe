@@ -197,6 +197,7 @@ func (data *VoiceClassTLSCipherData) fromBodyXML(ctx context.Context, res xmldot
 
 func (data *VoiceClassTLSCipher) addDeletedItemsXML(ctx context.Context, state VoiceClassTLSCipher, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsCiphers []string
 	for i := range state.Ciphers {
 		stateKeys := [...]string{"preference"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Ciphers[i].Preference.ValueInt64(), 10)}
@@ -221,15 +222,16 @@ func (data *VoiceClassTLSCipher) addDeletedItemsXML(ctx context.Context, state V
 			}
 			if found {
 				if !state.Ciphers[i].CipherSuite.IsNull() && data.Ciphers[j].CipherSuite.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cipher%v/type", predicates))
+					removePathsCiphers = append(removePathsCiphers, fmt.Sprintf(state.getXPath()+"/cipher%v/type", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/cipher%v", predicates))
+			removePathsCiphers = append(removePathsCiphers, fmt.Sprintf(state.getXPath()+"/cipher%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCiphers)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -241,6 +243,7 @@ func (data *VoiceClassTLSCipher) addDeletedItemsXML(ctx context.Context, state V
 
 func (data *VoiceClassTLSCipher) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsCiphers := make([]string, 0, len(data.Ciphers))
 	for i := range data.Ciphers {
 		keys := [...]string{"preference"}
 		keyValues := [...]string{strconv.FormatInt(data.Ciphers[i].Preference.ValueInt64(), 10)}
@@ -249,8 +252,9 @@ func (data *VoiceClassTLSCipher) addDeletePathsXML(ctx context.Context, body str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/cipher%v", predicates))
+		removePathsCiphers = append(removePathsCiphers, fmt.Sprintf(data.getXPath()+"/cipher%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsCiphers)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

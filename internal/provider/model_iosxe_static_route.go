@@ -438,6 +438,7 @@ func (data *StaticRouteData) fromBodyXML(ctx context.Context, res xmldot.Result)
 
 func (data *StaticRoute) addDeletedItemsXML(ctx context.Context, state StaticRoute, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsNextHopsWithTrack []string
 	for i := range state.NextHopsWithTrack {
 		stateKeys := [...]string{"fwd"}
 		stateKeyValues := [...]string{state.NextHopsWithTrack[i].NextHop.ValueString()}
@@ -462,27 +463,29 @@ func (data *StaticRoute) addDeletedItemsXML(ctx context.Context, state StaticRou
 			}
 			if found {
 				if !state.NextHopsWithTrack[i].Permanent.IsNull() && data.NextHopsWithTrack[j].Permanent.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v/permanent", predicates))
+					removePathsNextHopsWithTrack = append(removePathsNextHopsWithTrack, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v/permanent", predicates))
 				}
 				if !state.NextHopsWithTrack[i].Tag.IsNull() && data.NextHopsWithTrack[j].Tag.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v/tag", predicates))
+					removePathsNextHopsWithTrack = append(removePathsNextHopsWithTrack, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v/tag", predicates))
 				}
 				if !state.NextHopsWithTrack[i].Distance.IsNull() && data.NextHopsWithTrack[j].Distance.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v/metric", predicates))
+					removePathsNextHopsWithTrack = append(removePathsNextHopsWithTrack, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v/metric", predicates))
 				}
 				if !state.NextHopsWithTrack[i].TrackIdName.IsNull() && data.NextHopsWithTrack[j].TrackIdName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v/track-id-name/id", predicates))
+					removePathsNextHopsWithTrack = append(removePathsNextHopsWithTrack, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v/track-id-name/id", predicates))
 				}
 				if !state.NextHopsWithTrack[i].Name.IsNull() && data.NextHopsWithTrack[j].Name.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v/name", predicates))
+					removePathsNextHopsWithTrack = append(removePathsNextHopsWithTrack, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v/name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v", predicates))
+			removePathsNextHopsWithTrack = append(removePathsNextHopsWithTrack, fmt.Sprintf(state.getXPath()+"/fwd-list-with-track%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNextHopsWithTrack)
+	var removePathsNextHops []string
 	for i := range state.NextHops {
 		stateKeys := [...]string{"fwd"}
 		stateKeyValues := [...]string{state.NextHops[i].NextHop.ValueString()}
@@ -507,27 +510,28 @@ func (data *StaticRoute) addDeletedItemsXML(ctx context.Context, state StaticRou
 			}
 			if found {
 				if !state.NextHops[i].Tag.IsNull() && data.NextHops[j].Tag.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list%v/tag", predicates))
+					removePathsNextHops = append(removePathsNextHops, fmt.Sprintf(state.getXPath()+"/fwd-list%v/tag", predicates))
 				}
 				if !state.NextHops[i].Permanent.IsNull() && data.NextHops[j].Permanent.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list%v/permanent", predicates))
+					removePathsNextHops = append(removePathsNextHops, fmt.Sprintf(state.getXPath()+"/fwd-list%v/permanent", predicates))
 				}
 				if !state.NextHops[i].Name.IsNull() && data.NextHops[j].Name.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list%v/name", predicates))
+					removePathsNextHops = append(removePathsNextHops, fmt.Sprintf(state.getXPath()+"/fwd-list%v/name", predicates))
 				}
 				if !state.NextHops[i].Global.IsNull() && data.NextHops[j].Global.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list%v/global", predicates))
+					removePathsNextHops = append(removePathsNextHops, fmt.Sprintf(state.getXPath()+"/fwd-list%v/global", predicates))
 				}
 				if !state.NextHops[i].Distance.IsNull() && data.NextHops[j].Distance.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list%v/metric", predicates))
+					removePathsNextHops = append(removePathsNextHops, fmt.Sprintf(state.getXPath()+"/fwd-list%v/metric", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/fwd-list%v", predicates))
+			removePathsNextHops = append(removePathsNextHops, fmt.Sprintf(state.getXPath()+"/fwd-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNextHops)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -539,6 +543,7 @@ func (data *StaticRoute) addDeletedItemsXML(ctx context.Context, state StaticRou
 
 func (data *StaticRoute) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsNextHopsWithTrack := make([]string, 0, len(data.NextHopsWithTrack))
 	for i := range data.NextHopsWithTrack {
 		keys := [...]string{"fwd"}
 		keyValues := [...]string{data.NextHopsWithTrack[i].NextHop.ValueString()}
@@ -547,8 +552,10 @@ func (data *StaticRoute) addDeletePathsXML(ctx context.Context, body string) str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/fwd-list-with-track%v", predicates))
+		removePathsNextHopsWithTrack = append(removePathsNextHopsWithTrack, fmt.Sprintf(data.getXPath()+"/fwd-list-with-track%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNextHopsWithTrack)
+	removePathsNextHops := make([]string, 0, len(data.NextHops))
 	for i := range data.NextHops {
 		keys := [...]string{"fwd"}
 		keyValues := [...]string{data.NextHops[i].NextHop.ValueString()}
@@ -557,8 +564,9 @@ func (data *StaticRoute) addDeletePathsXML(ctx context.Context, body string) str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/fwd-list%v", predicates))
+		removePathsNextHops = append(removePathsNextHops, fmt.Sprintf(data.getXPath()+"/fwd-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNextHops)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

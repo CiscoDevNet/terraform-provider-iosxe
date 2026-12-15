@@ -728,15 +728,57 @@ func validateBulkConfig(config YamlConfig) {
 }
 
 // validateOrderedConfig verifies the 'ordered' option. It is supported on top-level List
-// attributes that are identified by key attributes, outside bulk resources. The YANG check
-// (ordered-by user) is done in augmentConfig.
+// attributes that are identified by key attributes, and on StringList and Int64List
+// attributes nested directly in a top-level List or Set that has key attributes, outside
+// bulk resources. The YANG check (ordered-by user) is done in augmentConfig.
 func validateOrderedConfig(config YamlConfig) {
-	var walk func(attrs []YamlConfigAttribute, topLevel bool)
-	walk = func(attrs []YamlConfigAttribute, topLevel bool) {
+	for _, parent := range config.Attributes {
+		for _, attr := range parent.Attributes {
+			if !attr.Ordered {
+				continue
+			}
+			if parent.Type != "List" && parent.Type != "Set" {
+				log.Fatalf("%q: 'ordered' leaf-list %q must be directly in a top-level List or Set, %q is %s", config.Name, attr.TfName, parent.TfName, parent.Type)
+			}
+			if parent.Ordered {
+				// #781's reorder deletes and re-adds entries before the normal update, so the
+				// leaf-list moves would be computed against values the entry no longer has.
+				log.Fatalf("%q: 'ordered' leaf-list %q cannot be in list %q, which is 'ordered' itself", config.Name, attr.TfName, parent.TfName)
+			}
+			if attr.Type != "StringList" && attr.Type != "Int64List" {
+				log.Fatalf("%q: nested 'ordered' requires type StringList or Int64List, %q is %s", config.Name, attr.TfName, attr.Type)
+			}
+			if config.BulkResource {
+				log.Fatalf("%q: 'ordered' is not supported with 'bulk_resource' (%q)", config.Name, attr.TfName)
+			}
+			if attr.WriteOnly {
+				log.Fatalf("%q: 'ordered' leaf-list %q cannot be write-only", config.Name, attr.TfName)
+			}
+			ids := 0
+			for _, a := range parent.Attributes {
+				if a.Id {
+					ids++
+					if a.WriteOnly {
+						log.Fatalf("%q: 'ordered' leaf-list %q is in list %q, which cannot have a write-only key", config.Name, attr.TfName, parent.TfName)
+					}
+				}
+			}
+			if ids == 0 {
+				log.Fatalf("%q: 'ordered' leaf-list %q needs list %q to have at least one 'id' attribute", config.Name, attr.TfName, parent.TfName)
+			}
+		}
+	}
+	var walk func(attrs []YamlConfigAttribute, depth int)
+	walk = func(attrs []YamlConfigAttribute, depth int) {
 		for _, attr := range attrs {
 			if attr.Ordered {
-				if !topLevel {
-					log.Fatalf("%q: 'ordered' is only supported on top-level attributes, not on %q", config.Name, attr.TfName)
+				if depth == 1 {
+					// nested leaf-lists, checked above
+					walk(attr.Attributes, depth+1)
+					continue
+				}
+				if depth > 1 {
+					log.Fatalf("%q: 'ordered' is only supported on top-level lists and on leaf-lists directly in them, not on %q", config.Name, attr.TfName)
 				}
 				if attr.Type != "List" {
 					log.Fatalf("%q: 'ordered' requires type List, %q is %s", config.Name, attr.TfName, attr.Type)
@@ -757,10 +799,39 @@ func validateOrderedConfig(config YamlConfig) {
 					log.Fatalf("%q: 'ordered' list %q needs at least one 'id' attribute", config.Name, attr.TfName)
 				}
 			}
-			walk(attr.Attributes, false)
+			walk(attr.Attributes, depth+1)
 		}
 	}
-	walk(config.Attributes, true)
+	walk(config.Attributes, 0)
+}
+
+// HasNestedOrdered returns true if a leaf-list nested in a top-level list has the 'ordered' option.
+func HasNestedOrdered(attributes []YamlConfigAttribute) bool {
+	for _, attr := range attributes {
+		if attr.Type != "List" && attr.Type != "Set" {
+			continue
+		}
+		for _, a := range attr.Attributes {
+			if a.Ordered {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// LeafListParentXPath returns the XPath of the element that holds the values of a leaf-list
+// (everything but the last segment), and "" if the leaf-list is a direct child.
+func LeafListParentXPath(xPath string) string {
+	if i := strings.LastIndex(xPath, "/"); i != -1 {
+		return xPath[:i]
+	}
+	return ""
+}
+
+// LeafListElement returns the last segment of a leaf-list XPath, the element of each value.
+func LeafListElement(xPath string) string {
+	return xPath[strings.LastIndex(xPath, "/")+1:]
 }
 
 // HasOrdered returns true if any top-level attribute has the 'ordered' option.
@@ -776,6 +847,9 @@ func HasOrdered(attributes []YamlConfigAttribute) bool {
 // Map of templating functions
 var functions = template.FuncMap{
 	"hasOrdered":               HasOrdered,
+	"hasNestedOrdered":         HasNestedOrdered,
+	"leafListParentXPath":      LeafListParentXPath,
+	"leafListElement":          LeafListElement,
 	"toGoName":                 ToGoName,
 	"camelCase":                CamelCase,
 	"snakeCase":                SnakeCase,
@@ -1094,6 +1168,12 @@ func augmentConfig(config *YamlConfig, yangModules *yang.Modules) {
 					continue
 				}
 				parseAttribute(el, &config.Attributes[ia].Attributes[iaa])
+				if config.Attributes[ia].Attributes[iaa].Ordered {
+					ell := resolvePath(el, config.Attributes[ia].Attributes[iaa].YangName)
+					if ell.ListAttr == nil || !ell.ListAttr.OrderedByUser || ell.Kind != yang.LeafEntry {
+						log.Fatalf("%q: 'ordered' attribute %q is not an ordered-by user leaf-list in the YANG model", config.Name, config.Attributes[ia].Attributes[iaa].TfName)
+					}
+				}
 				if config.Attributes[ia].Attributes[iaa].Type == "List" || config.Attributes[ia].Attributes[iaa].Type == "Set" {
 					ell := resolvePath(el, config.Attributes[ia].Attributes[iaa].YangName)
 					for iaaa := range config.Attributes[ia].Attributes[iaa].Attributes {

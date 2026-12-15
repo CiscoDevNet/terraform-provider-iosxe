@@ -1291,11 +1291,12 @@ func (data *CryptoGDOIData) fromBodyXML(ctx context.Context, res xmldot.Result) 
 func (data *CryptoGDOI) addDeletedItemsXML(ctx context.Context, state CryptoGDOI, body string) string {
 	b := netconf.NewBody(body)
 	if !state.ServerAddressIpv4.IsNull() {
+		var removePaths []string
 		if data.ServerAddressIpv4.IsNull() {
 			var values []string
 			state.ServerAddressIpv4.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/address/ipv4[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/server/address/ipv4[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -1310,20 +1311,22 @@ func (data *CryptoGDOI) addDeletedItemsXML(ctx context.Context, state CryptoGDOI
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/address/ipv4[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/server/address/ipv4[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.ClientTransportEncryptKey.IsNull() && data.ClientTransportEncryptKey.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/client/transport-encrypt-key")
 	}
 	if !state.ClientTransformSets.IsNull() {
+		var removePaths []string
 		if data.ClientTransformSets.IsNull() {
 			var values []string
 			state.ClientTransformSets.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/client/transform-sets[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/client/transform-sets[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -1338,10 +1341,11 @@ func (data *CryptoGDOI) addDeletedItemsXML(ctx context.Context, state CryptoGDOI
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/client/transform-sets[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/client/transform-sets[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.ClientStatusActiveSaTrack.IsNull() && data.ClientStatusActiveSaTrack.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/client/status/active-sa/track")
@@ -1394,6 +1398,7 @@ func (data *CryptoGDOI) addDeletedItemsXML(ctx context.Context, state CryptoGDOI
 	if !state.ClientBypassPolicy.IsNull() && data.ClientBypassPolicy.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/client/bypass-policy-new")
 	}
+	var removePathsServerLocalSaIpsec []string
 	for i := range state.ServerLocalSaIpsec {
 		stateKeys := [...]string{"sequence"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.ServerLocalSaIpsec[i].Sequence.ValueInt64(), 10)}
@@ -1418,33 +1423,34 @@ func (data *CryptoGDOI) addDeletedItemsXML(ctx context.Context, state CryptoGDOI
 			}
 			if found {
 				if !state.ServerLocalSaIpsec[i].TagCtsSgt.IsNull() && data.ServerLocalSaIpsec[j].TagCtsSgt.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/tag/cts/sgt", predicates))
+					removePathsServerLocalSaIpsec = append(removePathsServerLocalSaIpsec, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/tag/cts/sgt", predicates))
 				}
 				if !state.ServerLocalSaIpsec[i].ReplayTimeWindowSize.IsNull() && data.ServerLocalSaIpsec[j].ReplayTimeWindowSize.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/replay/time/window-size", predicates))
+					removePathsServerLocalSaIpsec = append(removePathsServerLocalSaIpsec, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/replay/time/window-size", predicates))
 				}
 				if !state.ServerLocalSaIpsec[i].ReplayTime.IsNull() && data.ServerLocalSaIpsec[j].ReplayTime.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/replay/time", predicates))
+					removePathsServerLocalSaIpsec = append(removePathsServerLocalSaIpsec, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/replay/time", predicates))
 				}
 				if !state.ServerLocalSaIpsec[i].ReplayCounterWindowSize.IsNull() && data.ServerLocalSaIpsec[j].ReplayCounterWindowSize.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/replay/counter/window-size", predicates))
+					removePathsServerLocalSaIpsec = append(removePathsServerLocalSaIpsec, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/replay/counter/window-size", predicates))
 				}
 				if !state.ServerLocalSaIpsec[i].ReplayCounter.IsNull() && data.ServerLocalSaIpsec[j].ReplayCounter.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/replay/counter", predicates))
+					removePathsServerLocalSaIpsec = append(removePathsServerLocalSaIpsec, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/replay/counter", predicates))
 				}
 				if !state.ServerLocalSaIpsec[i].Profile.IsNull() && data.ServerLocalSaIpsec[j].Profile.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/profile", predicates))
+					removePathsServerLocalSaIpsec = append(removePathsServerLocalSaIpsec, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/profile", predicates))
 				}
 				if !state.ServerLocalSaIpsec[i].MatchAddressIpv4.IsNull() && data.ServerLocalSaIpsec[j].MatchAddressIpv4.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/match/address/ipv4", predicates))
+					removePathsServerLocalSaIpsec = append(removePathsServerLocalSaIpsec, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v/match/address/ipv4", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v", predicates))
+			removePathsServerLocalSaIpsec = append(removePathsServerLocalSaIpsec, fmt.Sprintf(state.getXPath()+"/server/local/sa/ipsec%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsServerLocalSaIpsec)
 	if !state.ServerLocalSaReceiveOnly.IsNull() && data.ServerLocalSaReceiveOnly.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/server/local/sa/receive-only")
 	}
@@ -1455,11 +1461,12 @@ func (data *CryptoGDOI) addDeletedItemsXML(ctx context.Context, state CryptoGDOI
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/server/local/redundancy/protocol/pdu")
 	}
 	if !state.ServerLocalRedundancyPeerAddressIpv4.IsNull() {
+		var removePaths []string
 		if data.ServerLocalRedundancyPeerAddressIpv4.IsNull() {
 			var values []string
 			state.ServerLocalRedundancyPeerAddressIpv4.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/local/redundancy/peer/address/ipv4-addr[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/server/local/redundancy/peer/address/ipv4-addr[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -1474,10 +1481,11 @@ func (data *CryptoGDOI) addDeletedItemsXML(ctx context.Context, state CryptoGDOI
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/server/local/redundancy/peer/address/ipv4-addr[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/server/local/redundancy/peer/address/ipv4-addr[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.ServerLocalRedundancyLocalPriority.IsNull() && data.ServerLocalRedundancyLocalPriority.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/server/local/redundancy/local/priority")
@@ -1553,9 +1561,11 @@ func (data *CryptoGDOI) addDeletePathsXML(ctx context.Context, body string) stri
 	if !data.ServerAddressIpv4.IsNull() {
 		var values []string
 		data.ServerAddressIpv4.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/server/address/ipv4[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/server/address/ipv4[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.ClientTransportEncryptKey.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/client/transport-encrypt-key")
@@ -1563,9 +1573,11 @@ func (data *CryptoGDOI) addDeletePathsXML(ctx context.Context, body string) stri
 	if !data.ClientTransformSets.IsNull() {
 		var values []string
 		data.ClientTransformSets.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/client/transform-sets[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/client/transform-sets[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.ClientStatusActiveSaTrack.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/client/status/active-sa/track")
@@ -1618,6 +1630,7 @@ func (data *CryptoGDOI) addDeletePathsXML(ctx context.Context, body string) stri
 	if !data.ClientBypassPolicy.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/client/bypass-policy-new")
 	}
+	removePathsServerLocalSaIpsec := make([]string, 0, len(data.ServerLocalSaIpsec))
 	for i := range data.ServerLocalSaIpsec {
 		keys := [...]string{"sequence"}
 		keyValues := [...]string{strconv.FormatInt(data.ServerLocalSaIpsec[i].Sequence.ValueInt64(), 10)}
@@ -1626,8 +1639,9 @@ func (data *CryptoGDOI) addDeletePathsXML(ctx context.Context, body string) stri
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/server/local/sa/ipsec%v", predicates))
+		removePathsServerLocalSaIpsec = append(removePathsServerLocalSaIpsec, fmt.Sprintf(data.getXPath()+"/server/local/sa/ipsec%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsServerLocalSaIpsec)
 	if !data.ServerLocalSaReceiveOnly.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/server/local/sa/receive-only")
 	}
@@ -1640,9 +1654,11 @@ func (data *CryptoGDOI) addDeletePathsXML(ctx context.Context, body string) stri
 	if !data.ServerLocalRedundancyPeerAddressIpv4.IsNull() {
 		var values []string
 		data.ServerLocalRedundancyPeerAddressIpv4.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/server/local/redundancy/peer/address/ipv4-addr[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/server/local/redundancy/peer/address/ipv4-addr[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.ServerLocalRedundancyLocalPriority.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/server/local/redundancy/local/priority")

@@ -197,6 +197,7 @@ func (data *VoiceClassCodecData) fromBodyXML(ctx context.Context, res xmldot.Res
 
 func (data *VoiceClassCodec) addDeletedItemsXML(ctx context.Context, state VoiceClassCodec, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsPreferences []string
 	for i := range state.Preferences {
 		stateKeys := [...]string{"preference-tag"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.Preferences[i].Preference.ValueInt64(), 10)}
@@ -221,15 +222,16 @@ func (data *VoiceClassCodec) addDeletedItemsXML(ctx context.Context, state Voice
 			}
 			if found {
 				if !state.Preferences[i].Codec.IsNull() && data.Preferences[j].Codec.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/codec/preference%v/codec-type", predicates))
+					removePathsPreferences = append(removePathsPreferences, fmt.Sprintf(state.getXPath()+"/codec/preference%v/codec-type", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/codec/preference%v", predicates))
+			removePathsPreferences = append(removePathsPreferences, fmt.Sprintf(state.getXPath()+"/codec/preference%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPreferences)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -241,6 +243,7 @@ func (data *VoiceClassCodec) addDeletedItemsXML(ctx context.Context, state Voice
 
 func (data *VoiceClassCodec) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsPreferences := make([]string, 0, len(data.Preferences))
 	for i := range data.Preferences {
 		keys := [...]string{"preference-tag"}
 		keyValues := [...]string{strconv.FormatInt(data.Preferences[i].Preference.ValueInt64(), 10)}
@@ -249,8 +252,9 @@ func (data *VoiceClassCodec) addDeletePathsXML(ctx context.Context, body string)
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/codec/preference%v", predicates))
+		removePathsPreferences = append(removePathsPreferences, fmt.Sprintf(data.getXPath()+"/codec/preference%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsPreferences)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()

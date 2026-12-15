@@ -1800,6 +1800,7 @@ func (data *VoiceServiceVoIP) addDeletedItemsXML(ctx context.Context, state Voic
 	if !state.SrtpFallback.IsNull() && data.SrtpFallback.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/srtp")
 	}
+	var removePathsIpAddressTrustedListIpv4 []string
 	for i := range state.IpAddressTrustedListIpv4 {
 		stateKeys := [...]string{"address"}
 		stateKeyValues := [...]string{state.IpAddressTrustedListIpv4[i].Address.ValueString()}
@@ -1824,15 +1825,16 @@ func (data *VoiceServiceVoIP) addDeletedItemsXML(ctx context.Context, state Voic
 			}
 			if found {
 				if !state.IpAddressTrustedListIpv4[i].Mask.IsNull() && data.IpAddressTrustedListIpv4[j].Mask.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/address/trusted/list/ipv4%v/mask", predicates))
+					removePathsIpAddressTrustedListIpv4 = append(removePathsIpAddressTrustedListIpv4, fmt.Sprintf(state.getXPath()+"/ip/address/trusted/list/ipv4%v/mask", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/ip/address/trusted/list/ipv4%v", predicates))
+			removePathsIpAddressTrustedListIpv4 = append(removePathsIpAddressTrustedListIpv4, fmt.Sprintf(state.getXPath()+"/ip/address/trusted/list/ipv4%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpAddressTrustedListIpv4)
 	if !state.IpAddressTrustedCallBlock.IsNull() && data.IpAddressTrustedCallBlock.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/address/trusted/call-block")
 	}
@@ -2012,6 +2014,7 @@ func (data *VoiceServiceVoIP) addDeletePathsXML(ctx context.Context, body string
 	if !data.SrtpFallback.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/srtp")
 	}
+	removePathsIpAddressTrustedListIpv4 := make([]string, 0, len(data.IpAddressTrustedListIpv4))
 	for i := range data.IpAddressTrustedListIpv4 {
 		keys := [...]string{"address"}
 		keyValues := [...]string{data.IpAddressTrustedListIpv4[i].Address.ValueString()}
@@ -2020,8 +2023,9 @@ func (data *VoiceServiceVoIP) addDeletePathsXML(ctx context.Context, body string
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/ip/address/trusted/list/ipv4%v", predicates))
+		removePathsIpAddressTrustedListIpv4 = append(removePathsIpAddressTrustedListIpv4, fmt.Sprintf(data.getXPath()+"/ip/address/trusted/list/ipv4%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpAddressTrustedListIpv4)
 	if !data.IpAddressTrustedCallBlock.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/ip/address/trusted/call-block")
 	}

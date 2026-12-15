@@ -2006,6 +2006,7 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 	if !state.LoggingCount.IsNull() && data.LoggingCount.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/count")
 	}
+	var removePathsIpv6VrfHostsTransport []string
 	for i := range state.Ipv6VrfHostsTransport {
 		stateKeys := [...]string{"ipv6-host", "vrf"}
 		stateKeyValues := [...]string{state.Ipv6VrfHostsTransport[i].Ipv6Host.ValueString(), state.Ipv6VrfHostsTransport[i].Vrf.ValueString()}
@@ -2059,13 +2060,13 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 						if found {
 							if !state.Ipv6VrfHostsTransport[i].TransportTlsPorts[ci].Profile.IsNull() && data.Ipv6VrfHostsTransport[j].TransportTlsPorts[cj].Profile.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v/transport/tls/port%v/profile", predicates, cpredicates))
+								removePathsIpv6VrfHostsTransport = append(removePathsIpv6VrfHostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v/transport/tls/port%v/profile", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v/transport/tls/port%v", predicates, cpredicates))
+						removePathsIpv6VrfHostsTransport = append(removePathsIpv6VrfHostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v/transport/tls/port%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Ipv6VrfHostsTransport[i].TransportTcpPorts {
@@ -2095,7 +2096,7 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v/transport/tcp/port-config%v", predicates, cpredicates))
+						removePathsIpv6VrfHostsTransport = append(removePathsIpv6VrfHostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v/transport/tcp/port-config%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Ipv6VrfHostsTransport[i].TransportUdpPorts {
@@ -2125,16 +2126,18 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v/transport/udp/port-config%v", predicates, cpredicates))
+						removePathsIpv6VrfHostsTransport = append(removePathsIpv6VrfHostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v/transport/udp/port-config%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v", predicates))
+			removePathsIpv6VrfHostsTransport = append(removePathsIpv6VrfHostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6VrfHostsTransport)
+	var removePathsIpv6VrfHosts []string
 	for i := range state.Ipv6VrfHosts {
 		stateKeys := [...]string{"ipv6-host", "vrf"}
 		stateKeyValues := [...]string{state.Ipv6VrfHosts[i].Ipv6Host.ValueString(), state.Ipv6VrfHosts[i].Vrf.ValueString()}
@@ -2168,9 +2171,11 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-list%v", predicates))
+			removePathsIpv6VrfHosts = append(removePathsIpv6VrfHosts, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-vrf-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6VrfHosts)
+	var removePathsIpv6HostsTransport []string
 	for i := range state.Ipv6HostsTransport {
 		stateKeys := [...]string{"ipv6-host"}
 		stateKeyValues := [...]string{state.Ipv6HostsTransport[i].Ipv6Host.ValueString()}
@@ -2218,13 +2223,13 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 						if found {
 							if !state.Ipv6HostsTransport[i].TransportTlsPorts[ci].Profile.IsNull() && data.Ipv6HostsTransport[j].TransportTlsPorts[cj].Profile.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-transport-list%v/transport/tls/port%v/profile", predicates, cpredicates))
+								removePathsIpv6HostsTransport = append(removePathsIpv6HostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-transport-list%v/transport/tls/port%v/profile", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-transport-list%v/transport/tls/port%v", predicates, cpredicates))
+						removePathsIpv6HostsTransport = append(removePathsIpv6HostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-transport-list%v/transport/tls/port%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Ipv6HostsTransport[i].TransportTcpPorts {
@@ -2254,7 +2259,7 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-transport-list%v/transport/tcp/port-config%v", predicates, cpredicates))
+						removePathsIpv6HostsTransport = append(removePathsIpv6HostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-transport-list%v/transport/tcp/port-config%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Ipv6HostsTransport[i].TransportUdpPorts {
@@ -2284,16 +2289,18 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-transport-list%v/transport/udp/port-config%v", predicates, cpredicates))
+						removePathsIpv6HostsTransport = append(removePathsIpv6HostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-transport-list%v/transport/udp/port-config%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-transport-list%v", predicates))
+			removePathsIpv6HostsTransport = append(removePathsIpv6HostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-transport-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6HostsTransport)
+	var removePathsIpv6Hosts []string
 	for i := range state.Ipv6Hosts {
 		stateKeys := [...]string{"ipv6-host"}
 		stateKeyValues := [...]string{state.Ipv6Hosts[i].Ipv6Host.ValueString()}
@@ -2321,9 +2328,11 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-list%v", predicates))
+			removePathsIpv6Hosts = append(removePathsIpv6Hosts, fmt.Sprintf(state.getXPath()+"/host/ipv6/ipv6-host-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Hosts)
+	var removePathsIpv4VrfHostsTransport []string
 	for i := range state.Ipv4VrfHostsTransport {
 		stateKeys := [...]string{"ipv4-host", "vrf"}
 		stateKeyValues := [...]string{state.Ipv4VrfHostsTransport[i].Ipv4Host.ValueString(), state.Ipv4VrfHostsTransport[i].Vrf.ValueString()}
@@ -2377,13 +2386,13 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 						if found {
 							if !state.Ipv4VrfHostsTransport[i].TransportTlsPorts[ci].Profile.IsNull() && data.Ipv4VrfHostsTransport[j].TransportTlsPorts[cj].Profile.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-transport-list%v/transport/tls/port%v/profile", predicates, cpredicates))
+								removePathsIpv4VrfHostsTransport = append(removePathsIpv4VrfHostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-transport-list%v/transport/tls/port%v/profile", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-transport-list%v/transport/tls/port%v", predicates, cpredicates))
+						removePathsIpv4VrfHostsTransport = append(removePathsIpv4VrfHostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-transport-list%v/transport/tls/port%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Ipv4VrfHostsTransport[i].TransportTcpPorts {
@@ -2413,7 +2422,7 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-transport-list%v/transport/tcp/port-config%v", predicates, cpredicates))
+						removePathsIpv4VrfHostsTransport = append(removePathsIpv4VrfHostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-transport-list%v/transport/tcp/port-config%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Ipv4VrfHostsTransport[i].TransportUdpPorts {
@@ -2443,16 +2452,18 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-transport-list%v/transport/udp/port-config%v", predicates, cpredicates))
+						removePathsIpv4VrfHostsTransport = append(removePathsIpv4VrfHostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-transport-list%v/transport/udp/port-config%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-transport-list%v", predicates))
+			removePathsIpv4VrfHostsTransport = append(removePathsIpv4VrfHostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-transport-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4VrfHostsTransport)
+	var removePathsIpv4VrfHosts []string
 	for i := range state.Ipv4VrfHosts {
 		stateKeys := [...]string{"ipv4-host", "vrf"}
 		stateKeyValues := [...]string{state.Ipv4VrfHosts[i].Ipv4Host.ValueString(), state.Ipv4VrfHosts[i].Vrf.ValueString()}
@@ -2486,9 +2497,11 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-list%v", predicates))
+			removePathsIpv4VrfHosts = append(removePathsIpv4VrfHosts, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-vrf-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4VrfHosts)
+	var removePathsIpv4HostsTransport []string
 	for i := range state.Ipv4HostsTransport {
 		stateKeys := [...]string{"ipv4-host"}
 		stateKeyValues := [...]string{state.Ipv4HostsTransport[i].Ipv4Host.ValueString()}
@@ -2536,13 +2549,13 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 						if found {
 							if !state.Ipv4HostsTransport[i].TransportTlsPorts[ci].Profile.IsNull() && data.Ipv4HostsTransport[j].TransportTlsPorts[cj].Profile.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-transport-list%v/transport/tls/port%v/profile", predicates, cpredicates))
+								removePathsIpv4HostsTransport = append(removePathsIpv4HostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-transport-list%v/transport/tls/port%v/profile", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-transport-list%v/transport/tls/port%v", predicates, cpredicates))
+						removePathsIpv4HostsTransport = append(removePathsIpv4HostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-transport-list%v/transport/tls/port%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Ipv4HostsTransport[i].TransportTcpPorts {
@@ -2572,7 +2585,7 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-transport-list%v/transport/tcp/port-config%v", predicates, cpredicates))
+						removePathsIpv4HostsTransport = append(removePathsIpv4HostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-transport-list%v/transport/tcp/port-config%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Ipv4HostsTransport[i].TransportUdpPorts {
@@ -2602,16 +2615,18 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-transport-list%v/transport/udp/port-config%v", predicates, cpredicates))
+						removePathsIpv4HostsTransport = append(removePathsIpv4HostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-transport-list%v/transport/udp/port-config%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-transport-list%v", predicates))
+			removePathsIpv4HostsTransport = append(removePathsIpv4HostsTransport, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-transport-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4HostsTransport)
+	var removePathsIpv4Hosts []string
 	for i := range state.Ipv4Hosts {
 		stateKeys := [...]string{"ipv4-host"}
 		stateKeyValues := [...]string{state.Ipv4Hosts[i].Ipv4Host.ValueString()}
@@ -2639,9 +2654,11 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-list%v", predicates))
+			removePathsIpv4Hosts = append(removePathsIpv4Hosts, fmt.Sprintf(state.getXPath()+"/host/ipv4-host-list%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4Hosts)
+	var removePathsSourceInterfacesVrf []string
 	for i := range state.SourceInterfacesVrf {
 		stateKeys := [...]string{"vrf"}
 		stateKeyValues := [...]string{state.SourceInterfacesVrf[i].Vrf.ValueString()}
@@ -2666,15 +2683,16 @@ func (data *Logging) addDeletedItemsXML(ctx context.Context, state Logging, body
 			}
 			if found {
 				if !state.SourceInterfacesVrf[i].InterfaceName.IsNull() && data.SourceInterfacesVrf[j].InterfaceName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/source-interface-conf/source-interface-vrf%v/interface-name", predicates))
+					removePathsSourceInterfacesVrf = append(removePathsSourceInterfacesVrf, fmt.Sprintf(state.getXPath()+"/source-interface-conf/source-interface-vrf%v/interface-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/source-interface-conf/source-interface-vrf%v", predicates))
+			removePathsSourceInterfacesVrf = append(removePathsSourceInterfacesVrf, fmt.Sprintf(state.getXPath()+"/source-interface-conf/source-interface-vrf%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSourceInterfacesVrf)
 	if !state.Console.IsNull() && data.Console.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/console-config/console")
 	}
@@ -2788,6 +2806,7 @@ func (data *Logging) addDeletePathsXML(ctx context.Context, body string) string 
 	if !data.LoggingCount.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/count")
 	}
+	removePathsIpv6VrfHostsTransport := make([]string, 0, len(data.Ipv6VrfHostsTransport))
 	for i := range data.Ipv6VrfHostsTransport {
 		keys := [...]string{"ipv6-host", "vrf"}
 		keyValues := [...]string{data.Ipv6VrfHostsTransport[i].Ipv6Host.ValueString(), data.Ipv6VrfHostsTransport[i].Vrf.ValueString()}
@@ -2796,8 +2815,10 @@ func (data *Logging) addDeletePathsXML(ctx context.Context, body string) string 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v", predicates))
+		removePathsIpv6VrfHostsTransport = append(removePathsIpv6VrfHostsTransport, fmt.Sprintf(data.getXPath()+"/host/ipv6/ipv6-host-vrf-transport-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6VrfHostsTransport)
+	removePathsIpv6VrfHosts := make([]string, 0, len(data.Ipv6VrfHosts))
 	for i := range data.Ipv6VrfHosts {
 		keys := [...]string{"ipv6-host", "vrf"}
 		keyValues := [...]string{data.Ipv6VrfHosts[i].Ipv6Host.ValueString(), data.Ipv6VrfHosts[i].Vrf.ValueString()}
@@ -2806,8 +2827,10 @@ func (data *Logging) addDeletePathsXML(ctx context.Context, body string) string 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/host/ipv6/ipv6-host-vrf-list%v", predicates))
+		removePathsIpv6VrfHosts = append(removePathsIpv6VrfHosts, fmt.Sprintf(data.getXPath()+"/host/ipv6/ipv6-host-vrf-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6VrfHosts)
+	removePathsIpv6HostsTransport := make([]string, 0, len(data.Ipv6HostsTransport))
 	for i := range data.Ipv6HostsTransport {
 		keys := [...]string{"ipv6-host"}
 		keyValues := [...]string{data.Ipv6HostsTransport[i].Ipv6Host.ValueString()}
@@ -2816,8 +2839,10 @@ func (data *Logging) addDeletePathsXML(ctx context.Context, body string) string 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/host/ipv6/ipv6-host-transport-list%v", predicates))
+		removePathsIpv6HostsTransport = append(removePathsIpv6HostsTransport, fmt.Sprintf(data.getXPath()+"/host/ipv6/ipv6-host-transport-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6HostsTransport)
+	removePathsIpv6Hosts := make([]string, 0, len(data.Ipv6Hosts))
 	for i := range data.Ipv6Hosts {
 		keys := [...]string{"ipv6-host"}
 		keyValues := [...]string{data.Ipv6Hosts[i].Ipv6Host.ValueString()}
@@ -2826,8 +2851,10 @@ func (data *Logging) addDeletePathsXML(ctx context.Context, body string) string 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/host/ipv6/ipv6-host-list%v", predicates))
+		removePathsIpv6Hosts = append(removePathsIpv6Hosts, fmt.Sprintf(data.getXPath()+"/host/ipv6/ipv6-host-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Hosts)
+	removePathsIpv4VrfHostsTransport := make([]string, 0, len(data.Ipv4VrfHostsTransport))
 	for i := range data.Ipv4VrfHostsTransport {
 		keys := [...]string{"ipv4-host", "vrf"}
 		keyValues := [...]string{data.Ipv4VrfHostsTransport[i].Ipv4Host.ValueString(), data.Ipv4VrfHostsTransport[i].Vrf.ValueString()}
@@ -2836,8 +2863,10 @@ func (data *Logging) addDeletePathsXML(ctx context.Context, body string) string 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/host/ipv4-host-vrf-transport-list%v", predicates))
+		removePathsIpv4VrfHostsTransport = append(removePathsIpv4VrfHostsTransport, fmt.Sprintf(data.getXPath()+"/host/ipv4-host-vrf-transport-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4VrfHostsTransport)
+	removePathsIpv4VrfHosts := make([]string, 0, len(data.Ipv4VrfHosts))
 	for i := range data.Ipv4VrfHosts {
 		keys := [...]string{"ipv4-host", "vrf"}
 		keyValues := [...]string{data.Ipv4VrfHosts[i].Ipv4Host.ValueString(), data.Ipv4VrfHosts[i].Vrf.ValueString()}
@@ -2846,8 +2875,10 @@ func (data *Logging) addDeletePathsXML(ctx context.Context, body string) string 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/host/ipv4-host-vrf-list%v", predicates))
+		removePathsIpv4VrfHosts = append(removePathsIpv4VrfHosts, fmt.Sprintf(data.getXPath()+"/host/ipv4-host-vrf-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4VrfHosts)
+	removePathsIpv4HostsTransport := make([]string, 0, len(data.Ipv4HostsTransport))
 	for i := range data.Ipv4HostsTransport {
 		keys := [...]string{"ipv4-host"}
 		keyValues := [...]string{data.Ipv4HostsTransport[i].Ipv4Host.ValueString()}
@@ -2856,8 +2887,10 @@ func (data *Logging) addDeletePathsXML(ctx context.Context, body string) string 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/host/ipv4-host-transport-list%v", predicates))
+		removePathsIpv4HostsTransport = append(removePathsIpv4HostsTransport, fmt.Sprintf(data.getXPath()+"/host/ipv4-host-transport-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4HostsTransport)
+	removePathsIpv4Hosts := make([]string, 0, len(data.Ipv4Hosts))
 	for i := range data.Ipv4Hosts {
 		keys := [...]string{"ipv4-host"}
 		keyValues := [...]string{data.Ipv4Hosts[i].Ipv4Host.ValueString()}
@@ -2866,8 +2899,10 @@ func (data *Logging) addDeletePathsXML(ctx context.Context, body string) string 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/host/ipv4-host-list%v", predicates))
+		removePathsIpv4Hosts = append(removePathsIpv4Hosts, fmt.Sprintf(data.getXPath()+"/host/ipv4-host-list%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4Hosts)
+	removePathsSourceInterfacesVrf := make([]string, 0, len(data.SourceInterfacesVrf))
 	for i := range data.SourceInterfacesVrf {
 		keys := [...]string{"vrf"}
 		keyValues := [...]string{data.SourceInterfacesVrf[i].Vrf.ValueString()}
@@ -2876,8 +2911,9 @@ func (data *Logging) addDeletePathsXML(ctx context.Context, body string) string 
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/source-interface-conf/source-interface-vrf%v", predicates))
+		removePathsSourceInterfacesVrf = append(removePathsSourceInterfacesVrf, fmt.Sprintf(data.getXPath()+"/source-interface-conf/source-interface-vrf%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSourceInterfacesVrf)
 	if !data.Console.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/console-config/console")
 	}

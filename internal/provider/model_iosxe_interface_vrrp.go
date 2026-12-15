@@ -683,6 +683,7 @@ func (data *InterfaceVRRP) addDeletedItemsXML(ctx context.Context, state Interfa
 	if !state.Ipv6Shutdown.IsNull() && data.Ipv6Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv6/shutdown")
 	}
+	var removePathsIpv6Tracks []string
 	for i := range state.Ipv6Tracks {
 		stateKeys := [...]string{"object-id"}
 		stateKeyValues := [...]string{state.Ipv6Tracks[i].ObjectId.ValueString()}
@@ -707,18 +708,19 @@ func (data *InterfaceVRRP) addDeletedItemsXML(ctx context.Context, state Interfa
 			}
 			if found {
 				if !state.Ipv6Tracks[i].Shutdown.IsNull() && data.Ipv6Tracks[j].Shutdown.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/track/event%v/shutdown", predicates))
+					removePathsIpv6Tracks = append(removePathsIpv6Tracks, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/track/event%v/shutdown", predicates))
 				}
 				if !state.Ipv6Tracks[i].Decrement.IsNull() && data.Ipv6Tracks[j].Decrement.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/track/event%v/decrement", predicates))
+					removePathsIpv6Tracks = append(removePathsIpv6Tracks, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/track/event%v/decrement", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/track/event%v", predicates))
+			removePathsIpv6Tracks = append(removePathsIpv6Tracks, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/track/event%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Tracks)
 	if !state.Ipv6Description.IsNull() && data.Ipv6Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv6/description")
 	}
@@ -731,6 +733,7 @@ func (data *InterfaceVRRP) addDeletedItemsXML(ctx context.Context, state Interfa
 	if !state.Ipv6Priority.IsNull() && data.Ipv6Priority.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv6/priority")
 	}
+	var removePathsIpv6Prefixes []string
 	for i := range state.Ipv6Prefixes {
 		stateKeys := [...]string{"prefix"}
 		stateKeyValues := [...]string{state.Ipv6Prefixes[i].Prefix.ValueString()}
@@ -758,15 +761,17 @@ func (data *InterfaceVRRP) addDeletedItemsXML(ctx context.Context, state Interfa
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/address/ipv6-prefix%v", predicates))
+			removePathsIpv6Prefixes = append(removePathsIpv6Prefixes, fmt.Sprintf(state.getXPath()+"/address-family/ipv6/address/ipv6-prefix%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Prefixes)
 	if !state.Ipv6PrimaryAddress.IsNull() && data.Ipv6PrimaryAddress.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv6")
 	}
 	if !state.Ipv4Shutdown.IsNull() && data.Ipv4Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv4/shutdown")
 	}
+	var removePathsIpv4Tracks []string
 	for i := range state.Ipv4Tracks {
 		stateKeys := [...]string{"object-id"}
 		stateKeyValues := [...]string{state.Ipv4Tracks[i].ObjectId.ValueString()}
@@ -791,18 +796,19 @@ func (data *InterfaceVRRP) addDeletedItemsXML(ctx context.Context, state Interfa
 			}
 			if found {
 				if !state.Ipv4Tracks[i].Shutdown.IsNull() && data.Ipv4Tracks[j].Shutdown.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/track/event%v/shutdown", predicates))
+					removePathsIpv4Tracks = append(removePathsIpv4Tracks, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/track/event%v/shutdown", predicates))
 				}
 				if !state.Ipv4Tracks[i].Decrement.IsNull() && data.Ipv4Tracks[j].Decrement.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/track/event%v/decrement", predicates))
+					removePathsIpv4Tracks = append(removePathsIpv4Tracks, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/track/event%v/decrement", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/track/event%v", predicates))
+			removePathsIpv4Tracks = append(removePathsIpv4Tracks, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/track/event%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4Tracks)
 	if !state.Ipv4Description.IsNull() && data.Ipv4Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv4/description")
 	}
@@ -815,6 +821,7 @@ func (data *InterfaceVRRP) addDeletedItemsXML(ctx context.Context, state Interfa
 	if !state.Ipv4Priority.IsNull() && data.Ipv4Priority.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv4/priority")
 	}
+	var removePathsIpv4SecondaryAddresses []string
 	for i := range state.Ipv4SecondaryAddresses {
 		stateKeys := [...]string{"address"}
 		stateKeyValues := [...]string{state.Ipv4SecondaryAddresses[i].Address.ValueString()}
@@ -839,15 +846,16 @@ func (data *InterfaceVRRP) addDeletedItemsXML(ctx context.Context, state Interfa
 			}
 			if found {
 				if !state.Ipv4SecondaryAddresses[i].Secondary.IsNull() && data.Ipv4SecondaryAddresses[j].Secondary.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/address/secondary%v/secondary", predicates))
+					removePathsIpv4SecondaryAddresses = append(removePathsIpv4SecondaryAddresses, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/address/secondary%v/secondary", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/address/secondary%v", predicates))
+			removePathsIpv4SecondaryAddresses = append(removePathsIpv4SecondaryAddresses, fmt.Sprintf(state.getXPath()+"/address-family/ipv4/address/secondary%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4SecondaryAddresses)
 	if !state.Ipv4PrimaryAddress.IsNull() && data.Ipv4PrimaryAddress.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/address-family/ipv4")
 	}
@@ -865,6 +873,7 @@ func (data *InterfaceVRRP) addDeletePathsXML(ctx context.Context, body string) s
 	if !data.Ipv6Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv6/shutdown")
 	}
+	removePathsIpv6Tracks := make([]string, 0, len(data.Ipv6Tracks))
 	for i := range data.Ipv6Tracks {
 		keys := [...]string{"object-id"}
 		keyValues := [...]string{data.Ipv6Tracks[i].ObjectId.ValueString()}
@@ -873,8 +882,9 @@ func (data *InterfaceVRRP) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/track/event%v", predicates))
+		removePathsIpv6Tracks = append(removePathsIpv6Tracks, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/track/event%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Tracks)
 	if !data.Ipv6Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv6/description")
 	}
@@ -887,6 +897,7 @@ func (data *InterfaceVRRP) addDeletePathsXML(ctx context.Context, body string) s
 	if !data.Ipv6Priority.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv6/priority")
 	}
+	removePathsIpv6Prefixes := make([]string, 0, len(data.Ipv6Prefixes))
 	for i := range data.Ipv6Prefixes {
 		keys := [...]string{"prefix"}
 		keyValues := [...]string{data.Ipv6Prefixes[i].Prefix.ValueString()}
@@ -895,14 +906,16 @@ func (data *InterfaceVRRP) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/address/ipv6-prefix%v", predicates))
+		removePathsIpv6Prefixes = append(removePathsIpv6Prefixes, fmt.Sprintf(data.getXPath()+"/address-family/ipv6/address/ipv6-prefix%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv6Prefixes)
 	if !data.Ipv6PrimaryAddress.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv6")
 	}
 	if !data.Ipv4Shutdown.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv4/shutdown")
 	}
+	removePathsIpv4Tracks := make([]string, 0, len(data.Ipv4Tracks))
 	for i := range data.Ipv4Tracks {
 		keys := [...]string{"object-id"}
 		keyValues := [...]string{data.Ipv4Tracks[i].ObjectId.ValueString()}
@@ -911,8 +924,9 @@ func (data *InterfaceVRRP) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/track/event%v", predicates))
+		removePathsIpv4Tracks = append(removePathsIpv4Tracks, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/track/event%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4Tracks)
 	if !data.Ipv4Description.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv4/description")
 	}
@@ -925,6 +939,7 @@ func (data *InterfaceVRRP) addDeletePathsXML(ctx context.Context, body string) s
 	if !data.Ipv4Priority.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv4/priority")
 	}
+	removePathsIpv4SecondaryAddresses := make([]string, 0, len(data.Ipv4SecondaryAddresses))
 	for i := range data.Ipv4SecondaryAddresses {
 		keys := [...]string{"address"}
 		keyValues := [...]string{data.Ipv4SecondaryAddresses[i].Address.ValueString()}
@@ -933,8 +948,9 @@ func (data *InterfaceVRRP) addDeletePathsXML(ctx context.Context, body string) s
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/address/secondary%v", predicates))
+		removePathsIpv4SecondaryAddresses = append(removePathsIpv4SecondaryAddresses, fmt.Sprintf(data.getXPath()+"/address-family/ipv4/address/secondary%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsIpv4SecondaryAddresses)
 	if !data.Ipv4PrimaryAddress.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-family/ipv4")
 	}

@@ -308,6 +308,7 @@ func (data *BGPL2VPNEVPNNeighbor) addDeletedItemsXML(ctx context.Context, state 
 	if !state.InheritPeerPolicy.IsNull() && data.InheritPeerPolicy.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/inherit/peer-policy")
 	}
+	var removePathsRouteMaps []string
 	for i := range state.RouteMaps {
 		stateKeys := [...]string{"inout"}
 		stateKeyValues := [...]string{state.RouteMaps[i].InOut.ValueString()}
@@ -332,15 +333,16 @@ func (data *BGPL2VPNEVPNNeighbor) addDeletedItemsXML(ctx context.Context, state 
 			}
 			if found {
 				if !state.RouteMaps[i].RouteMapName.IsNull() && data.RouteMaps[j].RouteMapName.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-map%v/route-map-name", predicates))
+					removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(state.getXPath()+"/route-map%v/route-map-name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/route-map%v", predicates))
+			removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(state.getXPath()+"/route-map%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteMaps)
 	if !state.SoftReconfiguration.IsNull() && data.SoftReconfiguration.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/soft-reconfiguration")
 	}
@@ -364,6 +366,7 @@ func (data *BGPL2VPNEVPNNeighbor) addDeletePathsXML(ctx context.Context, body st
 	if !data.InheritPeerPolicy.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/inherit/peer-policy")
 	}
+	removePathsRouteMaps := make([]string, 0, len(data.RouteMaps))
 	for i := range data.RouteMaps {
 		keys := [...]string{"inout"}
 		keyValues := [...]string{data.RouteMaps[i].InOut.ValueString()}
@@ -372,8 +375,9 @@ func (data *BGPL2VPNEVPNNeighbor) addDeletePathsXML(ctx context.Context, body st
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/route-map%v", predicates))
+		removePathsRouteMaps = append(removePathsRouteMaps, fmt.Sprintf(data.getXPath()+"/route-map%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsRouteMaps)
 	if !data.SoftReconfiguration.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/soft-reconfiguration")
 	}

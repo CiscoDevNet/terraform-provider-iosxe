@@ -508,6 +508,7 @@ func (data *ARP) addDeletedItemsXML(ctx context.Context, state ARP, body string)
 	if !state.InspectionValidateSrcMac.IsNull() && data.InspectionValidateSrcMac.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/inspection/validate")
 	}
+	var removePathsInspectionFilters []string
 	for i := range state.InspectionFilters {
 		stateKeys := [...]string{"arpacl"}
 		stateKeyValues := [...]string{state.InspectionFilters[i].Name.ValueString()}
@@ -555,22 +556,23 @@ func (data *ARP) addDeletedItemsXML(ctx context.Context, state ARP, body string)
 						}
 						if found {
 							if !state.InspectionFilters[i].Vlans[ci].Static.IsNull() && data.InspectionFilters[j].Vlans[cj].Static.IsNull() {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inspection/filter%v/vlan%v/static", predicates, cpredicates))
+								removePathsInspectionFilters = append(removePathsInspectionFilters, fmt.Sprintf(state.getXPath()+"/inspection/filter%v/vlan%v/static", predicates, cpredicates))
 							}
 							break
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inspection/filter%v/vlan%v", predicates, cpredicates))
+						removePathsInspectionFilters = append(removePathsInspectionFilters, fmt.Sprintf(state.getXPath()+"/inspection/filter%v/vlan%v", predicates, cpredicates))
 					}
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/inspection/filter%v", predicates))
+			removePathsInspectionFilters = append(removePathsInspectionFilters, fmt.Sprintf(state.getXPath()+"/inspection/filter%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsInspectionFilters)
 	if !state.EntryLearn.IsNull() && data.EntryLearn.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/entry/learn")
 	}
@@ -615,6 +617,7 @@ func (data *ARP) addDeletePathsXML(ctx context.Context, body string) string {
 	if !data.InspectionValidateSrcMac.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/inspection/validate")
 	}
+	removePathsInspectionFilters := make([]string, 0, len(data.InspectionFilters))
 	for i := range data.InspectionFilters {
 		keys := [...]string{"arpacl"}
 		keyValues := [...]string{data.InspectionFilters[i].Name.ValueString()}
@@ -623,8 +626,9 @@ func (data *ARP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/inspection/filter%v", predicates))
+		removePathsInspectionFilters = append(removePathsInspectionFilters, fmt.Sprintf(data.getXPath()+"/inspection/filter%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsInspectionFilters)
 	if !data.EntryLearn.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/entry/learn")
 	}

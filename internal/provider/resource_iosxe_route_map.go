@@ -137,22 +137,22 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_ip_address_access_lists": schema.ListAttribute{
+						"match_ip_address_access_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_ip_address_prefix_lists": schema.ListAttribute{
+						"match_ip_address_prefix_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Match entries of prefix-lists").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_ip_next_hop_access_lists": schema.ListAttribute{
+						"match_ip_next_hop_access_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_ip_next_hop_prefix_lists": schema.ListAttribute{
+						"match_ip_next_hop_prefix_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Match entries of prefix-lists").String,
 							ElementType:         types.StringType,
 							Optional:            true,
@@ -251,7 +251,12 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							MarkdownDescription: helpers.NewAttributeDescription("Static routes").String,
 							Optional:            true,
 						},
-						"match_tags": schema.ListAttribute{
+						"match_tags": schema.SetAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Tag value for destination routing protocol").String,
+							ElementType:         types.StringType,
+							Optional:            true,
+						},
+						"match_tags_legacy": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Tag value (DEPRECATED - please use tag-val)").String,
 							ElementType:         types.Int64Type,
 							Optional:            true,
@@ -273,12 +278,12 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							ElementType:         types.Int64Type,
 							Optional:            true,
 						},
-						"match_as_paths": schema.ListAttribute{
+						"match_as_paths": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("AS path access-list").String,
 							ElementType:         types.Int64Type,
 							Optional:            true,
 						},
-						"match_community_lists": schema.ListAttribute{
+						"match_community_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Named Access List").String,
 							ElementType:         types.StringType,
 							Optional:            true,
@@ -287,12 +292,12 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							MarkdownDescription: helpers.NewAttributeDescription("Do exact matching of communities").String,
 							Optional:            true,
 						},
-						"match_extcommunity_lists": schema.ListAttribute{
+						"match_extcommunity_lists": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Named Access List").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"match_local_preferences": schema.ListAttribute{
+						"match_local_preferences": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.Int64Type,
 							Optional:            true,
@@ -315,17 +320,17 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							MarkdownDescription: helpers.NewAttributeDescription("Specify prefix-list").String,
 							Optional:            true,
 						},
-						"set_ip_default_global_next_hop_address": schema.ListAttribute{
+						"set_ip_default_global_next_hop_address": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"set_ip_default_next_hop_address": schema.ListAttribute{
+						"set_ip_default_next_hop_address": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"set_ip_global_next_hop_address": schema.ListAttribute{
+						"set_ip_global_next_hop_address": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
@@ -350,12 +355,21 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 								int64validator.Between(0, 99),
 							},
 						},
-						"set_ipv6_address": schema.ListAttribute{
+						"set_ipv6_address": schema.StringAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("IPv6 prefix-list").String,
+							Optional:            true,
+						},
+						"set_ipv6_address_legacy": schema.ListAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("IPv6 prefix-list").String,
 							ElementType:         types.StringType,
 							Optional:            true,
 						},
-						"set_ipv6_default_global_next_hop": schema.StringAttribute{
+						"set_ipv6_default_global_next_hop": schema.ListAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Default Next hop IPv6 address").String,
+							ElementType:         types.StringType,
+							Optional:            true,
+						},
+						"set_ipv6_default_global_next_hop_legacy": schema.StringAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Next hop along path").String,
 							Optional:            true,
 							Validators: []validator.String{
@@ -434,7 +448,11 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 								stringvalidator.OneOf("external", "internal", "type-1", "type-2"),
 							},
 						},
-						"set_tag": schema.Int64Attribute{
+						"set_tag": schema.StringAttribute{
+							MarkdownDescription: helpers.NewAttributeDescription("Tag value for destination routing protocol").String,
+							Optional:            true,
+						},
+						"set_tag_legacy": schema.Int64Attribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Tag value (DEPRECATED - please use tag-val)").AddIntegerRangeDescription(0, 4294967295).String,
 							Optional:            true,
 							Validators: []validator.Int64{
@@ -531,7 +549,7 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							MarkdownDescription: helpers.NewAttributeDescription("No community attribute").String,
 							Optional:            true,
 						},
-						"set_communities": schema.ListAttribute{
+						"set_communities": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("BGP community value - can be a number (AA:NN format) or well-known value (internet, local-AS, no-advertise, no-export, gshut). Requires IOS-XE 17.15 or later").String,
 							ElementType:         types.StringType,
 							Optional:            true,
@@ -562,7 +580,7 @@ func (r *RouteMapResource) Schema(ctx context.Context, req resource.SchemaReques
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							Optional:            true,
 						},
-						"set_extcomunity_rt": schema.ListAttribute{
+						"set_extcomunity_rt": schema.SetAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
 							ElementType:         types.StringType,
 							Optional:            true,
@@ -783,6 +801,20 @@ func (r *RouteMapResource) Update(ctx context.Context, req resource.UpdateReques
 		if err := helpers.EditConfig(ctx, device.NetconfClient, body, device.AutoCommit); err != nil {
 			resp.Diagnostics.AddError("Client Error", err.Error())
 			return
+		}
+
+		// IOS-XE appends the values added to an ordered-by user leaf-list and keeps the others where
+		// they are, so values that are out of place are moved with yang:insert now that all are on the device.
+		leafListMoves, err := plan.reorderLeafListsXML(ctx, state)
+		if err != nil {
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to order leaf-list values: %s", err))
+			return
+		}
+		for _, edit := range leafListMoves {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, edit, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
 		}
 	}
 

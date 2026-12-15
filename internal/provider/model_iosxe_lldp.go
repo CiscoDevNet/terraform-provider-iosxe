@@ -308,6 +308,7 @@ func (data *LLDPData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *LLDP) addDeletedItemsXML(ctx context.Context, state LLDP, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsSystemNames []string
 	for i := range state.SystemNames {
 		stateKeys := [...]string{"switch-id"}
 		stateKeyValues := [...]string{strconv.FormatInt(state.SystemNames[i].SwitchId.ValueInt64(), 10)}
@@ -332,21 +333,23 @@ func (data *LLDP) addDeletedItemsXML(ctx context.Context, state LLDP, body strin
 			}
 			if found {
 				if !state.SystemNames[i].Name.IsNull() && data.SystemNames[j].Name.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/system-name%v/name", predicates))
+					removePathsSystemNames = append(removePathsSystemNames, fmt.Sprintf(state.getXPath()+"/system-name%v/name", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/system-name%v", predicates))
+			removePathsSystemNames = append(removePathsSystemNames, fmt.Sprintf(state.getXPath()+"/system-name%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSystemNames)
 	if !state.Ipv6ManagementAddresses.IsNull() {
+		var removePaths []string
 		if data.Ipv6ManagementAddresses.IsNull() {
 			var values []string
 			state.Ipv6ManagementAddresses.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/management-address/ipv6[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/management-address/ipv6[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -361,17 +364,19 @@ func (data *LLDP) addDeletedItemsXML(ctx context.Context, state LLDP, body strin
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/management-address/ipv6[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/management-address/ipv6[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.Ipv4ManagementAddresses.IsNull() {
+		var removePaths []string
 		if data.Ipv4ManagementAddresses.IsNull() {
 			var values []string
 			state.Ipv4ManagementAddresses.ElementsAs(ctx, &values, false)
 			for _, v := range values {
-				b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/management-address/ipv4[.=%v]", v))
+				removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/management-address/ipv4[.=%v]", v))
 			}
 		} else {
 			var dataValues, stateValues []string
@@ -386,10 +391,11 @@ func (data *LLDP) addDeletedItemsXML(ctx context.Context, state LLDP, body strin
 					}
 				}
 				if !found {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/management-address/ipv4[.=%v]", v))
+					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/management-address/ipv4[.=%v]", v))
 				}
 			}
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !state.Timer.IsNull() && data.Timer.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/timer")
@@ -414,6 +420,7 @@ func (data *LLDP) addDeletedItemsXML(ctx context.Context, state LLDP, body strin
 
 func (data *LLDP) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsSystemNames := make([]string, 0, len(data.SystemNames))
 	for i := range data.SystemNames {
 		keys := [...]string{"switch-id"}
 		keyValues := [...]string{strconv.FormatInt(data.SystemNames[i].SwitchId.ValueInt64(), 10)}
@@ -422,21 +429,26 @@ func (data *LLDP) addDeletePathsXML(ctx context.Context, body string) string {
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/system-name%v", predicates))
+		removePathsSystemNames = append(removePathsSystemNames, fmt.Sprintf(data.getXPath()+"/system-name%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsSystemNames)
 	if !data.Ipv6ManagementAddresses.IsNull() {
 		var values []string
 		data.Ipv6ManagementAddresses.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/management-address/ipv6[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/management-address/ipv6[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.Ipv4ManagementAddresses.IsNull() {
 		var values []string
 		data.Ipv4ManagementAddresses.ElementsAs(ctx, &values, false)
+		removePaths := make([]string, 0, len(values))
 		for _, v := range values {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/management-address/ipv4[.=%v]", v))
+			removePaths = append(removePaths, fmt.Sprintf(data.getXPath()+"/management-address/ipv4[.=%v]", v))
 		}
+		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	if !data.Timer.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/timer")

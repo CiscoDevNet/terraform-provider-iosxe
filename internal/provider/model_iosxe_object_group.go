@@ -5219,6 +5219,7 @@ func (data *ObjectGroupData) fromBodyXML(ctx context.Context, res xmldot.Result)
 
 func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGroup, body string) string {
 	b := netconf.NewBody(body)
+	var removePathsService []string
 	for i := range state.Service {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Service[i].Name.ValueString()}
@@ -5287,7 +5288,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-range-dst-range-port-list/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-range-dst-range-port-list/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcDstRangePortList {
@@ -5329,7 +5330,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-range-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-range-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcDstRangePortListOp {
@@ -5377,7 +5378,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-range-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-range-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcRangeDstPortList {
@@ -5419,7 +5420,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-range-dst-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-range-dst-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcRangeDstPortListOp {
@@ -5467,7 +5468,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-range-dst-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-range-dst-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcDstPortListDstOp {
@@ -5509,7 +5510,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-port-list-dst-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-port-list-dst-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcDstPortListSrcOp {
@@ -5551,7 +5552,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-port-list-src-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-port-list-src-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcDstPortList {
@@ -5587,7 +5588,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcDstPortListOp {
@@ -5635,7 +5636,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-dst-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcPortRanges {
@@ -5671,7 +5672,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-range-port-list/source/range%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-range-port-list/source/range%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcPortList {
@@ -5701,7 +5702,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpSrcPortListOp {
@@ -5737,7 +5738,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-src-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpDstPortRanges {
@@ -5773,7 +5774,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-range-port-list/range%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-range-port-list/range%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpDstPortList {
@@ -5803,7 +5804,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-port-list-no-op%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-port-list-no-op%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpUdpDstPortListOp {
@@ -5839,7 +5840,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-port-list-op%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-udp/tcp-udp-port-list-op%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcRangeDstRangePortList {
@@ -5887,7 +5888,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-range-dst-range-port-list/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-range-dst-range-port-list/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcDstRangePortList {
@@ -5929,7 +5930,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-range-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-range-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcDstRangePortListOp {
@@ -5977,7 +5978,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-range-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-range-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcRangeDstPortList {
@@ -6019,7 +6020,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-range-dst-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-range-dst-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcRangeDstPortListOp {
@@ -6067,7 +6068,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-range-dst-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-range-dst-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcDstPortListDstOp {
@@ -6109,7 +6110,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-port-list-dst-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-port-list-dst-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcDstPortListSrcOp {
@@ -6151,7 +6152,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-port-list-src-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-port-list-src-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcDstPortList {
@@ -6187,7 +6188,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcDstPortListOp {
@@ -6235,7 +6236,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-dst-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcPortRanges {
@@ -6271,7 +6272,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-range-port-list/source/range%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-range-port-list/source/range%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcPortList {
@@ -6301,7 +6302,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpSrcPortListOp {
@@ -6337,7 +6338,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-src-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpDstPortRanges {
@@ -6373,7 +6374,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-range-port-list/range%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-range-port-list/range%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpDstPortList {
@@ -6403,7 +6404,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-port-list-no-op%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-port-list-no-op%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].UdpDstPortListOp {
@@ -6439,7 +6440,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-port-list-op%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp-conf/udp/udp-port-list-op%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcRangeDstRangePortList {
@@ -6487,7 +6488,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-range-dst-range-port-list/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-range-dst-range-port-list/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcDstRangePortList {
@@ -6529,7 +6530,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-range-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-range-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcDstRangePortListOp {
@@ -6577,7 +6578,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-range-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-range-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcRangeDstPortList {
@@ -6619,7 +6620,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-range-dst-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-range-dst-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcRangeDstPortListOp {
@@ -6667,7 +6668,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-range-dst-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-range-dst-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcDstPortListDstOp {
@@ -6709,7 +6710,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-port-list-dst-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-port-list-dst-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcDstPortListSrcOp {
@@ -6751,7 +6752,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-port-list-src-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-port-list-src-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcDstPortList {
@@ -6787,7 +6788,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcDstPortListOp {
@@ -6835,7 +6836,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-dst-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcPortRanges {
@@ -6871,7 +6872,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-range-port-list/source/range%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-range-port-list/source/range%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcPortList {
@@ -6901,7 +6902,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-port-list-no-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-port-list-no-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpSrcPortListOp {
@@ -6937,7 +6938,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-port-list-op/source%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-src-port-list-op/source%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpDstPortRanges {
@@ -6973,7 +6974,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-range-port-list/range%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-range-port-list/range%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpDstPortList {
@@ -7003,7 +7004,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-port-list-no-op%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-port-list-no-op%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Service[i].TcpDstPortListOp {
@@ -7039,117 +7040,117 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-port-list-op%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp-conf/tcp/tcp-port-list-op%v", predicates, cpredicates))
 					}
 				}
 				if !state.Service[i].IcmpUnreachable.IsNull() && data.Service[j].IcmpUnreachable.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/unreachable", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/unreachable", predicates))
 				}
 				if !state.Service[i].IcmpTraceroute.IsNull() && data.Service[j].IcmpTraceroute.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/traceroute", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/traceroute", predicates))
 				}
 				if !state.Service[i].IcmpTimestampRequest.IsNull() && data.Service[j].IcmpTimestampRequest.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/timestamp-request", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/timestamp-request", predicates))
 				}
 				if !state.Service[i].IcmpTimestampReply.IsNull() && data.Service[j].IcmpTimestampReply.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/timestamp-reply", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/timestamp-reply", predicates))
 				}
 				if !state.Service[i].IcmpTimeExceeded.IsNull() && data.Service[j].IcmpTimeExceeded.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/time-exceeded", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/time-exceeded", predicates))
 				}
 				if !state.Service[i].IcmpSourceQuench.IsNull() && data.Service[j].IcmpSourceQuench.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/source-quench", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/source-quench", predicates))
 				}
 				if !state.Service[i].IcmpRouterSolicitation.IsNull() && data.Service[j].IcmpRouterSolicitation.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/router-solicitation", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/router-solicitation", predicates))
 				}
 				if !state.Service[i].IcmpRouterAdvertisement.IsNull() && data.Service[j].IcmpRouterAdvertisement.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/router-advertisement", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/router-advertisement", predicates))
 				}
 				if !state.Service[i].IcmpRedirect.IsNull() && data.Service[j].IcmpRedirect.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/redirect", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/redirect", predicates))
 				}
 				if !state.Service[i].IcmpParameterProblem.IsNull() && data.Service[j].IcmpParameterProblem.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/parameter-problem", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/parameter-problem", predicates))
 				}
 				if !state.Service[i].IcmpMobileRedirect.IsNull() && data.Service[j].IcmpMobileRedirect.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/mobile-redirect", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/mobile-redirect", predicates))
 				}
 				if !state.Service[i].IcmpMaskRequest.IsNull() && data.Service[j].IcmpMaskRequest.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/mask-request", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/mask-request", predicates))
 				}
 				if !state.Service[i].IcmpMaskReply.IsNull() && data.Service[j].IcmpMaskReply.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/mask-reply", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/mask-reply", predicates))
 				}
 				if !state.Service[i].IcmpInformationRequest.IsNull() && data.Service[j].IcmpInformationRequest.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/information-request", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/information-request", predicates))
 				}
 				if !state.Service[i].IcmpInformationReply.IsNull() && data.Service[j].IcmpInformationReply.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/information-reply", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/information-reply", predicates))
 				}
 				if !state.Service[i].IcmpEchoReply.IsNull() && data.Service[j].IcmpEchoReply.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/echo-reply", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/echo-reply", predicates))
 				}
 				if !state.Service[i].IcmpEcho.IsNull() && data.Service[j].IcmpEcho.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/echo", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/echo", predicates))
 				}
 				if !state.Service[i].IcmpConversionError.IsNull() && data.Service[j].IcmpConversionError.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/conversion-error", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/conversion-error", predicates))
 				}
 				if !state.Service[i].IcmpAlternateAddress.IsNull() && data.Service[j].IcmpAlternateAddress.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/alternate-address", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/alternate-address", predicates))
 				}
 				if !state.Service[i].IcmpPortNumber.IsNull() && data.Service[j].IcmpPortNumber.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/port-number", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp-conf/icmp/port-number", predicates))
 				}
 				if !state.Service[i].Udp.IsNull() && data.Service[j].Udp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/udp", predicates))
 				}
 				if !state.Service[i].Tcp.IsNull() && data.Service[j].Tcp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/tcp", predicates))
 				}
 				if !state.Service[i].Pim.IsNull() && data.Service[j].Pim.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/pim", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/pim", predicates))
 				}
 				if !state.Service[i].Pcp.IsNull() && data.Service[j].Pcp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/pcp", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/pcp", predicates))
 				}
 				if !state.Service[i].Ospf.IsNull() && data.Service[j].Ospf.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/ospf", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/ospf", predicates))
 				}
 				if !state.Service[i].Nos.IsNull() && data.Service[j].Nos.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/nos", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/nos", predicates))
 				}
 				if !state.Service[i].Ipinip.IsNull() && data.Service[j].Ipinip.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/ipinip", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/ipinip", predicates))
 				}
 				if !state.Service[i].Ip.IsNull() && data.Service[j].Ip.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/ip", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/ip", predicates))
 				}
 				if !state.Service[i].Igmp.IsNull() && data.Service[j].Igmp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/igmp", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/igmp", predicates))
 				}
 				if !state.Service[i].Icmp.IsNull() && data.Service[j].Icmp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/icmp", predicates))
 				}
 				if !state.Service[i].Gre.IsNull() && data.Service[j].Gre.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/gre", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/gre", predicates))
 				}
 				if !state.Service[i].Esp.IsNull() && data.Service[j].Esp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/esp", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/esp", predicates))
 				}
 				if !state.Service[i].Eigrp.IsNull() && data.Service[j].Eigrp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/eigrp", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/eigrp", predicates))
 				}
 				if !state.Service[i].Ahp.IsNull() && data.Service[j].Ahp.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/ahp", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/ahp", predicates))
 				}
 				if !state.Service[i].ProtocolNumbers.IsNull() {
 					if data.Service[j].ProtocolNumbers.IsNull() {
 						var values []string
 						state.Service[i].ProtocolNumbers.ElementsAs(ctx, &values, false)
 						for _, v := range values {
-							b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/protocal-number[.=%v]", predicates, v))
+							removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/protocal-number[.=%v]", predicates, v))
 						}
 					} else {
 						var dataValues, stateValues []int
@@ -7164,7 +7165,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 								}
 							}
 							if !found {
-								b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/protocal-number[.=%v]", predicates, v))
+								removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/protocal-number[.=%v]", predicates, v))
 							}
 						}
 					}
@@ -7196,19 +7197,21 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/group-objects%v", predicates, cpredicates))
+						removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/group-objects%v", predicates, cpredicates))
 					}
 				}
 				if !state.Service[i].Description.IsNull() && data.Service[j].Description.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/description", predicates))
+					removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v/description", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v", predicates))
+			removePathsService = append(removePathsService, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:service%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsService)
+	var removePathsNetwork []string
 	for i := range state.Network {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Network[i].Name.ValueString()}
@@ -7259,7 +7262,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v/obj-Mode-config-network-group/group-objects%v", predicates, cpredicates))
+						removePathsNetwork = append(removePathsNetwork, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v/obj-Mode-config-network-group/group-objects%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Network[i].AddressRanges {
@@ -7295,7 +7298,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v/obj-Mode-config-network-group/addr-ranges%v", predicates, cpredicates))
+						removePathsNetwork = append(removePathsNetwork, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v/obj-Mode-config-network-group/addr-ranges%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Network[i].NetworkAddresses {
@@ -7331,7 +7334,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v/obj-Mode-config-network-group/network_address%v", predicates, cpredicates))
+						removePathsNetwork = append(removePathsNetwork, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v/obj-Mode-config-network-group/network_address%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Network[i].Hosts {
@@ -7361,19 +7364,21 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v/obj-Mode-config-network-group/host%v", predicates, cpredicates))
+						removePathsNetwork = append(removePathsNetwork, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v/obj-Mode-config-network-group/host%v", predicates, cpredicates))
 					}
 				}
 				if !state.Network[i].Description.IsNull() && data.Network[j].Description.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v/obj-Mode-config-network-group/description", predicates))
+					removePathsNetwork = append(removePathsNetwork, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v/obj-Mode-config-network-group/description", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v", predicates))
+			removePathsNetwork = append(removePathsNetwork, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:network%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNetwork)
+	var removePathsFqdn []string
 	for i := range state.Fqdn {
 		stateKeys := [...]string{"name"}
 		stateKeyValues := [...]string{state.Fqdn[i].Name.ValueString()}
@@ -7424,7 +7429,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:fqdn%v/pattern%v", predicates, cpredicates))
+						removePathsFqdn = append(removePathsFqdn, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:fqdn%v/pattern%v", predicates, cpredicates))
 					}
 				}
 				for ci := range state.Fqdn[i].GroupObjects {
@@ -7454,19 +7459,20 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 						}
 					}
 					if !found {
-						b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:fqdn%v/group-object%v", predicates, cpredicates))
+						removePathsFqdn = append(removePathsFqdn, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:fqdn%v/group-object%v", predicates, cpredicates))
 					}
 				}
 				if !state.Fqdn[i].Description.IsNull() && data.Fqdn[j].Description.IsNull() {
-					b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:fqdn%v/description", predicates))
+					removePathsFqdn = append(removePathsFqdn, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:fqdn%v/description", predicates))
 				}
 				break
 			}
 		}
 		if !found {
-			b = helpers.RemoveFromXPath(b, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:fqdn%v", predicates))
+			removePathsFqdn = append(removePathsFqdn, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-object-group:fqdn%v", predicates))
 		}
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFqdn)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
@@ -7478,6 +7484,7 @@ func (data *ObjectGroup) addDeletedItemsXML(ctx context.Context, state ObjectGro
 
 func (data *ObjectGroup) addDeletePathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
+	removePathsService := make([]string, 0, len(data.Service))
 	for i := range data.Service {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Service[i].Name.ValueString()}
@@ -7486,8 +7493,10 @@ func (data *ObjectGroup) addDeletePathsXML(ctx context.Context, body string) str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-object-group:service%v", predicates))
+		removePathsService = append(removePathsService, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-object-group:service%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsService)
+	removePathsNetwork := make([]string, 0, len(data.Network))
 	for i := range data.Network {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Network[i].Name.ValueString()}
@@ -7496,8 +7505,10 @@ func (data *ObjectGroup) addDeletePathsXML(ctx context.Context, body string) str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-object-group:network%v", predicates))
+		removePathsNetwork = append(removePathsNetwork, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-object-group:network%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsNetwork)
+	removePathsFqdn := make([]string, 0, len(data.Fqdn))
 	for i := range data.Fqdn {
 		keys := [...]string{"name"}
 		keyValues := [...]string{data.Fqdn[i].Name.ValueString()}
@@ -7506,8 +7517,9 @@ func (data *ObjectGroup) addDeletePathsXML(ctx context.Context, body string) str
 			predicates += fmt.Sprintf("[%s='%s']", keys[i], keyValues[i])
 		}
 
-		b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-object-group:fqdn%v", predicates))
+		removePathsFqdn = append(removePathsFqdn, fmt.Sprintf(data.getXPath()+"/Cisco-IOS-XE-object-group:fqdn%v", predicates))
 	}
+	b = helpers.RemoveFromXPathMulti(b, removePathsFqdn)
 
 	b = helpers.CleanupRedundantRemoveOperations(b)
 	return b.Res()
