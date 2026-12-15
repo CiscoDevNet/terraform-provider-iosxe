@@ -1493,4 +1493,84 @@ func (data *{{$name}}) reorderEditsXML(ctx context.Context, state {{$name}}, con
 }
 {{- end}}
 
+{{- if hasNestedOrdered .Attributes}}
+{{- $name := camelCase .Name}}
+
+// reorderLeafListsXML returns the edits that have to be sent, one by one and after the normal
+// update, so that the device order of the ordered-by user leaf-lists in list entries follows
+// the plan, or nothing if no value has to move. IOS-XE keeps the values of such a leaf-list
+// where they are and appends the added ones, so out-of-place values are moved with yang:insert
+// once the normal update has added them. No value is deleted to move it. There is one edit per
+// list entry.
+func (data *{{$name}}) reorderLeafListsXML(ctx context.Context, state {{$name}}) ([]string, error) {
+	var edits []string
+	{{- range .Attributes}}
+	{{- if or (eq .Type "List") (eq .Type "Set")}}
+	{{- $list := toGoName .TfName}}
+	{{- $listXPath := .XPath}}
+	{{- $parent := .}}
+	{{- range .Attributes}}
+	{{- if .Ordered}}
+	{
+		keys := [...]string{ {{range $parent.Attributes}}{{if .Id}}"{{.XPath}}", {{end}}{{end}} }
+		keyValues := func(item {{$name}}{{$list}}) []string {
+			return []string{ {{range $parent.Attributes}}{{if .Id}}{{if eq .Type "Int64"}}strconv.FormatInt(item.{{toGoName .TfName}}.ValueInt64(), 10), {{else if eq .Type "Bool"}}strconv.FormatBool(item.{{toGoName .TfName}}.ValueBool()), {{else}}item.{{toGoName .TfName}}.Value{{.Type}}(), {{end}}{{end}}{{end}} }
+		}
+		{{- if hasNormalizeId $parent.Attributes}}
+		normalize := [...]func(string) string{ {{range $parent.Attributes}}{{if .Id}}{{if .Normalize}}{{normalizer .Normalize}}{{else}}nil{{end}}, {{end}}{{end}} }
+		entryKey := func(item {{$name}}{{$list}}) string {
+			return helpers.NormalizedCompositeKey(normalize[:], keyValues(item)...)
+		}
+		{{- else}}
+		entryKey := func(item {{$name}}{{$list}}) string {
+			return helpers.CompositeKey(keyValues(item)...)
+		}
+		{{- end}}
+		values := func(item {{$name}}{{$list}}) []string {
+			{{- if eq .Type "Int64List"}}
+			var v []int64
+			item.{{toGoName .TfName}}.ElementsAs(ctx, &v, false)
+			out := make([]string, len(v))
+			for i := range v {
+				out[i] = strconv.FormatInt(v[i], 10)
+			}
+			return out
+			{{- else}}
+			var v []string
+			item.{{toGoName .TfName}}.ElementsAs(ctx, &v, false)
+			return v
+			{{- end}}
+		}
+		current := make(map[string]{{$name}}{{$list}}, len(state.{{$list}}))
+		for _, item := range state.{{$list}} {
+			current[entryKey(item)] = item
+		}
+		for _, item := range data.{{$list}} {
+			onDevice, ok := current[entryKey(item)]
+			planned := values(item)
+			if !ok || !helpers.LeafListNeedsMove(planned, values(onDevice)) {
+				continue
+			}
+			// Address the entry with the key values as the device has them: a normalized key
+			// matches the plan in another form.
+			kv := keyValues(onDevice)
+			predicates := ""
+			for i := range keys {
+				p, err := helpers.XPathPredicate(keys[i], kv[i])
+				if err != nil {
+					return nil, err
+				}
+				predicates += p
+			}
+			edits = append(edits, helpers.LeafListMoveXML(data.getXPath()+"/{{$listXPath}}"+predicates+"/{{.XPath}}", planned))
+		}
+	}
+	{{- end}}
+	{{- end}}
+	{{- end}}
+	{{- end}}
+	return edits, nil
+}
+{{- end}}
+
 // End of section. //template:end addDeletePathsXML

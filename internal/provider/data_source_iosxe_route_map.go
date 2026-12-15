@@ -288,17 +288,17 @@ func (d *RouteMapDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 							MarkdownDescription: "Specify prefix-list",
 							Computed:            true,
 						},
-						"set_ip_default_global_next_hop_address": schema.ListAttribute{
+						"set_ip_default_global_next_hop_address": schema.SetAttribute{
 							MarkdownDescription: "",
 							ElementType:         types.StringType,
 							Computed:            true,
 						},
-						"set_ip_default_next_hop_address": schema.ListAttribute{
+						"set_ip_default_next_hop_address": schema.SetAttribute{
 							MarkdownDescription: "",
 							ElementType:         types.StringType,
 							Computed:            true,
 						},
-						"set_ip_global_next_hop_address": schema.ListAttribute{
+						"set_ip_global_next_hop_address": schema.SetAttribute{
 							MarkdownDescription: "",
 							ElementType:         types.StringType,
 							Computed:            true,

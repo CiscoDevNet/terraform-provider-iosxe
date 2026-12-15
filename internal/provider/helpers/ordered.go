@@ -18,8 +18,12 @@
 package helpers
 
 import (
+	"encoding/xml"
+	"fmt"
 	"sort"
+	"strings"
 
+	"github.com/netascode/go-netconf"
 	"github.com/netascode/xmldot"
 )
 
@@ -110,4 +114,100 @@ func OrderedReAddKeys(planKeys, stateKeys []string) (reAdd []string, addFirst bo
 		return nil, false
 	}
 	return reAdd, addFirst
+}
+
+// LeafListNeedsMove reports whether the values of an ordered-by user leaf-list are on the device
+// in another order than planned once the normal update has run. stateValues are the values in
+// device order before the update. IOS-XE keeps the values that stay where they are and appends
+// the added ones in the order they are sent (plan order), so only that resulting order is
+// compared with the plan.
+func LeafListNeedsMove(planValues, stateValues []string) bool {
+	planned := make(map[string]bool, len(planValues))
+	for _, v := range planValues {
+		planned[v] = true
+	}
+	onDevice := make(map[string]bool, len(stateValues))
+	after := make([]string, 0, len(planValues))
+	for _, v := range stateValues {
+		if planned[v] && !onDevice[v] {
+			after = append(after, v)
+		}
+		onDevice[v] = true
+	}
+	for _, v := range planValues {
+		if !onDevice[v] {
+			after = append(after, v)
+			onDevice[v] = true
+		}
+	}
+	if len(after) != len(planValues) {
+		return true
+	}
+	for i := range after {
+		if after[i] != planValues[i] {
+			return true
+		}
+	}
+	return false
+}
+
+// leafListInsertXML returns the leaf-list values as elements that move each value into plan
+// order with yang:insert (RFC 7950): the first value first, every other one after the value
+// before it. All values must already be on the device: IOS-XE honours yang:insert for values
+// it has, and appends a new value whatever its yang:insert, while NETCONF then reports the
+// requested position (IOS-XE 17.15.1a and 17.18.3a).
+func leafListInsertXML(element string, values []string) string {
+	name, attrs := element, ""
+	if i := strings.Index(element, ":"); i != -1 {
+		name = element[i+1:]
+		attrs = ` xmlns="` + namespaceForPrefix(element[:i]) + `"`
+	}
+	var b strings.Builder
+	for i, v := range values {
+		b.WriteString("<" + name + attrs + ` xmlns:yang="urn:ietf:params:xml:ns:yang:1"`)
+		if i == 0 {
+			b.WriteString(` yang:insert="first">`)
+		} else {
+			b.WriteString(` yang:insert="after" yang:value="`)
+			xml.EscapeText(&b, []byte(values[i-1]))
+			b.WriteString(`">`)
+		}
+		xml.EscapeText(&b, []byte(v))
+		b.WriteString("</" + name + ">")
+	}
+	return b.String()
+}
+
+// LeafListMoveXML returns an edit that moves the values of the ordered-by user leaf-list at
+// xPath (an absolute path to the leaf-list, with the key predicates of its parent list entry)
+// into the order of values, or "" if there are no values. See leafListInsertXML for the
+// conditions. Every call builds its own body: SetRawFromXPath does not tell entries of a list
+// apart by their keys when the body already has one, so the moves of two entries must not
+// share a body.
+func LeafListMoveXML(xPath string, values []string) string {
+	if len(values) == 0 {
+		return ""
+	}
+	xPath = strings.TrimSuffix(xPath, "/")
+	i := strings.LastIndex(xPath, "/")
+	if i <= 0 {
+		return ""
+	}
+	return SetRawFromXPath(netconf.Body{}, xPath[:i], leafListInsertXML(xPath[i+1:], values)).Res()
+}
+
+// XPathPredicate returns the predicate [key='value'] that selects a list entry by one key. The
+// value is quoted with double quotes if it contains a single quote. XPath 1.0 has no escape
+// for a value that contains both, and the predicate parser does not support concat(), so that
+// is an error.
+func XPathPredicate(key, value string) (string, error) {
+	single, double := strings.Contains(value, "'"), strings.Contains(value, `"`)
+	switch {
+	case single && double:
+		return "", fmt.Errorf("the value %q of key %q contains both single and double quotes, which cannot be quoted in an XPath predicate", value, key)
+	case single:
+		return "[" + key + `="` + value + `"]`, nil
+	default:
+		return "[" + key + "='" + value + "']", nil
+	}
 }
