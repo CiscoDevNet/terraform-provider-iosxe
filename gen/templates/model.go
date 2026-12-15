@@ -1493,6 +1493,49 @@ func (data *{{$name}}) reorderEditsXML(ctx context.Context, state {{$name}}, con
 }
 {{- end}}
 
+{{- if hasDeleteFirst .Attributes}}
+
+// addDeleteFirstPathsXML removes the delete_first attributes that are set, for the edit-config sent
+// before the rest of a delete: the device refuses these removals in the same edit-config as others.
+func (data *{{camelCase .Name}}) addDeleteFirstPathsXML(ctx context.Context, body string) string {
+	b := netconf.NewBody(body)
+	{{- range (xpathAttributes (reverseAttributes .Attributes))}}
+	{{- if and .DeleteFirst (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
+	{{- if and (eq .Type "Bool") (ne .TypeYangBool "boolean")}}
+	// A presence or empty leaf set to false is not on the device: nothing to remove.
+	if !data.{{toGoName .TfName}}.IsNull() && data.{{toGoName .TfName}}.ValueBool() {
+	{{- else}}
+	if !data.{{toGoName .TfName}}.IsNull() {
+	{{- end}}
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/{{getDeletePath .}}")
+	}
+	{{- end}}
+	{{- end}}
+
+	b = helpers.CleanupRedundantRemoveOperations(b)
+	return b.Res()
+}
+
+// addDeletedFirstItemsXML is addDeleteFirstPathsXML for an update: it removes the delete_first
+// attributes that the plan drops or turns off.
+func (data *{{camelCase .Name}}) addDeletedFirstItemsXML(ctx context.Context, state {{camelCase .Name}}, body string) string {
+	b := netconf.NewBody(body)
+	{{- range (xpathAttributes (reverseAttributes .Attributes))}}
+	{{- if and .DeleteFirst (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
+	{{- if and (eq .Type "Bool") (ne .TypeYangBool "boolean")}}
+	if !state.{{toGoName .TfName}}.IsNull() && state.{{toGoName .TfName}}.ValueBool() && (data.{{toGoName .TfName}}.IsNull() || !data.{{toGoName .TfName}}.ValueBool()) {
+	{{- else}}
+	if !state.{{toGoName .TfName}}.IsNull() && data.{{toGoName .TfName}}.IsNull() {
+	{{- end}}
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/{{getDeletePath .}}")
+	}
+	{{- end}}
+	{{- end}}
+
+	b = helpers.CleanupRedundantRemoveOperations(b)
+	return b.Res()
+}
+{{- end}}
 {{- if hasNestedOrdered .Attributes}}
 {{- $name := camelCase .Name}}
 

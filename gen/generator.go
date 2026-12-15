@@ -197,6 +197,7 @@ type YamlConfigAttribute struct {
 	NoAugmentConfig    bool                  `yaml:"no_augment_config"`
 	DeleteParent       bool                  `yaml:"delete_parent"`
 	DeletePath         string                `yaml:"delete_path"`
+	DeleteFirst        bool                  `yaml:"delete_first"`
 	NoDelete           bool                  `yaml:"no_delete"`
 	BuiltinKeep        bool                  `yaml:"builtin_keep"`
 	ReadFilter         string                `yaml:"read_filter"`
@@ -438,6 +439,17 @@ func ImportAttributes(config YamlConfig) []YamlConfigAttribute {
 	}
 
 	return attributes
+}
+
+// Templating helper function to return true if a top-level attribute is removed in its own
+// edit-config before the others (delete_first), for removals the device refuses when batched.
+func HasDeleteFirst(attributes []YamlConfigAttribute) bool {
+	for _, attr := range attributes {
+		if attr.DeleteFirst {
+			return true
+		}
+	}
+	return false
 }
 
 func GetDeletePath(attribute YamlConfigAttribute) string {
@@ -715,6 +727,41 @@ func validateBulkConfig(config YamlConfig) {
 	}
 }
 
+// validateDeleteFirst verifies the 'delete_first' option. The templates only send the separate
+// edit-config for top-level, non-list attributes that are removed on delete, so anywhere else the
+// option would be ignored without a word, and the device would get the removal it refuses.
+func validateDeleteFirst(config YamlConfig) {
+	for _, attr := range config.Attributes {
+		if !attr.DeleteFirst {
+			continue
+		}
+		switch {
+		case config.BulkResource:
+			log.Fatalf("%q: 'delete_first' is not supported with 'bulk_resource' (%q)", config.Name, attr.TfName)
+		case attr.Id || attr.Reference:
+			log.Fatalf("%q: 'delete_first' attribute %q cannot be an 'id' or 'reference' attribute", config.Name, attr.TfName)
+		case attr.NoDelete:
+			log.Fatalf("%q: 'delete_first' attribute %q cannot be 'no_delete'", config.Name, attr.TfName)
+		case attr.WriteOnly:
+			log.Fatalf("%q: 'delete_first' attribute %q cannot be write-only: state has no value to remove", config.Name, attr.TfName)
+		case strings.HasSuffix(attr.Type, "List") || strings.HasSuffix(attr.Type, "Set"): // List, Set, StringList, Int64Set, ...
+			log.Fatalf("%q: 'delete_first' requires a non-list attribute, %q is %s", config.Name, attr.TfName, attr.Type)
+		}
+	}
+	var walk func(attrs []YamlConfigAttribute)
+	walk = func(attrs []YamlConfigAttribute) {
+		for _, attr := range attrs {
+			if attr.DeleteFirst {
+				log.Fatalf("%q: 'delete_first' is only supported on top-level attributes, not on nested %q", config.Name, attr.TfName)
+			}
+			walk(attr.Attributes)
+		}
+	}
+	for _, attr := range config.Attributes {
+		walk(attr.Attributes)
+	}
+}
+
 // validateOrderedConfig verifies the 'ordered' option. It is supported on top-level List
 // attributes that are identified by key attributes, and on StringList and Int64List
 // attributes nested directly in a top-level List or Set that has key attributes, outside
@@ -854,6 +901,7 @@ var functions = template.FuncMap{
 	"normalizeImportCheck":     NormalizeImportCheck,
 	"importAttributes":         ImportAttributes,
 	"getDeletePath":            GetDeletePath,
+	"hasDeleteFirst":           HasDeleteFirst,
 	"reverseAttributes":        ReverseAttributes,
 	"xpathAttributes":          XPathAttributes,
 	"toRestconfPath":           ToRestconfPath,
@@ -1363,6 +1411,7 @@ func main() {
 		}
 		validateBulkConfig(configs[i])
 		validateOrderedConfig(configs[i])
+		validateDeleteFirst(configs[i])
 		normalizeErrs = append(normalizeErrs, validateNormalize(configs[i])...)
 
 		fmt.Printf("Augmented %d/%d: %v\n", i+1, len(configs), configs[i].Name)

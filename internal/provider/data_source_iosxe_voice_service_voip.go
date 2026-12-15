@@ -68,10 +68,6 @@ func (d *VoiceServiceVoIPDataSource) Schema(ctx context.Context, req datasource.
 				MarkdownDescription: "The path of the retrieved object.",
 				Computed:            true,
 			},
-			"type": schema.StringAttribute{
-				MarkdownDescription: "",
-				Required:            true,
-			},
 			"address_hiding": schema.BoolAttribute{
 				MarkdownDescription: "Address hiding (SIP-SIP)",
 				Computed:            true,
@@ -157,15 +153,15 @@ func (d *VoiceServiceVoIPDataSource) Schema(ctx context.Context, req datasource.
 				Computed:            true,
 			},
 			"supplementary_service_sip_moved_temporarily": schema.BoolAttribute{
-				MarkdownDescription: "enable/disable sip moved-temporarily",
+				MarkdownDescription: "Enable/disable sip moved-temporarily. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.",
 				Computed:            true,
 			},
 			"supplementary_service_sip_handle_replaces": schema.BoolAttribute{
-				MarkdownDescription: "Handle INVITE with REPLACES header (SIP-SIP only)",
+				MarkdownDescription: "Handle INVITE with REPLACES header (SIP-SIP only). On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.",
 				Computed:            true,
 			},
 			"supplementary_service_sip_refer": schema.BoolAttribute{
-				MarkdownDescription: "enable/disable sip refer",
+				MarkdownDescription: "Enable/disable sip refer. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.",
 				Computed:            true,
 			},
 			"supplementary_service_media_renegotiate": schema.BoolAttribute{
@@ -242,6 +238,10 @@ func (d *VoiceServiceVoIPDataSource) Schema(ctx context.Context, req datasource.
 			},
 			"sip_early_offer_forced": schema.BoolAttribute{
 				MarkdownDescription: "Forcefully Send Early-Offer",
+				Computed:            true,
+			},
+			"sip_midcall_signaling_passthru": schema.BoolAttribute{
+				MarkdownDescription: "Passthrough SIP messages from one IP leg to another IP leg. Requires `allow_connections_sip_to_sip`. On IOS-XE 17.15.1a, setting both in the same apply crashed IOSd (not seen on 17.15.6), so on that release set `allow_connections_sip_to_sip` in an earlier apply.",
 				Computed:            true,
 			},
 			"sip_pass_thru_headers_unsupp": schema.BoolAttribute{

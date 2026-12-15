@@ -23,7 +23,6 @@ package provider
 import (
 	"context"
 	"fmt"
-	"net/url"
 	"reflect"
 	"strconv"
 
@@ -40,7 +39,6 @@ import (
 type VoiceServiceVoIP struct {
 	Device                                          types.String                               `tfsdk:"device"`
 	Id                                              types.String                               `tfsdk:"id"`
-	Type                                            types.String                               `tfsdk:"type"`
 	AddressHiding                                   types.Bool                                 `tfsdk:"address_hiding"`
 	MediaBulkStats                                  types.Bool                                 `tfsdk:"media_bulk_stats"`
 	MediaStatistics                                 types.Bool                                 `tfsdk:"media_statistics"`
@@ -81,6 +79,7 @@ type VoiceServiceVoIP struct {
 	SipAsymmetricPayloadFull                        types.Bool                                 `tfsdk:"sip_asymmetric_payload_full"`
 	SipSrtpNegotiateCisco                           types.Bool                                 `tfsdk:"sip_srtp_negotiate_cisco"`
 	SipEarlyOfferForced                             types.Bool                                 `tfsdk:"sip_early_offer_forced"`
+	SipMidcallSignalingPassthru                     types.Bool                                 `tfsdk:"sip_midcall_signaling_passthru"`
 	SipPassThruHeadersUnsupp                        types.Bool                                 `tfsdk:"sip_pass_thru_headers_unsupp"`
 	SipPassThruContentUnsupp                        types.Bool                                 `tfsdk:"sip_pass_thru_content_unsupp"`
 	SipPassThruContentSdp                           types.String                               `tfsdk:"sip_pass_thru_content_sdp"`
@@ -113,7 +112,6 @@ type VoiceServiceVoIPIpAddressTrustedListIpv4 struct {
 type VoiceServiceVoIPData struct {
 	Device                                          types.String                                   `tfsdk:"device"`
 	Id                                              types.String                                   `tfsdk:"id"`
-	Type                                            types.String                                   `tfsdk:"type"`
 	AddressHiding                                   types.Bool                                     `tfsdk:"address_hiding"`
 	MediaBulkStats                                  types.Bool                                     `tfsdk:"media_bulk_stats"`
 	MediaStatistics                                 types.Bool                                     `tfsdk:"media_statistics"`
@@ -154,6 +152,7 @@ type VoiceServiceVoIPData struct {
 	SipAsymmetricPayloadFull                        types.Bool                                     `tfsdk:"sip_asymmetric_payload_full"`
 	SipSrtpNegotiateCisco                           types.Bool                                     `tfsdk:"sip_srtp_negotiate_cisco"`
 	SipEarlyOfferForced                             types.Bool                                     `tfsdk:"sip_early_offer_forced"`
+	SipMidcallSignalingPassthru                     types.Bool                                     `tfsdk:"sip_midcall_signaling_passthru"`
 	SipPassThruHeadersUnsupp                        types.Bool                                     `tfsdk:"sip_pass_thru_headers_unsupp"`
 	SipPassThruContentUnsupp                        types.Bool                                     `tfsdk:"sip_pass_thru_content_unsupp"`
 	SipPassThruContentSdp                           types.String                                   `tfsdk:"sip_pass_thru_content_sdp"`
@@ -188,23 +187,21 @@ type VoiceServiceVoIPIpAddressTrustedListIpv4Data struct {
 // Section below is generated&owned by "gen/generator.go". //template:begin getPath
 
 func (data VoiceServiceVoIP) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service=%v", url.QueryEscape(fmt.Sprintf("%v", data.Type.ValueString())))
+	return "Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service=voip"
 }
 
 func (data VoiceServiceVoIPData) getPath() string {
-	return fmt.Sprintf("Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service=%v", url.QueryEscape(fmt.Sprintf("%v", data.Type.ValueString())))
+	return "Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service=voip"
 }
 
 // getXPath returns the XPath for NETCONF operations
 func (data VoiceServiceVoIP) getXPath() string {
-	path := "/Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=%v]"
-	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Type.ValueString()))
+	path := "/Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=voip]"
 	return path
 }
 
 func (data VoiceServiceVoIPData) getXPath() string {
-	path := "/Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=%v]"
-	path = fmt.Sprintf(path, fmt.Sprintf("%v", data.Type.ValueString()))
+	path := "/Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=voip]"
 	return path
 }
 
@@ -224,9 +221,6 @@ func (data VoiceServiceVoIP) toBodyXML(ctx context.Context, config VoiceServiceV
 // addToBodyXML adds this object to an existing body instead of starting from an empty one. Bulk
 // resources use this to serialize all of their items into a single NETCONF payload.
 func (data VoiceServiceVoIP) addToBodyXML(ctx context.Context, config VoiceServiceVoIP, body netconf.Body) netconf.Body {
-	if !data.Type.IsNull() && !data.Type.IsUnknown() {
-		body = helpers.SetFromXPath(body, data.getXPath()+"/type", data.Type.ValueString())
-	}
 	if !data.AddressHiding.IsNull() && !data.AddressHiding.IsUnknown() {
 		if data.AddressHiding.ValueBool() {
 			body = helpers.SetFromXPath(body, data.getXPath()+"/address-hiding", "")
@@ -470,6 +464,13 @@ func (data VoiceServiceVoIP) addToBodyXML(ctx context.Context, config VoiceServi
 			body = helpers.RemoveFromXPath(body, data.getXPath()+"/sip/early-offer/forced")
 		}
 	}
+	if !data.SipMidcallSignalingPassthru.IsNull() && !data.SipMidcallSignalingPassthru.IsUnknown() {
+		if data.SipMidcallSignalingPassthru.ValueBool() {
+			body = helpers.SetFromXPath(body, data.getXPath()+"/sip/midcall-signaling/passthru", "")
+		} else {
+			body = helpers.RemoveFromXPath(body, data.getXPath()+"/sip/midcall-signaling/passthru")
+		}
+	}
 	if !data.SipPassThruHeadersUnsupp.IsNull() && !data.SipPassThruHeadersUnsupp.IsUnknown() {
 		if data.SipPassThruHeadersUnsupp.ValueBool() {
 			body = helpers.SetFromXPath(body, data.getXPath()+"/sip/pass-thru/headers/unsupp", "")
@@ -587,11 +588,6 @@ func (data VoiceServiceVoIP) addToBodyXML(ctx context.Context, config VoiceServi
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *VoiceServiceVoIP) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/type"); value.Exists() && !data.Type.IsNull() {
-		data.Type = types.StringValue(value.String())
-	} else {
-		data.Type = types.StringNull()
-	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/address-hiding"); !data.AddressHiding.IsNull() {
 		if value.Exists() {
 			data.AddressHiding = types.BoolValue(true)
@@ -918,6 +914,15 @@ func (data *VoiceServiceVoIP) updateFromBodyXML(ctx context.Context, res xmldot.
 		}
 	} else {
 		data.SipEarlyOfferForced = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/midcall-signaling/passthru"); !data.SipMidcallSignalingPassthru.IsNull() {
+		if value.Exists() {
+			data.SipMidcallSignalingPassthru = types.BoolValue(true)
+		} else {
+			data.SipMidcallSignalingPassthru = types.BoolValue(false)
+		}
+	} else {
+		data.SipMidcallSignalingPassthru = types.BoolNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/pass-thru/headers/unsupp"); !data.SipPassThruHeadersUnsupp.IsNull() {
 		if value.Exists() {
@@ -1274,6 +1279,11 @@ func (data *VoiceServiceVoIP) fromBodyXML(ctx context.Context, res xmldot.Result
 	} else {
 		data.SipEarlyOfferForced = types.BoolValue(false)
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/midcall-signaling/passthru"); value.Exists() {
+		data.SipMidcallSignalingPassthru = types.BoolValue(true)
+	} else {
+		data.SipMidcallSignalingPassthru = types.BoolValue(false)
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/pass-thru/headers/unsupp"); value.Exists() {
 		data.SipPassThruHeadersUnsupp = types.BoolValue(true)
 	} else {
@@ -1563,6 +1573,11 @@ func (data *VoiceServiceVoIPData) fromBodyXML(ctx context.Context, res xmldot.Re
 	} else {
 		data.SipEarlyOfferForced = types.BoolValue(false)
 	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/midcall-signaling/passthru"); value.Exists() {
+		data.SipMidcallSignalingPassthru = types.BoolValue(true)
+	} else {
+		data.SipMidcallSignalingPassthru = types.BoolValue(false)
+	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/sip/pass-thru/headers/unsupp"); value.Exists() {
 		data.SipPassThruHeadersUnsupp = types.BoolValue(true)
 	} else {
@@ -1727,6 +1742,9 @@ func (data *VoiceServiceVoIP) addDeletedItemsXML(ctx context.Context, state Voic
 	}
 	if !state.SipPassThruHeadersUnsupp.IsNull() && data.SipPassThruHeadersUnsupp.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/pass-thru/headers/unsupp")
+	}
+	if !state.SipMidcallSignalingPassthru.IsNull() && data.SipMidcallSignalingPassthru.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/midcall-signaling/passthru")
 	}
 	if !state.SipEarlyOfferForced.IsNull() && data.SipEarlyOfferForced.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/early-offer/forced")
@@ -1939,6 +1957,9 @@ func (data *VoiceServiceVoIP) addDeletePathsXML(ctx context.Context, body string
 	if !data.SipPassThruHeadersUnsupp.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/pass-thru/headers/unsupp")
 	}
+	if !data.SipMidcallSignalingPassthru.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/midcall-signaling/passthru")
+	}
 	if !data.SipEarlyOfferForced.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/early-offer/forced")
 	}
@@ -2049,6 +2070,31 @@ func (data *VoiceServiceVoIP) addDeletePathsXML(ctx context.Context, body string
 	}
 	if !data.AddressHiding.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/address-hiding")
+	}
+
+	b = helpers.CleanupRedundantRemoveOperations(b)
+	return b.Res()
+}
+
+// addDeleteFirstPathsXML removes the delete_first attributes that are set, for the edit-config sent
+// before the rest of a delete: the device refuses these removals in the same edit-config as others.
+func (data *VoiceServiceVoIP) addDeleteFirstPathsXML(ctx context.Context, body string) string {
+	b := netconf.NewBody(body)
+	// A presence or empty leaf set to false is not on the device: nothing to remove.
+	if !data.SipMidcallSignalingPassthru.IsNull() && data.SipMidcallSignalingPassthru.ValueBool() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/midcall-signaling/passthru")
+	}
+
+	b = helpers.CleanupRedundantRemoveOperations(b)
+	return b.Res()
+}
+
+// addDeletedFirstItemsXML is addDeleteFirstPathsXML for an update: it removes the delete_first
+// attributes that the plan drops or turns off.
+func (data *VoiceServiceVoIP) addDeletedFirstItemsXML(ctx context.Context, state VoiceServiceVoIP, body string) string {
+	b := netconf.NewBody(body)
+	if !state.SipMidcallSignalingPassthru.IsNull() && state.SipMidcallSignalingPassthru.ValueBool() && (data.SipMidcallSignalingPassthru.IsNull() || !data.SipMidcallSignalingPassthru.ValueBool()) {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/sip/midcall-signaling/passthru")
 	}
 
 	b = helpers.CleanupRedundantRemoveOperations(b)

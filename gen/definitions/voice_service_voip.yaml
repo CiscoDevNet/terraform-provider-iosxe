@@ -1,6 +1,8 @@
 ---
 name: Voice Service VoIP
-path: /Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=%v]
+# `type` also accepts pots, saf, voatm and vofr, but nearly every attribute here is
+# VoIP-only, so the resource manages `voice service voip` alone.
+path: /Cisco-IOS-XE-native:native/Cisco-IOS-XE-voice:voice/service[type=voip]
 doc_category: Voice
 # CUBE is a router feature; a switch rejects `voice service voip`.
 test_tags: [C8000V]
@@ -13,9 +15,6 @@ no_delete: true
 # (sip_call_service_stop below). Also NOT modeled at the service-voip-sip level in this train:
 # `srtp-crypto` (only exists under voice class tenant / dial-peer) and `srtp-auth`.
 attributes:
-  - yang_name: type
-    id: true
-    example: voip
   - yang_name: address-hiding
     example: true
   # --- Media ---
@@ -87,18 +86,24 @@ attributes:
     example: true
   # --- Supplementary services ---
   # The three SIP supplementary services are on by default: removing the leaf
-  # writes the `no` form, so destroy leaves them as configured (17.15.6).
+  # writes the `no` form, so destroy leaves them as configured (17.15.6). The
+  # device also writes the `no` form of any of them that is not set when `voice
+  # service voip` is configured over NETCONF; configured by CLI, it does not
+  # (17.15.6, 17.16.1a).
   - yang_name: supplementary-service/sip/moved-temporarily
     tf_name: supplementary_service_sip_moved_temporarily
     no_delete: true
+    description: "Enable/disable sip moved-temporarily. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on."
     example: true
   - yang_name: supplementary-service/sip/handle-replaces
     tf_name: supplementary_service_sip_handle_replaces
     no_delete: true
+    description: "Handle INVITE with REPLACES header (SIP-SIP only). On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on."
     example: true
   - yang_name: supplementary-service/sip/refer
     tf_name: supplementary_service_sip_refer
     no_delete: true
+    description: "Enable/disable sip refer. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on."
     exclude_test: true
     example: true
   - yang_name: supplementary-service/media-renegotiate
@@ -173,6 +178,21 @@ attributes:
     example: true
   - yang_name: sip/early-offer/forced
     tf_name: sip_early_offer_forced
+    example: true
+  # Needs `allow-connections sip to sip`. The YANG has no `when` for this (only
+  # early-offer has one); the device enforces it, and refuses `no midcall-signaling
+  # passthru` in the same edit-config as `no allow-connections sip to sip`, so the
+  # midcall removal is sent on its own first (refusal seen on 17.18.3a).
+  - yang_name: sip/midcall-signaling/passthru
+    xpath: sip/midcall-signaling/passthru
+    tf_name: sip_midcall_signaling_passthru
+    type: Bool
+    type_yang_bool: presence
+    delete_first: true
+    description: "Passthrough SIP messages from one IP leg to another IP leg. Requires `allow_connections_sip_to_sip`. On IOS-XE 17.15.1a, setting both in the same apply crashed IOSd (not seen on 17.15.6), so on that release set `allow_connections_sip_to_sip` in an earlier apply."
+    # The generated test sets both in one apply, which crashed 17.15.1a; the
+    # midcall lifecycle is covered by resource_iosxe_voice_service_voip_midcall_test.go.
+    exclude_test: true
     example: true
   - yang_name: sip/pass-thru/headers/headers-choice/unsupp-case/unsupp
     xpath: sip/pass-thru/headers/unsupp

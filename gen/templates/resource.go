@@ -675,6 +675,21 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 		}
 		{{- end}}
 
+		{{- if hasDeleteFirst .Attributes}}
+
+		// The device refuses some removals in the same edit-config as others; send those first.
+		{{- if asnKeyAttribute .Attributes}}
+		if first := write.addDeletedFirstItemsXML(ctx, writeState, ""); first != "" {
+		{{- else}}
+		if first := plan.addDeletedFirstItemsXML(ctx, state, ""); first != "" {
+		{{- end}}
+			if err := helpers.EditConfig(ctx, device.NetconfClient, first, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
+		}
+		{{- end}}
+
 		if err := helpers.EditConfig(ctx, device.NetconfClient, body, device.AutoCommit); err != nil {
 			resp.Diagnostics.AddError("Client Error", err.Error())
 			return
@@ -773,6 +788,17 @@ func (r *{{camelCase .Name}}Resource) Delete(ctx context.Context, req resource.D
 			return
 		}
 		state.{{asnKeyAttribute .Attributes}} = resolved.{{asnKeyAttribute .Attributes}}
+		{{- end}}
+
+		{{- if hasDeleteFirst .Attributes}}
+
+		// The device refuses some removals in the same edit-config as others; send those first.
+		if first := state.addDeleteFirstPathsXML(ctx, ""); first != "" {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, first, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
+		}
 		{{- end}}
 
 		if deleteMode == "all" {

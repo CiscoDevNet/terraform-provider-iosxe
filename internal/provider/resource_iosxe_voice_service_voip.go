@@ -79,16 +79,6 @@ func (r *VoiceServiceVoIPResource) Schema(ctx context.Context, req resource.Sche
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
-			"type": schema.StringAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("").AddStringEnumDescription("pots", "saf", "voatm", "vofr", "voip").String,
-				Required:            true,
-				Validators: []validator.String{
-					stringvalidator.OneOf("pots", "saf", "voatm", "vofr", "voip"),
-				},
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.RequiresReplace(),
-				},
-			},
 			"address_hiding": schema.BoolAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Address hiding (SIP-SIP)").String,
 				Optional:            true,
@@ -186,15 +176,15 @@ func (r *VoiceServiceVoIPResource) Schema(ctx context.Context, req resource.Sche
 				Optional:            true,
 			},
 			"supplementary_service_sip_moved_temporarily": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("enable/disable sip moved-temporarily").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable/disable sip moved-temporarily. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.").String,
 				Optional:            true,
 			},
 			"supplementary_service_sip_handle_replaces": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Handle INVITE with REPLACES header (SIP-SIP only)").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Handle INVITE with REPLACES header (SIP-SIP only). On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.").String,
 				Optional:            true,
 			},
 			"supplementary_service_sip_refer": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("enable/disable sip refer").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enable/disable sip refer. On by default, but IOS-XE turns it off when `voice service voip` is configured over NETCONF and this attribute is not set, so set it to `true` to keep it on.").String,
 				Optional:            true,
 			},
 			"supplementary_service_media_renegotiate": schema.BoolAttribute{
@@ -289,6 +279,10 @@ func (r *VoiceServiceVoIPResource) Schema(ctx context.Context, req resource.Sche
 			},
 			"sip_early_offer_forced": schema.BoolAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Forcefully Send Early-Offer").String,
+				Optional:            true,
+			},
+			"sip_midcall_signaling_passthru": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Passthrough SIP messages from one IP leg to another IP leg. Requires `allow_connections_sip_to_sip`. On IOS-XE 17.15.1a, setting both in the same apply crashed IOSd (not seen on 17.15.6), so on that release set `allow_connections_sip_to_sip` in an earlier apply.").String,
 				Optional:            true,
 			},
 			"sip_pass_thru_headers_unsupp": schema.BoolAttribute{
@@ -580,6 +574,14 @@ func (r *VoiceServiceVoIPResource) Update(ctx context.Context, req resource.Upda
 		body := plan.toBodyXML(ctx, config)
 		body = plan.addDeletedItemsXML(ctx, state, body)
 
+		// The device refuses some removals in the same edit-config as others; send those first.
+		if first := plan.addDeletedFirstItemsXML(ctx, state, ""); first != "" {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, first, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
+		}
+
 		if err := helpers.EditConfig(ctx, device.NetconfClient, body, device.AutoCommit); err != nil {
 			resp.Diagnostics.AddError("Client Error", err.Error())
 			return
@@ -624,6 +626,14 @@ func (r *VoiceServiceVoIPResource) Delete(ctx context.Context, req resource.Dele
 		}
 		defer helpers.CloseNetconfConnection(ctx, device.NetconfClient, device.ReuseConnection)
 
+		// The device refuses some removals in the same edit-config as others; send those first.
+		if first := state.addDeleteFirstPathsXML(ctx, ""); first != "" {
+			if err := helpers.EditConfig(ctx, device.NetconfClient, first, device.AutoCommit); err != nil {
+				resp.Diagnostics.AddError("Client Error", err.Error())
+				return
+			}
+		}
+
 		if deleteMode == "all" {
 			body := netconf.Body{}
 			body = helpers.RemoveFromXPath(body, state.getXPath())
@@ -655,27 +665,21 @@ func (r *VoiceServiceVoIPResource) ImportState(ctx context.Context, req resource
 	idParts := strings.Split(req.ID, ",")
 	idParts = helpers.RemoveEmptyStrings(idParts)
 
-	if len(idParts) != 1 && len(idParts) != 2 {
-		expectedIdentifier := "Expected import identifier with format: '<type>'"
-		expectedIdentifier += " or '<type>,<device>'"
+	if len(idParts) != 0 && len(idParts) != 1 {
+		expectedIdentifier := "Expected import identifier with format: ''"
+		expectedIdentifier += " or '<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
 			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
 		)
 		return
 	}
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("type"), idParts[0])...)
-	if len(idParts) == 2 {
+	if len(idParts) == 1 {
 		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("device"), idParts[len(idParts)-1])...)
 	}
 
 	// construct path for 'id' attribute
 	var state VoiceServiceVoIP
-	diags := resp.State.Get(ctx, &state)
-	resp.Diagnostics.Append(diags...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
