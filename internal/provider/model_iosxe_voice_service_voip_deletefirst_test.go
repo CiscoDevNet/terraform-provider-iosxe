@@ -58,6 +58,12 @@ func TestVoiceServiceVoIPDeleteFirstPathsXML(t *testing.T) {
 	if first := state.addDeleteFirstPathsXML(ctx, ""); first != "" {
 		t.Errorf("midcall passthru not in state, want no first edit-config, got: %s", first)
 	}
+
+	// A presence container set to false is not on the device, so there is nothing to remove first.
+	state = voiceServiceVoIPWithMidcall(types.BoolValue(false))
+	if first := state.addDeleteFirstPathsXML(ctx, ""); first != "" {
+		t.Errorf("midcall passthru false in state, want no first edit-config, got: %s", first)
+	}
 }
 
 func TestVoiceServiceVoIPDeletedFirstItemsXML(t *testing.T) {
@@ -83,6 +89,9 @@ func TestVoiceServiceVoIPDeletedFirstItemsXML(t *testing.T) {
 			first := plan.addDeletedFirstItemsXML(ctx, state, "")
 			if got := strings.Contains(first, midcallRemove); got != tt.want {
 				t.Errorf("first edit-config removes midcall passthru = %v, want %v: %s", got, tt.want, first)
+			}
+			if !tt.want && first != "" {
+				t.Errorf("want no first edit-config, got: %s", first)
 			}
 			if strings.Contains(first, "allow-connections") {
 				t.Errorf("first edit-config removes allow-connections, which belongs in the main edit-config: %s", first)

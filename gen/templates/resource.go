@@ -678,7 +678,11 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 		{{- if hasDeleteFirst .Attributes}}
 
 		// The device refuses some removals in the same edit-config as others; send those first.
+		{{- if asnKeyAttribute .Attributes}}
+		if first := write.addDeletedFirstItemsXML(ctx, writeState, ""); first != "" {
+		{{- else}}
 		if first := plan.addDeletedFirstItemsXML(ctx, state, ""); first != "" {
+		{{- end}}
 			if err := helpers.EditConfig(ctx, device.NetconfClient, first, device.AutoCommit); err != nil {
 				resp.Diagnostics.AddError("Client Error", err.Error())
 				return

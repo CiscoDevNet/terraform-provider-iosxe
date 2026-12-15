@@ -1501,7 +1501,12 @@ func (data *{{camelCase .Name}}) addDeleteFirstPathsXML(ctx context.Context, bod
 	b := netconf.NewBody(body)
 	{{- range (xpathAttributes (reverseAttributes .Attributes))}}
 	{{- if and .DeleteFirst (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
+	{{- if and (eq .Type "Bool") (ne .TypeYangBool "boolean")}}
+	// A presence or empty leaf set to false is not on the device: nothing to remove.
+	if !data.{{toGoName .TfName}}.IsNull() && data.{{toGoName .TfName}}.ValueBool() {
+	{{- else}}
 	if !data.{{toGoName .TfName}}.IsNull() {
+	{{- end}}
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/{{getDeletePath .}}")
 	}
 	{{- end}}

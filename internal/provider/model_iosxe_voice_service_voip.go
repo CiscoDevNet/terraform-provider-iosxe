@@ -2080,7 +2080,8 @@ func (data *VoiceServiceVoIP) addDeletePathsXML(ctx context.Context, body string
 // before the rest of a delete: the device refuses these removals in the same edit-config as others.
 func (data *VoiceServiceVoIP) addDeleteFirstPathsXML(ctx context.Context, body string) string {
 	b := netconf.NewBody(body)
-	if !data.SipMidcallSignalingPassthru.IsNull() {
+	// A presence or empty leaf set to false is not on the device: nothing to remove.
+	if !data.SipMidcallSignalingPassthru.IsNull() && data.SipMidcallSignalingPassthru.ValueBool() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/sip/midcall-signaling/passthru")
 	}
 
