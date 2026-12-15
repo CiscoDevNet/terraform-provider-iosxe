@@ -879,9 +879,7 @@ func (data ObjectGroup) addToBodyXML(ctx context.Context, config ObjectGroup, bo
 			if !item.ProtocolNumbers.IsNull() && !item.ProtocolNumbers.IsUnknown() {
 				var values []int
 				item.ProtocolNumbers.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "protocal-number", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "protocal-number", values)
 			}
 			if !item.Ahp.IsNull() && !item.Ahp.IsUnknown() {
 				if item.Ahp.ValueBool() {

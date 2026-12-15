@@ -433,23 +433,17 @@ func (data DHCP) addToBodyXML(ctx context.Context, config DHCP, body netconf.Bod
 			if !item.DefaultRouters.IsNull() && !item.DefaultRouters.IsUnknown() {
 				var values []string
 				item.DefaultRouters.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "default-router/default-router-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "default-router/default-router-list", values)
 			}
 			if !item.DnsServers.IsNull() && !item.DnsServers.IsUnknown() {
 				var values []string
 				item.DnsServers.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "dns-server/dns-server-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "dns-server/dns-server-list", values)
 			}
 			if !item.NextServers.IsNull() && !item.NextServers.IsUnknown() {
 				var values []string
 				item.NextServers.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "next-server", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "next-server", values)
 			}
 			if !item.LeaseDays.IsNull() && !item.LeaseDays.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "lease/lease-value/days", strconv.FormatInt(item.LeaseDays.ValueInt64(), 10))
@@ -506,16 +500,12 @@ func (data DHCP) addToBodyXML(ctx context.Context, config DHCP, body netconf.Bod
 					if !citem.Ip.IsNull() && !citem.Ip.IsUnknown() {
 						var values []string
 						citem.Ip.ElementsAs(ctx, &values, false)
-						for _, v := range values {
-							ccBody = helpers.AppendFromXPath(ccBody, "ip-ordered", v)
-						}
+						ccBody = helpers.AppendFromXPathMulti(ccBody, "ip-ordered", values)
 					}
 					if !citem.IpLegacy.IsNull() && !citem.IpLegacy.IsUnknown() {
 						var values []string
 						citem.IpLegacy.ElementsAs(ctx, &values, false)
-						for _, v := range values {
-							ccBody = helpers.AppendFromXPath(ccBody, "ip-new", v)
-						}
+						ccBody = helpers.AppendFromXPathMulti(ccBody, "ip-new", values)
 					}
 					OptionsFragments = append(OptionsFragments, ccBody.Res())
 				}
@@ -587,16 +577,12 @@ func (data DHCP) addToBodyXML(ctx context.Context, config DHCP, body netconf.Bod
 			if !item.DnsServers.IsNull() && !item.DnsServers.IsUnknown() {
 				var values []string
 				item.DnsServers.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "dns-server", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "dns-server", values)
 			}
 			if !item.DomainNames.IsNull() && !item.DomainNames.IsUnknown() {
 				var values []string
 				item.DomainNames.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "domain-names", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "domain-names", values)
 			}
 			if len(item.LinkAddresses) > 0 {
 				LinkAddressesFragments := make([]string, 0, len(item.LinkAddresses))
@@ -667,9 +653,7 @@ func (data DHCP) addToBodyXML(ctx context.Context, config DHCP, body netconf.Bod
 			if !item.SntpAddresses.IsNull() && !item.SntpAddresses.IsUnknown() {
 				var values []string
 				item.SntpAddresses.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "sntp/address", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "sntp/address", values)
 			}
 			if !item.InformationRefreshDays.IsNull() && !item.InformationRefreshDays.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "information/refresh/refresh-value/days", strconv.FormatInt(item.InformationRefreshDays.ValueInt64(), 10))

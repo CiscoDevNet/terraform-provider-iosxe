@@ -100,9 +100,7 @@ func (data VoiceClassSIPHeaderPassthrulist) addToBodyXML(ctx context.Context, co
 	if !data.PassthruHeaders.IsNull() && !data.PassthruHeaders.IsUnknown() {
 		var values []string
 		data.PassthruHeaders.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/passthru-hdr", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/passthru-hdr", values)
 	}
 	if !data.PassthruHdrUnsupp.IsNull() && !data.PassthruHdrUnsupp.IsUnknown() {
 		if data.PassthruHdrUnsupp.ValueBool() {

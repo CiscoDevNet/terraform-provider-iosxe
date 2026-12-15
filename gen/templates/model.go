@@ -288,15 +288,11 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 		{{- else if or (eq .Type "StringList") (eq .Type "StringSet")}}
 		var values []string
 		data.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath() + "/{{.XPath}}", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath() + "/{{.XPath}}", values)
 		{{- else if or (eq .Type "Int64List") (eq .Type "Int64Set")}}
 		var values []int
 		data.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath() + "/{{.XPath}}", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath() + "/{{.XPath}}", values)
 		{{- end}}
 	}
 	{{- else if or (eq .Type "List") (eq .Type "Set")}}
@@ -343,15 +339,11 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 				{{- else if or (eq .Type "StringList") (eq .Type "StringSet")}}
 				var values []string
 				item.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "{{.XPath}}", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "{{.XPath}}", values)
 				{{- else if or (eq .Type "Int64List") (eq .Type "Int64Set")}}
 				var values []int
 				item.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "{{.XPath}}", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "{{.XPath}}", values)
 				{{- end}}
 			}
 			{{- else if or (eq .Type "List") (eq .Type "Set")}}
@@ -394,9 +386,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 								{{- else if or (eq .Type "StringList") (eq .Type "StringSet")}}
 								var values []string
 								ccitem.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
-								for _, v := range values {
-									cccBody = helpers.AppendFromXPath(cccBody, "{{.XPath}}", v)
-								}
+								cccBody = helpers.AppendFromXPathMulti(cccBody, "{{.XPath}}", values)
 								{{- end}}
 							}
 							{{- end}}
@@ -431,15 +421,11 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 						{{- else if or (eq .Type "StringList") (eq .Type "StringSet")}}
 						var values []string
 						citem.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
-						for _, v := range values {
-							ccBody = helpers.AppendFromXPath(ccBody, "{{.XPath}}", v)
-						}
+						ccBody = helpers.AppendFromXPathMulti(ccBody, "{{.XPath}}", values)
 						{{- else if or (eq .Type "Int64List") (eq .Type "Int64Set")}}
 						var values []int
 						citem.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
-						for _, v := range values {
-							ccBody = helpers.AppendFromXPath(ccBody, "{{.XPath}}", v)
-						}
+						ccBody = helpers.AppendFromXPathMulti(ccBody, "{{.XPath}}", values)
 						{{- end}}
 					}
 					{{- end}}

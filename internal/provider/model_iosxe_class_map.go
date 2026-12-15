@@ -209,9 +209,7 @@ func (data ClassMap) addToBodyXML(ctx context.Context, config ClassMap, body net
 	if !data.MatchAuthorizingMethodPriorityGreaterThan.IsNull() && !data.MatchAuthorizingMethodPriorityGreaterThan.IsUnknown() {
 		var values []int
 		data.MatchAuthorizingMethodPriorityGreaterThan.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/authorizing-method-priority/greater-than", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/authorizing-method-priority/greater-than", values)
 	}
 	if !data.MatchMethodDot1x.IsNull() && !data.MatchMethodDot1x.IsUnknown() {
 		if data.MatchMethodDot1x.ValueBool() {
@@ -258,16 +256,12 @@ func (data ClassMap) addToBodyXML(ctx context.Context, config ClassMap, body net
 	if !data.MatchDscp.IsNull() && !data.MatchDscp.IsUnknown() {
 		var values []string
 		data.MatchDscp.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/dscp", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/dscp", values)
 	}
 	if !data.MatchCos.IsNull() && !data.MatchCos.IsUnknown() {
 		var values []int
 		data.MatchCos.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/cos", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/cos", values)
 	}
 	if !data.Description.IsNull() && !data.Description.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/description", data.Description.ValueString())
@@ -278,30 +272,22 @@ func (data ClassMap) addToBodyXML(ctx context.Context, config ClassMap, body net
 	if !data.MatchAccessGroupIndexList.IsNull() && !data.MatchAccessGroupIndexList.IsUnknown() {
 		var values []string
 		data.MatchAccessGroupIndexList.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/access-group/index_list", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/access-group/index_list", values)
 	}
 	if !data.MatchAccessGroupName.IsNull() && !data.MatchAccessGroupName.IsUnknown() {
 		var values []string
 		data.MatchAccessGroupName.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/access-group/name", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/access-group/name", values)
 	}
 	if !data.MatchIpDscp.IsNull() && !data.MatchIpDscp.IsUnknown() {
 		var values []string
 		data.MatchIpDscp.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/ip/dscp", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/ip/dscp", values)
 	}
 	if !data.MatchIpPrecedence.IsNull() && !data.MatchIpPrecedence.IsUnknown() {
 		var values []string
 		data.MatchIpPrecedence.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/ip/precedence", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/ip/precedence", values)
 	}
 	if len(data.MatchProtocol) > 0 {
 		MatchProtocolFragments := make([]string, 0, len(data.MatchProtocol))
@@ -317,9 +303,7 @@ func (data ClassMap) addToBodyXML(ctx context.Context, config ClassMap, body net
 	if !data.MatchClassMap.IsNull() && !data.MatchClassMap.IsUnknown() {
 		var values []string
 		data.MatchClassMap.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/match/class-map", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/match/class-map", values)
 	}
 	return body
 }

@@ -339,9 +339,7 @@ func (data InterfaceLoopback) addToBodyXML(ctx context.Context, config Interface
 			if !item.Interface.IsNull() && !item.Interface.IsUnknown() {
 				var values []string
 				item.Interface.ElementsAs(ctx, &values, false)
-				for _, v := range values {
-					cBody = helpers.AppendFromXPath(cBody, "interface-list", v)
-				}
+				cBody = helpers.AppendFromXPathMulti(cBody, "interface-list", values)
 			}
 			Ipv6DhcpRelayDestinationsFragments = append(Ipv6DhcpRelayDestinationsFragments, cBody.Res())
 		}

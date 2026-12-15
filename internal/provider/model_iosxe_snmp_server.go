@@ -2016,9 +2016,7 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 	if !data.EnableTrapsBgpCbgp2StateChanges.IsNull() && !data.EnableTrapsBgpCbgp2StateChanges.IsUnknown() {
 		var values []string
 		data.EnableTrapsBgpCbgp2StateChanges.ElementsAs(ctx, &values, false)
-		for _, v := range values {
-			body = helpers.AppendFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions", v)
-		}
+		body = helpers.AppendFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/Cisco-IOS-XE-bgp:bgp-v2/cbgp2/state-changes/suboptions", values)
 	}
 	if !data.EnableTrapsBgpCbgp2ThresholdPrefix.IsNull() && !data.EnableTrapsBgpCbgp2ThresholdPrefix.IsUnknown() {
 		if data.EnableTrapsBgpCbgp2ThresholdPrefix.ValueBool() {
