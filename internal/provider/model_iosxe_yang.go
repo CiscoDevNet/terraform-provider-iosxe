@@ -125,11 +125,11 @@ func (data Yang) toBodyXML(ctx context.Context) string {
 		} else if len(data.Lists[i].Values.Elements()) > 0 {
 			var values []string
 			data.Lists[i].Values.ElementsAs(ctx, &values, false)
-			// One AppendFromXPath per value, as the generated resources write leaf-lists:
-			// SetFromXPath can't take a slice and returns an empty body.
-			for _, v := range values {
-				body = helpers.AppendFromXPath(body, data.Path.ValueString()+"/"+data.Lists[i].Name.ValueString(), v)
-			}
+			// All values in one batched call, as the generated resources write leaf-lists: one
+			// AppendFromXPath call per value re-reads the body built so far, which is O(n^2)
+			// in the number of values. The result is the same, and paths the batched call
+			// cannot handle fall back to the per-value calls.
+			body = helpers.AppendFromXPathMulti(body, data.Path.ValueString()+"/"+data.Lists[i].Name.ValueString(), values)
 		}
 	}
 
