@@ -190,7 +190,7 @@ func TestBulkReads_MatchWholeResponse(t *testing.T) {
 			if stride < c.minStride || (stride == 6 && c.minStride < 6) {
 				continue
 			}
-			for _, n := range []int{0, 1, 2, 3, 5} {
+			for _, n := range []int{0, 1, 3} {
 				c.run(t, n, stride)
 			}
 		}

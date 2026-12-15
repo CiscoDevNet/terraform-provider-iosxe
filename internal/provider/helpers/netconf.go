@@ -2465,6 +2465,152 @@ func JoinListItemBodies(parentXPath string, itemXPaths []string, bodies []netcon
 	return netconf.NewBody(out.String()), true
 }
 
+// ListItemBodies is a body split into the content around the entries of the list below a parent
+// path, and the entries, so that each entry can be changed on its own. See SplitListItemBodies.
+type ListItemBodies struct {
+	parentNames []string
+	keyNames    []string
+	prefix      string // the body up to and including the parent's start tag
+	suffix      string // the body from the parent's end tag
+	entries     []string
+	index       map[string]int // ListItemKey of an entry -> its index, -1 for a key that repeats
+}
+
+// SplitListItemBodies splits body at the entries below parentXPath, keyed by ListItemKey of their
+// element name and the values of keyNames. It returns false when the body has no single element
+// at parentXPath, or the parent holds anything but elements.
+func SplitListItemBodies(body string, parentXPath string, keyNames []string) (*ListItemBodies, bool) {
+	l := &ListItemBodies{keyNames: keyNames, index: map[string]int{}}
+	for _, segment := range splitXPathSegments(strings.TrimPrefix(parentXPath, "/")) {
+		name, _ := parseXPathSegment(segment)
+		l.parentNames = append(l.parentNames, removeNamespacePrefix(name))
+	}
+	prefix, suffix, entries, ok := l.split(body)
+	if !ok {
+		return nil, false
+	}
+	l.prefix, l.suffix, l.entries = prefix, suffix, entries
+	for i, entry := range entries {
+		key, ok := l.entryKey(entry)
+		if !ok {
+			continue
+		}
+		if _, seen := l.index[key]; seen {
+			l.index[key] = -1
+			continue
+		}
+		l.index[key] = i
+	}
+	return l, true
+}
+
+// split returns the body up to the parent's content, the body after it, and the parent's child
+// elements.
+func (l *ListItemBodies) split(body string) (string, string, []string, bool) {
+	lo, hi := 0, len(body)
+	var parent xmlChild
+	for _, name := range l.parentNames {
+		count := 0
+		walkXMLChildren(body[lo:hi], func(c xmlChild) bool {
+			if c.name == name {
+				parent = c
+				count++
+			}
+			return count < 2
+		})
+		if count != 1 || parent.selfClosing {
+			return "", "", nil, false
+		}
+		parent.tagEnd += lo
+		parent.innerEnd += lo
+		lo, hi = parent.tagEnd, parent.innerEnd
+	}
+	content := body[lo:hi]
+	var entries []string
+	end := 0
+	walkXMLChildren(content, func(c xmlChild) bool {
+		if strings.TrimSpace(content[end:c.start]) != "" {
+			end = -1
+			return false
+		}
+		entries = append(entries, content[c.start:c.end])
+		end = c.end
+		return true
+	})
+	if end == -1 || strings.TrimSpace(content[end:]) != "" {
+		return "", "", nil, false
+	}
+	return body[:lo], body[hi:], entries, true
+}
+
+func (l *ListItemBodies) entryKey(entry string) (string, bool) {
+	var key string
+	ok := false
+	walkXMLChildren(entry, func(c xmlChild) bool {
+		e := xmldot.Get("<entry>"+entry[c.tagEnd:c.innerEnd]+"</entry>", "entry")
+		values := make([]string, 0, len(l.keyNames))
+		for _, keyName := range l.keyNames {
+			value := e.Get(removeNamespacePrefix(keyName))
+			if !value.Exists() {
+				return false
+			}
+			values = append(values, value.String())
+		}
+		key, ok = ListItemKey(c.name, values...), true
+		return false
+	})
+	return key, ok
+}
+
+// Body returns a body that holds only the entry with the given key, with the content around the
+// entries, or false if no single entry has that key.
+func (l *ListItemBodies) Body(key string) (string, bool) {
+	i, ok := l.index[key]
+	if !ok || i < 0 {
+		return "", false
+	}
+	return l.prefix + l.entries[i] + l.suffix, true
+}
+
+// Set replaces the entry with the given key by the entry in body, a body as Body returned it and
+// then changed inside the entry. It returns false, and changes nothing, if body has other content
+// around the entry, or not exactly one entry.
+func (l *ListItemBodies) Set(key string, body string) bool {
+	i, ok := l.index[key]
+	if !ok || i < 0 {
+		return false
+	}
+	prefix, suffix, entries, ok := l.split(body)
+	if !ok || len(entries) != 1 || prefix != l.prefix || suffix != l.suffix {
+		return false
+	}
+	l.entries[i] = entries[0]
+	return true
+}
+
+// Append adds the entry in body, a body with the same content around the entries that holds one
+// entry, after the others. It returns false, and changes nothing, if body has other content around
+// the entry or not exactly one entry.
+func (l *ListItemBodies) Append(body string) bool {
+	prefix, suffix, entries, ok := l.split(body)
+	if !ok || len(entries) != 1 || prefix != l.prefix || suffix != l.suffix {
+		return false
+	}
+	l.entries = append(l.entries, entries[0])
+	return true
+}
+
+// String returns the body with every entry, in their order.
+func (l *ListItemBodies) String() string {
+	var b strings.Builder
+	b.WriteString(l.prefix)
+	for _, entry := range l.entries {
+		b.WriteString(entry)
+	}
+	b.WriteString(l.suffix)
+	return b.String()
+}
+
 // GetFromXPath converts an XPath expression to a xmldot path and retrieves the result.
 // Uses manual filtering to correctly handle both single and multiple elements with predicates.
 // Supports the same XPath formats as SetFromXPath:
