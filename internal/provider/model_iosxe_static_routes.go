@@ -111,9 +111,22 @@ func (data StaticRoutes) toItem(single StaticRoute) StaticRoutesItems {
 // Section below is generated&owned by "gen/generator.go". //template:begin toBodyXML
 
 func (data StaticRoutes) toBodyXML(ctx context.Context, config StaticRoutes) string {
-	body := netconf.Body{}
-	for _, key := range data.itemKeys() {
-		body = data.toSingle(key, data.Items[key]).addToBodyXML(ctx, data.toSingle(key, config.Items[key]), body)
+	// Each item is built into a body of its own and the bodies are joined once. Building all items
+	// into one shared body slows down with every item already in it.
+	keys := data.itemKeys()
+	itemXPaths := make([]string, len(keys))
+	bodies := make([]netconf.Body, len(keys))
+	for i, key := range keys {
+		single := data.toSingle(key, data.Items[key])
+		itemXPaths[i] = single.getXPath()
+		bodies[i] = single.addToBodyXML(ctx, data.toSingle(key, config.Items[key]), netconf.Body{})
+	}
+	body, ok := helpers.JoinListItemBodies(data.getXPath(), itemXPaths, bodies)
+	if !ok {
+		body = netconf.Body{}
+		for _, key := range keys {
+			body = data.toSingle(key, data.Items[key]).addToBodyXML(ctx, data.toSingle(key, config.Items[key]), body)
+		}
 	}
 	bodyString, err := body.String()
 	if err != nil {
@@ -127,16 +140,34 @@ func (data StaticRoutes) toBodyXML(ctx context.Context, config StaticRoutes) str
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *StaticRoutes) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
+	// Each item is read from a result that holds only that item. Reading it from the whole response
+	// looks through every item for each attribute.
+	items := helpers.ListItemResults(res, "data"+data.getXPath(), data.itemKeyNames())
 	for _, key := range data.itemKeys() {
 		single := data.toSingle(key, data.Items[key])
-		// Drop items that no longer exist on the device
-		if !helpers.GetFromXPath(res, "data"+single.getXPath()).Exists() {
-			delete(data.Items, key)
-			continue
+		itemRes, ok := items[data.itemResultKey(key)]
+		if !ok {
+			// Not found by its key, so look it up in the whole response. Drop items that no longer
+			// exist on the device.
+			if !helpers.GetFromXPath(res, "data"+single.getXPath()).Exists() {
+				delete(data.Items, key)
+				continue
+			}
+			itemRes = res
 		}
-		single.updateFromBodyXML(ctx, res)
+		single.updateFromBodyXML(ctx, itemRes)
 		data.Items[key] = data.toItem(single)
 	}
+}
+
+// itemKeyNames returns the names of the key leaves of an item's element.
+func (data StaticRoutes) itemKeyNames() []string {
+	return []string{"prefix", "mask"}
+}
+
+// itemResultKey returns the key helpers.ListItemResults uses for the item with the given map key.
+func (data StaticRoutes) itemResultKey(key string) string {
+	return helpers.ListItemKey("ip-route-interface-forwarding-list", strings.Split(key, ";")...)
 }
 
 // End of section. //template:end updateFromBodyXML
@@ -147,12 +178,17 @@ func (data *StaticRoutes) updateFromBodyXML(ctx context.Context, res xmldot.Resu
 // the set of items is not known upfront.
 func (data *StaticRoutes) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	data.Items = make(map[string]StaticRoutesItems)
-	keyNames := []string{"prefix", "mask"}
+	keyNames := data.itemKeyNames()
+	items := helpers.ListItemResults(res, "data"+data.getXPath(), keyNames)
 	for _, element := range []string{"ip-route-interface-forwarding-list"} {
 		for _, keyValues := range helpers.ListXPathKeys(res, "data"+data.getXPath(), element, keyNames) {
+			itemRes, ok := items[helpers.ListItemKey(element, keyValues...)]
+			if !ok {
+				itemRes = res
+			}
 			key := strings.Join(keyValues, ";")
 			single := data.toSingle(key, StaticRoutesItems{})
-			single.fromBodyXML(ctx, res)
+			single.fromBodyXML(ctx, itemRes)
 			data.Items[key] = data.toItem(single)
 		}
 	}
@@ -164,15 +200,29 @@ func (data *StaticRoutes) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *StaticRoutes) addDeletedItemsXML(ctx context.Context, state StaticRoutes, body string) string {
 	var removePaths []string
+	// The removals of a kept item are added to a body that holds only that item, and the items are
+	// joined afterwards. Adding them to the whole body slows down with every item in it.
+	items, split := helpers.SplitListItemBodies(body, data.getXPath(), data.itemKeyNames())
 	for _, key := range state.itemKeys() {
 		stateSingle := state.toSingle(key, state.Items[key])
 		if planItem, ok := data.Items[key]; ok {
 			planSingle := data.toSingle(key, planItem)
+			if split {
+				itemKey := data.itemResultKey(key)
+				if itemBody, ok := items.Body(itemKey); ok && items.Set(itemKey, planSingle.addDeletedItemsXML(ctx, stateSingle, itemBody)) {
+					continue
+				}
+				// The item can't be changed on its own, so continue on the whole body.
+				body, split = items.String(), false
+			}
 			body = planSingle.addDeletedItemsXML(ctx, stateSingle, body)
 			continue
 		}
 		// The whole item was removed from the map
 		removePaths = append(removePaths, stateSingle.getXPath())
+	}
+	if split {
+		body = items.String()
 	}
 	if len(removePaths) > 0 {
 		body = helpers.RemoveFromXPathMulti(netconf.NewBody(body), removePaths).Res()
@@ -185,6 +235,22 @@ func (data *StaticRoutes) addDeletedItemsXML(ctx context.Context, state StaticRo
 // Section below is generated&owned by "gen/generator.go". //template:begin addDeletePathsXML
 
 func (data *StaticRoutes) addDeletePathsXML(ctx context.Context, body string) string {
+	// Each item's removals are built into a body of its own and the bodies are joined once. Building
+	// them into one shared body slows down with every item in it.
+	if body == "" {
+		var itemXPaths []string
+		var bodies []netconf.Body
+		for _, key := range data.itemKeys() {
+			single := data.toSingle(key, data.Items[key])
+			if itemBody := single.addDeletePathsXML(ctx, ""); itemBody != "" {
+				itemXPaths = append(itemXPaths, single.getXPath())
+				bodies = append(bodies, netconf.NewBody(itemBody))
+			}
+		}
+		if joined, ok := helpers.JoinListItemBodies(data.getXPath(), itemXPaths, bodies); ok {
+			return joined.Res()
+		}
+	}
 	for _, key := range data.itemKeys() {
 		single := data.toSingle(key, data.Items[key])
 		body = single.addDeletePathsXML(ctx, body)
