@@ -73,3 +73,37 @@ func TestYangToBodyXMLLeafListBatchedMatchesPerValue(t *testing.T) {
 		})
 	}
 }
+
+// In real use the leaf-list goes into a body that already holds the attributes and the lists
+// written before it, so check that too: one attribute under the same path, then two leaf-lists.
+func TestYangToBodyXMLLeafListBatchedIntoExistingBody(t *testing.T) {
+	strs := func(values ...string) types.List {
+		elements := make([]attr.Value, 0, len(values))
+		for _, v := range values {
+			elements = append(elements, types.StringValue(v))
+		}
+		return types.ListValueMust(types.StringType, elements)
+	}
+	first := []string{"TFY-P1", "TFY-P2", "TFY-P3"}
+	second := []string{"TFY-A", "TFY-B", "TFY-C", "TFY-D"}
+	data := Yang{
+		Path:       types.StringValue(yangTestRouteMapPath),
+		Attributes: types.MapValueMust(types.StringType, map[string]attr.Value{"operation": types.StringValue("permit")}),
+		Lists: []YangList{
+			{Name: types.StringValue("match/ip/address/prefix-list"), Key: types.StringValue(""), Values: strs(first...)},
+			{Name: types.StringValue(yangTestLeafListName), Key: types.StringValue(""), Values: strs(second...)},
+		},
+	}
+	got := data.toBodyXML(context.Background())
+
+	want := helpers.SetFromXPath(netconf.Body{}, yangTestRouteMapPath+"/operation", "permit")
+	for _, v := range first {
+		want = helpers.AppendFromXPath(want, yangTestRouteMapPath+"/match/ip/address/prefix-list", v)
+	}
+	for _, v := range second {
+		want = helpers.AppendFromXPath(want, yangTestRouteMapPath+"/"+yangTestLeafListName, v)
+	}
+	if got != want.Res() {
+		t.Fatalf("body differs from one AppendFromXPath call per value:\n got: %s\nwant: %s", got, want.Res())
+	}
+}
