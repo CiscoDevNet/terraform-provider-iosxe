@@ -2611,6 +2611,64 @@ func GetFromXPath(res xmldot.Result, xPath string) xmldot.Result {
 	return current
 }
 
+// ListItemResults reads the entries below parentXPath in res once, and returns for each of them a
+// result that holds only that entry, under the same path as in res. Reading an entry's attributes
+// from its own result looks at that entry only, instead of looking through every entry for each
+// attribute, which made reading a list of n entries O(n^2) or worse.
+//
+// The map is keyed by ListItemKey of the entry's element name and the values of keyNames, read
+// from the entry. Entries without all keys, and keys that more than one entry has, are left out,
+// so callers look those up in res as before. parentXPath must not have predicates; for one that
+// has, the map is empty.
+func ListItemResults(res xmldot.Result, parentXPath string, keyNames []string) map[string]xmldot.Result {
+	items := map[string]xmldot.Result{}
+	if strings.Contains(parentXPath, "[") {
+		return items
+	}
+	parent := GetFromXPath(res, parentXPath)
+	if !parent.Exists() || parent.IsArray() {
+		return items
+	}
+	var open, close strings.Builder
+	segments := splitXPathSegments(strings.TrimPrefix(parentXPath, "/"))
+	for i, segment := range segments {
+		name := removeNamespacePrefix(segment)
+		open.WriteString("<" + name + ">")
+		closing := "</" + removeNamespacePrefix(segments[len(segments)-1-i]) + ">"
+		close.WriteString(closing)
+	}
+	content := parent.Raw
+	duplicate := map[string]bool{}
+	walkXMLChildren(content, func(c xmlChild) bool {
+		entry := xmldot.Get("<entry>"+content[c.tagEnd:c.innerEnd]+"</entry>", "entry")
+		values := make([]string, 0, len(keyNames))
+		for _, keyName := range keyNames {
+			value := entry.Get(removeNamespacePrefix(keyName))
+			if !value.Exists() {
+				return true
+			}
+			values = append(values, value.String())
+		}
+		key := ListItemKey(c.name, values...)
+		if _, ok := items[key]; ok {
+			duplicate[key] = true
+			return true
+		}
+		items[key] = xmldot.Get("<res>"+open.String()+content[c.start:c.end]+close.String()+"</res>", "res")
+		return true
+	})
+	for key := range duplicate {
+		delete(items, key)
+	}
+	return items
+}
+
+// ListItemKey returns the key ListItemResults uses for an entry: its element name without namespace
+// prefix and its key values, joined by ";".
+func ListItemKey(elementName string, keyValues ...string) string {
+	return strings.Join(append([]string{removeNamespacePrefix(elementName)}, keyValues...), ";")
+}
+
 // ListXPathKeys enumerates the list entries named elementName below parentXPath and returns their
 // key values, one []string per entry in document order, with the values ordered as in keyNames.
 //

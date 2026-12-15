@@ -71,13 +71,14 @@ func fillAttributes(v reflect.Value, seed, stride int) {
 	}
 }
 
-// bulkItems returns n items for the keys from key, every fourth one with only its key set.
-func bulkItems[T any](n, stride int, key func(i int) string) map[string]T {
+// bulkItems returns n items for the keys from key, every fourth one with only its key set. offset
+// shifts the values, so that two calls with different offsets give the same keys with other values.
+func bulkItems[T any](n, stride, offset int, key func(i int) string) map[string]T {
 	items := make(map[string]T, n)
 	for i := 1; i <= n; i++ {
 		var item T
 		if i%4 != 0 {
-			fillAttributes(reflect.ValueOf(&item).Elem(), i, stride)
+			fillAttributes(reflect.ValueOf(&item).Elem(), i+offset, stride)
 		}
 		items[key(i)] = item
 	}
@@ -112,7 +113,7 @@ func newBulkBodyCase[B bulkBodyModel[B, I, S], I any, S singleBodyModel[S]](name
 	return bulkBodyCase{name, minStride, func(t *testing.T, n, stride int, withConfig bool) {
 		ctx := context.Background()
 		label := fmt.Sprintf("%s n=%d stride=%d config=%v", name, n, stride, withConfig)
-		items := bulkItems[I](n, stride, key)
+		items := bulkItems[I](n, stride, 0, key)
 		configItems := map[string]I{}
 		if withConfig {
 			configItems = items

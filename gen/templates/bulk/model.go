@@ -194,16 +194,42 @@ func (data {{$bulk}}) toBodyXML(ctx context.Context, config {{$bulk}}) string {
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *{{$bulk}}) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
+	// Each item is read from a result that holds only that item. Reading it from the whole response
+	// looks through every item for each attribute.
+	items := helpers.ListItemResults(res, "data"+data.getXPath(), data.itemKeyNames())
 	for _, key := range data.itemKeys() {
 		single := data.toSingle(key, data.Items[key])
-		// Drop items that no longer exist on the device
-		if !helpers.GetFromXPath(res, "data"+single.getXPath()).Exists() {
-			delete(data.Items, key)
-			continue
+		itemRes, ok := items[data.itemResultKey(key)]
+		if !ok {
+			// Not found by its key, so look it up in the whole response. Drop items that no longer
+			// exist on the device.
+			if !helpers.GetFromXPath(res, "data"+single.getXPath()).Exists() {
+				delete(data.Items, key)
+				continue
+			}
+			itemRes = res
 		}
-		single.updateFromBodyXML(ctx, res)
+		single.updateFromBodyXML(ctx, itemRes)
 		data.Items[key] = data.toItem(single)
 	}
+}
+
+// itemKeyNames returns the names of the key leaves of an item's element.
+func (data {{$bulk}}) itemKeyNames() []string {
+	return []string{ {{range $i, $attr := bulkKeyAttributes .}}{{if or (not (bulkElementNameIsVerb $)) (ne $i 0)}}"{{$attr.XPath}}", {{end}}{{end}} }
+}
+
+// itemResultKey returns the key helpers.ListItemResults uses for the item with the given map key.
+func (data {{$bulk}}) itemResultKey(key string) string {
+	{{- if bulkElementNameIsVerb .}}
+	keyParts := strings.SplitN(key, ";", 2)
+	if len(keyParts) < 2 {
+		return ""
+	}
+	return helpers.ListItemKey(keyParts[0], strings.Split(keyParts[1], ";")...)
+	{{- else}}
+	return helpers.ListItemKey("{{index (bulkKeyElementEnumValues .) 0}}", strings.Split(key, ";")...)
+	{{- end}}
 }
 
 // End of section. //template:end updateFromBodyXML
@@ -214,15 +240,20 @@ func (data *{{$bulk}}) updateFromBodyXML(ctx context.Context, res xmldot.Result)
 // the set of items is not known upfront.
 func (data *{{$bulk}}) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	data.Items = make(map[string]{{$bulk}}Items)
-	keyNames := []string{ {{range $i, $attr := bulkKeyAttributes .}}{{if or (not (bulkElementNameIsVerb $)) (ne $i 0)}}"{{$attr.XPath}}", {{end}}{{end}} }
+	keyNames := data.itemKeyNames()
+	items := helpers.ListItemResults(res, "data"+data.getXPath(), keyNames)
 	for _, element := range []string{ {{range bulkKeyElementEnumValues .}}"{{.}}", {{end}} } {
 		for _, keyValues := range helpers.ListXPathKeys(res, "data"+data.getXPath(), element, keyNames) {
+			itemRes, ok := items[helpers.ListItemKey(element, keyValues...)]
+			if !ok {
+				itemRes = res
+			}
 			{{- if bulkElementNameIsVerb .}}
 			keyValues = append([]string{element}, keyValues...)
 			{{- end}}
 			key := strings.Join(keyValues, ";")
 			single := data.toSingle(key, {{$bulk}}Items{})
-			single.fromBodyXML(ctx, res)
+			single.fromBodyXML(ctx, itemRes)
 			data.Items[key] = data.toItem(single)
 		}
 	}

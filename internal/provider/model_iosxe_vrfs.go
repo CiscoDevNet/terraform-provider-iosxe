@@ -252,16 +252,34 @@ func (data VRFs) toBodyXML(ctx context.Context, config VRFs) string {
 // Section below is generated&owned by "gen/generator.go". //template:begin updateFromBodyXML
 
 func (data *VRFs) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
+	// Each item is read from a result that holds only that item. Reading it from the whole response
+	// looks through every item for each attribute.
+	items := helpers.ListItemResults(res, "data"+data.getXPath(), data.itemKeyNames())
 	for _, key := range data.itemKeys() {
 		single := data.toSingle(key, data.Items[key])
-		// Drop items that no longer exist on the device
-		if !helpers.GetFromXPath(res, "data"+single.getXPath()).Exists() {
-			delete(data.Items, key)
-			continue
+		itemRes, ok := items[data.itemResultKey(key)]
+		if !ok {
+			// Not found by its key, so look it up in the whole response. Drop items that no longer
+			// exist on the device.
+			if !helpers.GetFromXPath(res, "data"+single.getXPath()).Exists() {
+				delete(data.Items, key)
+				continue
+			}
+			itemRes = res
 		}
-		single.updateFromBodyXML(ctx, res)
+		single.updateFromBodyXML(ctx, itemRes)
 		data.Items[key] = data.toItem(single)
 	}
+}
+
+// itemKeyNames returns the names of the key leaves of an item's element.
+func (data VRFs) itemKeyNames() []string {
+	return []string{"name"}
+}
+
+// itemResultKey returns the key helpers.ListItemResults uses for the item with the given map key.
+func (data VRFs) itemResultKey(key string) string {
+	return helpers.ListItemKey("definition", strings.Split(key, ";")...)
 }
 
 // End of section. //template:end updateFromBodyXML
@@ -272,12 +290,17 @@ func (data *VRFs) updateFromBodyXML(ctx context.Context, res xmldot.Result) {
 // the set of items is not known upfront.
 func (data *VRFs) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	data.Items = make(map[string]VRFsItems)
-	keyNames := []string{"name"}
+	keyNames := data.itemKeyNames()
+	items := helpers.ListItemResults(res, "data"+data.getXPath(), keyNames)
 	for _, element := range []string{"definition"} {
 		for _, keyValues := range helpers.ListXPathKeys(res, "data"+data.getXPath(), element, keyNames) {
+			itemRes, ok := items[helpers.ListItemKey(element, keyValues...)]
+			if !ok {
+				itemRes = res
+			}
 			key := strings.Join(keyValues, ";")
 			single := data.toSingle(key, VRFsItems{})
-			single.fromBodyXML(ctx, res)
+			single.fromBodyXML(ctx, itemRes)
 			data.Items[key] = data.toItem(single)
 		}
 	}
