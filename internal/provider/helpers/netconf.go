@@ -2381,6 +2381,90 @@ func SetRawFromXPathMulti(body netconf.Body, xPath string, values []string) netc
 	return body
 }
 
+// JoinListItemBodies joins bodies that were each built on their own for one entry of the list
+// below parentXPath, where itemXPaths[i] is the XPath of the entry in bodies[i]. The result holds
+// the content around the entry once, as in bodies[0], with every entry inside it in order, which
+// is what writing all entries into one shared body gives. Building each entry on its own and
+// joining them once costs O(n) in the number of entries; writing them into a shared body costs
+// O(n^2) or more, because every keyed write looks through the entries already in it.
+//
+// It returns false, and the caller has to fall back to a shared body, when a body does not hold
+// exactly one element for its entry below parentXPath, or when the content around the entry is
+// not the same in every body, for example because an entry also wrote outside its own element.
+func JoinListItemBodies(parentXPath string, itemXPaths []string, bodies []netconf.Body) (netconf.Body, bool) {
+	if len(bodies) != len(itemXPaths) {
+		return netconf.Body{}, false
+	}
+	switch len(bodies) {
+	case 0:
+		return netconf.Body{}, true
+	case 1:
+		return bodies[0], true
+	}
+	parentNames := make([]string, 0, 8)
+	for _, segment := range splitXPathSegments(strings.TrimPrefix(parentXPath, "/")) {
+		name, _ := parseXPathSegment(segment)
+		parentNames = append(parentNames, removeNamespacePrefix(name))
+	}
+	if len(parentNames) == 0 {
+		return netconf.Body{}, false
+	}
+
+	// onlyChild returns the one child of content[lo:hi] named name, as offsets into content.
+	onlyChild := func(content string, lo, hi int, name string) (xmlChild, bool) {
+		var found xmlChild
+		count := 0
+		walkXMLChildren(content[lo:hi], func(c xmlChild) bool {
+			if c.name == name {
+				found = c
+				count++
+			}
+			return count < 2
+		})
+		if count != 1 {
+			return xmlChild{}, false
+		}
+		found.start += lo
+		found.tagEnd += lo
+		found.innerEnd += lo
+		found.end += lo
+		return found, true
+	}
+
+	var prefix, suffix string
+	var out strings.Builder
+	for i, body := range bodies {
+		segments := splitXPathSegments(strings.TrimPrefix(itemXPaths[i], "/"))
+		if len(segments) == 0 {
+			return netconf.Body{}, false
+		}
+		itemName, _ := parseXPathSegment(segments[len(segments)-1])
+		xml := body.Res()
+		lo, hi := 0, len(xml)
+		for _, name := range parentNames {
+			parent, ok := onlyChild(xml, lo, hi, name)
+			if !ok || parent.selfClosing {
+				return netconf.Body{}, false
+			}
+			lo, hi = parent.tagEnd, parent.innerEnd
+		}
+		item, ok := onlyChild(xml, lo, hi, removeNamespacePrefix(itemName))
+		if !ok {
+			return netconf.Body{}, false
+		}
+		if i == 0 {
+			prefix, suffix = xml[:item.start], xml[item.end:]
+			out.Grow(len(xml) * len(bodies))
+			out.WriteString(prefix)
+		} else if xml[:item.start] != prefix || xml[item.end:] != suffix {
+			return netconf.Body{}, false
+		}
+		out.WriteString(xml[item.start:item.end])
+	}
+	out.WriteString(suffix)
+	return netconf.NewBody(out.String()), true
+}
+
 // GetFromXPath converts an XPath expression to a xmldot path and retrieves the result.
 // Uses manual filtering to correctly handle both single and multiple elements with predicates.
 // Supports the same XPath formats as SetFromXPath:

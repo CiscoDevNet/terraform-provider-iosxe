@@ -115,9 +115,22 @@ func (data InterfaceBDIs) toItem(single InterfaceBDI) InterfaceBDIsItems {
 // Section below is generated&owned by "gen/generator.go". //template:begin toBodyXML
 
 func (data InterfaceBDIs) toBodyXML(ctx context.Context, config InterfaceBDIs) string {
-	body := netconf.Body{}
-	for _, key := range data.itemKeys() {
-		body = data.toSingle(key, data.Items[key]).addToBodyXML(ctx, data.toSingle(key, config.Items[key]), body)
+	// Each item is built into a body of its own and the bodies are joined once. Building all items
+	// into one shared body slows down with every item already in it.
+	keys := data.itemKeys()
+	itemXPaths := make([]string, len(keys))
+	bodies := make([]netconf.Body, len(keys))
+	for i, key := range keys {
+		single := data.toSingle(key, data.Items[key])
+		itemXPaths[i] = single.getXPath()
+		bodies[i] = single.addToBodyXML(ctx, data.toSingle(key, config.Items[key]), netconf.Body{})
+	}
+	body, ok := helpers.JoinListItemBodies(data.getXPath(), itemXPaths, bodies)
+	if !ok {
+		body = netconf.Body{}
+		for _, key := range keys {
+			body = data.toSingle(key, data.Items[key]).addToBodyXML(ctx, data.toSingle(key, config.Items[key]), body)
+		}
 	}
 	bodyString, err := body.String()
 	if err != nil {
