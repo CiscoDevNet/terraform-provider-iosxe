@@ -140,10 +140,10 @@ func (r *EEMResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 				},
 			},
 			"detector_routing_bootup_delay": schema.Float64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("bootup delay in seconds").String,
+				MarkdownDescription: helpers.NewAttributeDescription("bootup delay in seconds").AddFloatRangeDescription(0, 3.1536000999e+07).String,
 				Optional:            true,
 				Validators: []validator.Float64{
-					float64validator.Between(0, 3.1536000999e+10),
+					float64validator.Between(0, 3.1536000999e+07),
 				},
 			},
 			"applets": schema.ListNestedAttribute{
@@ -509,20 +509,29 @@ func (r *EEMResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 							},
 						},
 						"event_timer_watchdog_time": schema.Float64Attribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Time period for watchdog / countdown / absolute timer").AddFloatRangeDescription(1000, 2.085978494999e+12).String,
+							MarkdownDescription: helpers.NewAttributeDescription("Time period for watchdog / countdown / absolute timer").AddFloatRangeDescription(1, 2.085978494999e+09).String,
 							Optional:            true,
+							Validators: []validator.Float64{
+								float64validator.Between(1, 2.085978494999e+09),
+							},
 						},
 						"event_timer_watchdog_name": schema.StringAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Timer name string").String,
 							Optional:            true,
 						},
 						"event_timer_watchdog_maxrun": schema.Float64Attribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Maximum runtime of applet").AddFloatRangeDescription(0, 3.1536000999e+10).String,
+							MarkdownDescription: helpers.NewAttributeDescription("Maximum runtime of applet").AddFloatRangeDescription(0, 3.1536000999e+07).String,
 							Optional:            true,
+							Validators: []validator.Float64{
+								float64validator.Between(0, 3.1536000999e+07),
+							},
 						},
 						"event_timer_watchdog_ratelimit": schema.Float64Attribute{
-							MarkdownDescription: helpers.NewAttributeDescription("seconds[.milliseconds] value").AddFloatRangeDescription(0, 3.1536000999e+10).String,
+							MarkdownDescription: helpers.NewAttributeDescription("seconds[.milliseconds] value").AddFloatRangeDescription(0, 3.1536000999e+07).String,
 							Optional:            true,
+							Validators: []validator.Float64{
+								float64validator.Between(0, 3.1536000999e+07),
+							},
 						},
 						"event_timer_cron_entry": schema.StringAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Cron entry for cron timer").String,
@@ -533,12 +542,18 @@ func (r *EEMResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 							Optional:            true,
 						},
 						"event_timer_cron_maxrun": schema.Float64Attribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Maximum runtime of applet").AddFloatRangeDescription(0, 3.1536000999e+10).String,
+							MarkdownDescription: helpers.NewAttributeDescription("Maximum runtime of applet").AddFloatRangeDescription(0, 3.1536000999e+07).String,
 							Optional:            true,
+							Validators: []validator.Float64{
+								float64validator.Between(0, 3.1536000999e+07),
+							},
 						},
 						"event_timer_cron_ratelimit": schema.Float64Attribute{
-							MarkdownDescription: helpers.NewAttributeDescription("seconds[.milliseconds] value").AddFloatRangeDescription(0, 3.1536000999e+10).String,
+							MarkdownDescription: helpers.NewAttributeDescription("seconds[.milliseconds] value").AddFloatRangeDescription(0, 3.1536000999e+07).String,
 							Optional:            true,
+							Validators: []validator.Float64{
+								float64validator.Between(0, 3.1536000999e+07),
+							},
 						},
 						"event_syslog_pattern": schema.StringAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Pattern match string for the entire message").String,
@@ -552,16 +567,25 @@ func (r *EEMResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 							},
 						},
 						"event_syslog_maxrun": schema.Float64Attribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Maximum runtime of applet").AddFloatRangeDescription(0, 3.1536000999e+10).String,
+							MarkdownDescription: helpers.NewAttributeDescription("Maximum runtime of applet").AddFloatRangeDescription(0, 3.1536000999e+07).String,
 							Optional:            true,
+							Validators: []validator.Float64{
+								float64validator.Between(0, 3.1536000999e+07),
+							},
 						},
 						"event_syslog_ratelimit": schema.Float64Attribute{
-							MarkdownDescription: helpers.NewAttributeDescription("seconds[.milliseconds] value").AddFloatRangeDescription(0, 3.1536000999e+10).String,
+							MarkdownDescription: helpers.NewAttributeDescription("seconds[.milliseconds] value").AddFloatRangeDescription(0, 3.1536000999e+07).String,
 							Optional:            true,
+							Validators: []validator.Float64{
+								float64validator.Between(0, 3.1536000999e+07),
+							},
 						},
 						"event_syslog_period": schema.Float64Attribute{
-							MarkdownDescription: helpers.NewAttributeDescription("Occurrence period").AddFloatRangeDescription(0, 4.294967295999e+12).String,
+							MarkdownDescription: helpers.NewAttributeDescription("Occurrence period").AddFloatRangeDescription(0, 4.294967295999e+09).String,
 							Optional:            true,
+							Validators: []validator.Float64{
+								float64validator.Between(0, 4.294967295999e+09),
+							},
 						},
 					},
 				},

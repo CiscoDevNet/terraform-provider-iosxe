@@ -552,19 +552,19 @@ func (data Template) addToBodyXML(ctx context.Context, config Template, body net
 		body = helpers.SetFromXPath(body, data.getXPath()+"/storm-control/broadcast/level/pps/threshold", data.StormControlBroadcastLevelPpsThreshold.ValueString())
 	}
 	if !data.StormControlBroadcastLevelBpsThreshold.IsNull() && !data.StormControlBroadcastLevelBpsThreshold.IsUnknown() {
-		body = helpers.SetFromXPath(body, data.getXPath()+"/storm-control/broadcast/level/bps/threshold", strconv.FormatFloat(data.StormControlBroadcastLevelBpsThreshold.ValueFloat64(), 'f', 1, 64))
+		body = helpers.SetFromXPath(body, data.getXPath()+"/storm-control/broadcast/level/bps/threshold", strconv.FormatFloat(data.StormControlBroadcastLevelBpsThreshold.ValueFloat64(), 'f', -1, 64))
 	}
 	if !data.StormControlBroadcastLevelThreshold.IsNull() && !data.StormControlBroadcastLevelThreshold.IsUnknown() {
-		body = helpers.SetFromXPath(body, data.getXPath()+"/storm-control/broadcast/level/threshold", strconv.FormatFloat(data.StormControlBroadcastLevelThreshold.ValueFloat64(), 'f', 1, 64))
+		body = helpers.SetFromXPath(body, data.getXPath()+"/storm-control/broadcast/level/threshold", strconv.FormatFloat(data.StormControlBroadcastLevelThreshold.ValueFloat64(), 'f', -1, 64))
 	}
 	if !data.StormControlMulticastLevelPpsThreshold.IsNull() && !data.StormControlMulticastLevelPpsThreshold.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/storm-control/multicast/level/pps/threshold", data.StormControlMulticastLevelPpsThreshold.ValueString())
 	}
 	if !data.StormControlMulticastLevelBpsThreshold.IsNull() && !data.StormControlMulticastLevelBpsThreshold.IsUnknown() {
-		body = helpers.SetFromXPath(body, data.getXPath()+"/storm-control/multicast/level/bps/threshold", strconv.FormatFloat(data.StormControlMulticastLevelBpsThreshold.ValueFloat64(), 'f', 1, 64))
+		body = helpers.SetFromXPath(body, data.getXPath()+"/storm-control/multicast/level/bps/threshold", strconv.FormatFloat(data.StormControlMulticastLevelBpsThreshold.ValueFloat64(), 'f', -1, 64))
 	}
 	if !data.StormControlMulticastLevelThreshold.IsNull() && !data.StormControlMulticastLevelThreshold.IsUnknown() {
-		body = helpers.SetFromXPath(body, data.getXPath()+"/storm-control/multicast/level/threshold", strconv.FormatFloat(data.StormControlMulticastLevelThreshold.ValueFloat64(), 'f', 1, 64))
+		body = helpers.SetFromXPath(body, data.getXPath()+"/storm-control/multicast/level/threshold", strconv.FormatFloat(data.StormControlMulticastLevelThreshold.ValueFloat64(), 'f', -1, 64))
 	}
 	if !data.StormControlActionShutdown.IsNull() && !data.StormControlActionShutdown.IsUnknown() {
 		if data.StormControlActionShutdown.ValueBool() {

@@ -382,17 +382,17 @@ func (r *TemplateResource) Schema(ctx context.Context, req resource.SchemaReques
 				Optional:            true,
 			},
 			"storm_control_broadcast_level_bps_threshold": schema.Float64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Enter threshold").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enter threshold").AddFloatRangeDescription(0, 1e+10).String,
 				Optional:            true,
 				Validators: []validator.Float64{
-					float64validator.Between(0, 1e+11),
+					float64validator.Between(0, 1e+10),
 				},
 			},
 			"storm_control_broadcast_level_threshold": schema.Float64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Enter threshold").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enter threshold").AddFloatRangeDescription(0, 100).String,
 				Optional:            true,
 				Validators: []validator.Float64{
-					float64validator.Between(0, 10000),
+					float64validator.Between(0, 100),
 				},
 			},
 			"storm_control_multicast_level_pps_threshold": schema.StringAttribute{
@@ -400,17 +400,17 @@ func (r *TemplateResource) Schema(ctx context.Context, req resource.SchemaReques
 				Optional:            true,
 			},
 			"storm_control_multicast_level_bps_threshold": schema.Float64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Enter threshold").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enter threshold").AddFloatRangeDescription(0, 1e+10).String,
 				Optional:            true,
 				Validators: []validator.Float64{
-					float64validator.Between(0, 1e+11),
+					float64validator.Between(0, 1e+10),
 				},
 			},
 			"storm_control_multicast_level_threshold": schema.Float64Attribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Enter threshold").String,
+				MarkdownDescription: helpers.NewAttributeDescription("Enter threshold").AddFloatRangeDescription(0, 100).String,
 				Optional:            true,
 				Validators: []validator.Float64{
-					float64validator.Between(0, 10000),
+					float64validator.Between(0, 100),
 				},
 			},
 			"storm_control_action_shutdown": schema.BoolAttribute{
