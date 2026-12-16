@@ -29,6 +29,7 @@ import (
 	"strings"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
+	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -59,6 +60,9 @@ import (
 		{{- end -}}
 		{{- if or (ne .MinInt 0) (ne .MaxInt 0) -}}
 		.AddIntegerRangeDescription({{.MinInt}}, {{.MaxInt}})
+		{{- end -}}
+		{{- if or (ne .MinFloat 0.0) (ne .MaxFloat 0.0) -}}
+		.AddFloatRangeDescription({{.MinFloat}}, {{.MaxFloat}})
 		{{- end -}}
 		{{- if len .DefaultValue -}}
 		.AddDefaultValueDescription("{{.DefaultValue}}")
@@ -96,6 +100,10 @@ import (
 	{{- else if or (ne .MinInt 0) (ne .MaxInt 0)}}
 	Validators: []validator.Int64{
 		int64validator.Between({{.MinInt}}, {{.MaxInt}}),
+	},
+	{{- else if or (ne .MinFloat 0.0) (ne .MaxFloat 0.0)}}
+	Validators: []validator.Float64{
+		float64validator.Between({{.MinFloat}}, {{.MaxFloat}}),
 	},
 	{{- end}}
 	{{- if .Normalize}}
@@ -195,6 +203,9 @@ func (r *{{$bulk}}Resource) Schema(ctx context.Context, req resource.SchemaReque
 					{{- if or (ne .MinInt 0) (ne .MaxInt 0) -}}
 					.AddIntegerRangeDescription({{.MinInt}}, {{.MaxInt}})
 					{{- end -}}
+					{{- if or (ne .MinFloat 0.0) (ne .MaxFloat 0.0) -}}
+					.AddFloatRangeDescription({{.MinFloat}}, {{.MaxFloat}})
+					{{- end -}}
 					.String,
 				Required:            true,
 				{{- if len .EnumValues}}
@@ -213,6 +224,10 @@ func (r *{{$bulk}}Resource) Schema(ctx context.Context, req resource.SchemaReque
 				{{- else if or (ne .MinInt 0) (ne .MaxInt 0)}}
 				Validators: []validator.Int64{
 					int64validator.Between({{.MinInt}}, {{.MaxInt}}),
+				},
+				{{- else if or (ne .MinFloat 0.0) (ne .MaxFloat 0.0)}}
+				Validators: []validator.Float64{
+					float64validator.Between({{.MinFloat}}, {{.MaxFloat}}),
 				},
 				{{- end}}
 				PlanModifiers: []planmodifier.{{.Type}}{

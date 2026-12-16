@@ -168,11 +168,15 @@ resource "iosxe_template" "example" {
 - `storm_control_action_shutdown` (Boolean) Shutdown this interface if a storm occurs
 - `storm_control_action_trap` (Boolean) Send SNMP trap if a storm occurs
 - `storm_control_broadcast_level_bps_threshold` (Number) Enter threshold
+  - Range: `0`-`1e+10`
 - `storm_control_broadcast_level_pps_threshold` (String) Enter threshold
 - `storm_control_broadcast_level_threshold` (Number) Enter threshold
+  - Range: `0`-`100`
 - `storm_control_multicast_level_bps_threshold` (Number) Enter threshold
+  - Range: `0`-`1e+10`
 - `storm_control_multicast_level_pps_threshold` (String) Enter threshold
 - `storm_control_multicast_level_threshold` (Number) Enter threshold
+  - Range: `0`-`100`
 - `subscriber_aging_inactivity_timer_probe` (Boolean) ARP probe
 - `subscriber_aging_inactivity_timer_value` (Number) Enter a value between 1 and 65535 in seconds
   - Range: `1`-`65535`
