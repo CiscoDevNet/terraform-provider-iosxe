@@ -30,6 +30,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"text/template"
 
@@ -982,6 +983,15 @@ func addKeys(e *yang.Entry, config *YamlConfig) {
 	}
 }
 
+// yangDecimalToFloat converts a decimal64 range bound to its value, such as 100.00 to 100.
+func yangDecimalToFloat(n yang.Number) float64 {
+	f, err := strconv.ParseFloat(n.String(), 64)
+	if err != nil {
+		log.Fatalf("Invalid decimal64 range bound %q: %v", n.String(), err)
+	}
+	return f
+}
+
 func parseAttribute(e *yang.Entry, attr *YamlConfigAttribute) {
 	leaf := resolvePath(e, attr.YangName)
 	//fmt.Printf("%s, Entry: %+v\n\n", attr.YangName, e)
@@ -1049,14 +1059,13 @@ func parseAttribute(e *yang.Entry, attr *YamlConfigAttribute) {
 				attr.Type = "Float64"
 			}
 			if leaf.Type.Range != nil {
+				// A decimal64 bound holds its digits without the decimal point (100.00 is 10000
+				// with 2 fraction digits), so it is converted through its decimal string form.
 				if attr.MinFloat == 0 {
-					attr.MinFloat = float64(leaf.Type.Range[0].Min.Value)
-					if leaf.Type.Range[0].Min.Negative {
-						attr.MinFloat = -attr.MinFloat
-					}
+					attr.MinFloat = yangDecimalToFloat(leaf.Type.Range[0].Min)
 				}
 				if attr.MaxFloat == 0 {
-					attr.MaxFloat = float64(leaf.Type.Range[0].Max.Value)
+					attr.MaxFloat = yangDecimalToFloat(leaf.Type.Range[0].Max)
 				}
 			}
 		} else if helpers.Contains([]string{"boolean", "empty"}, leaf.Type.Kind.String()) {

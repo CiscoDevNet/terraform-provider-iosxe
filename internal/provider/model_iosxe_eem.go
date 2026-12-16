@@ -341,7 +341,7 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 		body = helpers.SetFromXPath(body, data.getXPath()+"/scheduler/applet/thread/class/number", strconv.FormatInt(data.SchedulerAppletThreadClassNumber.ValueInt64(), 10))
 	}
 	if !data.DetectorRoutingBootupDelay.IsNull() && !data.DetectorRoutingBootupDelay.IsUnknown() {
-		body = helpers.SetFromXPath(body, data.getXPath()+"/detector/routing/bootup-delay", strconv.FormatFloat(data.DetectorRoutingBootupDelay.ValueFloat64(), 'f', 1, 64))
+		body = helpers.SetFromXPath(body, data.getXPath()+"/detector/routing/bootup-delay", strconv.FormatFloat(data.DetectorRoutingBootupDelay.ValueFloat64(), 'f', -1, 64))
 	}
 	if len(data.Applets) > 0 {
 		AppletsFragments := make([]string, 0, len(data.Applets))
@@ -624,16 +624,16 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 				cBody = helpers.SetRawFromXPathMulti(cBody, "action-config/action", ActionsFragments)
 			}
 			if !item.EventTimerWatchdogTime.IsNull() && !item.EventTimerWatchdogTime.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/watchdog/time-set", strconv.FormatFloat(item.EventTimerWatchdogTime.ValueFloat64(), 'f', 1, 64))
+				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/watchdog/time-set", strconv.FormatFloat(item.EventTimerWatchdogTime.ValueFloat64(), 'f', -1, 64))
 			}
 			if !item.EventTimerWatchdogName.IsNull() && !item.EventTimerWatchdogName.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/watchdog/name", item.EventTimerWatchdogName.ValueString())
 			}
 			if !item.EventTimerWatchdogMaxrun.IsNull() && !item.EventTimerWatchdogMaxrun.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/watchdog/maxrun-set", strconv.FormatFloat(item.EventTimerWatchdogMaxrun.ValueFloat64(), 'f', 1, 64))
+				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/watchdog/maxrun-set", strconv.FormatFloat(item.EventTimerWatchdogMaxrun.ValueFloat64(), 'f', -1, 64))
 			}
 			if !item.EventTimerWatchdogRatelimit.IsNull() && !item.EventTimerWatchdogRatelimit.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/watchdog/ratelimit-set", strconv.FormatFloat(item.EventTimerWatchdogRatelimit.ValueFloat64(), 'f', 1, 64))
+				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/watchdog/ratelimit-set", strconv.FormatFloat(item.EventTimerWatchdogRatelimit.ValueFloat64(), 'f', -1, 64))
 			}
 			if !item.EventTimerCronEntry.IsNull() && !item.EventTimerCronEntry.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/cron/cron-entry", item.EventTimerCronEntry.ValueString())
@@ -642,10 +642,10 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/cron/name", item.EventTimerCronName.ValueString())
 			}
 			if !item.EventTimerCronMaxrun.IsNull() && !item.EventTimerCronMaxrun.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/cron/maxrun-set", strconv.FormatFloat(item.EventTimerCronMaxrun.ValueFloat64(), 'f', 1, 64))
+				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/cron/maxrun-set", strconv.FormatFloat(item.EventTimerCronMaxrun.ValueFloat64(), 'f', -1, 64))
 			}
 			if !item.EventTimerCronRatelimit.IsNull() && !item.EventTimerCronRatelimit.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/cron/ratelimit-set", strconv.FormatFloat(item.EventTimerCronRatelimit.ValueFloat64(), 'f', 1, 64))
+				cBody = helpers.SetFromXPath(cBody, "event/timer-choice/cron/ratelimit-set", strconv.FormatFloat(item.EventTimerCronRatelimit.ValueFloat64(), 'f', -1, 64))
 			}
 			if !item.EventSyslogPattern.IsNull() && !item.EventSyslogPattern.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "event/syslog-choice/pattern", item.EventSyslogPattern.ValueString())
@@ -654,13 +654,13 @@ func (data EEM) addToBodyXML(ctx context.Context, config EEM, body netconf.Body)
 				cBody = helpers.SetFromXPath(cBody, "event/syslog-choice/occurs", strconv.FormatInt(item.EventSyslogOccurs.ValueInt64(), 10))
 			}
 			if !item.EventSyslogMaxrun.IsNull() && !item.EventSyslogMaxrun.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "event/syslog-choice/maxrun-set", strconv.FormatFloat(item.EventSyslogMaxrun.ValueFloat64(), 'f', 1, 64))
+				cBody = helpers.SetFromXPath(cBody, "event/syslog-choice/maxrun-set", strconv.FormatFloat(item.EventSyslogMaxrun.ValueFloat64(), 'f', -1, 64))
 			}
 			if !item.EventSyslogRatelimit.IsNull() && !item.EventSyslogRatelimit.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "event/syslog-choice/ratelimit-set", strconv.FormatFloat(item.EventSyslogRatelimit.ValueFloat64(), 'f', 1, 64))
+				cBody = helpers.SetFromXPath(cBody, "event/syslog-choice/ratelimit-set", strconv.FormatFloat(item.EventSyslogRatelimit.ValueFloat64(), 'f', -1, 64))
 			}
 			if !item.EventSyslogPeriod.IsNull() && !item.EventSyslogPeriod.IsUnknown() {
-				cBody = helpers.SetFromXPath(cBody, "event/syslog-choice/period-set", strconv.FormatFloat(item.EventSyslogPeriod.ValueFloat64(), 'f', 1, 64))
+				cBody = helpers.SetFromXPath(cBody, "event/syslog-choice/period-set", strconv.FormatFloat(item.EventSyslogPeriod.ValueFloat64(), 'f', -1, 64))
 			}
 			AppletsFragments = append(AppletsFragments, cBody.Res())
 		}

@@ -106,6 +106,9 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 					{{- if or (ne .MinInt 0) (ne .MaxInt 0) -}}
 					.AddIntegerRangeDescription({{.MinInt}}, {{.MaxInt}})
 					{{- end -}}
+					{{- if or (ne .MinFloat 0.0) (ne .MaxFloat 0.0) -}}
+					.AddFloatRangeDescription({{.MinFloat}}, {{.MaxFloat}})
+					{{- end -}}
 					{{- if len .DefaultValue -}}
 					.AddDefaultValueDescription("{{.DefaultValue}}")
 					{{- end -}}
@@ -226,6 +229,10 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 							Validators: []validator.Int64{
 								int64validator.Between({{.MinInt}}, {{.MaxInt}}),
 							},
+							{{- else if or (ne .MinFloat 0.0) (ne .MaxFloat 0.0)}}
+							Validators: []validator.Float64{
+								float64validator.Between({{.MinFloat}}, {{.MaxFloat}}),
+							},
 							{{- end}}
 							{{- if .Normalize}}
 							PlanModifiers: []planmodifier.String{
@@ -296,6 +303,10 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 										Validators: []validator.Int64{
 											int64validator.Between({{.MinInt}}, {{.MaxInt}}),
 										},
+										{{- else if or (ne .MinFloat 0.0) (ne .MaxFloat 0.0)}}
+										Validators: []validator.Float64{
+											float64validator.Between({{.MinFloat}}, {{.MaxFloat}}),
+										},
 										{{- end}}
 										{{- if .Normalize}}
 										PlanModifiers: []planmodifier.String{
@@ -325,6 +336,9 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 														{{- end -}}
 														{{- if or (ne .MinInt 0) (ne .MaxInt 0) -}}
 														.AddIntegerRangeDescription({{.MinInt}}, {{.MaxInt}})
+														{{- end -}}
+														{{- if or (ne .MinFloat 0.0) (ne .MaxFloat 0.0) -}}
+														.AddFloatRangeDescription({{.MinFloat}}, {{.MaxFloat}})
 														{{- end -}}
 														{{- if len .DefaultValue -}}
 														.AddDefaultValueDescription("{{.DefaultValue}}")

@@ -57,6 +57,7 @@ resource "iosxe_eem" "example" {
 
 - `applets` (Attributes List) Register an Event Manager applet (see [below for nested schema](#nestedatt--applets))
 - `detector_routing_bootup_delay` (Number) bootup delay in seconds
+  - Range: `0`-`3.1536000999e+07`
 - `device` (String) A device name from the provider configuration.
 - `directory_user_policy` (String) Embedded Event Manager user policy directory
 - `environment_variables` (Attributes List) Set an Embedded Event Manager global environment variable (see [below for nested schema](#nestedatt--environment_variables))
@@ -95,27 +96,27 @@ Optional:
 - `event_cli_sync` (String) CLI and EEM policy execution sync or async
   - Choices: `no`, `yes`
 - `event_syslog_maxrun` (Number) Maximum runtime of applet
-  - Range: `0`-`3.1536000999e+10`
+  - Range: `0`-`3.1536000999e+07`
 - `event_syslog_occurs` (Number) Number of occurrences before raising event
   - Range: `1`-`32`
 - `event_syslog_pattern` (String) Pattern match string for the entire message
 - `event_syslog_period` (Number) Occurrence period
-  - Range: `0`-`4.294967295999e+12`
+  - Range: `0`-`4.294967295999e+09`
 - `event_syslog_ratelimit` (Number) seconds[.milliseconds] value
-  - Range: `0`-`3.1536000999e+10`
+  - Range: `0`-`3.1536000999e+07`
 - `event_timer_cron_entry` (String) Cron entry for cron timer
 - `event_timer_cron_maxrun` (Number) Maximum runtime of applet
-  - Range: `0`-`3.1536000999e+10`
+  - Range: `0`-`3.1536000999e+07`
 - `event_timer_cron_name` (String) Timer name string
 - `event_timer_cron_ratelimit` (Number) seconds[.milliseconds] value
-  - Range: `0`-`3.1536000999e+10`
+  - Range: `0`-`3.1536000999e+07`
 - `event_timer_watchdog_maxrun` (Number) Maximum runtime of applet
-  - Range: `0`-`3.1536000999e+10`
+  - Range: `0`-`3.1536000999e+07`
 - `event_timer_watchdog_name` (String) Timer name string
 - `event_timer_watchdog_ratelimit` (Number) seconds[.milliseconds] value
-  - Range: `0`-`3.1536000999e+10`
+  - Range: `0`-`3.1536000999e+07`
 - `event_timer_watchdog_time` (Number) Time period for watchdog / countdown / absolute timer
-  - Range: `1000`-`2.085978494999e+12`
+  - Range: `1`-`2.085978494999e+09`
 
 <a id="nestedatt--applets--actions"></a>
 ### Nested Schema for `applets.actions`
