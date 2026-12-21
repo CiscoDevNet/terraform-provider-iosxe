@@ -383,12 +383,12 @@ attributes:
     tf_name: enable_traps_nhrp_quota_exceeded
     example: true
     exclude_test: true
-  - yang_name: Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng
-    tf_name: enable_traps_mpls_traffic_eng
-    example: true
-    exclude_test: true
   - yang_name: Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls
     tf_name: enable_traps_mpls
+    example: true
+    exclude_test: true
+  - yang_name: Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng
+    tf_name: enable_traps_mpls_traffic_eng
     example: true
     exclude_test: true
   - yang_name: Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/vpn
