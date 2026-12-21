@@ -593,12 +593,12 @@ func (r *SNMPServerResource) Schema(ctx context.Context, req resource.SchemaRequ
 				MarkdownDescription: helpers.NewAttributeDescription("").String,
 				Optional:            true,
 			},
-			"enable_traps_mpls_traffic_eng": schema.BoolAttribute{
-				MarkdownDescription: helpers.NewAttributeDescription("Allow SNMP MPLS traffic engineering traps").String,
-				Optional:            true,
-			},
 			"enable_traps_mpls": schema.BoolAttribute{
 				MarkdownDescription: helpers.NewAttributeDescription("Enable SNMP MPLS traps").String,
+				Optional:            true,
+			},
+			"enable_traps_mpls_traffic_eng": schema.BoolAttribute{
+				MarkdownDescription: helpers.NewAttributeDescription("Allow SNMP MPLS traffic engineering traps").String,
 				Optional:            true,
 			},
 			"enable_traps_mpls_vpn": schema.BoolAttribute{

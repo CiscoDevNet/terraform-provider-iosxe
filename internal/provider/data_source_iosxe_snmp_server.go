@@ -534,12 +534,12 @@ func (d *SNMPServerDataSource) Schema(ctx context.Context, req datasource.Schema
 				MarkdownDescription: "",
 				Computed:            true,
 			},
-			"enable_traps_mpls_traffic_eng": schema.BoolAttribute{
-				MarkdownDescription: "Allow SNMP MPLS traffic engineering traps",
-				Computed:            true,
-			},
 			"enable_traps_mpls": schema.BoolAttribute{
 				MarkdownDescription: "Enable SNMP MPLS traps",
+				Computed:            true,
+			},
+			"enable_traps_mpls_traffic_eng": schema.BoolAttribute{
+				MarkdownDescription: "Allow SNMP MPLS traffic engineering traps",
 				Computed:            true,
 			},
 			"enable_traps_mpls_vpn": schema.BoolAttribute{

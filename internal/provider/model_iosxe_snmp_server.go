@@ -143,8 +143,8 @@ type SNMPServer struct {
 	EnableTrapsNhrpNhc                            types.Bool                  `tfsdk:"enable_traps_nhrp_nhc"`
 	EnableTrapsNhrpNhp                            types.Bool                  `tfsdk:"enable_traps_nhrp_nhp"`
 	EnableTrapsNhrpQuotaExceeded                  types.Bool                  `tfsdk:"enable_traps_nhrp_quota_exceeded"`
-	EnableTrapsMplsTrafficEng                     types.Bool                  `tfsdk:"enable_traps_mpls_traffic_eng"`
 	EnableTrapsMpls                               types.Bool                  `tfsdk:"enable_traps_mpls"`
+	EnableTrapsMplsTrafficEng                     types.Bool                  `tfsdk:"enable_traps_mpls_traffic_eng"`
 	EnableTrapsMplsVpn                            types.Bool                  `tfsdk:"enable_traps_mpls_vpn"`
 	EnableTrapsMplsRfc                            types.Bool                  `tfsdk:"enable_traps_mpls_rfc"`
 	EnableTrapsMplsRfcLdp                         types.Bool                  `tfsdk:"enable_traps_mpls_rfc_ldp"`
@@ -459,8 +459,8 @@ type SNMPServerData struct {
 	EnableTrapsNhrpNhc                            types.Bool                      `tfsdk:"enable_traps_nhrp_nhc"`
 	EnableTrapsNhrpNhp                            types.Bool                      `tfsdk:"enable_traps_nhrp_nhp"`
 	EnableTrapsNhrpQuotaExceeded                  types.Bool                      `tfsdk:"enable_traps_nhrp_quota_exceeded"`
-	EnableTrapsMplsTrafficEng                     types.Bool                      `tfsdk:"enable_traps_mpls_traffic_eng"`
 	EnableTrapsMpls                               types.Bool                      `tfsdk:"enable_traps_mpls"`
+	EnableTrapsMplsTrafficEng                     types.Bool                      `tfsdk:"enable_traps_mpls_traffic_eng"`
 	EnableTrapsMplsVpn                            types.Bool                      `tfsdk:"enable_traps_mpls_vpn"`
 	EnableTrapsMplsRfc                            types.Bool                      `tfsdk:"enable_traps_mpls_rfc"`
 	EnableTrapsMplsRfcLdp                         types.Bool                      `tfsdk:"enable_traps_mpls_rfc_ldp"`
@@ -1451,18 +1451,18 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/nhrp/quota-exceeded")
 		}
 	}
-	if !data.EnableTrapsMplsTrafficEng.IsNull() && !data.EnableTrapsMplsTrafficEng.IsUnknown() {
-		if data.EnableTrapsMplsTrafficEng.ValueBool() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng", "")
-		} else {
-			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng")
-		}
-	}
 	if !data.EnableTrapsMpls.IsNull() && !data.EnableTrapsMpls.IsUnknown() {
 		if data.EnableTrapsMpls.ValueBool() {
 			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls", "")
 		} else {
 			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls")
+		}
+	}
+	if !data.EnableTrapsMplsTrafficEng.IsNull() && !data.EnableTrapsMplsTrafficEng.IsUnknown() {
+		if data.EnableTrapsMplsTrafficEng.ValueBool() {
+			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng", "")
+		} else {
+			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng")
 		}
 	}
 	if !data.EnableTrapsMplsVpn.IsNull() && !data.EnableTrapsMplsVpn.IsUnknown() {
@@ -3239,15 +3239,6 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 	} else {
 		data.EnableTrapsNhrpQuotaExceeded = types.BoolNull()
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng"); !data.EnableTrapsMplsTrafficEng.IsNull() {
-		if value.Exists() {
-			data.EnableTrapsMplsTrafficEng = types.BoolValue(true)
-		} else {
-			data.EnableTrapsMplsTrafficEng = types.BoolValue(false)
-		}
-	} else {
-		data.EnableTrapsMplsTrafficEng = types.BoolNull()
-	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls"); !data.EnableTrapsMpls.IsNull() {
 		if value.Exists() {
 			data.EnableTrapsMpls = types.BoolValue(true)
@@ -3256,6 +3247,15 @@ func (data *SNMPServer) updateFromBodyXML(ctx context.Context, res xmldot.Result
 		}
 	} else {
 		data.EnableTrapsMpls = types.BoolNull()
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng"); !data.EnableTrapsMplsTrafficEng.IsNull() {
+		if value.Exists() {
+			data.EnableTrapsMplsTrafficEng = types.BoolValue(true)
+		} else {
+			data.EnableTrapsMplsTrafficEng = types.BoolValue(false)
+		}
+	} else {
+		data.EnableTrapsMplsTrafficEng = types.BoolNull()
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/vpn"); !data.EnableTrapsMplsVpn.IsNull() {
 		if value.Exists() {
@@ -4806,15 +4806,15 @@ func (data *SNMPServer) fromBodyXML(ctx context.Context, res xmldot.Result) {
 	} else {
 		data.EnableTrapsNhrpQuotaExceeded = types.BoolValue(false)
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng"); value.Exists() {
-		data.EnableTrapsMplsTrafficEng = types.BoolValue(true)
-	} else {
-		data.EnableTrapsMplsTrafficEng = types.BoolValue(false)
-	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls"); value.Exists() {
 		data.EnableTrapsMpls = types.BoolValue(true)
 	} else {
 		data.EnableTrapsMpls = types.BoolValue(false)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng"); value.Exists() {
+		data.EnableTrapsMplsTrafficEng = types.BoolValue(true)
+	} else {
+		data.EnableTrapsMplsTrafficEng = types.BoolValue(false)
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/vpn"); value.Exists() {
 		data.EnableTrapsMplsVpn = types.BoolValue(true)
@@ -6051,15 +6051,15 @@ func (data *SNMPServerData) fromBodyXML(ctx context.Context, res xmldot.Result) 
 	} else {
 		data.EnableTrapsNhrpQuotaExceeded = types.BoolValue(false)
 	}
-	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng"); value.Exists() {
-		data.EnableTrapsMplsTrafficEng = types.BoolValue(true)
-	} else {
-		data.EnableTrapsMplsTrafficEng = types.BoolValue(false)
-	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls"); value.Exists() {
 		data.EnableTrapsMpls = types.BoolValue(true)
 	} else {
 		data.EnableTrapsMpls = types.BoolValue(false)
+	}
+	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng"); value.Exists() {
+		data.EnableTrapsMplsTrafficEng = types.BoolValue(true)
+	} else {
+		data.EnableTrapsMplsTrafficEng = types.BoolValue(false)
 	}
 	if value := helpers.GetFromXPath(res, "data"+data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/vpn"); value.Exists() {
 		data.EnableTrapsMplsVpn = types.BoolValue(true)
@@ -7455,11 +7455,11 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 	if !state.EnableTrapsMplsVpn.IsNull() && data.EnableTrapsMplsVpn.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/vpn")
 	}
-	if !state.EnableTrapsMpls.IsNull() && data.EnableTrapsMpls.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls")
-	}
 	if !state.EnableTrapsMplsTrafficEng.IsNull() && data.EnableTrapsMplsTrafficEng.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng")
+	}
+	if !state.EnableTrapsMpls.IsNull() && data.EnableTrapsMpls.IsNull() {
+		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls")
 	}
 	if !state.EnableTrapsNhrpQuotaExceeded.IsNull() && data.EnableTrapsNhrpQuotaExceeded.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/nhrp/quota-exceeded")
@@ -8265,11 +8265,11 @@ func (data *SNMPServer) addDeletePathsXML(ctx context.Context, body string) stri
 	if !data.EnableTrapsMplsVpn.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/vpn")
 	}
-	if !data.EnableTrapsMpls.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls")
-	}
 	if !data.EnableTrapsMplsTrafficEng.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls/traffic-eng")
+	}
+	if !data.EnableTrapsMpls.IsNull() {
+		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/mpls")
 	}
 	if !data.EnableTrapsNhrpQuotaExceeded.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-snmp:enable/enable-choice/traps/nhrp/quota-exceeded")
